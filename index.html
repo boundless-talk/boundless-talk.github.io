@@ -4115,6 +4115,12 @@ select { background: #0d0e12; color: rgba(255,255,255,0.5); border: 1px solid rg
         // 다른 채널로 새고 서로 연결이 안 되는 일이 없도록 그대로 직행
         pendingDirectChannelId = room.channelId;
         pendingRoomsRoomId = room.roomId || null;
+        // 닉네임을 이미 확정한 상태면 모달 없이 바로 연결을 시도하는데, 토큰 서버가 콜드 스타트
+        // 중이면 화면 전환 없이 몇 초~수십 초 아무 반응이 없어 보일 수 있어서, 눌렀다는 걸
+        // 바로 알려주는 피드백을 준다(닉네임 모달이 뜨는 경우엔 모달 자체가 피드백이라 상관없음)
+        if (nicknameConfirmed) {
+            showBadgeToast(currentLang === 'ko' ? '입장 중이에요...' : 'Joining...');
+        }
         document.getElementById('join-btn').click();
     }
 
