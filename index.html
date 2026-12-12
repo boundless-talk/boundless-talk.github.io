@@ -8,14 +8,14 @@
     <meta name="keywords" content="음성대화, 주제토론, 그룹채팅, 언어교환, 실시간번역, 대화연습, voice chat, topic discussion, language exchange, group conversation, speaking practice">
     <meta property="og:title" content="Boundless Talk — 주제 기반 그룹 음성 대화">
     <meta property="og:description" content="관심 있는 주제로 전 세계 사람들과 실시간 음성 대화를 나누세요. 실시간 번역 자막 지원. A topic-driven voice discussion platform with real-time translated subtitles.">
-    <meta property="og:url" content="https://boundless-talk.github.io/B-Talk/">
+    <meta property="og:url" content="https://boundless-talk.github.io/">
     <meta property="og:type" content="website">
-    <meta property="og:image" content="https://boundless-talk.github.io/B-Talk/logo-boundless-talk.png">
+    <meta property="og:image" content="https://boundless-talk.github.io/logo-boundless-talk.png">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Boundless Talk — 주제 기반 그룹 음성 대화">
     <meta name="twitter:description" content="관심 있는 주제로 전 세계 사람들과 실시간 음성 대화를 나누세요. 실시간 번역 자막 지원. A topic-driven voice discussion platform with real-time translated subtitles.">
-    <meta name="twitter:image" content="https://boundless-talk.github.io/B-Talk/logo-boundless-talk.png">
-    <link rel="canonical" href="https://boundless-talk.github.io/B-Talk/">
+    <meta name="twitter:image" content="https://boundless-talk.github.io/logo-boundless-talk.png">
+    <link rel="canonical" href="https://boundless-talk.github.io/">
     <meta name="google-site-verification" content="5Q7376bEwALtvcMyr7Qm3iQAMWxuQelfDSjgcPAVO3k" />
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-MC48J29K7L"></script>
     <script>
@@ -1661,6 +1661,13 @@ select { background: #0d0e12; color: rgba(255,255,255,0.5); border: 1px solid rg
             border: none; border-radius: 999px; padding: 15px; cursor: pointer; white-space: nowrap; z-index: 500;
             box-shadow: 0 10px 30px rgba(0,0,0,0.4);
         }
+        /* 로그인 전 둘러보기(preview) 안내 바 — 방 목록은 먼저 보여주고, 참여할 때만 로그인으로 유도 */
+        #preview-bar { display: none; align-items: center; gap: 10px; margin: 0; padding: 9px 12px; background: rgba(var(--accent-rgb),0.07); border: 1px solid rgba(var(--accent-rgb),0.25); border-radius: 12px; }
+        #preview-bar-main { flex: 1 1 auto; min-width: 0; font-size: 12px; line-height: 1.45; color: rgba(255,255,255,0.72); word-break: keep-all; }
+        #preview-bar-perk { display: block; margin-top: 2px; font-size: 11.5px; font-weight: 600; color: var(--dr); }
+        #preview-bar-login-btn { width: auto; margin: 0; flex: none; padding: 7px 13px; font-size: 12px; font-weight: 700; border: none; border-radius: 9px; background: var(--dr); color: #041025; cursor: pointer; }
+        html[data-cute-mode="cute"] #preview-bar-main { color: rgba(36,31,26,0.7); }
+        html[data-cute-mode="cute"] #preview-bar-login-btn { color: #fff; }
         .disco-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--dr); margin-bottom: -6px; }
         .disco-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; position: relative; }
         .disco-title { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; color: #f5f4f2; margin: 0; }
@@ -2408,6 +2415,13 @@ select { background: #0d0e12; color: rgba(255,255,255,0.5); border: 1px solid rg
                     <a class="active" id="nav-tab-discover" onclick="switchDiscoTab('discover')">Discover</a><a id="nav-tab-trending" onclick="switchDiscoTab('trending')">Trending</a><a id="nav-tab-mycircles" onclick="switchDiscoTab('mycircles')">My Tables</a>
                 </div>
                 <button class="disco-navbar-cta" id="disco-navbar-cta-btn" onclick="openDiscoCreateModal()">Start a table</button>
+            </div>
+
+            <!-- 로그인 전 둘러보기(preview) 안내 바 — 첫 방문자도 로그인·약관 없이 방 목록부터 보게 하고,
+                 실제로 대화에 참여할 때만 로그인(→약관→생년월일)으로 유도한다. 둘러보기 세션에서만 노출 -->
+            <div id="preview-bar">
+                <div id="preview-bar-main"><span id="preview-bar-text">로그인 없이 둘러보는 중이에요 · 대화에 참여하려면 로그인이 필요해요</span><span id="preview-bar-perk" style="display:none;"></span></div>
+                <button id="preview-bar-login-btn" onclick="openLoginSheet()">로그인</button>
             </div>
 
             <!-- 방이 하나도 없어 보여도 "아무도 없나?" 하는 불안감을 줄여주는 오늘 방문자 수 배지 -->
@@ -5309,7 +5323,7 @@ select { background: #0d0e12; color: rgba(255,255,255,0.5); border: 1px solid rg
             alertInput: "Please enter a topic!",
             alertJoin: (topic, max) => `Joined [${topic}] channel! (${max} people max) Waiting for peers...`,
             toggleBtn: "한국어",
-            opt3: "3 members", opt4: "4 members (recommended)", opt6: "6 members",
+            opt3: "3 members", opt4: "4 members (recommended)",
             repTitle: "TALK STATS",
             badgeManner: "NICE", badgeLogic: "LOGIC", badgeHumor: "FUN", badgeEmpathy: "WARM", badgePassion: "BOLD",
             mTitle: "Conversation Report",
@@ -5438,7 +5452,7 @@ select { background: #0d0e12; color: rgba(255,255,255,0.5); border: 1px solid rg
             alertInput: "소통하고 싶은 주제를 입력해주세요!",
             alertJoin: (topic, max) => `[${topic}] 채널에 입장했습니다! (정원 ${max}명) 다른 사람을 기다리는 중...`,
             toggleBtn: "EN",
-            opt3: "3명", opt4: "4명 (권장)", opt6: "6명",
+            opt3: "3명", opt4: "4명 (권장)",
             repTitle: "대화스탯",
             badgeManner: "친절", badgeLogic: "논리", badgeHumor: "유머", badgeEmpathy: "공감", badgePassion: "열정",
             mTitle: "대화 분석 리포트",
@@ -5576,8 +5590,52 @@ select { background: #0d0e12; color: rgba(255,255,255,0.5); border: 1px solid rg
         }
     }, 8000);
 
+    // ── 로그인 전 둘러보기(preview) ─────────────────────────────────────────
+    // 첫 방문자가 로그인 화면 → 약관 3개 → 생년월일 입력 벽에서 나가버리지 않도록,
+    // 로그인 화면 대신 익명(게스트) 세션을 조용히 만들어 Discover(방 목록·오늘 방문자 수)부터
+    // 바로 보여준다. 동의·생년월일 확인과 실제 대화 참여는 그대로 게이트로 남겨두고,
+    // 방에 들어가거나 방을 만들려는 순간에 기존 로그인 흐름(구글/이메일 → 약관 → 생년월일)을 띄운다.
+    // (방 목록은 Firebase Realtime DB에서 오는데 인증 없이는 읽을 수 없어서 익명 세션을 씀)
+    let isPreviewSession = false;      // 지금 화면이 "로그인 전 둘러보기" 상태인가
+    let _previewSignInTried = false;   // 조용한 익명 로그인을 이미 시도했는가
+    let _previewSignInRequested = false; // 지금 진행 중인 익명 로그인이 우리가 만든 것인가
+    let _previewFreshSession = false;  // 이번 페이지 로드에서 막 만들어진 둘러보기 세션인가 (스플래시 영상 유지용)
+    let _pendingPreviewReveal = null;  // 스플래시 영상이 끝난 뒤 이어서 실행할 화면 전환
+    let _authCallbackCount = 0;        // 최초 1회 콜백(페이지 첫 진입 상태)에서만 둘러보기를 시작하기 위한 카운터
+
+    // 둘러보기 안내 바 노출/문구 (한/영)
+    function updatePreviewBar() {
+        const bar = document.getElementById('preview-bar');
+        if (!bar) return;
+        if (!isPreviewSession) { bar.style.display = 'none'; return; }
+        const isKo = currentLang === 'ko';
+        const textEl = document.getElementById('preview-bar-text');
+        const btnEl = document.getElementById('preview-bar-login-btn');
+        if (textEl) textEl.textContent = isKo
+            ? '로그인 없이 둘러보는 중이에요 · 대화에 참여하려면 로그인이 필요해요'
+            : "You're browsing as a guest — log in to join a conversation";
+        if (btnEl) btnEl.textContent = isKo ? '로그인' : 'Log in';
+        bar.style.display = 'flex';
+        // 로그인 전 화면에 뜨던 "선착순 50명" 안내를 팝업 대신 이 바에 한 줄로 붙여준다
+        const perkEl = document.getElementById('preview-bar-perk');
+        if (perkEl && perkEl.dataset.loaded !== '1') {
+            perkEl.dataset.loaded = '1';
+            fetch(TOKEN_SERVER_URL + '/early50-remaining').then(r => r.json()).then(data => {
+                const remaining = data && data.remaining ? data.remaining : 0;
+                if (!remaining || remaining <= 0) return;
+                perkEl.textContent = currentLang === 'ko'
+                    ? `선착순 ${remaining}자리 남음 · 무제한 패스 혜택`
+                    : `${remaining} first-50 spots left · unlimited pass`;
+                perkEl.style.display = 'block';
+            }).catch(() => {});
+        }
+    }
+
     auth.onAuthStateChanged((user) => {
         _authStateResolved = true;
+        // 최초 콜백 = 페이지를 열었을 때의 상태. 로그아웃/로그인 전환처럼 뒤늦게 오는 콜백에서는
+        // 둘러보기를 다시 시작하지 않는다(로그아웃·회원가입 중 화면이 엇갈리는 걸 막음).
+        const isFirstAuthCallback = (_authCallbackCount++ === 0);
         const googleBtn = document.getElementById("google-login-btn");
         const logoutBtn = document.getElementById("logout-btn");
         const startBtn = document.getElementById("join-btn");
@@ -5586,15 +5644,21 @@ select { background: #0d0e12; color: rgba(255,255,255,0.5); border: 1px solid rg
 
         if (user) {
             isGuest = user.isAnonymous;
+            // 우리가 조용히 만든 익명 세션이면: 동의·생년월일 없이 방 목록부터 보여주는 둘러보기 상태
+            isPreviewSession = isGuest && _previewSignInRequested && !_guestJustConsented;
+            _previewFreshSession = isPreviewSession;
+            _previewSignInRequested = false;
 
             // 로그인 알림: 운영자가 아니면(게스트 포함) 운영자에게 알림 전송.
             // 운영자 본인의 알림 수신 등록은 브라우저가 사용자 제스처 없는 알림 권한 요청을
             // 막는 경우가 있어(특히 iOS), 설정 화면의 버튼을 직접 눌러야 등록되도록 함
+            // (둘러보기 세션은 방문할 때마다 자동으로 생기므로 운영자 알림에서는 뺀다 —
+            //  실제로 구글/이메일로 로그인했을 때만 알림)
             if (!loginNotifiedThisSession) {
                 loginNotifiedThisSession = true;
-                if (!(user.uid === ADMIN_UID || user.email === ADMIN_EMAIL)) {
+                if (!isPreviewSession && !(user.uid === ADMIN_UID || user.email === ADMIN_EMAIL)) {
                     notifyAdminOfLogin(user, isGuest);
-                } else if ('Notification' in window && Notification.permission === 'granted') {
+                } else if (!isPreviewSession && 'Notification' in window && Notification.permission === 'granted') {
                     // 운영자 기기의 FCM 토큰은 시간이 지나면 갱신될 수 있어, 이미 권한이 있는 상태라면
                     // (제스처 없이도 토큰 재발급이 가능하므로) 앱을 열 때마다 조용히 최신 토큰으로 동기화
                     syncAdminPushToken();
@@ -5609,6 +5673,13 @@ select { background: #0d0e12; color: rgba(255,255,255,0.5); border: 1px solid rg
             function revealMainScreen() {
                 // 이미 로그인된 상태로 새로고침한 경우, 인트로 화면(1번)을 거치지 않고 바로 Discover(3번)로
                 const introEl = document.getElementById('intro-screen');
+                // 둘러보기 세션은 스플래시 영상이 아직 재생 중이면 끊지 않고, 영상이 끝난 뒤(startFromIntro)에
+                // 이어서 화면을 전환한다 — 영상이 0.5초 만에 잘려나가는 깜박임을 막음
+                // (재방문으로 이미 둘러보기 세션이 있던 경우엔 로그인한 사용자처럼 영상 없이 바로 연다)
+                if (_previewFreshSession && isPreviewSession && introEl && introEl.style.display !== 'none' && !introEl.classList.contains('hide')) {
+                    _pendingPreviewReveal = revealMainScreen;
+                    return;
+                }
                 if (introEl && introEl.style.display !== 'none') {
                     introEl.style.display = 'none';
                     document.body.classList.remove('intro-open');
@@ -5650,6 +5721,8 @@ select { background: #0d0e12; color: rgba(255,255,255,0.5); border: 1px solid rg
                 if (startBtn && !isJoined) startBtn.disabled = false;
                 // 로그인 시 이전 세션의 잔류 상태 메시지 초기화
                 document.getElementById("matching-status").innerText = "";
+                // 둘러보기 세션이면 방 목록 위에 "로그인하면 참여할 수 있어요" 안내 바를 띄운다
+                updatePreviewBar();
             }
 
             // ── Google 로그인: DOB 미등록 시 확인 모달 ──
@@ -5686,27 +5759,21 @@ select { background: #0d0e12; color: rgba(255,255,255,0.5); border: 1px solid rg
                 // signInAnonymously()가 호출된 경우 — 여기서 또 물어볼 필요 없음
                 _guestJustConsented = false;
                 revealMainScreen();
+            } else if (isPreviewSession) {
+                // 로그인 전 둘러보기 — 약관 동의·생년월일 없이 방 목록부터 바로 보여준다.
+                // 실제 참여/방 만들기는 isGuest 게이트(join-btn 등)가 막고 로그인으로 유도하므로
+                // 동의·생년월일 확인은 로그인하는 순간에 그대로 이루어진다.
+                revealMainScreen();
             } else {
-                // 버튼 클릭 없이 자동로그인 등으로 돌아온 게스트 — 저장된 생년월일이
-                // 있으면 다시 안 묻고, 없으면(예전 계정 등) 이 시점에 확인받음
+                // 버튼 클릭 없이 자동로그인 등으로 돌아온 게스트 — 생년월일이 이미 있으면 그대로 열고,
+                // 없으면(우리가 조용히 만든 둘러보기 세션, 재방문 포함) 약관·생년월일은
+                // 대화에 참여하려 로그인하는 순간에 확인한다.
                 database.ref('users/' + user.uid + '/dob').once('value').then(snap => {
-                    if (!snap.exists()) {
-                        requireConsent(() => {
-                            requireDob(async (dobVal) => {
-                                await database.ref('users/' + user.uid + '/dob').set(dobVal);
-                                revealMainScreen();
-                            });
-                        });
-                    } else {
-                        revealMainScreen();
-                    }
+                    isPreviewSession = isGuest && !snap.exists();
+                    revealMainScreen();
                 }).catch(() => {
-                    requireConsent(() => {
-                        requireDob(async (dobVal) => {
-                            await database.ref('users/' + user.uid + '/dob').set(dobVal);
-                            revealMainScreen();
-                        });
-                    });
+                    isPreviewSession = isGuest;
+                    revealMainScreen();
                 });
             }
 
@@ -5951,9 +6018,13 @@ window.closeTopicInfoModal = closeTopicInfoModal;
             startFriendRequestListener();
 
             // 대기자 presence 설정 (대화방 밖에 있을 때 waiting 노드에 등록)
-            const waitingRef = database.ref('waiting/' + user.uid);
-            waitingRef.set(true);
-            waitingRef.onDisconnect().remove();
+            // 둘러보기 세션은 "대화를 기다리는 사람"이 아니므로 대기자 수에 넣지 않는다
+            // (방문자 수만큼 대기 인원이 부풀어 보이면 실제 인원과 어긋남)
+            if (!isPreviewSession) {
+                const waitingRef = database.ref('waiting/' + user.uid);
+                waitingRef.set(true);
+                waitingRef.onDisconnect().remove();
+            }
 
             // 로그인 즉시 bar 표시 (Firebase 응답 전에도 보이도록)
             document.getElementById('waiting-count-bar').style.display = 'flex';
@@ -5990,28 +6061,54 @@ window.closeTopicInfoModal = closeTopicInfoModal;
 
         } else {
             isGuest = false;
-            const guestBadge = document.getElementById('guest-badge');
-            if (guestBadge) guestBadge.remove();
+            isPreviewSession = false;
 
-            document.getElementById("auth-section").style.display = "flex";
-            if (logoutBtn) logoutBtn.style.display = "none";
-            if (talkControls) talkControls.style.display = "none";
-            const titleBlock = document.getElementById('title-block');
-            if (titleBlock) titleBlock.style.display = 'flex';
-            const mainContainer = document.getElementById('main-container');
-            if (mainContainer) mainContainer.style.justifyContent = 'center';
-            const langContainerEl = document.getElementById('lang-container');
-            if (langContainerEl) langContainerEl.style.position = 'fixed';
-            const mainBattery = document.getElementById("main-battery");
-            if (mainBattery) mainBattery.style.display = "none";
+            // 로그인 전 첫 방문: 로그인 화면을 띄우기 전에 조용히 익명 세션을 만들어
+            // 방 목록·오늘 방문자 수부터 보여준다. 익명 로그인이 실패하면(차단·네트워크 등)
+            // 기존처럼 로그인 화면으로 넘어간다.
+            if (isFirstAuthCallback && !_previewSignInTried) {
+                _previewSignInTried = true;
+                _previewSignInRequested = true;
+                auth.signInAnonymously().catch(err => {
+                    _previewSignInRequested = false;
+                    console.warn('preview guest sign-in failed:', err && err.message);
+                    showLoggedOutScreen();
+                });
+                return;
+            }
 
-            if (startBtn) startBtn.disabled = true;
-            document.getElementById("ban-overlay").style.display = "none";
-
-            const subBtn = document.getElementById('subscribe-btn');
-            if (subBtn) subBtn.style.display = 'none';
+            showLoggedOutScreen();
         }
     });
+
+    // 로그아웃(또는 로그인 전 화면) UI — 자동 둘러보기가 실패했을 때도 같은 모습을 쓴다
+    function showLoggedOutScreen() {
+        const guestBadge = document.getElementById('guest-badge');
+        if (guestBadge) guestBadge.remove();
+
+        document.getElementById("auth-section").style.display = "flex";
+        const logoutBtnEl = document.getElementById('logout-btn');
+        if (logoutBtnEl) logoutBtnEl.style.display = "none";
+        const talkControlsEl = document.getElementById('talk-controls');
+        if (talkControlsEl) talkControlsEl.style.display = "none";
+        const titleBlock = document.getElementById('title-block');
+        if (titleBlock) titleBlock.style.display = 'flex';
+        const mainContainer = document.getElementById('main-container');
+        if (mainContainer) mainContainer.style.justifyContent = 'center';
+        const langContainerEl = document.getElementById('lang-container');
+        if (langContainerEl) langContainerEl.style.position = 'fixed';
+        const mainBattery = document.getElementById("main-battery");
+        if (mainBattery) mainBattery.style.display = "none";
+
+        const startBtnEl = document.getElementById("join-btn");
+        if (startBtnEl) startBtnEl.disabled = true;
+        document.getElementById("ban-overlay").style.display = "none";
+
+        const subBtn = document.getElementById('subscribe-btn');
+        if (subBtn) subBtn.style.display = 'none';
+
+        updatePreviewBar();
+    }
 
     // presence 독립 함수 — onAuthStateChanged 타이밍과 분리하여 배포 환경에서도 안정적으로 동작
     function setupPresence(uid) {
@@ -6086,6 +6183,8 @@ function updateUI() {
 
         const guestLoginText = document.getElementById('guest-login-text');
         if (guestLoginText) guestLoginText.innerHTML = lang.guestLoginBtn.replace('👀 ', '');
+        // 둘러보기 안내 바 문구도 언어 설정을 따라간다
+        updatePreviewBar();
         updateDailyVisitorBadge();
         // 인트로 화면 다국어
         const introDescEl = document.getElementById('intro-desc');
@@ -10637,7 +10736,7 @@ B-TALK은 만 18세 이상 이용자를 대상으로 하며, 미성년자를 대
         },
         guidelines: {
             en: { title: '📋 Community Guidelines', content:
-`B-TALK is a topic-based voice chat platform for open, anonymous conversations among adults (18+). Users join 1-on-1 or small group (up to 6) voice rooms based on shared topics — it is not a dating or matchmaking service, and there is no profile browsing, photo-based matching, or romantic intent in the product design. To keep it safe and welcoming for everyone, please follow these guidelines.
+`B-TALK is a topic-based voice chat platform for open, anonymous conversations among adults (18+). Users join 1-on-1 or small group (up to 4) voice rooms based on shared topics — it is not a dating or matchmaking service, and there is no profile browsing, photo-based matching, or romantic intent in the product design. To keep it safe and welcoming for everyone, please follow these guidelines.
 
 ─── Be Respectful ───
 Treat every person with basic respect, regardless of their background, opinion, or identity.
@@ -10663,7 +10762,7 @@ If you believe you were penalized unfairly, you may appeal through the in-app Co
 
 Users are responsible for their own conversations and behavior.` },
             ko: { title: '📋 커뮤니티 가이드라인', content:
-`B-TALK은 주제를 기반으로 성인(만 18세 이상)이 1대1 또는 소그룹(최대 6명)으로 대화하는 익명 음성 채팅 플랫폼입니다. 데이팅이나 매칭 서비스가 아니며, 프로필 열람이나 사진 기반 매칭, 로맨틱한 의도가 제품 설계에 포함되어 있지 않습니다. 모두가 안전하고 편안하게 이용할 수 있도록 아래 가이드라인을 준수해 주세요.
+`B-TALK은 주제를 기반으로 성인(만 18세 이상)이 1대1 또는 소그룹(최대 4명)으로 대화하는 익명 음성 채팅 플랫폼입니다. 데이팅이나 매칭 서비스가 아니며, 프로필 열람이나 사진 기반 매칭, 로맨틱한 의도가 제품 설계에 포함되어 있지 않습니다. 모두가 안전하고 편안하게 이용할 수 있도록 아래 가이드라인을 준수해 주세요.
 
 ─── 서로 존중하기 ───
 상대방의 배경, 의견, 정체성에 관계없이 기본적인 예의를 지켜주세요.
@@ -11113,6 +11212,13 @@ Request a refund within 14 days of subscribing for a full refund and immediate c
         // 인트로(1번 화면)가 완전히 사라진 뒤에 팝업을 띄워서, 1번 화면 위에 겹쳐 보이지 않게 함
         setTimeout(() => {
             intro.style.display = 'none';
+            // 둘러보기 세션은 인트로가 끝나는 이 순간, 로그인 화면 대신 방 목록(Discover)을 연다
+            if (_pendingPreviewReveal) {
+                const revealPending = _pendingPreviewReveal;
+                _pendingPreviewReveal = null;
+                try { revealPending(); } catch (e) { console.error('preview reveal failed:', e); }
+                return;
+            }
             showEarly50PromoIfEligible();
         }, 500);
     }
@@ -11371,11 +11477,11 @@ function showSuspendOverlay(until, reason, uid) {
       <div id="pwa-title" style="font-size:14px; font-weight:600; color:#fff; margin-bottom:5px; line-height:1.4;">홈 화면에 추가하고 앱처럼 이용하세요</div>
       <div id="pwa-desc" style="font-size:12px; color:rgba(255,255,255,0.45); line-height:1.5;">앱처럼 빠르게 실행되고, 한 번의 터치로 바로 접속할 수 있습니다. iOS 기기는 홈 추가 후 알림을 받아볼 수 있어요.</div>
     </div>
-    <button onclick="document.getElementById('pwa-banner').style.display='none'" style="background:transparent; border:none; color:rgba(255,255,255,0.3); font-size:18px; cursor:pointer; padding:0; margin:0; width:auto; line-height:1; flex-shrink:0;">✕</button>
+    <button onclick="hideInstallBanner('pwa-banner')" style="background:transparent; border:none; color:rgba(255,255,255,0.3); font-size:18px; cursor:pointer; padding:0; margin:0; width:auto; line-height:1; flex-shrink:0;">✕</button>
   </div>
   <div style="display:flex; gap:8px; margin-top:12px;">
     <button id="pwa-install-btn" style="flex:1; background:var(--accent-color); color:#000; border:none; border-radius:10px; padding:10px; font-size:13px; font-weight:700; cursor:pointer; margin:0;">홈 화면에 추가</button>
-    <button id="pwa-later-btn" onclick="document.getElementById('pwa-banner').style.display='none'" style="flex:1; background:rgba(255,255,255,0.05); color:rgba(255,255,255,0.5); border:1px solid rgba(255,255,255,0.1); border-radius:10px; padding:10px; font-size:13px; cursor:pointer; margin:0;">나중에</button>
+    <button id="pwa-later-btn" onclick="hideInstallBanner('pwa-banner')" style="flex:1; background:rgba(255,255,255,0.05); color:rgba(255,255,255,0.5); border:1px solid rgba(255,255,255,0.1); border-radius:10px; padding:10px; font-size:13px; cursor:pointer; margin:0;">나중에</button>
   </div>
 </div>
 
@@ -11386,13 +11492,43 @@ function showSuspendOverlay(until, reason, uid) {
       <div id="ios-title" style="font-size:14px; font-weight:600; color:#fff; margin-bottom:5px; line-height:1.4;">첫 화면에서 바로,<br>놓치는 알림 없이.</div>
       <div id="ios-desc" style="font-size:12px; color:rgba(255,255,255,0.45); line-height:1.6;">하단 공유 버튼(⬆)을 누른 뒤<br><strong style="color:rgba(255,255,255,0.7);">"홈 화면에 추가"</strong>를 선택하세요.</div>
     </div>
-    <button onclick="document.getElementById('ios-banner').style.display='none'" style="background:transparent; border:none; color:rgba(255,255,255,0.3); font-size:18px; cursor:pointer; padding:0; margin:0; width:auto; line-height:1; flex-shrink:0;">✕</button>
+    <button onclick="hideInstallBanner('ios-banner')" style="background:transparent; border:none; color:rgba(255,255,255,0.3); font-size:18px; cursor:pointer; padding:0; margin:0; width:auto; line-height:1; flex-shrink:0;">✕</button>
   </div>
 </div>
 
 <script>
   const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
   const isInStandaloneMode = window.navigator.standalone === true;
+
+  // 홈 화면 추가 배너는 "이미 앱 화면(방 목록)이 열렸고, 다른 팝업(프로모션·약관·생년월일)이 떠 있지 않을 때"만 보여준다.
+  // 예전에는 인트로가 끝나고 3초 뒤 무조건 띄워서, 로그인 화면의 프로모션 팝업과 바닥에서 겹쳤음.
+  // 앱 화면이 열린 직후에는 바닥의 "Start a table" 버튼을 가리지 않도록 잠시(10초) 기다렸다가 띄운다.
+  const INSTALL_BANNER_WARMUP_MS = 10000;
+  function hideInstallBanner(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.style.display = 'none';
+    el.dataset.dismissed = '1'; // 닫은 뒤 재시도 타이머가 다시 띄우지 않게
+  }
+  function showInstallBannerWhenReady(id, triesLeft, readySince) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (el.dataset.dismissed === '1') return;
+    const talkControls = document.getElementById('talk-controls');
+    const mainScreenReady = !!(talkControls && talkControls.style.display !== 'none');
+    const anyModalOpen = !!document.querySelector('.modal-overlay.active');
+    if (mainScreenReady && !anyModalOpen) {
+      const now = Date.now();
+      if (!readySince) readySince = now;
+      if (now - readySince >= INSTALL_BANNER_WARMUP_MS) {
+        el.style.display = 'block';
+        return;
+      }
+    } else {
+      readySince = 0;
+    }
+    if (triesLeft > 0) setTimeout(() => showInstallBannerWhenReady(id, triesLeft - 1, readySince), 2000);
+  }
 
   // iOS Safari 배너 — 아이폰에서는 놓치지 않도록 방문할 때마다 다시 보여줌 (닫아도 다음 방문엔 또 뜸)
   if (isIOS && !isInStandaloneMode) {
@@ -11401,7 +11537,7 @@ function showSuspendOverlay(until, reason, uid) {
       document.getElementById('ios-title').textContent = 'Add to Home Screen for quick and easy chatting.';
       document.getElementById('ios-desc').innerHTML = 'Tap the share button (⬆) below,<br>then select <strong style="color:rgba(255,255,255,0.7);">"Add to Home Screen"</strong>.';
     }
-    setTimeout(() => { document.getElementById('ios-banner').style.display = 'block'; }, 3000);
+    setTimeout(() => showInstallBannerWhenReady('ios-banner', 45), 3000);
   }
 
   function openInChrome() {
@@ -11431,7 +11567,7 @@ function showSuspendOverlay(until, reason, uid) {
       document.getElementById('pwa-desc').textContent = 'Launch like an app and connect instantly with one tap. On iOS, adding to Home Screen is required to receive notifications.';
       document.getElementById('pwa-install-btn').textContent = 'Add to Home Screen';
     }
-    setTimeout(() => { document.getElementById('pwa-banner').style.display = 'block'; }, 3000);
+    setTimeout(() => showInstallBannerWhenReady('pwa-banner', 45), 3000);
   });
 
   document.getElementById('pwa-install-btn').addEventListener('click', async () => {
@@ -11439,11 +11575,11 @@ function showSuspendOverlay(until, reason, uid) {
     deferredPrompt.prompt();
     const { outcome } = await deferredPrompt.userChoice;
     deferredPrompt = null;
-    document.getElementById('pwa-banner').style.display = 'none';
+    hideInstallBanner('pwa-banner');
   });
 
   window.addEventListener('appinstalled', () => {
-    document.getElementById('pwa-banner').style.display = 'none';
+    hideInstallBanner('pwa-banner');
   });
 </script>
 </body>
