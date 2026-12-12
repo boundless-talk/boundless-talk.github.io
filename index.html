@@ -10,11 +10,11 @@
     <meta property="og:description" content="관심 있는 주제로 전 세계 사람들과 실시간 음성 대화를 나누세요. 실시간 번역 자막 지원. A topic-driven voice discussion platform with real-time translated subtitles.">
     <meta property="og:url" content="https://boundless-talk.github.io/">
     <meta property="og:type" content="website">
-    <meta property="og:image" content="https://boundless-talk.github.io/logo-boundless-talk.png">
+    <meta property="og:image" content="https://boundless-talk.github.io/logoboundlesstalk.png">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Boundless Talk — 주제 기반 그룹 음성 대화">
     <meta name="twitter:description" content="관심 있는 주제로 전 세계 사람들과 실시간 음성 대화를 나누세요. 실시간 번역 자막 지원. A topic-driven voice discussion platform with real-time translated subtitles.">
-    <meta name="twitter:image" content="https://boundless-talk.github.io/logo-boundless-talk.png">
+    <meta name="twitter:image" content="https://boundless-talk.github.io/logoboundlesstalk.png">
     <link rel="canonical" href="https://boundless-talk.github.io/">
     <meta name="google-site-verification" content="5Q7376bEwALtvcMyr7Qm3iQAMWxuQelfDSjgcPAVO3k" />
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-MC48J29K7L"></script>
@@ -308,7 +308,6 @@
         #appeal-textarea:focus { border-color: rgba(255,59,48,0.5); box-shadow: 0 0 12px rgba(255,59,48,0.15); }
 
         .lang-container { position: fixed; top: calc(20px + env(safe-area-inset-top, 0px)); right: calc(20px + env(safe-area-inset-right, 0px)); z-index: 9000; display: flex; align-items: center; gap: 3px; }
-        #bgm-toggle-btn { position: fixed; top: calc(64px + env(safe-area-inset-top, 0px)); right: calc(20px + env(safe-area-inset-right, 0px)); z-index: 8500; font-size: 20px; }
         .settings-gear-btn {
             width: 40px; height: 40px; border-radius: 50%; margin: 0; padding: 0;
             background: transparent; border: none; outline: none;
@@ -351,12 +350,12 @@
         .lang-pill.active { background: var(--accent-color); color: #000; }
         .lang-pill.inactive { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.35); border: 1px solid rgba(255,255,255,0.1); }
         .settings-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
+        #settings-time-card { grid-column: 1 / -1; }
         /* 게스트일 때: 대화충전량+오늘 받은 배지를 하나로 묶어 블러 오버레이로 덮고, 오늘 남은 시간은 맨 아래로 */
         #settings-guest-locked-wrap { display: contents; }
         #settings-cards.guest-order #settings-guest-locked-wrap { display: flex; flex-direction: row; gap: 10px; position: relative; grid-column: 1 / -1; order: 1; }
         #settings-cards.guest-order #settings-guest-locked-wrap .settings-card { flex: 1; min-width: 0; }
-        #settings-cards.guest-order #settings-time-card { order: 2; }
-        #settings-cards.guest-order #settings-bgm-card { order: 3; }
+        #settings-cards.guest-order #settings-time-card { order: 2; grid-column: 1 / -1; }
         .settings-value-muted { color: rgba(255,255,255,0.85) !important; }
         html[data-cute-mode="cute"] .settings-value-muted { color: rgba(36,31,26,0.5) !important; }
         .settings-card { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 14px 12px; }
@@ -1924,7 +1923,6 @@ select { background: #0d0e12; color: rgba(255,255,255,0.5); border: 1px solid rg
             #main-container { min-height: calc(100vh - 24px); }
             .lang-container { top: calc(12px + env(safe-area-inset-top, 0px)); right: calc(12px + env(safe-area-inset-right, 0px)); }
             #login-back-btn { top: calc(12px + env(safe-area-inset-top, 0px)); left: calc(12px + env(safe-area-inset-left, 0px)); }
-            #bgm-toggle-btn { top: calc(56px + env(safe-area-inset-top, 0px)); right: calc(12px + env(safe-area-inset-right, 0px)); }
             .disco-brand-fixed { top: calc(12px + env(safe-area-inset-top, 0px)); left: calc(12px + env(safe-area-inset-left, 0px)); }
 
             .intro-title { font-size: 24px; letter-spacing: 4px; }
@@ -2193,14 +2191,8 @@ select { background: #0d0e12; color: rgba(255,255,255,0.5); border: 1px solid rg
     </div>
 
     <!-- 인트로 화면 -->
-    <!-- 배경음악 — 1번 화면(스플래시 영상)에는 노출 안 하고, 2번 화면(로그인 대기)부터 켤 수 있게 하며,
-         로그인 후 3번 화면(메인)으로 넘어가도 재생은 끊지 않고 그대로 이어감(버튼만 감춤). 브라우저 자동재생
-         정책상 사용자가 직접 눌러야 처음 재생이 시작되므로, 아이콘은 클릭해서 켜는 토글 버튼임 -->
-    <audio id="bgm-audio" src="pretty.mp3" loop preload="none"></audio>
-    <button id="bgm-toggle-btn" class="settings-gear-btn" onclick="toggleBgm()" title="배경음악" style="display:none;">♫</button>
 
-    <!-- 대화방에 있는 동안 계속 재생되는 무음 오디오 — 배경음악(bgm-audio)은 상대가 들어오면 꺼지지만,
-         이건 방에서 나갈 때까지 계속 재생시켜서 iOS Safari가 "오디오 재생 중"인 탭으로 인식하게 함.
+    <!-- 대화방에 있는 동안 계속 재생되는 무음 오디오 — 방에서 나갈 때까지 계속 재생시켜서 iOS Safari가 "오디오 재생 중"인 탭으로 인식하게 함.
          다른 앱으로 전환해도 탭이 곧바로 정지되지 않고, 마이크가 계속 붙어있을 확률이 올라감(100% 보장은 아님) -->
     <audio id="keepalive-audio" src="data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==" loop preload="auto" style="display:none;"></audio>
 
@@ -2304,13 +2296,6 @@ select { background: #0d0e12; color: rgba(255,255,255,0.5); border: 1px solid rg
                     <div class="settings-card-label" id="settings-time-label">오늘 남은 시간</div>
                     <div class="settings-card-value" id="settings-time-value" style="color:var(--accent-color);">--:--:--</div>
                     <div class="settings-card-sub" id="settings-time-sub">구독 혜택</div>
-                </div>
-                <!-- BGM은 계정과 무관한 기능이라 게스트도 써야 해서 잠금 영역(guest-locked-wrap) 밖에 둠.
-                     오늘남은시간 카드와 똑같이 라벨+값 구조라 같은 줄(수평선)에 자연스레 맞음.
-                     버튼 자체 여백 때문에 음표가 라벨보다 안쪽에 있어 보여서 왼쪽으로 살짝 당김 -->
-                <div class="settings-card" id="settings-bgm-card">
-                    <div class="settings-card-label" id="settings-bgm-label">BGM</div>
-                    <button id="settings-bgm-toggle-btn" class="settings-gear-btn" onclick="toggleBgm()" title="배경음악" style="margin:0 0 0 -8px; padding:0;">♫</button>
                 </div>
             </div>
 
@@ -3509,7 +3494,6 @@ select { background: #0d0e12; color: rgba(255,255,255,0.5); border: 1px solid rg
     let isMicMuted = false;
     let isJoined = false;
     let isJoining = false; // 입장 처리 진행 중 플래그 (중복 클릭 방지)
-    let mainScreenRevealed = false; // 3번 화면(메인) 공개 여부 — 스플래시 영상이 뒤늦게 끝나도 배경음악 버튼을 다시 안 띄우기 위한 가드
     let currentChannelName = "";
     let safeAgoraChannelId = ""; // 전역으로 저장 — 저장/조회 시 항상 동일한 값 보장
     let myUid = null;
@@ -5684,13 +5668,6 @@ select { background: #0d0e12; color: rgba(255,255,255,0.5); border: 1px solid rg
                     introEl.style.display = 'none';
                     document.body.classList.remove('intro-open');
                 }
-                // 배경음악 토글 버튼은 로그인 전(2번 화면)까지만 화면에 떠 있고, 로그인 후(3번 화면)부터는
-                // 설정 안의 버튼으로 대체됨 — 재생 상태 자체는 그대로 유지(꺼지지 않음), 노출 위치만 바뀜.
-                // mainScreenRevealed를 세워둬야 스플래시 영상이 뒤늦게 끝나 startFromIntro()가 호출돼도
-                // (백그라운드에서 계속 재생되다 로그인 완료 후에야 onended가 뜨는 경우) 이 버튼을 다시 안 띄움
-                mainScreenRevealed = true;
-                const floatBgmBtn = document.getElementById('bgm-toggle-btn');
-                if (floatBgmBtn) floatBgmBtn.style.display = 'none';
                 // 로그인 확인이 늦게 끝나서 "로그인하고 혜택 받기" 팝업이 그 사이에 떠버렸을 수 있으니 닫아줌
                 const promoModal = document.getElementById('early50-promo-modal');
                 if (promoModal) promoModal.classList.remove('active');
@@ -7257,7 +7234,6 @@ document.getElementById('max-people-group').style.visibility = "hidden";
             document.getElementById('waiting-count-bar').style.display = 'none';
             roomParticipants = [];
             sessionParticipants = [];
-            refreshRoomAloneBgm(); // 방금 입장한 방에 아직 아무도 없으면 잔잔하게 배경음악 시작
             // Media Session API: 브라우저에 "지금 오디오 재생 중"이라고 알려서, 다른 앱으로 전환하거나
             // 화면을 꺼도(iOS/Android 모두) 통화 오디오가 곧바로 정지되지 않을 확률을 높임.
             // 다만 이건 브라우저/OS의 백그라운드 정책을 우회하는 게 아니라 힌트를 줄 뿐이라 100% 보장은 아님
@@ -7504,7 +7480,6 @@ database.ref('activeTopics/' + safeAgoraChannelId).on('value', snap => {
             if (!roomParticipants.includes(user.uid)) {
                 roomParticipants.push(user.uid);
                 renderParticipantsUI();
-                refreshRoomAloneBgm(); // 상대가 들어왔으니 잔잔한 배경음악은 멈춤
                 if (roomParticipants.length === 1) {
                     startFreeTimer();
                     // 핑퐁 매칭 성공 → 지연 팝업 취소
@@ -7579,7 +7554,6 @@ database.ref('activeTopics/' + safeAgoraChannelId).on('value', snap => {
 
     client.on("user-left", (user) => {
         roomParticipants = roomParticipants.filter(uid => uid !== user.uid);
-        refreshRoomAloneBgm(); // 다시 혼자 남았으면 잔잔한 배경음악 재개
 
         // 핑퐁 큐에서 퇴장한 유저 제거 (fade-out 후 업데이트)
         if (isPingpong && ppTurnRef) {
@@ -9527,10 +9501,6 @@ database.ref('activeTopics/' + safeAgoraChannelId).on('value', snap => {
 
             isJoined = false;
             isJoining = false;
-            // 방을 나가면 혼자였을 때 틀어주던 잔잔한 배경음악도 멈춤
-            const roomBgmAudio = document.getElementById('bgm-audio');
-            if (roomBgmAudio) roomBgmAudio.pause();
-            setBgmBtnColor('');
             if ('mediaSession' in navigator) {
                 try { navigator.mediaSession.metadata = null; navigator.mediaSession.playbackState = 'none'; } catch (e) {}
             }
@@ -11106,83 +11076,6 @@ Request a refund within 14 days of subscribing for a full refund and immediate c
         if (intro2LangBtn) intro2LangBtn.innerText = currentLang === 'ko' ? 'EN' : 'KO';
     }
 
-    // 배경음악은 전체적으로 거슬리지 않게 아주 작은 볼륨으로만 재생
-    const BGM_BASE_VOLUME = 0.01;
-
-    // 사용자가 토글 버튼으로 직접 껐는지 여부 — 껐을 땐 아래 "제스처 감지로 재생 재시도"가
-    // 다시 멋대로 켜지 않도록 구분해야 함
-    let bgmUserDisabled = false;
-    // 1번 화면(인트로)을 넘어갔는지 — 로그인 후에는 떠있는 bgm-toggle-btn을 숨기므로,
-    // 그 display 값으로 "아직 인트로인지"를 판단하던 예전 방식이 더는 못 씀
-    let bgmIntroPassed = false;
-
-    // 로그인 전엔 화면 우상단에 떠 있는 버튼, 로그인 후엔 설정 안 버튼 — 상태(색)는 항상 같이 맞춤
-    function setBgmBtnColor(color) {
-        const floatBtn = document.getElementById('bgm-toggle-btn');
-        const settingsBtn = document.getElementById('settings-bgm-toggle-btn');
-        if (floatBtn) floatBtn.style.color = color;
-        if (settingsBtn) settingsBtn.style.color = color;
-    }
-
-    // 인트로/로그인 대기 화면 배경음악 토글 — 브라우저 자동재생 정책상 사용자가 직접 눌러야 재생이 시작됨.
-    // 아이콘(♫)은 고정, 재생 중일 때만 강조색으로 바뀜
-    function toggleBgm() {
-        const audio = document.getElementById('bgm-audio');
-        if (!audio) return;
-        if (audio.paused) {
-            bgmUserDisabled = false;
-            audio.volume = BGM_BASE_VOLUME;
-            audio.play().then(() => setBgmBtnColor('var(--accent-color)')).catch(() => {});
-        } else {
-            bgmUserDisabled = true;
-            audio.pause();
-            setBgmBtnColor('');
-        }
-    }
-
-    // 지금 시점에 배경음악이 재생 중이어야 하는 상태인지 (통화 중에 상대가 이미 들어와 있으면 꺼져있어야 함)
-    function bgmShouldBePlaying() {
-        if (isJoined) return roomParticipants.length === 0;
-        return true;
-    }
-
-    // 1번 화면의 인트로 영상이 onended로 "자동" 전환되는 경우처럼, 사용자 제스처 없이
-    // startFromIntro()/refreshRoomAloneBgm()이 호출되면 브라우저(특히 iOS Safari) 자동재생
-    // 정책에 막혀 audio.play()가 실패할 수 있음. 그래서 화면 어디든 사용자가 처음
-    // 터치/클릭/키입력하는 순간, 배경음악이 꺼져있는데 원래는 켜져 있어야 할 상태라면
-    // (사용자가 직접 끈 게 아니라면) 그때 다시 재생을 시도함
-    function tryResumeBgmOnGesture() {
-        const bgmAudio = document.getElementById('bgm-audio');
-        if (!bgmAudio || bgmUserDisabled) return;
-        if (!bgmIntroPassed) return; // 아직 1번 화면(인트로)
-        if (!bgmAudio.paused) return;
-        if (!bgmShouldBePlaying()) return;
-        bgmAudio.volume = (isJoined && roomParticipants.length === 0) ? ROOM_ALONE_BGM_VOLUME : BGM_BASE_VOLUME;
-        bgmAudio.play().then(() => setBgmBtnColor('var(--accent-color)')).catch(() => {});
-    }
-    ['pointerdown', 'touchend', 'keydown'].forEach(evt =>
-        document.addEventListener(evt, tryResumeBgmOnGesture, { capture: true })
-    );
-
-    // 대화방에 혼자 남아 있는 동안(상대가 아직 없거나 방금 나간 경우) 그보다도 더 작은 볼륨으로 배경음악을
-    // 재생해 정적을 채워줌 — 상대가 들어오면 즉시 멈춰서 실제 대화에 방해되지 않게 함
-    const ROOM_ALONE_BGM_VOLUME = 0.003;
-    function refreshRoomAloneBgm() {
-        const audio = document.getElementById('bgm-audio');
-        if (!audio) return;
-        // 사용자가 직접 꺼둔 상태라면(예: 매칭 화면에서 끔) 방에 혼자 들어왔다고 해서
-        // 제멋대로 다시 켜지 않는다 — 조용히 있고 싶어서 끈 것일 수 있으므로
-        if (bgmUserDisabled) { audio.pause(); setBgmBtnColor(''); return; }
-        if (isJoined && roomParticipants.length === 0) {
-            audio.volume = ROOM_ALONE_BGM_VOLUME;
-            if (audio.paused) {
-                audio.play().then(() => setBgmBtnColor('var(--accent-color)')).catch(() => {});
-            }
-        } else if (isJoined && roomParticipants.length > 0) {
-            audio.pause();
-            setBgmBtnColor('');
-        }
-    }
     function showIntro2() {
         document.getElementById('intro-screen-2').classList.add('active');
     }
@@ -11195,20 +11088,6 @@ Request a refund within 14 days of subscribing for a full refund and immediate c
         const intro = document.getElementById('intro-screen');
         intro.classList.add('hide');
         document.body.classList.remove('intro-open');
-        // 2번 화면(로그인 대기)부터는 배경음악을 켤 수 있도록 토글 버튼 노출 + 기본으로 자동 재생 시도
-        // (브라우저 자동재생 정책상 막힐 수 있음 — 그 경우 사용자가 버튼을 눌러 직접 켜면 됨)
-        bgmIntroPassed = true;
-        // 스플래시 영상이 화면 뒤에서 계속 재생되다 로그인이 이미 끝난 뒤에야 onended로 여기 들어오는
-        // 경우가 있음 — 그땐 이미 메인 화면(revealMainScreen)이 재생 상태와 버튼 노출을 다 관리 중이므로
-        // 이 뒤늦은 호출이 그 상태를 덮어쓰지 않게 여기서 멈춤
-        if (mainScreenRevealed) return;
-        const bgmBtn = document.getElementById('bgm-toggle-btn');
-        if (bgmBtn) bgmBtn.style.display = '';
-        const bgmAudio = document.getElementById('bgm-audio');
-        if (bgmAudio && bgmAudio.paused) {
-            bgmAudio.volume = BGM_BASE_VOLUME;
-            bgmAudio.play().then(() => setBgmBtnColor('var(--accent-color)')).catch(() => {});
-        }
         // 인트로(1번 화면)가 완전히 사라진 뒤에 팝업을 띄워서, 1번 화면 위에 겹쳐 보이지 않게 함
         setTimeout(() => {
             intro.style.display = 'none';
