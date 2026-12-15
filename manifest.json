@@ -1,6 +1,6 @@
 {
-  "name": "B-TALK · Book Talk",
-  "short_name": "Book Talk",
+  "name": "B-TALK",
+  "short_name": "B-TALK",
   "description": "B-TALK · Book Talk — One Book. Four Seats. 읽은 책을 책장에 남기고, 책 한 권으로 최대 4명이 이야기하는 음성 서재",
   "start_url": "/",
   "display": "standalone",

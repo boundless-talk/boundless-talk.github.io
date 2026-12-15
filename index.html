@@ -30,12 +30,13 @@
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-messaging-compat.js"></script>
     <script src="https://download.agora.io/sdk/release/AgoraRTC_N-4.18.0.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
-    <link rel="manifest" href="manifest.json?v=3">
+    <link rel="manifest" href="manifest.json?v=4">
     <meta name="theme-color" content="#0b0b0c">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Book Talk">
+    <meta name="apple-mobile-web-app-title" content="B-TALK">
+    <meta name="application-name" content="B-TALK">
     <link rel="apple-touch-icon" href="icon192.png?v=3">
     <link rel="icon" type="image/png" href="icon192.png?v=3">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -4052,6 +4053,44 @@ body.bt-bar-open #bt-bottom-bar { display: flex; }
 
     const AGORA_APP_ID = "71b6f8c1cb424be1b2b5480d447e69e2";
     const TOKEN_SERVER_URL = "https://b-talk-0gi0.onrender.com";
+
+    // ── 서버 인증 헬퍼 (1.5단계) ──
+    // /token · /transcribe · /summarize · /translate · /reportUser 는 서버가 Firebase ID 토큰을
+    // 확인한다(토큰이 없으면 401). 그래서 이 엔드포인트를 부르는 곳은 전부 authFetch를 쓴다.
+    // Authorization: Bearer 헤더로 보내므로 본문(FormData) 형식은 그대로 둔다.
+    // _authStateResolved 는 이 스크립트 뒤쪽(let)에서 선언되므로, 선언 전 호출에도 안전하게 감싼다
+    function authStateSettled() {
+        try { return typeof _authStateResolved !== 'undefined' && !!_authStateResolved; }
+        catch (e) { return false; }
+    }
+
+    async function waitForIdToken(maxMs) {
+        const limit = typeof maxMs === 'number' ? maxMs : 4000;
+        const started = Date.now();
+        while (true) {
+            const u = auth.currentUser;
+            if (u) {
+                try { return await u.getIdToken(); } catch (e) { /* 만료 갱신 실패 → 잠깐 뒤 재시도 */ }
+            } else if (authStateSettled()) {
+                // 로그인 상태 확인이 끝났는데도 사용자가 없으면 기다릴 이유가 없다
+                return null;
+            }
+            if (Date.now() - started >= limit) return null;
+            await new Promise(r => setTimeout(r, 150));
+        }
+    }
+
+    async function authFetch(url, options) {
+        const opts = Object.assign({}, options || {});
+        const headers = new Headers(opts.headers || {});
+        try {
+            const token = await waitForIdToken();
+            if (token) headers.set('Authorization', 'Bearer ' + token);
+        } catch (e) { /* 토큰을 못 붙여도 요청은 보낸다 (서버가 401을 주면 호출부가 조용히 처리) */ }
+        opts.headers = headers;
+        return fetch(url, opts);
+    }
+
     // Render 무료 플랜은 한동안 요청이 없으면 서버가 잠들어서, 그 뒤 첫 요청(특히 Discover의
     // /rooms/list)이 콜드 스타트로 20~30초씩 걸릴 수 있음 — "방이 바로 안 보이던" 원인.
     // 로그인/인트로가 끝나기도 전인 지금 시점에 미리 한 번 깨워둬서, 실제로 Discover 화면에
@@ -7618,14 +7657,10 @@ document.getElementById('part-title-label').innerText = lang.partLabel;
         const lang = textData[currentLang];
         statusEl.innerText = "";
 
+        // 주제는 아래 사전(TOPIC_SYNONYM_MAP)으로만 정규화한다. 예전 서버 /getTopic은 삭제됐다.
         const input = userInput.trim().toLowerCase();
         const normalized = TOPIC_SYNONYM_MAP[input] || input || "general";
         return normalized;
-        // TODO: AI 매칭 (사용자 증가 시 Gemini API 유료 전환 후 활성화)
-        // try {
-        //     const response = await fetch("https://b-talk-0gi0.onrender.com/getTopic", { ... });
-        //     ...
-        // }
     }
 
     // 같은 주제의 채널이 이미 정원을 채웠으면 "_r2", "_r3"... 다음 방을 찾아서 반환
@@ -7873,7 +7908,7 @@ document.getElementById('max-people-group').style.visibility = "hidden";
             let agoraToken = null;
             try {
                 dbg('6. 토큰 요청 중...');
-                const tokenRes = await fetch(`${TOKEN_SERVER_URL}/token?channelName=${encodeURIComponent(safeAgoraChannelId)}&uid=0`);
+                const tokenRes = await authFetch(`${TOKEN_SERVER_URL}/token?channelName=${encodeURIComponent(safeAgoraChannelId)}&uid=0`);
                 const tokenData = await tokenRes.json();
                 agoraToken = tokenData.token;
                 dbg('7. 토큰 받음: ' + (agoraToken ? '성공' : '없음'));
@@ -9005,7 +9040,7 @@ database.ref('activeTopics/' + safeAgoraChannelId).on('value', snap => {
         formData.append('audio', blob, 'audio.' + ext);
         formData.append('lang', document.getElementById('my-lang-select').value);
         try {
-            const res = await fetch(TOKEN_SERVER_URL + '/transcribe', { method: 'POST', body: formData });
+            const res = await authFetch(TOKEN_SERVER_URL + '/transcribe', { method: 'POST', body: formData });
             if (!res.ok) return;
             const data = await res.json();
             const text = (data.text || '').trim();
@@ -9061,7 +9096,7 @@ database.ref('activeTopics/' + safeAgoraChannelId).on('value', snap => {
 
     async function translateSubtitleText(text, from, to) {
         try {
-            const res = await fetch(TOKEN_SERVER_URL + '/translate', {
+            const res = await authFetch(TOKEN_SERVER_URL + '/translate', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ text, from, to })
@@ -9447,7 +9482,7 @@ database.ref('activeTopics/' + safeAgoraChannelId).on('value', snap => {
         closeReportModal();
 
         try {
-            const response = await fetch(TOKEN_SERVER_URL + "/reportUser", {
+            const response = await authFetch(TOKEN_SERVER_URL + "/reportUser", {
                 method: "POST",
                 body: formData
             });
@@ -10322,7 +10357,7 @@ database.ref('activeTopics/' + safeAgoraChannelId).on('value', snap => {
             formData.append('audioData', fullBlob);
             formData.append('lang', currentLang);
 
-            const res = await fetch(TOKEN_SERVER_URL + '/summarize', {
+            const res = await authFetch(TOKEN_SERVER_URL + '/summarize', {
                 method: 'POST',
                 body: formData
             });
@@ -12265,6 +12300,7 @@ function btInit() {
         btProfile = snap.val() || {};
         btRenderProfile();
         btRenderAll();
+        btEnsureNickname();   // 저장된 닉네임이 없으면(또는 예전 이메일 기본값이면) 랜덤 이름으로 한 번 저장
     });
     btReady = true;
     btRenderProfile();
@@ -12342,15 +12378,79 @@ function btShowShelfLock(show) {
     if (lock) lock.style.display = show ? 'block' : 'none';
 }
 
-// ── 책방 카드 ──
-function btDefaultNickname() {
-    const user = auth.currentUser;
-    if (!user) return '독자';
-    if (user.displayName) return String(user.displayName).slice(0, 20);
-    if (user.email) return String(user.email).split('@')[0].slice(0, 20);
-    return '독자';
+// ── 기본 닉네임 ──
+// 예전에는 이메일 앞부분(또는 구글 실명)을 기본 닉네임으로 썼는데, 그 값이 책방과 공개 독후감
+// (publicReviews.nickname)에 그대로 실려 이메일 일부·실명이 공개될 수 있었다.
+// 이제 기본값은 책 관련 랜덤 이름(예: 책벌레4821)뿐이고, 이메일·실명은 절대 쓰지 않는다.
+const BT_NICK_PREFIXES_KO = ['책벌레','밤샘독서가','책갈피','서재지기','문장수집가','책방주인','한줄독후감','조용한독자','페이지터너','활자중독'];
+const BT_NICK_PREFIXES_EN = ['Bookworm','NightReader','PageTurner','Bookmark','QuietReader','ShelfKeeper','LineCollector','ReadingRoom'];
+let btFallbackNick = null;      // 저장 전에 화면에 먼저 보여줄 임시 닉네임
+let btNicknameFixRunning = false;
+
+function btHash32(str) {
+    const s = String(str || '');
+    let h = 2166136261;
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
 }
 
+// seed(보통 uid)를 주면 같은 사람은 항상 같은 이름이 나오고, 없으면 무작위
+function btRandomNickname(seed) {
+    const pool = btIsKo() ? BT_NICK_PREFIXES_KO : BT_NICK_PREFIXES_EN;
+    const base = seed ? btHash32(seed) : Math.floor(Math.random() * 4294967296);
+    return (pool[base % pool.length] + String(1000 + (base % 9000))).slice(0, 20);
+}
+
+function btDefaultNickname() {
+    if (btProfile && btProfile.nickname) return String(btProfile.nickname).slice(0, 20);
+    const user = auth.currentUser;
+    if (!user) return btIsKo() ? '독자' : 'Reader';
+    if (!btFallbackNick) btFallbackNick = btRandomNickname(user.uid);
+    return btFallbackNick;
+}
+
+// 저장된 닉네임이 없을 때만 랜덤 이름을 만들어 users/{uid}/bookroom.nickname 에 한 번 저장한다.
+// 예전 기본값(이메일 앞부분)이 저장돼 있으면 랜덤 이름으로 바꾸고, 내 공개 독후감의 작성자
+// 이름(publicReviews/{isbn}/{uid}/nickname)도 같이 고친다 — 이미 공개된 이름까지 이때 정리된다.
+async function btEnsureNickname() {
+    if (!btCanUseShelf() || !btUid || btNicknameFixRunning) return;
+    const user = auth.currentUser;
+    if (!user) return;
+    const stored = String((btProfile && btProfile.nickname) || '').trim();
+    const emailLocal = user.email ? String(user.email).split('@')[0].trim() : '';
+    const looksLikeEmailDefault = !!stored && !!emailLocal && stored.toLowerCase() === emailLocal.toLowerCase();
+    if (stored && !looksLikeEmailDefault) return;
+
+    btNicknameFixRunning = true;
+    try {
+        const nick = btRandomNickname(user.uid);
+        btFallbackNick = nick;
+        const updates = { nickname: nick, updatedAt: Date.now() };
+        if (!String((btProfile && btProfile.roomName) || '').trim()) {
+            updates.roomName = nick + (btIsKo() ? '의 책방' : "'s bookroom");
+        }
+        await database.ref('users/' + btUid + '/bookroom').update(updates);
+
+        const pub = {};
+        Object.keys(btShelf || {}).forEach(isbn => {
+            const b = btShelf[isbn] || {};
+            if (b.publicReview && String(b.review || '').trim()) {
+                pub['publicReviews/' + isbn + '/' + btUid + '/nickname'] = nick;
+            }
+        });
+        if (Object.keys(pub).length) {
+            try { await database.ref().update(pub); }
+            catch (e) { console.warn('publicReviews nickname fix failed:', e.message); }
+        }
+        btRenderProfile();
+    } catch (e) {
+        console.warn('btEnsureNickname failed:', e.message);
+    } finally {
+        btNicknameFixRunning = false;
+    }
+}
+
+// ── 책방 카드 ──
 function btRenderProfile() {
     const nick = btProfile.nickname || btDefaultNickname();
     const roomName = btProfile.roomName || (nick + (btIsKo() ? '의 책방' : "'s bookroom"));

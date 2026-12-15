@@ -23,12 +23,121 @@ function isAdminDecoded(decoded) {
 
 // 요청의 ID 토큰 검증 — Authorization: Bearer 헤더를 우선하고, 없으면 본문의 idToken을 쓴다.
 // 본문의 uid/email 같은 값은 절대 신뢰하지 않는다(이 함수가 돌려준 decoded 값만 사용).
-async function verifyIdTokenFromRequest(req) {
+function bearerTokenFromRequest(req) {
     const header = String((req.headers && req.headers.authorization) || '');
-    const bearer = header.toLowerCase().startsWith('bearer ') ? header.slice(7).trim() : null;
-    const idToken = bearer || (req.body && req.body.idToken) || null;
+    return header.toLowerCase().startsWith('bearer ') ? header.slice(7).trim() : null;
+}
+
+async function verifyIdTokenString(idToken) {
     if (!idToken || !admin.apps.length) return null;
     try { return await admin.auth().verifyIdToken(idToken); } catch (e) { return null; }
+}
+
+async function verifyIdTokenFromRequest(req) {
+    const idToken = bearerTokenFromRequest(req) || (req.body && req.body.idToken) || null;
+    return verifyIdTokenString(idToken);
+}
+
+// ── 1.5단계: uid당 사용량 제한 (인메모리 슬라이딩 윈도우) ──
+// AI(OpenAI·Gemini·DeepL)·Agora 토큰 엔드포인트는 호출 1회마다 실제 비용이 나간다.
+// 로그인한 uid마다 분/시간 한도를 두고, 넘으면 429 + 한국어 안내로 끊는다.
+// (Render 무료 플랜은 인스턴스가 1개라 인메모리로 충분하다. 인스턴스를 늘리면 한도도 인스턴스별로 나뉜다.)
+const RATE_LIMITS = {
+    token:      { perMinute: 20, perHour: 200,  label: '음성 접속' },
+    transcribe: { perMinute: 40, perHour: 600,  label: '음성 자막 변환' },
+    translate:  { perMinute: 60, perHour: 1200, label: '자막 번역' },
+    summarize:  { perMinute: 6,  perHour: 40,   label: '대화 요약' },
+    reportUser: { perMinute: 5,  perHour: 20,   label: '신고' }
+};
+const _rateHits = new Map(); // `${이름}:${uid}` → [ms 타임스탬프, 오래된 것부터]
+
+function checkRateLimit(name, key, confOverride) {
+    const conf = confOverride || RATE_LIMITS[name];
+    if (!conf || !key) return { ok: true };
+    const id = name + ':' + key;
+    const now = Date.now();
+    const hourAgo = now - 3600000;
+    let hits = _rateHits.get(id);
+    if (!hits) { hits = []; _rateHits.set(id, hits); }
+    while (hits.length && hits[0] <= hourAgo) hits.shift();
+    hits.push(now);
+    const inMinute = hits.filter(t => t > now - 60000);
+    if (inMinute.length > conf.perMinute) {
+        return { ok: false, retryAfter: Math.max(1, Math.ceil((inMinute[0] + 60000 - now) / 1000)) };
+    }
+    if (hits.length > conf.perHour) {
+        return { ok: false, retryAfter: Math.max(1, Math.ceil((hits[0] + 3600000 - now) / 1000)) };
+    }
+    return { ok: true };
+}
+
+function rateLimitMessage(name, retryAfter) {
+    const label = (RATE_LIMITS[name] || {}).label || '요청';
+    const wait = retryAfter >= 120 ? Math.ceil(retryAfter / 60) + '분' : retryAfter + '초';
+    return label + ' 요청이 너무 잦아요. ' + wait + ' 뒤에 다시 시도해 주세요.';
+}
+
+function rejectRateLimited(res, name, retryAfter) {
+    if (typeof res.set === 'function') res.set('Retry-After', String(retryAfter));
+    return res.status(429).json({
+        error: 'rate_limited',
+        message: rateLimitMessage(name, retryAfter),
+        retryAfter
+    });
+}
+
+// 오래된 기록은 10분마다 정리한다(메모리 누수 방지). 서버 종료를 막지 않도록 unref.
+setInterval(() => {
+    const cutoff = Date.now() - 3600000;
+    for (const [id, hits] of _rateHits) {
+        while (hits.length && hits[0] <= cutoff) hits.shift();
+        if (!hits.length) _rateHits.delete(id);
+    }
+}, 10 * 60 * 1000).unref();
+
+// ── 1.5단계: 인증 필수 + 배포 과도기(grace) 모드 ──
+// GitHub Pages(정적 HTML)와 Render(server.js)는 배포 시점이 몇 분 어긋날 수 있다. 새 서버가 먼저
+// 떠도, 그 순간 이미 열려 있던 구버전 HTML(토큰 없이 호출)의 음성·자막이 끊기지 않도록
+// Render 환경변수 AUTH_GRACE=1 인 동안만 "토큰 없는 요청"을 IP 기준의 더 낮은 한도로 통과시킨다.
+// 두 배포가 모두 끝나 확인한 뒤 AUTH_GRACE를 지우면 곧바로 전면 필수로 돌아간다(기본값=꺼짐).
+const AUTH_GRACE = /^(1|true|yes|on)$/i.test(String(process.env.AUTH_GRACE || '').trim());
+const AUTH_GRACE_LIMITS = {
+    token:      { perMinute: 30, perHour: 120 },
+    transcribe: { perMinute: 30, perHour: 120 },
+    translate:  { perMinute: 40, perHour: 240 },
+    summarize:  { perMinute: 3,  perHour: 10 },
+    reportUser: { perMinute: 2,  perHour: 6 }
+};
+
+function clientIp(req) {
+    const fwd = String((req.headers && req.headers['x-forwarded-for']) || '').split(',')[0].trim();
+    return fwd || (req.socket && req.socket.remoteAddress) || 'unknown';
+}
+
+// 인증 + 사용량 제한을 한 번에 처리한다.
+// 통과: { uid, decoded, grace } / 거부: 응답을 이미 보냈으니 null (호출부는 return).
+// multipart 업로드처럼 본문을 파싱해야 토큰을 알 수 있는 경우를 위해 extraToken을 받는다.
+async function authorizeUsage(req, res, name, extraToken) {
+    const idToken = bearerTokenFromRequest(req) || extraToken || (req.body && req.body.idToken) || null;
+    const decoded = await verifyIdTokenString(idToken);
+    if (decoded) {
+        const r = checkRateLimit(name, decoded.uid);
+        if (!r.ok) { rejectRateLimited(res, name, r.retryAfter); return null; }
+        return { uid: decoded.uid, decoded, grace: false };
+    }
+    if (AUTH_GRACE) {
+        // RTDB 키로도 쓸 수 있게 IP에서 키 금지문자(.#$[]/)를 지운다
+        const ipKey = 'ip_' + clientIp(req).replace(/[^0-9a-zA-Z]/g, '_');
+        const r = checkRateLimit(name, ipKey, AUTH_GRACE_LIMITS[name]);
+        if (!r.ok) { rejectRateLimited(res, name, r.retryAfter); return null; }
+        console.warn('[auth-grace] ' + name + ' 요청이 ID 토큰 없이 들어왔습니다 (' + ipKey + ')');
+        return { uid: ipKey, decoded: null, grace: true };
+    }
+    res.status(401).json({
+        error: 'idToken_required',
+        message: '로그인 정보를 확인하지 못했어요. 새로고침 후 다시 시도해 주세요.'
+    });
+    return null;
 }
 
 // Gmail SMTP (Resend 샌드박스는 계정 소유자 본인 메일로만 발송 가능해서, 임의 수신자에게 보내려면 이쪽을 씀)
@@ -1257,12 +1366,17 @@ const APP_ID = process.env.AGORA_APP_ID;
 const APP_CERTIFICATE = process.env.AGORA_APP_CERTIFICATE;
 const TOKEN_EXPIRY_SEC = 3600;
 
-app.get('/token', (req, res) => {
+app.get('/token', async (req, res) => {
     const { channelName, uid } = req.query;
 
     if (!channelName || uid === undefined) {
         return res.status(400).json({ error: 'channelName and uid are required' });
     }
+
+    // 아무나 토큰을 받아 아무 채널 이름으로 붙는 것을 막기 위해 로그인(ID 토큰)을 확인한다.
+    // 토큰은 Authorization: Bearer 헤더로만 받는다(주소창·로그에 남는 쿼리 금지).
+    const auth = await authorizeUsage(req, res, 'token');
+    if (!auth) return;
 
     if (!APP_ID || !APP_CERTIFICATE) {
         return res.status(500).json({ error: 'Server misconfigured' });
@@ -1293,6 +1407,7 @@ app.post('/transcribe', (req, res) => {
     let audioBuffer = null;
     let audioMime = 'audio/webm';
     let lang = '';
+    let bodyIdToken = null;
 
     bb.on('file', (name, file, info) => {
         audioMime = info.mimeType || 'audio/webm';
@@ -1303,10 +1418,15 @@ app.post('/transcribe', (req, res) => {
 
     bb.on('field', (name, val) => {
         if (name === 'lang') lang = val.split('-')[0];
+        else if (name === 'idToken') bodyIdToken = val;
     });
 
     bb.on('close', async () => {
         try {
+            // OpenAI 호출 전에 로그인(ID 토큰)과 uid 사용량을 먼저 확인한다.
+            const auth = await authorizeUsage(req, res, 'transcribe', bodyIdToken);
+            if (!auth) return;
+
             if (!audioBuffer || audioBuffer.length < 8000) {
                 return res.json({ text: '' });
             }
@@ -1351,6 +1471,7 @@ app.post('/summarize', (req, res) => {
     let audioBuffer = null;
     let audioMime = 'audio/webm';
     let lang = 'ko';
+    let bodyIdToken = null;
 
     bb.on('file', (name, file, info) => {
         audioMime = info.mimeType || 'audio/webm';
@@ -1361,10 +1482,15 @@ app.post('/summarize', (req, res) => {
 
     bb.on('field', (name, val) => {
         if (name === 'lang') lang = val;
+        else if (name === 'idToken') bodyIdToken = val;
     });
 
     bb.on('close', async () => {
         try {
+            // Gemini 호출 전에 로그인(ID 토큰)과 uid 사용량을 먼저 확인한다.
+            const auth = await authorizeUsage(req, res, 'summarize', bodyIdToken);
+            if (!auth) return;
+
             if (!audioBuffer) {
                 return res.status(400).json({ error: '오디오 파일이 없습니다.' });
             }
@@ -1418,7 +1544,13 @@ app.post('/reportUser', (req, res) => {
 
     bb.on('close', async () => {
         const audioBuffer = Buffer.concat(chunks);
-        const { reportedUid, reporterUid, channel, reason } = fields;
+        const { reportedUid, channel, reason } = fields;
+
+        // 신고자 신원은 본문(reporterUid)이 아니라 검증된 ID 토큰에서만 가져온다.
+        // (본문 값을 믿으면 누구나 남의 uid로 신고하고 그 사람을 제재시킬 수 있다)
+        const auth = await authorizeUsage(req, res, 'reportUser', fields.idToken);
+        if (!auth) return;
+        const reporterUid = auth.uid;
 
         if (!reportedUid) {
             return res.status(400).json({ error: 'Missing reportedUid' });
@@ -1537,42 +1669,18 @@ app.post('/reportUser', (req, res) => {
     req.pipe(bb);
 });
 
-app.post('/getTopic', async (req, res) => {
-    if (!process.env.GEMINI_API_KEY) {
-        return res.status(500).json({ error: 'GEMINI_API_KEY not set' });
-    }
+// 옛 주제 정규화 엔드포인트(/getTopic)는 클라이언트가 더 이상 쓰지 않고(주제 사전으로 대체),
+// Gemini 쿼터만 소모시켜서 삭제했다. 되살리지 말 것.
 
-    const { topic } = req.body;
-    if (!topic) return res.status(400).json({ error: 'topic required' });
-
-    try {
-        const geminiRes = await fetch(
-            `https://generativelanguage.googleapis.com/v1/models/gemini-2.0-flash:generateContent?key=${process.env.GEMINI_API_KEY}`,
-            {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    contents: [{
-                        parts: [{ text: `Translate or normalize this topic into one simple English word (lowercase, no spaces, no punctuation). Similar or synonymous topics must map to the same word. Examples: 사랑->love, 행복->happiness, 연애->love, 음악->music, 여행->travel. Output only the single English word, nothing else.\n\nTopic: ${topic.trim()}` }]
-                    }],
-                    generationConfig: { maxOutputTokens: 10, temperature: 0 }
-                })
-            }
-        );
-
-        const data = await geminiRes.json();
-        const raw = data.candidates?.[0]?.content?.parts?.[0]?.text;
-        console.log('Gemini response:', JSON.stringify(data));
-        let normalized = (raw || '').trim().toLowerCase();
-        normalized = normalized.replace(/[^a-z0-9_]/g, '').slice(0, 64) || 'general';
-        res.json({ topic: normalized, debug_raw: raw, debug_status: geminiRes.status, debug_error: data.error });
-    } catch (err) {
-        console.error('getTopic error:', err.message);
-        res.status(500).json({ error: err.message });
-    }
-});
-
+// Gemini 키 상태까지 그대로 보여주는 진단용 엔드포인트 — 관리자만 쓸 수 있게 막는다.
 app.get('/listmodels', async (req, res) => {
+    const decoded = await verifyIdTokenFromRequest(req);
+    if (!isAdminDecoded(decoded)) {
+        return res.status(decoded ? 403 : 401).json({
+            error: 'admin_only',
+            message: '관리자만 사용할 수 있어요.'
+        });
+    }
     const r = await fetch(`https://generativelanguage.googleapis.com/v1/models?key=${process.env.GEMINI_API_KEY}`);
     const d = await r.json();
     res.json(d);
@@ -1762,6 +1870,9 @@ app.post('/notify-admin-login', async (req, res) => {
 app.post('/translate', async (req, res) => {
     const { text, from, to } = req.body;
     if (!text || !from || !to) return res.status(400).json({ error: 'Missing params' });
+    // DeepL 호출은 비용이 나가므로 로그인(ID 토큰)과 uid 사용량을 먼저 확인한다.
+    const auth = await authorizeUsage(req, res, 'translate');
+    if (!auth) return;
     if (!process.env.DEEPL_API_KEY) return res.status(503).json({ error: 'No API key' });
     try {
         const r = await fetch('https://api-free.deepl.com/v2/translate', {
@@ -1777,7 +1888,21 @@ app.post('/translate', async (req, res) => {
     }
 });
 
-app.get('/health', (req, res) => res.json({ status: 'ok' }));
+// 배포 직후 확인용 — 서버가 살아있는지, Firebase Admin(토큰 검증)이 붙었는지,
+// 과도기 모드(AUTH_GRACE)가 켜져 있는지 한 번에 보여준다.
+app.get('/health', (req, res) => res.json({
+    status: 'ok',
+    firebaseAdmin: !!admin.apps.length,
+    authGrace: AUTH_GRACE
+}));
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(`B-Talk server running on port ${PORT}`));
+app.listen(PORT, () => {
+    console.log(`B-Talk server running on port ${PORT}`);
+    if (!admin.apps.length) {
+        console.warn('[WARN] Firebase Admin 미초기화 — FIREBASE_SERVICE_ACCOUNT 환경변수를 확인하세요.');
+    }
+    if (AUTH_GRACE) {
+        console.warn('[WARN] AUTH_GRACE 켜짐 — 배포 과도기 모드입니다. 두 배포 확인 후 이 환경변수를 지우세요.');
+    }
+});

@@ -3,3 +3,6 @@ node_modules/
 # RTDB 보안 규칙은 공개 저장소에 두지 않는다 (Firebase 콘솔이 원본, 초안은 워크스페이스 reports/에 보관)
 database.rules.json
 *.rules.json
+
+# 점검 보고서·규칙 초안은 공개 저장소(GitHub Pages)에 올리지 않는다 (원본은 워크스페이스 reports/)
+reports/
