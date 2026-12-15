@@ -2521,6 +2521,12 @@ html[data-cute-mode="cute"] .bt-result-note { color: rgba(36,31,26,0.5); }
 html[data-cute-mode="cute"] .bt-star-picker button { color: rgba(0,0,0,0.15); }
 .bt-star-picker button.on { color: #ffd166; }
 .bt-rating-value { font-size: 12px; font-weight: 700; color: #ffd166; margin-left: 6px; }
+
+/* 책 검색/책 관리 모달은 방 만들기 모달 위에 떠야 한다(같은 z-index면 DOM 순서상 아래로 깔림) */
+#bt-search-modal, #bt-book-modal, #bt-profile-modal { z-index: 10100; }
+/* 하단 탭이 떠 있는 동안 방 목록이 마지막 카드에서 가려지지 않게 */
+body.bt-bar-open #discover-screen { padding-bottom: 86px; }
+body.bt-bar-open #bt-bottom-bar { display: flex; }
     </style>
 </head>
 <body class="intro-open">
@@ -4935,6 +4941,10 @@ html[data-cute-mode="cute"] .bt-star-picker button { color: rgba(0,0,0,0.15); }
         discoCreateScheduled = false;
         discoCreateStartAt = null;
         document.getElementById('disco-create-topic-input').value = '';
+        // 새로 열 때는 이전에 고른 책/질문을 비운다
+        if (typeof btClearCreateBookSilent === 'function') btClearCreateBookSilent();
+        const questionEl = document.getElementById('disco-create-question-input');
+        if (questionEl) questionEl.value = '';
         setDiscoCreateWhenUI(false);
         renderDiscoCreateCatGrid();
         setDiscoCreatePPUI(false);
@@ -13044,6 +13054,12 @@ function btClearCreateBook() {
     btCreateBook = null;
     btRenderCreateBookPicked();
     btOpenSearch('room');
+}
+
+// 방 만들기 모달을 새로 열 때, 이전 선택만 조용히 비운다(검색 창은 띄우지 않음)
+function btClearCreateBookSilent() {
+    btCreateBook = null;
+    btRenderCreateBookPicked();
 }
 
 // ── 언어 전환 등에서 호출 ──
