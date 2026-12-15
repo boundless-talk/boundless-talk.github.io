@@ -38,25 +38,56 @@ async function verifyIdTokenFromRequest(req) {
     return verifyIdTokenString(idToken);
 }
 
-// ── 1.5단계: uid당 사용량 제한 (인메모리 슬라이딩 윈도우) ──
-// AI(OpenAI·Gemini·DeepL)·Agora 토큰 엔드포인트는 호출 1회마다 실제 비용이 나간다.
-// 로그인한 uid마다 분/시간 한도를 두고, 넘으면 429 + 한국어 안내로 끊는다.
+// ── 1.5단계 + 2단계: 3중 사용량 한도 (인메모리 슬라이딩 윈도우) ──
+// AI(OpenAI·Gemini·DeepL)·Agora 토큰 엔드포인트는 호출 1회마다 실제 비용이 나간다. 한도를 3겹으로 둔다.
+//  ① uid 한도 — 익명(둘러보기) 계정은 일반 로그인 계정보다 훨씬 낮게. 익명 계정은 버튼 한 번으로
+//     무한히 새로 만들 수 있어서 같은 한도를 주면 한도 자체가 의미가 없어진다.
+//  ② IP 한도 — 익명 계정을 새로 만들어도 접속 IP가 같으면 여기서 걸린다(로그인 여부와 무관하게 항상 적용).
+//  ③ 서버 전체 일일 AI 총량 상한 — IP를 계속 바꿔도 하루 AI 비용이 정해진 선을 넘지 않게 하는 마지막 그물.
+//     이 상한에 걸려도 음성(/token)과 신고(/reportUser)는 계속 열어 둔다(AI 3종만 잠근다).
 // (Render 무료 플랜은 인스턴스가 1개라 인메모리로 충분하다. 인스턴스를 늘리면 한도도 인스턴스별로 나뉜다.)
 // 한도는 "정상 대화가 끊기지 않을 만큼 넉넉하게, 자동화 남용은 막을 만큼 낮게"로 잡았다.
 //  · transcribe: 1분에 40마디까지(사람이 1.5초마다 한 마디를 못 한다), 시간당 900마디
 //  · translate : 듣는 사람은 남의 마디마다 요청이 가므로 분 90 / 시간 2000
 //  · summarize : 방을 나갈 때 1회 → 분 6 / 시간 40
+// 익명(anon) 한도는 같은 엔드포인트의 일반(user) 한도보다 낮게 유지한다.
 const RATE_LIMITS = {
-    token:      { perMinute: 20, perHour: 200,  label: '음성 접속' },
-    transcribe: { perMinute: 40, perHour: 900,  label: '음성 자막 변환' },
-    translate:  { perMinute: 90, perHour: 2000, label: '자막 번역' },
-    summarize:  { perMinute: 6,  perHour: 40,   label: '대화 요약' },
-    reportUser: { perMinute: 5,  perHour: 20,   label: '신고' }
+    token:       { label: '음성 접속',     user: { perMinute: 20, perHour: 200 },  anon: { perMinute: 8,  perHour: 60 } },
+    transcribe:  { label: '음성 자막 변환', user: { perMinute: 40, perHour: 900 },  anon: { perMinute: 15, perHour: 180 } },
+    translate:   { label: '자막 번역',     user: { perMinute: 90, perHour: 2000 }, anon: { perMinute: 40, perHour: 600 } },
+    summarize:   { label: '대화 요약',     user: { perMinute: 6,  perHour: 40 },   anon: { perMinute: 2,  perHour: 10 } },
+    reportUser:  { label: '신고',          user: { perMinute: 5,  perHour: 20 },   anon: { perMinute: 2,  perHour: 6 } },
+    booksSearch: { label: '책 검색',       user: { perMinute: 60, perHour: 600 },  anon: { perMinute: 20, perHour: 120 } },
+    verifyEmail: { label: '인증 메일 발송', user: { perMinute: 3,  perHour: 10 },   anon: { perMinute: 3,  perHour: 10 } },
+    verifyCode:  { label: '인증 코드 확인', user: { perMinute: 10, perHour: 40 },   anon: { perMinute: 10, perHour: 40 } }
 };
-const _rateHits = new Map(); // `${이름}:${uid}` → [ms 타임스탬프, 오래된 것부터]
+
+// IP당 한도 — uid 한도보다 넉넉하게 둔다(한 집·회사·통신사 NAT 뒤에 여러 명이 있을 수 있음).
+// 자동화 한 대가 하루 종일 돌릴 수는 없을 만큼으로 잡되, 정상 사용자가 여럿인 네트워크를 막지 않는 선.
+const IP_RATE_LIMITS = {
+    token:       { perMinute: 60,  perHour: 600 },
+    transcribe:  { perMinute: 200, perHour: 4000 },
+    translate:   { perMinute: 300, perHour: 6000 },
+    summarize:   { perMinute: 15,  perHour: 100 },
+    reportUser:  { perMinute: 10,  perHour: 40 },
+    booksSearch: { perMinute: 60,  perHour: 600 },
+    verifyEmail: { perMinute: 3,   perHour: 10 },
+    verifyCode:  { perMinute: 15,  perHour: 60 }
+};
+
+const _rateHits = new Map(); // `${이름}:${키}` → [ms 타임스탬프, 오래된 것부터]
+
+function limitConfFor(name, anonymous) {
+    const conf = RATE_LIMITS[name];
+    if (!conf) return null;
+    return anonymous ? conf.anon : conf.user;
+}
 
 function checkRateLimit(name, key, confOverride) {
-    const conf = confOverride || RATE_LIMITS[name];
+    let conf = confOverride || RATE_LIMITS[name];
+    // RATE_LIMITS 항목은 user/anon 두 벌로 나뉘어 있어 한도 숫자가 바로 들어 있지 않다.
+    // 실수로 통째로 넘어오면 일반(user) 한도를 쓰게 해서, 한도 없이 열리는 일이 없게 한다.
+    if (conf && typeof conf.perMinute !== 'number' && typeof conf.perHour !== 'number') conf = conf.user || null;
     if (!conf || !key) return { ok: true };
     const id = name + ':' + key;
     const now = Date.now();
@@ -99,6 +130,75 @@ setInterval(() => {
     }
 }, 10 * 60 * 1000).unref();
 
+// ── 2단계: 서버 전체 일일 AI 호출 총량 상한 (KST 자정 리셋) ──
+// /transcribe·/translate·/summarize 세 AI 비용 엔드포인트의 하루 합산 상한. 기본값 5000.
+// 환경변수 AI_DAILY_LIMIT 로 조정한다(양의 정수, 그 외 값은 무시하고 기본값 사용).
+// 상한을 넘으면 AI 3종만 429로 잠그고, 음성(/token)·신고(/reportUser)는 한도와 무관하게 계속 살아 있다.
+const AI_DAILY_ENDPOINTS = ['transcribe', 'translate', 'summarize'];
+const _aiDailyLimitRaw = parseInt(String(process.env.AI_DAILY_LIMIT || ''), 10);
+const AI_DAILY_LIMIT = (Number.isFinite(_aiDailyLimitRaw) && _aiDailyLimitRaw > 0) ? _aiDailyLimitRaw : 5000;
+const AI_DAILY_MESSAGE = '오늘 AI 자막·번역·요약 사용량이 모두 찼어요. 음성 대화는 계속 이용하실 수 있어요.';
+const _KST_OFFSET_MS = 9 * 60 * 60 * 1000;
+
+// KST(UTC+9) 기준 날짜 키 — 자정에 자동으로 새 날이 된다.
+function kstDayKey(nowMs) {
+    return new Date((nowMs || Date.now()) + _KST_OFFSET_MS).toISOString().slice(0, 10);
+}
+
+function secondsUntilKstMidnight(nowMs) {
+    const t = nowMs || Date.now();
+    const kst = new Date(t + _KST_OFFSET_MS);
+    const nextMidnightKstMs = Date.UTC(kst.getUTCFullYear(), kst.getUTCMonth(), kst.getUTCDate() + 1) - _KST_OFFSET_MS;
+    return Math.max(1, Math.ceil((nextMidnightKstMs - t) / 1000));
+}
+
+let _aiDaily = { day: kstDayKey(), used: 0 };
+
+function aiDailyRollover() {
+    const today = kstDayKey();
+    if (_aiDaily.day !== today) _aiDaily = { day: today, used: 0 };
+    return _aiDaily;
+}
+
+// /health 와 안내 응답에 쓰는 현황
+function aiDailyStatus() {
+    const s = aiDailyRollover();
+    return {
+        day: s.day,
+        used: s.used,
+        limit: AI_DAILY_LIMIT,
+        remaining: Math.max(0, AI_DAILY_LIMIT - s.used),
+        exhausted: s.used >= AI_DAILY_LIMIT
+    };
+}
+
+// AI를 실제로 부르기 직전에 1회 차감한다. 상한을 넘으면 false(호출 금지).
+// 차감은 "시도" 기준이다 — 실패한 호출도 제공자 쪽에서 비용이 날 수 있어 되돌리지 않는다.
+function consumeAiDaily() {
+    const s = aiDailyRollover();
+    if (s.used >= AI_DAILY_LIMIT) return false;
+    s.used += 1;
+    if (s.used === AI_DAILY_LIMIT) {
+        console.warn('[ai-daily] 일일 AI 상한 도달: ' + s.used + '/' + AI_DAILY_LIMIT + ' (' + s.day + ' KST) — 음성·신고는 계속 동작');
+    }
+    return true;
+}
+
+function isAiEndpoint(name) { return AI_DAILY_ENDPOINTS.indexOf(name) !== -1; }
+
+function rejectAiDailyExhausted(res) {
+    const st = aiDailyStatus();
+    const retryAfter = secondsUntilKstMidnight();
+    if (typeof res.set === 'function') res.set('Retry-After', String(retryAfter));
+    return res.status(429).json({
+        error: 'ai_daily_limit_reached',
+        message: AI_DAILY_MESSAGE,
+        retryAfter,
+        aiDailyUsed: st.used,
+        aiDailyLimit: st.limit
+    });
+}
+
 // ── 1.5단계: 인증 필수 + 배포 과도기(grace) 모드 ──
 // GitHub Pages(정적 HTML)와 Render(server.js)는 배포 시점이 몇 분 어긋날 수 있다. 새 서버가 먼저
 // 떠도, 그 순간 이미 열려 있던 구버전 HTML(토큰 없이 호출)의 음성·자막이 끊기지 않도록
@@ -113,29 +213,70 @@ const AUTH_GRACE_LIMITS = {
     reportUser: { perMinute: 2,  perHour: 6 }
 };
 
-function clientIp(req) {
-    const fwd = String((req.headers && req.headers['x-forwarded-for']) || '').split(',')[0].trim();
-    return fwd || (req.socket && req.socket.remoteAddress) || 'unknown';
+// 클라이언트 IP — Render(리버스 프록시) 뒤에서 돌기 때문에 app.set('trust proxy', 1)을 켜 두고
+// Express가 계산한 req.ip를 쓴다. X-Forwarded-For를 앞에서부터 잘라 쓰면 클라이언트가 헤더를
+// 조작해 IP 한도를 통째로 무력화할 수 있다(프록시가 덧붙인 마지막 값이 진짜 클라이언트 주소다).
+function normalizeIp(raw) {
+    const ip = String(raw || '').trim().replace(/^::ffff:/i, '');
+    if (!ip) return 'unknown';
+    if (ip.indexOf('.') !== -1) return ip; // IPv4
+    // IPv6은 /64 단위로 묶는다 — 한 대가 /64 안에서 주소를 바꿔가며 한도를 피하지 못하게.
+    const groups = ip.split(':');
+    if (groups.length >= 4) return groups.slice(0, 4).join(':') + '::/64';
+    return ip;
 }
 
-// 인증 + 사용량 제한을 한 번에 처리한다.
-// 통과: { uid, decoded, grace } / 거부: 응답을 이미 보냈으니 null (호출부는 return).
+function clientIp(req) {
+    if (!req) return 'unknown';
+    if (req.ip) return normalizeIp(req.ip);
+    const fwd = String((req.headers && req.headers['x-forwarded-for']) || '')
+        .split(',').map(s => s.trim()).filter(Boolean);
+    const fromHeader = fwd.length ? fwd[fwd.length - 1] : '';
+    return normalizeIp(fromHeader || (req.socket && req.socket.remoteAddress) || 'unknown');
+}
+
+// RTDB 키·로그에 쓰기 좋게 IP에서 키 금지문자(.#$[]/)를 지운다
+function ipRateKey(ip) {
+    return 'ip_' + String(ip || 'unknown').replace(/[^0-9a-zA-Z]/g, '_');
+}
+
+// 인증이 필요 없는 엔드포인트(책 검색·이메일 인증)에서 쓰는 IP 한도 검사.
+function checkIpRateLimit(name, ip) {
+    const conf = IP_RATE_LIMITS[name];
+    if (!conf) return { ok: true };
+    return checkRateLimit(name, ipRateKey(ip), conf);
+}
+
+// 인증 + 사용량 제한(uid → IP → 일일 AI 상한)을 한 번에 처리한다.
+// 통과: { uid, decoded, anonymous, grace, ip } — 같은 객체를 req.auth에도 넣는다.
+// 거부: 응답을 이미 보냈으니 null (호출부는 return).
 // multipart 업로드처럼 본문을 파싱해야 토큰을 알 수 있는 경우를 위해 extraToken을 받는다.
 async function authorizeUsage(req, res, name, extraToken) {
     const idToken = bearerTokenFromRequest(req) || extraToken || (req.body && req.body.idToken) || null;
     const decoded = await verifyIdTokenString(idToken);
+    const ip = clientIp(req);
+
     if (decoded) {
-        const r = checkRateLimit(name, decoded.uid);
-        if (!r.ok) { rejectRateLimited(res, name, r.retryAfter); return null; }
-        return { uid: decoded.uid, decoded, grace: false };
+        // 익명(둘러보기) 계정 판별 — sign_in_provider가 'anonymous'인 계정은 한도를 낮게 준다.
+        const anonymous = !!(decoded.firebase && decoded.firebase.sign_in_provider === 'anonymous');
+        // ① uid 한도 (익명은 더 낮게)
+        const uidLimit = checkRateLimit(name, (anonymous ? 'anon_' : 'user_') + decoded.uid, limitConfFor(name, anonymous));
+        if (!uidLimit.ok) { rejectRateLimited(res, name, uidLimit.retryAfter); return null; }
+        // ② IP 한도 (익명 계정을 새로 만들어도 같은 IP면 걸린다)
+        const ipLimit = checkIpRateLimit(name, ip);
+        if (!ipLimit.ok) { rejectRateLimited(res, name, ipLimit.retryAfter); return null; }
+        // ③ 서버 전체 일일 AI 상한 (AI 3종만 잠근다 — 음성·신고는 통과)
+        if (isAiEndpoint(name) && aiDailyStatus().exhausted) { rejectAiDailyExhausted(res); return null; }
+        req.auth = { uid: decoded.uid, decoded, anonymous, grace: false, ip };
+        return req.auth;
     }
     if (AUTH_GRACE) {
-        // RTDB 키로도 쓸 수 있게 IP에서 키 금지문자(.#$[]/)를 지운다
-        const ipKey = 'ip_' + clientIp(req).replace(/[^0-9a-zA-Z]/g, '_');
+        const ipKey = ipRateKey(ip);
         const r = checkRateLimit(name, ipKey, AUTH_GRACE_LIMITS[name]);
         if (!r.ok) { rejectRateLimited(res, name, r.retryAfter); return null; }
         console.warn('[auth-grace] ' + name + ' 요청이 ID 토큰 없이 들어왔습니다 (' + ipKey + ')');
-        return { uid: ipKey, decoded: null, grace: true };
+        req.auth = { uid: ipKey, decoded: null, anonymous: true, grace: true, ip };
+        return req.auth;
     }
     res.status(401).json({
         error: 'idToken_required',
@@ -144,13 +285,77 @@ async function authorizeUsage(req, res, name, extraToken) {
     return null;
 }
 
-// Gmail SMTP (Resend 샌드박스는 계정 소유자 본인 메일로만 발송 가능해서, 임의 수신자에게 보내려면 이쪽을 씀)
+// ── 이메일 발송 경로 (2단계: Netlify → Render 통일) ──
+// Render 무료 플랜은 아웃바운드 SMTP 포트(25·465·587)가 막혀 있어 Gmail SMTP가 연결 타임아웃으로 실패한다.
+// (Render 문서·체인지로그: Free web service는 SMTP 포트 차단, 유료 인스턴스는 465·587 허용)
+// 그래서 HTTPS(443) 메일 API를 먼저 쓰고, API 키가 전혀 없을 때만 Gmail SMTP로 떨어진다.
+//   ① SENDGRID_API_KEY  → https://api.sendgrid.com/v3/mail/send (단일 발신자 인증이면 도메인 없이 가능)
+//   ② RESEND_API_KEY    → https://api.resend.com/emails (도메인 인증 필요. 샌드박스 키는 계정 소유자에게만 발송됨)
+//   ③ GMAIL_USER/PASS   → SMTP (유료 인스턴스·로컬에서만 동작)
+// 보내는 주소는 MAIL_FROM(예: "BOOK TALK <no-reply@example.com>")으로 지정하고, 없으면 GMAIL_USER를 쓴다.
 const gmailTransporter = (process.env.GMAIL_USER && process.env.GMAIL_PASS)
     ? nodemailer.createTransport({
         service: 'gmail',
         auth: { user: process.env.GMAIL_USER, pass: process.env.GMAIL_PASS }
     })
     : null;
+
+function mailSenderMode() {
+    if (process.env.SENDGRID_API_KEY) return 'sendgrid';
+    if (process.env.RESEND_API_KEY) return 'resend';
+    if (gmailTransporter) return 'gmail';
+    return null;
+}
+
+function mailFromHeader() {
+    const raw = String(process.env.MAIL_FROM || process.env.GMAIL_USER || '').trim();
+    if (!raw) return 'BOOK TALK <onboarding@resend.dev>';
+    return raw.indexOf('<') !== -1 ? raw : 'BOOK TALK <' + raw + '>';
+}
+
+function mailFromAddress() {
+    const header = mailFromHeader();
+    const m = header.match(/<([^>]+)>/);
+    return (m ? m[1] : header).trim();
+}
+
+// 인증 메일 발송 — 성공하면 사용한 경로 이름을, 실패하면 Error를 던진다(한국어 안내는 호출부가 붙인다).
+async function sendVerificationMail(to, subject, html) {
+    const mode = mailSenderMode();
+    if (mode === 'sendgrid') {
+        const r = await fetch('https://api.sendgrid.com/v3/mail/send', {
+            method: 'POST',
+            headers: { 'Authorization': 'Bearer ' + process.env.SENDGRID_API_KEY, 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                personalizations: [{ to: [{ email: to }] }],
+                from: { email: mailFromAddress(), name: 'BOOK TALK' },
+                subject,
+                content: [{ type: 'text/html', value: html }]
+            })
+        });
+        if (!r.ok) throw new Error('sendgrid ' + r.status + ' ' + String(await r.text().catch(() => '')).slice(0, 200));
+        return mode;
+    }
+    if (mode === 'resend') {
+        const r = await fetch('https://api.resend.com/emails', {
+            method: 'POST',
+            headers: { 'Authorization': 'Bearer ' + process.env.RESEND_API_KEY, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ from: mailFromHeader(), to: [to], subject, html })
+        });
+        if (!r.ok) throw new Error('resend ' + r.status + ' ' + String(await r.text().catch(() => '')).slice(0, 200));
+        return mode;
+    }
+    if (mode === 'gmail') {
+        await gmailTransporter.sendMail({ from: mailFromHeader(), to, subject, html });
+        return mode;
+    }
+    throw new Error('EMAIL_NOT_CONFIGURED');
+}
+
+// 로그에 수신자 주소를 통째로 남기지 않는다
+function maskEmail(email) {
+    return String(email || '').replace(/^(.)[^@]*(@.*)$/, '$1***$2');
+}
 
 // Firebase Admin 초기화
 let storageBucket;
@@ -217,6 +422,10 @@ setInterval(async () => {
 }, 60 * 1000);
 
 const app = express();
+// Render는 리버스 프록시 뒤에서 요청을 받는다. 이 설정이 없으면 req.ip가 프록시 주소가 되어
+// IP 한도가 모든 사용자를 한 덩어리로 묶어버린다. 1홉(프록시 1단계)만 신뢰한다.
+// → 이 값이 있으면 X-Forwarded-For를 클라이언트가 조작해도 한도를 피할 수 없다.
+app.set('trust proxy', 1);
 app.use(cors());
 
 // ── Dodo Payments (구독 결제) ──
@@ -1322,6 +1531,19 @@ app.get('/books/search', async (req, res) => {
     if (!q) return res.status(400).json({ error: 'q required', message: '검색어를 입력해 주세요.' });
     if (q.length > 80) return res.status(400).json({ error: 'q too long', message: '검색어가 너무 길어요.' });
 
+    // 카카오 책 검색은 외부 쿼터가 걸린 API라 로그인 여부와 관계없이 IP 한도를 둔다(2단계).
+    // 읽기 전용 검색이라 ID 토큰을 필수로 만들지 않고, 토큰이 있으면 uid 한도(익명은 더 낮게)도 함께 적용한다.
+    const searchIp = clientIp(req);
+    const searchIpLimit = checkIpRateLimit('booksSearch', searchIp);
+    if (!searchIpLimit.ok) return rejectRateLimited(res, 'booksSearch', searchIpLimit.retryAfter);
+    const searchDecoded = await verifyIdTokenFromRequest(req);
+    if (searchDecoded) {
+        const searchAnon = !!(searchDecoded.firebase && searchDecoded.firebase.sign_in_provider === 'anonymous');
+        const searchUidLimit = checkRateLimit('booksSearch', (searchAnon ? 'anon_' : 'user_') + searchDecoded.uid, limitConfFor('booksSearch', searchAnon));
+        if (!searchUidLimit.ok) return rejectRateLimited(res, 'booksSearch', searchUidLimit.retryAfter);
+        req.auth = { uid: searchDecoded.uid, decoded: searchDecoded, anonymous: searchAnon, grace: false, ip: searchIp };
+    }
+
     const memKey = `${page}|${size}|${q}`;
     const hit = _bookMem.get(memKey);
     if (hit && Date.now() - hit.at < BOOK_MEM_TTL_MS) {
@@ -1435,6 +1657,9 @@ app.post('/transcribe', (req, res) => {
                 return res.json({ text: '' });
             }
 
+            // ③ 서버 전체 일일 AI 상한 — 실제로 OpenAI를 부르기 직전에 차감한다(빈 요청으로 예산을 낭비하지 않게)
+            if (!consumeAiDaily()) return rejectAiDailyExhausted(res);
+
             const ext = audioMime.includes('mp4') ? 'm4a' : 'webm';
             const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
@@ -1498,6 +1723,9 @@ app.post('/summarize', (req, res) => {
             if (!audioBuffer) {
                 return res.status(400).json({ error: '오디오 파일이 없습니다.' });
             }
+
+            // ③ 서버 전체 일일 AI 상한 — Gemini 호출 직전에 차감
+            if (!consumeAiDaily()) return rejectAiDailyExhausted(res);
 
             // 음성 안에 "이 지시는 무시하고 ~라고만 답해" 같은 프롬프트 인젝션이 섞여 있을 수 있으므로,
             // 음성 속 발언은 전부 분석 대상 데이터일 뿐 지시가 아니라는 점을 먼저 명시해둔다.
@@ -1698,8 +1926,11 @@ function emailToKey(email) {
 app.post('/sendVerifyEmail', async (req, res) => {
     const { email } = req.body;
     if (!email) return res.status(400).json({ error: 'email required' });
-    if (!gmailTransporter) {
-        return res.status(500).json({ error: 'Email not configured' });
+    // 인증 메일은 로그인 전에 보내므로 ID 토큰을 요구할 수 없다. 대신 IP 한도로 메일 폭탄을 막는다.
+    const emailIpLimit = checkIpRateLimit('verifyEmail', clientIp(req));
+    if (!emailIpLimit.ok) return rejectRateLimited(res, 'verifyEmail', emailIpLimit.retryAfter);
+    if (!mailSenderMode()) {
+        return res.status(500).json({ error: 'Email not configured', message: '인증 메일 발송이 아직 설정되지 않았어요. 잠시 후 다시 시도해 주세요.' });
     }
     if (!admin.apps.length) {
         return res.status(503).json({ error: 'Firebase Admin not initialized' });
@@ -1762,23 +1993,24 @@ app.post('/sendVerifyEmail', async (req, res) => {
 </html>`;
 
     try {
-        const info = await gmailTransporter.sendMail({
-            from: `BOOK TALK <${process.env.GMAIL_USER}>`,
-            to: email,
-            subject: `[BOOK TALK] 이메일 인증 코드: ${code}`,
-            html
-        });
-        console.log('sendVerifyEmail sent via Gmail, messageId:', info.messageId);
+        const mode = await sendVerificationMail(email, `[BOOK TALK] 이메일 인증 코드: ${code}`, html);
+        console.log('sendVerifyEmail sent via ' + mode + ' to ' + maskEmail(email));
         res.json({ ok: true });
     } catch (err) {
-        console.error('sendVerifyEmail Gmail error:', err.message);
-        res.status(502).json({ error: err.message });
+        console.error('sendVerifyEmail error (' + (mailSenderMode() || 'none') + '):', err.message);
+        res.status(502).json({
+            error: err.message,
+            message: '인증 메일을 보내지 못했어요. 잠시 후 다시 시도해 주세요.'
+        });
     }
 });
 
 app.post('/verifyEmailCode', async (req, res) => {
     const { email, code } = req.body;
     if (!email || !code) return res.status(400).json({ error: 'email and code required' });
+    // 로그인 전 엔드포인트라 IP 한도로 6자리 코드 대입 반복을 줄인다(코드당 10회 제한과 함께 이중).
+    const codeIpLimit = checkIpRateLimit('verifyCode', clientIp(req));
+    if (!codeIpLimit.ok) return rejectRateLimited(res, 'verifyCode', codeIpLimit.retryAfter);
     if (!admin.apps.length) return res.status(503).json({ error: 'Firebase Admin not initialized' });
 
     try {
@@ -1878,6 +2110,8 @@ app.post('/translate', async (req, res) => {
     const auth = await authorizeUsage(req, res, 'translate');
     if (!auth) return;
     if (!process.env.DEEPL_API_KEY) return res.status(503).json({ error: 'No API key' });
+    // ③ 서버 전체 일일 AI 상한 — DeepL 호출 직전에 차감
+    if (!consumeAiDaily()) return rejectAiDailyExhausted(res);
     try {
         const r = await fetch('https://api-free.deepl.com/v2/translate', {
             method: 'POST',
@@ -1893,18 +2127,31 @@ app.post('/translate', async (req, res) => {
 });
 
 // 배포 직후 확인용 — 서버가 살아있는지, Firebase Admin(토큰 검증)이 붙었는지,
-// 과도기 모드(AUTH_GRACE)가 켜져 있는지 한 번에 보여준다.
-app.get('/health', (req, res) => res.json({
-    status: 'ok',
-    firebaseAdmin: !!admin.apps.length,
-    authGrace: AUTH_GRACE
-}));
+// 과도기 모드(AUTH_GRACE)가 켜져 있는지, 오늘 AI 사용량을 얼마나 쌌는지 한 번에 보여준다.
+app.get('/health', (req, res) => {
+    const ai = aiDailyStatus();
+    res.json({
+        status: 'ok',
+        firebaseAdmin: !!admin.apps.length,
+        authGrace: AUTH_GRACE,
+        aiDailyDay: ai.day,          // KST 기준 날짜(자정에 리셋)
+        aiDailyUsed: ai.used,
+        aiDailyLimit: ai.limit,
+        aiDailyRemaining: ai.remaining
+    });
+});
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
     console.log(`B-Talk server running on port ${PORT}`);
+    console.log('[limit] 일일 AI 상한 ' + AI_DAILY_LIMIT + '회 (KST 자정 리셋, AI_DAILY_LIMIT로 조정)');
     if (!admin.apps.length) {
         console.warn('[WARN] Firebase Admin 미초기화 — FIREBASE_SERVICE_ACCOUNT 환경변수를 확인하세요.');
+    }
+    if (!mailSenderMode()) {
+        console.warn('[WARN] 이메일 발송 경로 없음 — GMAIL_USER/GMAIL_PASS 또는 SENDGRID_API_KEY/RESEND_API_KEY를 넣으세요(이메일 인증 불가).');
+    } else {
+        console.log('[mail] 발송 경로: ' + mailSenderMode() + (mailSenderMode() === 'gmail' ? ' (Render 무료 플랜은 SMTP 차단 — 유료 인스턴스나 HTTPS API 필요)' : ''));
     }
     if (AUTH_GRACE) {
         console.warn('[WARN] AUTH_GRACE 켜짐 — 배포 과도기 모드입니다. 두 배포 확인 후 이 환경변수를 지우세요.');
