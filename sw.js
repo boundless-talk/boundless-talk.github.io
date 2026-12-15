@@ -38,8 +38,7 @@ self.addEventListener('fetch', e => {
         url.pathname === '/index.html' ||
         url.pathname === '/admin.html' ||
         url.hostname.includes('firebase') ||
-        url.hostname.includes('googleapis') ||
-        url.hostname.includes('netlify')
+        url.hostname.includes('googleapis')
     ) {
         e.respondWith(fetch(e.request).catch(() => new Response('', { status: 503 })));
         return;

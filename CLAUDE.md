@@ -29,25 +29,27 @@ B-TALK(풀네임 **Book Talk**, 슬로건 **One Book. Four Seats.**)는 **책으
 
 ## 서버(Render `server.js`) 엔드포인트
 
-- `/token` — Agora 토큰 (**ID 토큰 필수**, uid당 분 20회·시간 200회)
+- `/token` — Agora 토큰 (**ID 토큰 필수**, uid당 분 20회·시간 200회, 익명 계정은 분 8·시간 60)
 - `/books/search?q=&page=&size=` — 카카오 책 검색 프록시(키는 `KAKAO_REST_API_KEY` 환경변수만), 60초 메모리 캐시 + `books` 서지정보 캐시. 응답은 `{books:[{isbn13,isbn10,title,author,publisher,pubdate}]}`
 - `/books/:isbn` — 단건 조회(캐시 30일 이내면 카카오 호출 생략)
 - `/rooms/create`, `/rooms/join`, `/rooms/leave`, `/rooms/unsubscribe`, `/rooms/delete`, `/rooms/entered`, `/rooms/list` — 방·좌석·알림
 - `/transcribe`(Whisper), `/translate`(DeepL), `/summarize`(Gemini), `/reportUser`(Gemini 판정)
-  — 4개 모두 **Firebase ID 토큰 필수**(`Authorization: Bearer`) + **uid당 사용량 제한**(분/시간, 초과 시 429, 한도는 `RATE_LIMITS`)
+  — 4개 모두 **Firebase ID 토큰 필수**(`Authorization: Bearer`) + **3중 사용량 제한**(① uid 한도(익명은 더 낮게) ② IP 한도 ③ AI 3종 일일 합산 `AI_DAILY_LIMIT`, 초과 시 429, 한도는 `RATE_LIMITS`·`IP_RATE_LIMITS`) — 일일 상한에 걸러도 `/token`·`/reportUser`는 계속 동작
   — `/getTopic`은 삭제됨(클라이언트는 주제 사전 사용). 되살리지 말 것
 - `/listmodels` — 관리자 전용(`isAdminDecoded`)
 - `/dodo/create-checkout`, `/dodo/webhook` — 결제(본문 uid를 믿지 않고 ID 토큰으로 확인)
 - `/delete-account` — 탈퇴. `shelves/{uid}`, `publicShelves/{uid}`, `publicReviews/*/{uid}` 정리 포함
 - `/admin/whoami`, `/admin/rooms`, `/admin/delete-room`, `/admin/scheduled-rooms-today`, `/admin/delete-scheduled-room`
-- `/dailyVisitors`, `/dailyVisitors/record`(ID 토큰 필수), `/early50-remaining`, `/claim-early-access`, `/notify-admin-login`(ID 토큰 필수), `/health`(배포 확인용 — `firebaseAdmin`·`authGrace` 반환)
+- `/dailyVisitors`, `/dailyVisitors/record`(ID 토큰 필수), `/early50-remaining`, `/claim-early-access`, `/notify-admin-login`(ID 토큰 필수), `/health`(배포 확인용 — `firebaseAdmin`·`authGrace`·`aiDailyUsed`/`aiDailyLimit` 반환)
+- `/sendVerifyEmail`, `/verifyEmailCode` — 이메일 인증. 2단계에서 Netlify 함수를 없애고 Render로 옴(IP 한도 있음)
 
 ## 보안 원칙 (반드시 지킬 것)
 
-1. **이 저장소 루트는 GitHub Pages로 전부 공개된다.** `server.js`, `admin.html`, `index.html`, `netlify/functions/*` 모두 웹에서 열람 가능하다고 가정할 것. 비밀키·관리자 UID/이메일·개인 연락처를 코드에 넣지 않는다.
+1. **이 저장소 루트는 GitHub Pages로 전부 공개된다.** `server.js`, `admin.html`, `index.html` 모두 웹에서 열람 가능하다고 가정할 것. 비밀키·관리자 UID/이메일·개인 연락처를 코드에 넣지 않는다.
 2. **관리자 판별**: 서버 환경변수 `ADMIN_UIDS`(콤마 구분)만 쓴다. 클라이언트는 `/admin/whoami`로 결과만 받는다(UID/이메일을 클라이언트에 두지 않음). `ADMIN_UIDS`가 비어 있으면 관리자 기능(admin.html, `/admin/*`)은 아무도 쓸 수 없다 — 일반 사용자 기능은 영향 없음.
 3. **본문의 uid/email을 신뢰하지 말 것.** 신원이 필요한 엔드포인트는 `verifyIdTokenFromRequest()`(Authorization: Bearer 또는 본문 idToken)로 검증한 `decoded.uid`만 사용한다.
-4. **1.5단계 인증 필수**: `/token`·`/transcribe`·`/summarize`·`/translate`·`/reportUser`는 `verifyIdTokenFromRequest()` → `authorizeUsage()`로만 통과한다. 클라이언트는 `index.html`의 `authFetch()`로 호출한다(직접 `fetch`하면 401).
+4. **1.5단계 인증 필수 + 2단계 3중 한도**: `/token`·`/transcribe`·`/summarize`·`/translate`·`/reportUser`는 `verifyIdTokenFromRequest()` → `authorizeUsage()`로만 통과한다(uid 한도 → IP 한도 → 일일 AI 상한 순). 클라이언트는 `index.html`의 `authFetch()`로 호출한다(직접 `fetch`하면 401).
+   `app.set('trust proxy', 1)`을 지우지 말 것 — 이게 없으면 `req.ip`가 프록시 주소가 되어 IP 한도가 한 덩어리가 되고, X-Forwarded-For를 직접 앞에서부터 파싱하면 클라이언트가 조작할 수 있다.
    배포 과도기에만 Render 환경변수 `AUTH_GRACE=1`로 "토큰 없는 요청"을 IP 기준 저한도로 통과시킨다 — 두 배포 확인 후 반드시 지운다.
 5. **`database.rules.json`은 커밋하지 않는다**(`.gitignore`에 등록됨). 규칙 전문은 Firebase 콘솔이 원본이고, 초안/병합본은 `reports/book-talk/`에 둔다. 레포에 두면 RTDB 구조와 검증식이 공개된다.
 6. **카카오 책 검색 약관**: 표지(thumbnail)·소개(contents)·가격은 저장 금지, 서지정보만 30일 주기로 최신화. **검색 결과를 AI 입력으로 보내는 것 금지.**
@@ -71,11 +73,11 @@ B-TALK(풀네임 **Book Talk**, 슬로건 **One Book. Four Seats.**)는 **책으
 ## 배포 구조
 
 1. **Render** — `server.js` (Express), `https://b-talk-0gi0.onrender.com`. 무료 플랜이라 콜드 스타트 20~30초(첫 `/health`로 워밍업 중).
-   - Gmail SMTP(nodemailer)는 Render에서 아웃바운드 SMTP가 막혀 동작하지 않음. 이메일은 HTTPS 기반(Resend 등) 필요.
-2. **Netlify Functions** (`netlify/functions/`) — `sendVerifyEmail`, `verifyEmailCode`. Netlify 빌드가 "Stopped builds" 상태라 push해도 자동 배포 안 됨(수동 Trigger deploy 필요).
+   - **Render 무료 플랜은 아웃바운드 SMTP(25·465·587)를 막아서 Gmail SMTP가 타임아웃된다.** 이메일은 HTTPS API(SendGrid·Resend 등) 또는 유료 인스턴스에서만 보낼 수 있다 — `/sendVerifyEmail`은 `SENDGRID_API_KEY` → `RESEND_API_KEY` → Gmail SMTP 순으로 자동 선택(`MAIL_FROM`으로 발신 주소 지정).
+2. **Netlify는 2단계에서 제거**(`netlify/`, `netlify.toml` 삭제). 옛 `b-talk.netlify.app/.netlify/functions/*`를 다시 참조하지 말 것 — 인증 없는 옛 엔드포인트가 살아 있었다.
 3. **Firebase 직접 쓰기** — 문의/환불/이의신청 등은 프론트에서 RTDB에 바로 씀.
 
-**주의**: git에 커밋됐다고 실제 서비스에 반영됐다고 가정하지 말 것. Render는 `server.js` 변경 시 재배포가 필요하고, Netlify는 수동 배포다.
+**주의**: git에 커밋됐다고 실제 서비스에 반영됐다고 가정하지 말 것. Render는 `server.js` 변경 시 재배포가 필요하다.
 
 ## Git / 배포 워크플로우
 
