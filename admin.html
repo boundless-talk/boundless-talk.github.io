@@ -641,6 +641,14 @@
                     먼저 <b>대상 확인</b>으로 몇 명인지 보고, 목록이 맞으면 <b>일괄 인증 처리</b>를 눌러 한 번에 인증 상태로 바꾸세요.
                     구글·게스트 계정은 대상이 아닙니다.
                 </div>
+                <div style="background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:12px; margin-bottom:12px;">
+                    <div style="font-size:12px; color:var(--text); font-weight:600; margin-bottom:6px;">기준 시각 (createdBefore) — 이 시각 이전에 만들어진 계정만 대상</div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                        <input type="datetime-local" id="legacy-email-created-before" step="1" style="padding:7px 10px; font-size:12px; background:var(--surface); border:1px solid var(--border); color:var(--text); border-radius:6px;">
+                        <button onclick="setLegacyCutoffToNow()" style="padding:7px 11px;font-size:12px;background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:6px;cursor:pointer;">지금 시각</button>
+                    </div>
+                    <div id="legacy-email-cutoff-hint" style="font-size:11.5px; color:var(--text-dim); line-height:1.7; margin-top:8px;"></div>
+                </div>
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
                     <button onclick="loadLegacyEmailUsers()" style="padding:7px 13px;font-size:12px;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:6px;cursor:pointer;">🔍 대상 확인</button>
                     <button onclick="verifyLegacyEmailUsers()" style="padding:7px 13px;font-size:12px;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:6px;cursor:pointer;">✅ 일괄 인증 처리</button>
@@ -934,8 +942,44 @@
 
     // ── 이메일 인증: 예전 6자리 코드로 가입한 계정 일괄 처리 ──
     // 서버(/admin/legacy-email-users)가 Firebase Auth 전체를 훑어 '비밀번호 가입 + 인증 전' 계정만 골라 준다.
+    // 대상은 '기준 시각(createdBefore) 이전에 만들어진 계정'만 — 배포 후 새로 가입한 미인증 계정은 빠진다.
     // 실제 변경은 서버도 확인 문구(confirm)까지 받아야 실행된다(dryRun 기본값 = 미리보기).
     let legacyEmailCache = null;
+
+    // datetime-local 입력값은 '브라우저 지역 시간(한국)'으로 해석된다 → UTC ISO 문자열로 바꿔 서버에 보낸다.
+    function legacyCutoffLocalValue(d) {
+        const p = n => String(n).padStart(2, '0');
+        return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate())
+            + 'T' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+    }
+
+    function legacyCutoffIso() {
+        const el = document.getElementById('legacy-email-created-before');
+        if (!el || !el.value) return '';
+        const d = new Date(el.value);
+        return isNaN(d.getTime()) ? null : d.toISOString();
+    }
+
+    function renderLegacyCutoffHint() {
+        const hint = document.getElementById('legacy-email-cutoff-hint');
+        if (!hint) return;
+        const iso = legacyCutoffIso();
+        if (iso === null) {
+            hint.innerHTML = '<b style="color:#ff8a8a;">기준 시각 형식이 올바르지 않습니다.</b> 다시 입력해 주세요.';
+            return;
+        }
+        if (!iso) {
+            hint.textContent = '비워 두면 지금 시각 기준으로 조회합니다(그때까지 가입한 계정 전부).';
+            return;
+        }
+        hint.innerHTML = '이 시각(<b>' + escHtml(new Date(iso).toLocaleString('ko-KR')) + '</b>, 한국 시간) <b>이전</b>에 만들어진 미인증 계정만 조회·처리합니다. 배포 직후라면 배포 시각(또는 그보다 살짝 뒤)을 넣으세요 — 배포 후 새로 가입하고 아직 인증 안 한 계정이 대상에 섞이지 않습니다.';
+    }
+
+    function setLegacyCutoffToNow() {
+        const el = document.getElementById('legacy-email-created-before');
+        if (el) el.value = legacyCutoffLocalValue(new Date());
+        renderLegacyCutoffHint();
+    }
 
     async function legacyEmailApi(method, path, body) {
         const user = auth.currentUser;
@@ -955,25 +999,38 @@
         const box = document.getElementById('legacy-email-list');
         if (!box) return;
         if (!users || !users.length) { box.innerHTML = ''; return; }
-        box.innerHTML = '<div class="table-wrap"><table><thead><tr><th>UID</th><th>이메일</th><th>가입일</th><th>최근 로그인</th></tr></thead><tbody>'
+        box.innerHTML = '<div class="table-wrap"><table><thead><tr><th>UID</th><th>이메일</th><th>가입 시각 (KST)</th><th>최근 로그인</th></tr></thead><tbody>'
             + users.map(u => `<tr>
                     <td class="uid-cell" title="${escHtml(u.uid)}">${escHtml(String(u.uid).substring(0, 10))}...</td>
                     <td>${escHtml(u.email || '')}</td>
-                    <td>${escHtml(u.created ? new Date(u.created).toLocaleDateString('ko-KR') : '—')}</td>
-                    <td>${escHtml(u.lastSignIn ? new Date(u.lastSignIn).toLocaleDateString('ko-KR') : '—')}</td>
+                    <td>${escHtml(u.created ? new Date(u.created).toLocaleString('ko-KR') : '—')}</td>
+                    <td>${escHtml(u.lastSignIn ? new Date(u.lastSignIn).toLocaleString('ko-KR') : '—')}</td>
                 </tr>`).join('')
             + '</tbody></table></div>';
     }
 
+    function legacySkippedText(data) {
+        const parts = [];
+        if (data && data.skippedNewer) parts.push(`기준 시각 이후 가입 ${data.skippedNewer}명 제외`);
+        if (data && data.skippedNoCreatedTime) parts.push(`가입 시각 확인 불가 ${data.skippedNoCreatedTime}명 제외`);
+        return parts.join(' · ');
+    }
+
     async function loadLegacyEmailUsers() {
         const status = document.getElementById('legacy-email-status');
+        const iso = legacyCutoffIso();
+        if (iso === null) { renderLegacyCutoffHint(); status.textContent = '기준 시각을 먼저 올바르게 입력해 주세요.'; return; }
         status.textContent = '확인 중...';
         try {
-            const data = await legacyEmailApi('GET', '/admin/legacy-email-users');
+            const qs = iso ? ('?createdBefore=' + encodeURIComponent(iso)) : '';
+            const data = await legacyEmailApi('GET', '/admin/legacy-email-users' + qs);
             legacyEmailCache = data;
+            const cutoffLabel = data && data.createdBefore ? new Date(data.createdBefore).toLocaleString('ko-KR') : '지금';
+            const skipped = legacySkippedText(data);
+            const tail = skipped ? ` · ${skipped}` : '';
             status.textContent = data.count === 0
-                ? '대상 계정이 없습니다 — 모두 인증 상태입니다.'
-                : `인증 전 이메일 계정 ${data.count}명 (전체 ${data.scanned}명 확인${data.truncated ? ', 일부만 표시' : ''})`;
+                ? `${cutoffLabel} 이전에 가입한 계정 중 인증 전 이메일 계정이 없습니다.${tail}`
+                : `${cutoffLabel} 이전 가입 · 인증 전 이메일 계정 ${data.count}명 (전체 ${data.scanned}명 확인${data.truncated ? ', 일부만 표시' : ''})${tail}`;
             renderLegacyEmailList(data.users);
         } catch (e) {
             legacyEmailCache = null;
@@ -987,18 +1044,35 @@
             status.textContent = '먼저 [대상 확인]을 눌러 몇 명인지 확인해 주세요.';
             return;
         }
+        // [대상 확인] 때 쓴 기준 시각을 그대로 쓴다 — 확인한 목록과 실제 처리 대상이 어긋나지 않게.
+        const cutoffIso = legacyEmailCache.createdBefore || '';
+        const cutoffLabel = cutoffIso ? new Date(cutoffIso).toLocaleString('ko-KR') : '지금';
         const n = legacyEmailCache.count || 0;
         if (!n) { status.textContent = '처리할 계정이 없습니다.'; return; }
-        if (!confirm(`인증 전 이메일 계정 ${n}명을 '인증 완료'로 바꿉니다. 계속할까요?`)) return;
+        if (!confirm(`${cutoffLabel} 이전에 가입한 인증 전 이메일 계정 ${n}명을 '인증 완료'로 바꿉니다. 계속할까요?`)) return;
         status.textContent = '처리 중...';
         try {
-            const data = await legacyEmailApi('POST', '/admin/legacy-email-users/verify', { dryRun: false, confirm: 'verify-legacy-emails' });
-            status.textContent = `완료: ${data.updated}명 인증 처리${data.failed ? `, 실패 ${data.failed}명` : ''}.`;
-            await loadLegacyEmailUsers();
+            const body = { dryRun: false, confirm: 'verify-legacy-emails' };
+            if (cutoffIso) body.createdBefore = cutoffIso;
+            const data = await legacyEmailApi('POST', '/admin/legacy-email-users/verify', body);
+            const skipped = legacySkippedText(data);
+            const doneText = `완료: ${data.updated}명 인증 처리${data.failed ? `, 실패 ${data.failed}명` : ''}${skipped ? ` (${skipped})` : ''}.`;
+            await loadLegacyEmailUsers();   // 목록·대상 수 갱신
+            // 갱신이 상태 문구를 덮어쓰므로, 완료 문구를 마지막에 다시 올린다(남은 대상 수와 함께).
+            const left = legacyEmailCache && typeof legacyEmailCache.count === 'number' ? legacyEmailCache.count : null;
+            status.textContent = doneText + (left === null ? '' : ` 남은 대상 ${left}명.`);
         } catch (e) {
             status.textContent = '처리하지 못했습니다: ' + e.message;
         }
     }
+
+    // 기준 시각 입력란은 페이지가 열릴 때 '지금'으로 채운다(배포 직후면 이 값이 그대로 배포 시각이 된다).
+    (function initLegacyCutoff() {
+        const el = document.getElementById('legacy-email-created-before');
+        if (!el) return;
+        el.addEventListener('input', renderLegacyCutoffHint);
+        setLegacyCutoffToNow();
+    })();
 
     let allUsers = {};
     let allReports = {};

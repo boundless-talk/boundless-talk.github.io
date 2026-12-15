@@ -41,7 +41,7 @@ B-TALK(풀네임 **Book Talk**, 슬로건 **One Book. Four Seats.**)는 **책으
 - `/delete-account` — 탈퇴. `shelves/{uid}`, `publicShelves/{uid}`, `publicReviews/*/{uid}` 정리 포함
 - `/admin/whoami`, `/admin/rooms`, `/admin/delete-room`, `/admin/scheduled-rooms-today`, `/admin/delete-scheduled-room`
 - `/dailyVisitors`, `/dailyVisitors/record`(ID 토큰 필수), `/early50-remaining`, `/claim-early-access`, `/notify-admin-login`(ID 토큰 필수), `/health`(배포 확인용 — `firebaseAdmin`·`authGrace`·`emailVerifyGate`·`mailer`·`aiDailyUsed`/`aiDailyLimit` 반환)
-- `/admin/legacy-email-users`(GET), `/admin/legacy-email-users/verify`(POST) — 예전 6자리 코드로 가입한 이메일 계정을 찾아 일괄 `emailVerified=true` 처리. 반드시 관리자(`ADMIN_UIDS`)만, 실제 변경은 `dryRun:false` + `confirm:'verify-legacy-emails'`가 있어야 실행(기본은 미리보기). `admin.html` 대시보드 하단에 [대상 확인]·[일괄 인증 처리] 버튼이 연결돼 있다
+- `/admin/legacy-email-users`(GET), `/admin/legacy-email-users/verify`(POST) — 예전 6자리 코드로 가입한 이메일 계정을 찾아 일괄 `emailVerified=true` 처리. 반드시 관리자(`ADMIN_UIDS`)만, 실제 변경은 `dryRun:false` + `confirm:'verify-legacy-emails'`가 있어야 실행(기본은 미리보기). **`createdBefore`(ISO 8601 또는 초/밀리초 timestamp)로 '그 시각 이전에 만들어진 계정'만 대상** — 값이 없으면 요청 시점이 기준이라 배포 후 새로 가입한 미인증 계정은 섞이지 않는다. 생성 시각을 못 읽는 계정은 제외하고 `skippedNewer`/`skippedNoCreatedTime`으로 보고한다. `admin.html` 대시보드 하단에 [대상 확인]·[일괄 인증 처리]와 기준 시각 입력칸이 연결돼 있다
 - **`/sendVerifyEmail`·`/verifyEmailCode`는 삭제됐다.** 서버는 더 이상 메일을 보내지 않는다(nodemailer 의존성도 제거). 인증 메일은 Firebase Auth가 보낸다 — 아래 '이메일 인증' 참고
 
 ## 이메일 인증 (3단계 — Firebase Auth 기본 인증 메일)
@@ -50,7 +50,8 @@ B-TALK(풀네임 **Book Talk**, 슬로건 **One Book. Four Seats.**)는 **책으
 - **가입 흐름(`index.html`)**: ① 이메일+비밀번호+비밀번호 확인 → `createUserWithEmailAndPassword` → `sendEmailVerification` → ② 인증 대기 화면(`#email-verify-modal`). 대기 화면에는 스팸함 안내, "아이폰 홈 화면 앱에서는 메일 링크가 Safari로 열린다"는 안내, **[인증 완료 확인]**(`reload()` → `emailVerified` 확인 → `getIdToken(true)` → 화면 새로고침), **[인증 메일 다시 보내기]**(60초 쿨다운), **[로그아웃]**이 있다. 인증 전에는 이 화면이 닫히지 않는다.
 - **막는 대상**: `providerData`에 `password`가 있고 `emailVerified !== true`인 계정만. `btIsEmailUnverified()` 하나로 판단한다. **익명(둘러보기)·구글 로그인은 절대 막지 않는다.**
 - **막는 지점**: `onAuthStateChanged`(서비스 화면을 열지 않음), 방 입장 `join-btn` 핸들러. 서버는 `authorizeUsage()`에서 `decoded.firebase.sign_in_provider === 'password' && decoded.email_verified !== true` → **403 `email_not_verified`** (`/token`·`/transcribe`·`/translate`·`/summarize`·`/reportUser`).
-- **Firebase 콘솔**: Authentication → Templates의 '이메일 주소 인증' 한국어 본문, Settings → Authorized domains에 `boundless-talk.github.io` 등록. 문구 초안은 `reports/book-talk/07-이메일-인증-템플릿-초안.md`.
+- **서버 게이트 스위치**: 이 403은 환경변수 **`EMAIL_VERIFY_GATE`** 가 `1`/`true`일 때만 동작한다(**기본 꺼짐**). 배포 순서는 "게이트 끈 채로 배포 → 기존 계정 일괄 인증 → `EMAIL_VERIFY_GATE=1` 켜고 재배포". `/health`의 `emailVerifyGate`는 이 환경변수의 실제 값이다. 게이트를 지우지 말고 스위치를 끄는 방식으로 유지할 것.
+- **Firebase 콘솔**: '이메일 주소 인증' 메일은 **본문 편집이 불가**(편집 가능한 것은 비밀번호 재설정 메일). 콘솔에서 바꾸는 것은 **언어(한국어) · 보내는 사람 이름 `B-TALK` · 제목 `[B-TALK] 이메일 인증을 완료해 주세요`** 뿐이다. **'작업 URL 맞춤설정(Action URL)'은 기본값 그대로** 둘 것 — 이 값은 Continue URL이 아니라 `mode`/`oobCode` 처리 페이지 주소라서, 여기에 사이트 주소를 넣으면 `applyActionCode` 처리가 없는 우리 코드에서는 링크를 눌러도 인증이 끝나지 않는다. Continue URL은 클라이언트의 `sendEmailVerification({ url })`만 쓴다. Settings → Authorized domains에 `boundless-talk.github.io` 등록. 설정값 정리는 `reports/book-talk/07-이메일-인증-템플릿-초안.md`.
 - **기존 계정**: 예전 6자리 코드 가입 계정은 `emailVerified=false`로 남아 있다. 머지·배포 직후 `admin.html` 대시보드의 [대상 확인] → [일괄 인증 처리]로 한 번에 처리한다(순서는 `reports/book-talk/06-최종-배포-체크리스트.md`). 처리 후 사용자가 이미 인증 화면에 떠 있으면 [인증 완료 확인]을 누르면 통과한다(클라이언트가 토큰을 강제 갱신).
 
 ## 보안 원칙 (반드시 지킬 것)
@@ -59,7 +60,7 @@ B-TALK(풀네임 **Book Talk**, 슬로건 **One Book. Four Seats.**)는 **책으
 2. **관리자 판별**: 서버 환경변수 `ADMIN_UIDS`(콤마 구분)만 쓴다. 클라이언트는 `/admin/whoami`로 결과만 받는다(UID/이메일을 클라이언트에 두지 않음). `ADMIN_UIDS`가 비어 있으면 관리자 기능(admin.html, `/admin/*`)은 아무도 쓸 수 없다 — 일반 사용자 기능은 영향 없음.
 3. **본문의 uid/email을 신뢰하지 말 것.** 신원이 필요한 엔드포인트는 `verifyIdTokenFromRequest()`(Authorization: Bearer 또는 본문 idToken)로 검증한 `decoded.uid`만 사용한다.
 4. **1.5단계 인증 필수 + 2단계 3중 한도**: `/token`·`/transcribe`·`/summarize`·`/translate`·`/reportUser`는 `verifyIdTokenFromRequest()` → `authorizeUsage()`로만 통과한다(uid 한도 → IP 한도 → 일일 AI 상한 순). 클라이언트는 `index.html`의 `authFetch()`로 호출한다(직접 `fetch`하면 401).
-   **3단계 이메일 인증 게이트**: `authorizeUsage()`가 uid 한도보다 **먼저** password 계정의 `email_verified`를 검사해 403 `email_not_verified`를 돌려준다. 이 검사를 지우거나 익명·구글까지 확대하지 말 것.
+   **3단계 이메일 인증 게이트**: `authorizeUsage()`가 uid 한도보다 **먼저** password 계정의 `email_verified`를 검사해 403 `email_not_verified`를 돌려준다(`EMAIL_VERIFY_GATE`가 켜져 있을 때 — 기본은 꺼짐). 이 검사를 지우거나 익명·구글까지 확대하지 말 것.
    `app.set('trust proxy', 1)`을 지우지 말 것 — 이게 없으면 `req.ip`가 프록시 주소가 되어 IP 한도가 한 덩어리가 되고, X-Forwarded-For를 직접 앞에서부터 파싱하면 클라이언트가 조작할 수 있다.
    배포 과도기에만 Render 환경변수 `AUTH_GRACE=1`로 "토큰 없는 요청"을 IP 기준 저한도로 통과시킨다 — 두 배포 확인 후 반드시 지운다.
 5. **`database.rules.json`은 커밋하지 않는다**(`.gitignore`에 등록됨). 규칙 전문은 Firebase 콘솔이 원본이고, 초안/병합본은 `reports/book-talk/`에 둔다. 레포에 두면 RTDB 구조와 검증식이 공개된다.
@@ -84,7 +85,7 @@ B-TALK(풀네임 **Book Talk**, 슬로건 **One Book. Four Seats.**)는 **책으
 ## 배포 구조
 
 1. **Render** — `server.js` (Express), `https://b-talk-0gi0.onrender.com`. 무료 플랜이라 콜드 스타트 20~30초(첫 `/health`로 워밍업 중).
-   - 환경변수는 `FIREBASE_SERVICE_ACCOUNT`, `ADMIN_UIDS`, `KAKAO_REST_API_KEY`, `GEMINI_API_KEY`, `OPENAI_API_KEY`, `DEEPL_API_KEY`, `AGORA_APP_ID`/`AGORA_APP_CERTIFICATE`, `DODO_*`만 쓴다. **메일 관련 키(`GMAIL_USER`/`GMAIL_PASS`/`SENDGRID_API_KEY`/`RESEND_API_KEY`/`MAIL_FROM`)는 이제 필요 없다** — 인증 메일은 Firebase가 보낸다.
+   - 환경변수는 `FIREBASE_SERVICE_ACCOUNT`, `ADMIN_UIDS`, `KAKAO_REST_API_KEY`, `GEMINI_API_KEY`, `OPENAI_API_KEY`, `DEEPL_API_KEY`, `AGORA_APP_ID`/`AGORA_APP_CERTIFICATE`, `DODO_*`, `EMAIL_VERIFY_GATE`(선택, 기본 꺼짐)만 쓴다. **메일 관련 키(`GMAIL_USER`/`GMAIL_PASS`/`SENDGRID_API_KEY`/`RESEND_API_KEY`/`MAIL_FROM`)는 이제 필요 없다** — 인증 메일은 Firebase가 보낸다.
 2. **Netlify는 2단계에서 제거**(`netlify/`, `netlify.toml` 삭제). 옛 `b-talk.netlify.app/.netlify/functions/*`를 다시 참조하지 말 것 — 인증 없는 옛 엔드포인트가 살아 있었다.
 3. **Firebase 직접 쓰기** — 문의/환불/이의신청 등은 프론트에서 RTDB에 바로 씀.
 

@@ -200,6 +200,12 @@ function rejectAiDailyExhausted(res) {
 // Render 환경변수 AUTH_GRACE=1 인 동안만 "토큰 없는 요청"을 IP 기준의 더 낮은 한도로 통과시킨다.
 // 두 배포가 모두 끝나 확인한 뒤 AUTH_GRACE를 지우면 곧바로 전면 필수로 돌아간다(기본값=꺼짐).
 const AUTH_GRACE = /^(1|true|yes|on)$/i.test(String(process.env.AUTH_GRACE || '').trim());
+
+// Render 환경변수 EMAIL_VERIFY_GATE=1(또는 'true') 일 때만 '비밀번호 계정 + 메일 인증 전'을 403으로 막는다.
+// **기본값=꺼짐** — 배포 순서를 안전하게 만들기 위해서다:
+//   ① 게이트 끈 채로 머지·배포(기존 미인증 계정이 잠기지 않음) → ② admin.html에서 기존 계정 일괄 인증
+//   → ③ EMAIL_VERIFY_GATE=1 로 켜고 재배포. 이 순서면 1~2분 사이에도 아무도 막히지 않는다.
+const EMAIL_VERIFY_GATE = /^(1|true|yes|on)$/i.test(String(process.env.EMAIL_VERIFY_GATE || '').trim());
 const AUTH_GRACE_LIMITS = {
     token:      { perMinute: 30, perHour: 120 },
     transcribe: { perMinute: 30, perHour: 120 },
@@ -256,7 +262,8 @@ async function authorizeUsage(req, res, name, extraToken) {
         const anonymous = !!(decoded.firebase && decoded.firebase.sign_in_provider === 'anonymous');
         // ⓪ 이메일/비밀번호 계정인데 인증 전이면 여기서 끝낸다(음성·AI 전부 막음).
         //    익명(anonymous)·구글(google.com)은 sign_in_provider가 달라서 영향받지 않는다.
-        if (isPasswordEmailUnverified(decoded)) { rejectEmailNotVerified(res); return null; }
+        //    EMAIL_VERIFY_GATE 가 꺼져 있으면(기본) 이 검사를 건너뛴다 — 배포 직후 일괄 인증 전까지의 안전장치.
+        if (EMAIL_VERIFY_GATE && isPasswordEmailUnverified(decoded)) { rejectEmailNotVerified(res); return null; }
         // ① uid 한도 (익명은 더 낮게)
         const uidLimit = checkRateLimit(name, (anonymous ? 'anon_' : 'user_') + decoded.uid, limitConfFor(name, anonymous));
         if (!uidLimit.ok) { rejectRateLimited(res, name, uidLimit.retryAfter); return null; }
@@ -304,6 +311,28 @@ function rejectEmailNotVerified(res) {
         error: 'email_not_verified',
         message: '이메일 인증을 완료한 뒤 이용해 주세요.'
     });
+}
+
+// 생성 시각 컷오프(createdBefore) 파싱 — 관리자 일괄 인증이 '배포 이후 새로 가입한 미인증 계정'까지
+// 건드리지 않도록, 대상은 "컷오프 이전에 만들어진 계정"만으로 제한한다.
+//  · 밀리초 timestamp(13자리) 또는 초 timestamp(10자리) 숫자
+//  · ISO 8601 문자열('2026-12-15T14:00:00Z' — 타임존 포함 권장. 없으면 서버 시간대 기준으로 해석된다)
+// 값이 없으면 fallbackMs(요청 시점)를 쓴다. 잘못된 값은 ok:false 로 돌려 호출부가 400을 보낸다.
+function parseCreatedBefore(value, fallbackMs) {
+    if (value === undefined || value === null || String(value).trim() === '') {
+        return { ok: true, ms: fallbackMs, provided: false };
+    }
+    const raw = String(value).trim();
+    if (/^-?\d+$/.test(raw)) {
+        const n = Number(raw);
+        if (!Number.isFinite(n)) return { ok: false };
+        // 1e11 이상이면 밀리초(13자리)로, 그 미만이면 초 단위(10자리)로 본다.
+        const ms = (Math.abs(n) >= 1e11) ? n : n * 1000;
+        return { ok: true, ms, provided: true };
+    }
+    const ms = Date.parse(raw);
+    if (!Number.isFinite(ms)) return { ok: false };
+    return { ok: true, ms, provided: true };
 }
 
 // Firebase Admin 초기화
@@ -1893,39 +1922,82 @@ function isLegacyEmailCandidate(user) {
     return providers.indexOf('password') !== -1;
 }
 
+// user.metadata.creationTime('Tue, 01 Sep 2026 00:00:00 GMT') → ms. 없거나 못 읽으면 null.
+function userCreationMs(user) {
+    const raw = user && user.metadata && user.metadata.creationTime;
+    if (!raw) return null;
+    const ms = Date.parse(raw);
+    return Number.isFinite(ms) ? ms : null;
+}
+
+// 컷오프 판정 — createdBeforeMs 가 있으면 '그 시각 이전에 만들어진 계정'만 통과한다.
+//   이전(<)과 같은 시각(=)은 포함, 이후(>)는 제외. 생성 시각을 못 읽는 계정은 안전하게 제외한다.
+function isBeforeCutoff(user, createdBeforeMs) {
+    if (createdBeforeMs == null) return true;
+    const createdMs = userCreationMs(user);
+    if (createdMs == null) return false;
+    return createdMs <= createdBeforeMs;
+}
+
 // Firebase Auth 전체 사용자를 페이지 단위로 훑어 대상만 모은다(최대 maxUsers명까지만).
-async function collectLegacyEmailUsers(maxUsers) {
+// createdBeforeMs 이전에 만들어진 계정만 담고, 컷오프 때문에 빠진 인원을 skippedNewer 로 돌려준다.
+async function collectLegacyEmailUsers(maxUsers, createdBeforeMs) {
     const out = [];
     let pageToken;
     let scanned = 0;
+    let skippedNewer = 0;
+    let skippedNoCreatedTime = 0;
     do {
         const page = await admin.auth().listUsers(1000, pageToken);
         scanned += (page.users || []).length;
         (page.users || []).forEach(u => {
             if (out.length >= maxUsers) return;
-            if (isLegacyEmailCandidate(u)) {
-                out.push({
-                    uid: u.uid,
-                    email: u.email,
-                    created: u.metadata && u.metadata.creationTime ? u.metadata.creationTime : null,
-                    lastSignIn: u.metadata && u.metadata.lastSignInTime ? u.metadata.lastSignInTime : null
-                });
+            if (!isLegacyEmailCandidate(u)) return;
+            if (!isBeforeCutoff(u, createdBeforeMs)) {
+                if (userCreationMs(u) == null) skippedNoCreatedTime++;
+                else skippedNewer++;
+                return;
             }
+            out.push({
+                uid: u.uid,
+                email: u.email,
+                created: u.metadata && u.metadata.creationTime ? u.metadata.creationTime : null,
+                lastSignIn: u.metadata && u.metadata.lastSignInTime ? u.metadata.lastSignInTime : null
+            });
         });
         pageToken = page.pageToken;
     } while (pageToken && out.length < maxUsers);
-    return { users: out, scanned, truncated: !!pageToken };
+    return { users: out, scanned, truncated: !!pageToken, skippedNewer, skippedNoCreatedTime };
 }
 
 // ① 대상 확인 — 아무것도 바꾸지 않는다.
+//    query: createdBefore(선택, ISO 8601 또는 timestamp) · limit
+//    createdBefore 를 안 주면 '요청 시점'이 컷오프가 된다 → 배포 후 새로 가입한 미인증 계정은 자동으로 빠진다.
 app.get('/admin/legacy-email-users', async (req, res) => {
     if (!admin.apps.length) return res.status(503).json({ error: 'firebase_admin_unavailable' });
     const adminDecoded = await requireAdminRequest(req, res);
     if (!adminDecoded) return;
     const maxUsers = Math.min(Math.max(parseInt(String(req.query.limit || '500'), 10) || 500, 1), 2000);
+    const cutoff = parseCreatedBefore(req.query.createdBefore, Date.now());
+    if (!cutoff.ok) {
+        return res.status(400).json({
+            error: 'invalid_createdBefore',
+            message: "createdBefore 는 ISO 8601 시각(예: 2026-12-15T14:00:00Z) 또는 timestamp 여야 합니다."
+        });
+    }
     try {
-        const r = await collectLegacyEmailUsers(maxUsers);
-        res.json({ count: r.users.length, scanned: r.scanned, truncated: r.truncated, users: r.users });
+        const r = await collectLegacyEmailUsers(maxUsers, cutoff.ms);
+        res.json({
+            count: r.users.length,
+            scanned: r.scanned,
+            truncated: r.truncated,
+            createdBefore: new Date(cutoff.ms).toISOString(),
+            createdBeforeMs: cutoff.ms,
+            createdBeforeProvided: cutoff.provided,
+            skippedNewer: r.skippedNewer,             // 컷오프 이후 생성이라 제외된 미인증 계정 수
+            skippedNoCreatedTime: r.skippedNoCreatedTime,
+            users: r.users
+        });
     } catch (e) {
         console.error('[admin/legacy-email-users] error:', e.message);
         res.status(500).json({ error: e.message });
@@ -1933,7 +2005,9 @@ app.get('/admin/legacy-email-users', async (req, res) => {
 });
 
 // ② 일괄 인증 처리 — 기본은 미리보기(dryRun). 실제 변경은 dryRun:false + confirm 문구가 있어야 한다.
-//    body: { dryRun?: boolean, confirm?: 'verify-legacy-emails', uids?: string[] }
+//    body: { dryRun?: boolean, confirm?: 'verify-legacy-emails', uids?: string[], createdBefore?: ISO|timestamp }
+//    createdBefore 를 안 주면 '요청 시점' 기준 → 그 사이 새로 가입한 미인증 계정은 건드리지 않는다.
+//    uids 를 지정해도 컷오프는 그대로 적용된다(더 넓히려면 createdBefore 를 미래 시각으로 준다).
 app.post('/admin/legacy-email-users/verify', async (req, res) => {
     if (!admin.apps.length) return res.status(503).json({ error: 'firebase_admin_unavailable' });
     const adminDecoded = await requireAdminRequest(req, res);
@@ -1947,26 +2021,47 @@ app.post('/admin/legacy-email-users/verify', async (req, res) => {
             message: "실제 변경은 confirm: '" + CONFIRM + "'를 함께 보내야 실행됩니다."
         });
     }
+    const cutoffRaw = (body.createdBefore !== undefined && body.createdBefore !== null && String(body.createdBefore).trim() !== '')
+        ? body.createdBefore
+        : (req.query ? req.query.createdBefore : undefined);
+    const cutoff = parseCreatedBefore(cutoffRaw, Date.now());
+    if (!cutoff.ok) {
+        return res.status(400).json({
+            error: 'invalid_createdBefore',
+            message: "createdBefore 는 ISO 8601 시각(예: 2026-12-15T14:00:00Z) 또는 timestamp 여야 합니다."
+        });
+    }
+    const cutoffInfo = {
+        createdBefore: new Date(cutoff.ms).toISOString(),
+        createdBeforeMs: cutoff.ms,
+        createdBeforeProvided: cutoff.provided
+    };
 
     try {
         let targets;
         if (Array.isArray(body.uids) && body.uids.length) {
-            // 지정한 uid만 처리 — 부분 실행·재실행에 쓴다(대상이 아닌 계정은 건너뜀).
+            // 지정한 uid만 처리 — 부분 실행·재실행에 쓴다(대상이 아닌 계정·컷오프 이후 계정은 건너뜀).
             const wanted = body.uids.map(String).slice(0, 2000);
             const found = [];
+            let skippedNewer = 0;
+            let skippedNoCreatedTime = 0;
             for (const uid of wanted) {
                 try {
                     const u = await admin.auth().getUser(uid);
-                    if (isLegacyEmailCandidate(u)) {
-                        found.push({ uid: u.uid, email: u.email, created: u.metadata && u.metadata.creationTime, lastSignIn: u.metadata && u.metadata.lastSignInTime });
+                    if (!isLegacyEmailCandidate(u)) continue;
+                    if (!isBeforeCutoff(u, cutoff.ms)) {
+                        if (userCreationMs(u) == null) skippedNoCreatedTime++;
+                        else skippedNewer++;
+                        continue;
                     }
+                    found.push({ uid: u.uid, email: u.email, created: u.metadata && u.metadata.creationTime, lastSignIn: u.metadata && u.metadata.lastSignInTime });
                 } catch (e) {
                     console.warn('[legacy-verify] getUser failed:', uid, e.code || e.message);
                 }
             }
-            targets = { users: found, scanned: wanted.length, truncated: false };
+            targets = { users: found, scanned: wanted.length, truncated: false, skippedNewer, skippedNoCreatedTime };
         } else {
-            const all = await collectLegacyEmailUsers(5000);
+            const all = await collectLegacyEmailUsers(5000, cutoff.ms);
             targets = all;
         }
 
@@ -1976,6 +2071,9 @@ app.post('/admin/legacy-email-users/verify', async (req, res) => {
                 count: targets.users.length,
                 scanned: targets.scanned,
                 truncated: targets.truncated,
+                skippedNewer: targets.skippedNewer || 0,
+                skippedNoCreatedTime: targets.skippedNoCreatedTime || 0,
+                ...cutoffInfo,
                 users: targets.users,
                 next: "실제로 바꾸려면 같은 요청에 dryRun:false, confirm:'" + CONFIRM + "'를 넣어 다시 보내세요."
             });
@@ -1991,8 +2089,16 @@ app.post('/admin/legacy-email-users/verify', async (req, res) => {
                 failed.push({ uid: t.uid, error: e.code || e.message });
             }
         }
-        console.log('[legacy-verify] updated ' + updated.length + ' / failed ' + failed.length + ' by ' + adminDecoded.uid);
-        res.json({ dryRun: false, updated: updated.length, failed: failed.length, errors: failed });
+        console.log('[legacy-verify] updated ' + updated.length + ' / failed ' + failed.length + ' / skipped(newer=' + (targets.skippedNewer || 0) + ') by ' + adminDecoded.uid + ' / cutoff ' + cutoffInfo.createdBefore);
+        res.json({
+            dryRun: false,
+            updated: updated.length,
+            failed: failed.length,
+            skippedNewer: targets.skippedNewer || 0,
+            skippedNoCreatedTime: targets.skippedNoCreatedTime || 0,
+            ...cutoffInfo,
+            errors: failed
+        });
     } catch (e) {
         console.error('[admin/legacy-email-users/verify] error:', e.message);
         res.status(500).json({ error: e.message });
@@ -2091,7 +2197,7 @@ app.get('/health', (req, res) => {
         status: 'ok',
         firebaseAdmin: !!admin.apps.length,
         authGrace: AUTH_GRACE,
-        emailVerifyGate: true,       // password 계정은 email_verified=true 여야 음성·AI 이용 가능
+        emailVerifyGate: EMAIL_VERIFY_GATE,  // EMAIL_VERIFY_GATE=1 일 때만 true (password 계정은 email_verified=true 여야 음성·AI 이용 가능)
         mailer: 'firebase',          // 인증 메일은 Firebase Auth가 발송(서버 메일 발송 없음)
         aiDailyDay: ai.day,          // KST 기준 날짜(자정에 리셋)
         aiDailyUsed: ai.used,
@@ -2107,7 +2213,11 @@ app.listen(PORT, () => {
     if (!admin.apps.length) {
         console.warn('[WARN] Firebase Admin 미초기화 — FIREBASE_SERVICE_ACCOUNT 환경변수를 확인하세요.');
     }
-    console.log('[auth] 이메일 인증 게이트 ON — password 계정은 email_verified=true 전까지 음성·AI 403');
+    if (EMAIL_VERIFY_GATE) {
+        console.log('[auth] 이메일 인증 게이트 ON (EMAIL_VERIFY_GATE) — password 계정은 email_verified=true 전까지 음성·AI 403');
+    } else {
+        console.warn('[auth] 이메일 인증 게이트 OFF (EMAIL_VERIFY_GATE 미설정) — 인증 전 password 계정도 통과합니다. 기존 계정 일괄 인증 뒤 EMAIL_VERIFY_GATE=1 로 켜세요.');
+    }
     if (AUTH_GRACE) {
         console.warn('[WARN] AUTH_GRACE 켜짐 — 배포 과도기 모드입니다. 두 배포 확인 후 이 환경변수를 지우세요.');
     }
