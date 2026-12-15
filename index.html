@@ -2527,7 +2527,7 @@ html[data-cute-mode="cute"] .bt-star-picker button { color: rgba(0,0,0,0.15); }
     <script>document.documentElement.setAttribute('data-cute-mode', localStorage.getItem('btalk_cute_mode') === 'cute' ? 'cute' : 'dark');</script>
 
     <div id="invite-banner" style="display:none; position:fixed; bottom:30px; left:50%; transform:translateX(-50%); background:rgba(13,14,18,0.95); border:1px solid rgba(var(--accent-rgb),0.4); border-radius:16px; padding:18px 24px; z-index:9999; text-align:center; min-width:280px;">
-    <div id="invite-text" style="font-size:14px; color:#fff; margin-bottom:14px;">북친가 대화를 요청했어요! 🎉</div>
+    <div id="invite-text" style="font-size:14px; color:#fff; margin-bottom:14px;">북친이 대화를 요청했어요! 🎉</div>
     <div style="display:flex; gap:10px; justify-content:center;">
         <button onclick="respondInvite('accepted')" style="background:rgba(var(--accent-rgb),0.15); border:1px solid rgba(var(--accent-rgb),0.5); color:var(--accent-color); border-radius:20px; padding:8px 22px; cursor:pointer; font-size:13px;">좋아</button>
         <button onclick="respondInvite('rejected')" style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.15); color:rgba(255,255,255,0.5); border-radius:20px; padding:8px 22px; cursor:pointer; font-size:13px;">나중에</button>
@@ -3326,7 +3326,7 @@ html[data-cute-mode="cute"] .bt-star-picker button { color: rgba(0,0,0,0.15); }
     <div class="nickname-modal-overlay" id="nickname-modal">
         <div class="nickname-modal-box">
             <h3 id="nickname-modal-title">북친 닉네임 설정</h3>
-            <p id="nickname-modal-desc">이 북친를 어떤 이름으로 저장할까요?<br>나만 볼 수 있는 이름입니다.</p>
+            <p id="nickname-modal-desc">이 북친을 어떤 이름으로 저장할까요?<br>나만 볼 수 있는 이름입니다.</p>
             <input type="text" id="nickname-input" placeholder="닉네임 입력 (최대 12자)" maxlength="12">
             <div class="nickname-modal-actions">
                 <button class="nm-cancel-btn" id="nm-cancel-btn" onclick="closeNicknameModal()">취소</button>
@@ -3339,7 +3339,7 @@ html[data-cute-mode="cute"] .bt-star-picker button { color: rgba(0,0,0,0.15); }
     <div class="nickname-modal-overlay" id="rename-friend-modal">
         <div class="nickname-modal-box">
             <h3 id="rename-friend-modal-title">북친 닉네임 변경</h3>
-            <p id="rename-friend-modal-desc">이 북친를 어떤 이름으로 저장할까요?<br>나만 볼 수 있는 이름입니다.</p>
+            <p id="rename-friend-modal-desc">이 북친을 어떤 이름으로 저장할까요?<br>나만 볼 수 있는 이름입니다.</p>
             <input type="text" id="rename-friend-input" placeholder="닉네임 입력 (최대 12자)" maxlength="12">
             <div class="nickname-modal-actions">
                 <button class="nm-cancel-btn" id="rename-friend-cancel-btn" onclick="closeRenameFriendModal()">취소</button>
@@ -6137,7 +6137,7 @@ html[data-cute-mode="cute"] .bt-star-picker button { color: rgba(0,0,0,0.15); }
         guestLoginBtn: "👀 계정 없이<br>게스트로 계속하기",
         addFriendBtn: "➕ 북친 추가",
         friendsModalTitle: "나의 북친 목록",
-        noFriends: "아직 추가된 북친가 없습니다.<br>대화 후 북친를 맺어보세요!",
+        noFriends: "아직 추가된 북친이 없습니다.<br>대화 후 북친을 맺어보세요!",
         noFriendsGuest: "로그인 후 북친추가 하기",
         lastTalked: "마지막 대화:",
         callBtn: "연결",
@@ -6393,7 +6393,7 @@ html[data-cute-mode="cute"] .bt-star-picker button { color: rgba(0,0,0,0.15); }
         currentInviteData = data;
         document.getElementById('invite-banner').style.display = 'block';
         document.getElementById('invite-text').textContent = currentLang === 'ko'
-            ? '북친가 대화를 요청했어요! 🎉'
+            ? '북친이 대화를 요청했어요! 🎉'
             : 'A friend wants to talk! 🎉';
     } else {
         document.getElementById('invite-banner').style.display = 'none';
@@ -6918,7 +6918,7 @@ function updateUI() {
         const nmCancelBtn = document.getElementById('nm-cancel-btn');
         const nmConfirmBtn = document.getElementById('nm-confirm-btn');
         if (nmTitle) nmTitle.textContent = currentLang === 'ko' ? '북친 닉네임 설정' : 'Set Book Friend Nickname';
-        if (nmDesc) nmDesc.innerHTML = currentLang === 'ko' ? '이 북친를 어떤 이름으로 저장할까요?<br>나만 볼 수 있는 이름입니다.' : "What would you like to save this friend as?<br>Only you can see this name.";
+        if (nmDesc) nmDesc.innerHTML = currentLang === 'ko' ? '이 북친을 어떤 이름으로 저장할까요?<br>나만 볼 수 있는 이름입니다.' : "What would you like to save this friend as?<br>Only you can see this name.";
         if (nmInput) nmInput.placeholder = currentLang === 'ko' ? '닉네임 입력 (최대 12자)' : 'Enter nickname (max 12 chars)';
         if (nmCancelBtn) nmCancelBtn.textContent = currentLang === 'ko' ? '취소' : 'Cancel';
         if (nmConfirmBtn) nmConfirmBtn.textContent = currentLang === 'ko' ? '북친 요청 보내기' : 'Send Book Friend Request';
@@ -6930,7 +6930,7 @@ function updateUI() {
         const rnCancelBtn = document.getElementById('rename-friend-cancel-btn');
         const rnConfirmBtn = document.getElementById('rename-friend-confirm-btn');
         if (rnTitle) rnTitle.textContent = currentLang === 'ko' ? '북친 닉네임 변경' : 'Rename Book Friend';
-        if (rnDesc) rnDesc.innerHTML = currentLang === 'ko' ? '이 북친를 어떤 이름으로 저장할까요?<br>나만 볼 수 있는 이름입니다.' : "What would you like to save this friend as?<br>Only you can see this name.";
+        if (rnDesc) rnDesc.innerHTML = currentLang === 'ko' ? '이 북친을 어떤 이름으로 저장할까요?<br>나만 볼 수 있는 이름입니다.' : "What would you like to save this friend as?<br>Only you can see this name.";
         if (rnInput) rnInput.placeholder = currentLang === 'ko' ? '닉네임 입력 (최대 12자)' : 'Enter nickname (max 12 chars)';
         if (rnCancelBtn) rnCancelBtn.textContent = currentLang === 'ko' ? '취소' : 'Cancel';
         if (rnConfirmBtn) rnConfirmBtn.textContent = currentLang === 'ko' ? '저장' : 'Save';
@@ -9321,14 +9321,14 @@ database.ref('activeTopics/' + safeAgoraChannelId).on('value', snap => {
         const myUid = auth.currentUser.uid;
         if (uid === myUid) return;
         if (uidToIsGuest[uid]) {
-            alert(currentLang === 'ko' ? '게스트 유저는 북친로 추가할 수 없습니다.' : 'Guest users cannot be added as book friends.');
+            alert(currentLang === 'ko' ? '게스트 유저는 북친으로 추가할 수 없습니다.' : 'Guest users cannot be added as book friends.');
             return;
         }
         try {
             const snap = await database.ref(`users/${myUid}/friends/${uid}`).once('value');
             const status = snap.exists() ? snap.val().status : null;
             if (status === 'accepted') {
-                alert(currentLang === 'ko' ? "이미 북친로 등록된 사용자입니다." : "Already your friend.");
+                alert(currentLang === 'ko' ? "이미 북친으로 등록된 사용자입니다." : "Already your friend.");
                 return;
             }
             if (status === 'pending_sent') {
@@ -10507,7 +10507,7 @@ async function executeAddFriend() {
     if (selectedVoteTarget === myUid) return;
 
     if (uidToIsGuest[selectedVoteTarget]) {
-        showBadgeToast(currentLang === 'ko' ? '게스트 유저는 북친로 추가할 수 없습니다.' : 'Guest users cannot be added as book friends.');
+        showBadgeToast(currentLang === 'ko' ? '게스트 유저는 북친으로 추가할 수 없습니다.' : 'Guest users cannot be added as book friends.');
         return;
     }
 
@@ -10517,7 +10517,7 @@ async function executeAddFriend() {
         const status = snap.exists() ? snap.val().status : null;
 
         if (status === 'accepted') {
-            showBadgeToast(currentLang === 'ko' ? "이미 북친로 등록된 사용자입니다." : "Already your friend.");
+            showBadgeToast(currentLang === 'ko' ? "이미 북친으로 등록된 사용자입니다." : "Already your friend.");
             return;
         }
         if (status === 'pending_sent') {
@@ -10563,7 +10563,7 @@ async function confirmFriendRequest() {
             timestamp: now
         });
 
-        showBadgeToast(currentLang === 'ko' ? "✅ 북친 요청을 보냈습니다! 상대방이 수락하면 북친가 됩니다." : "✅ Friend request sent!");
+        showBadgeToast(currentLang === 'ko' ? "✅ 북친 요청을 보냈습니다! 상대방이 수락하면 북친이 됩니다." : "✅ Friend request sent!");
         closeNicknameModal();
     } catch(e) {
         console.error("Friend request failed:", e);
@@ -10620,7 +10620,7 @@ async function acceptFriendRequest() {
 
         document.getElementById('friend-request-banner').classList.remove('show');
         incomingRequestSenderUid = null;
-        alert(currentLang === 'ko' ? "🎉 북친가 되었습니다!" : "🎉 You are now friends!");
+        alert(currentLang === 'ko' ? "🎉 북친이 되었습니다!" : "🎉 You are now friends!");
     } catch(e) {
         console.error("Accept friend failed:", e);
     }
@@ -10675,7 +10675,7 @@ function loadFriendsList() {
     const container = document.getElementById('mycircles-friends-panel');
     if (!container) return;
 
-    // 게스트는 계정이 없어 북친를 맺을 수 없으므로, DB 조회 없이 로그인 유도 문구만 보여줌
+    // 게스트는 계정이 없어 북친을 맺을 수 없으므로, DB 조회 없이 로그인 유도 문구만 보여줌
     if (isGuest) {
         container.innerHTML = `<div class="friends-empty-msg" onclick="promptGuestLogin()" style="cursor:pointer;">${textData[currentLang].noFriendsGuest}</div>`;
         return;
@@ -11059,7 +11059,7 @@ function closeFriendsModal() {
 async function unfriendUser(friendUid) {
     if (!auth.currentUser) return;
     const myUid = auth.currentUser.uid;
-    const confirm = window.confirm(currentLang === 'ko' ? '북친를 끊으시겠어요? 상대방 목록에서도 삭제됩니다.' : 'Remove this friend? They will also be removed from your list.');
+    const confirm = window.confirm(currentLang === 'ko' ? '북친을 끊으시겠어요? 상대방 목록에서도 삭제됩니다.' : 'Remove this friend? They will also be removed from your list.');
     if (!confirm) return;
     try {
         await database.ref(`users/${myUid}/friends/${friendUid}`).remove();
@@ -11083,7 +11083,7 @@ async function connectToFriend(friendUid) {
 
         const presenceSnap = await database.ref(`users/${friendUid}/presence/online`).once('value');
         if (presenceSnap.val() !== true) {
-            setTimeout(() => alert(currentLang === 'ko' ? "북친가 현재 오프라인 상태입니다." : "This friend is currently offline."), 0);
+            setTimeout(() => alert(currentLang === 'ko' ? "북친이 현재 오프라인 상태입니다." : "This friend is currently offline."), 0);
             return;
         }
 
@@ -11125,7 +11125,7 @@ async function connectToFriend(friendUid) {
         inviteRef.off('value');
         await database.ref(`invites/${friendUid}`).remove();
         toast.remove();
-        alert(currentLang === 'ko' ? '북친가 응답하지 않았어요.' : 'No response from friend.');
+        alert(currentLang === 'ko' ? '북친이 응답하지 않았어요.' : 'No response from friend.');
     }, 30000);
 
     inviteRef.on('value', async (snap) => {
@@ -11145,7 +11145,7 @@ async function connectToFriend(friendUid) {
             clearTimeout(timeout);
             toast.remove();
             await database.ref(`invites/${friendUid}`).remove();
-            alert(currentLang === 'ko' ? '북친가 나중에 하자고 했어요.' : 'Friend declined.');
+            alert(currentLang === 'ko' ? '북친이 나중에 하자고 했어요.' : 'Friend declined.');
         }
     });
     } catch(e) {
