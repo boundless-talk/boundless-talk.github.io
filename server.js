@@ -42,10 +42,14 @@ async function verifyIdTokenFromRequest(req) {
 // AI(OpenAI·Gemini·DeepL)·Agora 토큰 엔드포인트는 호출 1회마다 실제 비용이 나간다.
 // 로그인한 uid마다 분/시간 한도를 두고, 넘으면 429 + 한국어 안내로 끊는다.
 // (Render 무료 플랜은 인스턴스가 1개라 인메모리로 충분하다. 인스턴스를 늘리면 한도도 인스턴스별로 나뉜다.)
+// 한도는 "정상 대화가 끊기지 않을 만큼 넉넉하게, 자동화 남용은 막을 만큼 낮게"로 잡았다.
+//  · transcribe: 1분에 40마디까지(사람이 1.5초마다 한 마디를 못 한다), 시간당 900마디
+//  · translate : 듣는 사람은 남의 마디마다 요청이 가므로 분 90 / 시간 2000
+//  · summarize : 방을 나갈 때 1회 → 분 6 / 시간 40
 const RATE_LIMITS = {
     token:      { perMinute: 20, perHour: 200,  label: '음성 접속' },
-    transcribe: { perMinute: 40, perHour: 600,  label: '음성 자막 변환' },
-    translate:  { perMinute: 60, perHour: 1200, label: '자막 번역' },
+    transcribe: { perMinute: 40, perHour: 900,  label: '음성 자막 변환' },
+    translate:  { perMinute: 90, perHour: 2000, label: '자막 번역' },
     summarize:  { perMinute: 6,  perHour: 40,   label: '대화 요약' },
     reportUser: { perMinute: 5,  perHour: 20,   label: '신고' }
 };
