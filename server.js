@@ -3,7 +3,6 @@ const cors = require('cors');
 const { RtcTokenBuilder, RtcRole } = require('agora-token');
 const Busboy = require('busboy');
 const OpenAI = require('openai');
-const nodemailer = require('nodemailer');
 const admin = require('firebase-admin');
 
 // ── 관리자 판별 ──
@@ -57,9 +56,7 @@ const RATE_LIMITS = {
     translate:   { label: '자막 번역',     user: { perMinute: 90, perHour: 2000 }, anon: { perMinute: 40, perHour: 600 } },
     summarize:   { label: '대화 요약',     user: { perMinute: 6,  perHour: 40 },   anon: { perMinute: 2,  perHour: 10 } },
     reportUser:  { label: '신고',          user: { perMinute: 5,  perHour: 20 },   anon: { perMinute: 2,  perHour: 6 } },
-    booksSearch: { label: '책 검색',       user: { perMinute: 60, perHour: 600 },  anon: { perMinute: 20, perHour: 120 } },
-    verifyEmail: { label: '인증 메일 발송', user: { perMinute: 3,  perHour: 10 },   anon: { perMinute: 3,  perHour: 10 } },
-    verifyCode:  { label: '인증 코드 확인', user: { perMinute: 10, perHour: 40 },   anon: { perMinute: 10, perHour: 40 } }
+    booksSearch: { label: '책 검색',       user: { perMinute: 60, perHour: 600 },  anon: { perMinute: 20, perHour: 120 } }
 };
 
 // IP당 한도 — uid 한도보다 넉넉하게 둔다(한 집·회사·통신사 NAT 뒤에 여러 명이 있을 수 있음).
@@ -70,9 +67,7 @@ const IP_RATE_LIMITS = {
     translate:   { perMinute: 300, perHour: 6000 },
     summarize:   { perMinute: 15,  perHour: 100 },
     reportUser:  { perMinute: 10,  perHour: 40 },
-    booksSearch: { perMinute: 60,  perHour: 600 },
-    verifyEmail: { perMinute: 3,   perHour: 10 },
-    verifyCode:  { perMinute: 15,  perHour: 60 }
+    booksSearch: { perMinute: 60,  perHour: 600 }
 };
 
 const _rateHits = new Map(); // `${이름}:${키}` → [ms 타임스탬프, 오래된 것부터]
@@ -240,14 +235,14 @@ function ipRateKey(ip) {
     return 'ip_' + String(ip || 'unknown').replace(/[^0-9a-zA-Z]/g, '_');
 }
 
-// 인증이 필요 없는 엔드포인트(책 검색·이메일 인증)에서 쓰는 IP 한도 검사.
+// 인증이 필요 없는 엔드포인트(책 검색)에서 쓰는 IP 한도 검사.
 function checkIpRateLimit(name, ip) {
     const conf = IP_RATE_LIMITS[name];
     if (!conf) return { ok: true };
     return checkRateLimit(name, ipRateKey(ip), conf);
 }
 
-// 인증 + 사용량 제한(uid → IP → 일일 AI 상한)을 한 번에 처리한다.
+// 인증 + 사용량 제한(인증 메일 확인 → uid → IP → 일일 AI 상한)을 한 번에 처리한다.
 // 통과: { uid, decoded, anonymous, grace, ip } — 같은 객체를 req.auth에도 넣는다.
 // 거부: 응답을 이미 보냈으니 null (호출부는 return).
 // multipart 업로드처럼 본문을 파싱해야 토큰을 알 수 있는 경우를 위해 extraToken을 받는다.
@@ -259,6 +254,9 @@ async function authorizeUsage(req, res, name, extraToken) {
     if (decoded) {
         // 익명(둘러보기) 계정 판별 — sign_in_provider가 'anonymous'인 계정은 한도를 낮게 준다.
         const anonymous = !!(decoded.firebase && decoded.firebase.sign_in_provider === 'anonymous');
+        // ⓪ 이메일/비밀번호 계정인데 인증 전이면 여기서 끝낸다(음성·AI 전부 막음).
+        //    익명(anonymous)·구글(google.com)은 sign_in_provider가 달라서 영향받지 않는다.
+        if (isPasswordEmailUnverified(decoded)) { rejectEmailNotVerified(res); return null; }
         // ① uid 한도 (익명은 더 낮게)
         const uidLimit = checkRateLimit(name, (anonymous ? 'anon_' : 'user_') + decoded.uid, limitConfFor(name, anonymous));
         if (!uidLimit.ok) { rejectRateLimited(res, name, uidLimit.retryAfter); return null; }
@@ -285,76 +283,27 @@ async function authorizeUsage(req, res, name, extraToken) {
     return null;
 }
 
-// ── 이메일 발송 경로 (2단계: Netlify → Render 통일) ──
-// Render 무료 플랜은 아웃바운드 SMTP 포트(25·465·587)가 막혀 있어 Gmail SMTP가 연결 타임아웃으로 실패한다.
-// (Render 문서·체인지로그: Free web service는 SMTP 포트 차단, 유료 인스턴스는 465·587 허용)
-// 그래서 HTTPS(443) 메일 API를 먼저 쓰고, API 키가 전혀 없을 때만 Gmail SMTP로 떨어진다.
-//   ① SENDGRID_API_KEY  → https://api.sendgrid.com/v3/mail/send (단일 발신자 인증이면 도메인 없이 가능)
-//   ② RESEND_API_KEY    → https://api.resend.com/emails (도메인 인증 필요. 샌드박스 키는 계정 소유자에게만 발송됨)
-//   ③ GMAIL_USER/PASS   → SMTP (유료 인스턴스·로컬에서만 동작)
-// 보내는 주소는 MAIL_FROM(예: "BOOK TALK <no-reply@example.com>")으로 지정하고, 없으면 GMAIL_USER를 쓴다.
-const gmailTransporter = (process.env.GMAIL_USER && process.env.GMAIL_PASS)
-    ? nodemailer.createTransport({
-        service: 'gmail',
-        auth: { user: process.env.GMAIL_USER, pass: process.env.GMAIL_PASS }
-    })
-    : null;
+// ── 이메일 인증은 Firebase Auth가 직접 보낸다 (2단계에서 서버 메일 발송 제거) ──
+// 예전에는 이 서버가 /sendVerifyEmail · /verifyEmailCode로 6자리 코드를 만들어 메일을 보냈는데,
+// Render 무료 플랜이 아웃바운드 SMTP를 막아 Gmail 발송이 실패했고, HTTPS 메일 API(SendGrid·Resend)도
+// 별도 계정·도메인 인증이 필요했다. 지금은 클라이언트가 Firebase Auth의 sendEmailVerification()으로
+// 인증 메일을 보내고, 링크를 누르면 Firebase가 emailVerified를 true로 바꾼다.
+//  → 이 서버는 더 이상 메일을 보내지 않는다(nodemailer·SendGrid·Resend·Gmail SMTP 코드 없음).
+//  → 서버가 할 일은 '인증 전 비밀번호 계정을 막는 것'뿐이다(authorizeUsage 참고).
 
-function mailSenderMode() {
-    if (process.env.SENDGRID_API_KEY) return 'sendgrid';
-    if (process.env.RESEND_API_KEY) return 'resend';
-    if (gmailTransporter) return 'gmail';
-    return null;
+// 비밀번호(이메일) 로그인 계정인데 메일 인증 전인지 — 익명·구글 로그인은 해당 없음.
+// decoded.firebase.sign_in_provider가 'password'인 토큰에만 email_verified 클레임이 의미를 가진다.
+function isPasswordEmailUnverified(decoded) {
+    if (!decoded) return false;
+    const provider = decoded.firebase && decoded.firebase.sign_in_provider;
+    return provider === 'password' && decoded.email_verified !== true;
 }
 
-function mailFromHeader() {
-    const raw = String(process.env.MAIL_FROM || process.env.GMAIL_USER || '').trim();
-    if (!raw) return 'BOOK TALK <onboarding@resend.dev>';
-    return raw.indexOf('<') !== -1 ? raw : 'BOOK TALK <' + raw + '>';
-}
-
-function mailFromAddress() {
-    const header = mailFromHeader();
-    const m = header.match(/<([^>]+)>/);
-    return (m ? m[1] : header).trim();
-}
-
-// 인증 메일 발송 — 성공하면 사용한 경로 이름을, 실패하면 Error를 던진다(한국어 안내는 호출부가 붙인다).
-async function sendVerificationMail(to, subject, html) {
-    const mode = mailSenderMode();
-    if (mode === 'sendgrid') {
-        const r = await fetch('https://api.sendgrid.com/v3/mail/send', {
-            method: 'POST',
-            headers: { 'Authorization': 'Bearer ' + process.env.SENDGRID_API_KEY, 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                personalizations: [{ to: [{ email: to }] }],
-                from: { email: mailFromAddress(), name: 'BOOK TALK' },
-                subject,
-                content: [{ type: 'text/html', value: html }]
-            })
-        });
-        if (!r.ok) throw new Error('sendgrid ' + r.status + ' ' + String(await r.text().catch(() => '')).slice(0, 200));
-        return mode;
-    }
-    if (mode === 'resend') {
-        const r = await fetch('https://api.resend.com/emails', {
-            method: 'POST',
-            headers: { 'Authorization': 'Bearer ' + process.env.RESEND_API_KEY, 'Content-Type': 'application/json' },
-            body: JSON.stringify({ from: mailFromHeader(), to: [to], subject, html })
-        });
-        if (!r.ok) throw new Error('resend ' + r.status + ' ' + String(await r.text().catch(() => '')).slice(0, 200));
-        return mode;
-    }
-    if (mode === 'gmail') {
-        await gmailTransporter.sendMail({ from: mailFromHeader(), to, subject, html });
-        return mode;
-    }
-    throw new Error('EMAIL_NOT_CONFIGURED');
-}
-
-// 로그에 수신자 주소를 통째로 남기지 않는다
-function maskEmail(email) {
-    return String(email || '').replace(/^(.)[^@]*(@.*)$/, '$1***$2');
+function rejectEmailNotVerified(res) {
+    return res.status(403).json({
+        error: 'email_not_verified',
+        message: '이메일 인증을 완료한 뒤 이용해 주세요.'
+    });
 }
 
 // Firebase Admin 초기화
@@ -1918,127 +1867,135 @@ app.get('/listmodels', async (req, res) => {
     res.json(d);
 });
 
-// 이메일을 Firebase RTDB 키로 쓸 수 있도록 안전하게 치환 (.#$[] 금지 문자)
-function emailToKey(email) {
-    return email.trim().toLowerCase().replace(/[.#$[\]]/g, '_');
+// ── 기존 6자리 코드 가입 계정 일괄 인증 처리 (관리자 전용) ──
+// 예전 코드 방식으로 가입한 이메일 계정은 Firebase Auth에 emailVerified=false로 남아 있다.
+// 새 게이트(password + email_verified !== true → 403)를 켜면 그 계정들이 잠기므로,
+// 아래 두 엔드포인트로 ① 대상 수·목록을 먼저 확인하고 ② 승인했을 때만 한 번에 인증 처리한다.
+// 서비스 계정 키를 주경님 PC로 내려받지 않아도 되도록 Render 서버 안에서 실행한다.
+function requireAdminRequest(req, res) {
+    return verifyIdTokenFromRequest(req).then(decoded => {
+        if (!isAdminDecoded(decoded)) {
+            res.status(decoded ? 403 : 401).json({
+                error: 'admin_only',
+                message: '관리자만 사용할 수 있어요.'
+            });
+            return null;
+        }
+        return decoded;
+    });
 }
 
-app.post('/sendVerifyEmail', async (req, res) => {
-    const { email } = req.body;
-    if (!email) return res.status(400).json({ error: 'email required' });
-    // 인증 메일은 로그인 전에 보내므로 ID 토큰을 요구할 수 없다. 대신 IP 한도로 메일 폭탄을 막는다.
-    const emailIpLimit = checkIpRateLimit('verifyEmail', clientIp(req));
-    if (!emailIpLimit.ok) return rejectRateLimited(res, 'verifyEmail', emailIpLimit.retryAfter);
-    if (!mailSenderMode()) {
-        return res.status(500).json({ error: 'Email not configured', message: '인증 메일 발송이 아직 설정되지 않았어요. 잠시 후 다시 시도해 주세요.' });
-    }
-    if (!admin.apps.length) {
-        return res.status(503).json({ error: 'Firebase Admin not initialized' });
-    }
+// 인증 전 '비밀번호' 계정만 골라낸다 — 익명·구글 계정은 대상이 아니다.
+function isLegacyEmailCandidate(user) {
+    if (!user || !user.email) return false;
+    if (user.emailVerified) return false;
+    const providers = (user.providerData || []).map(p => p && p.providerId);
+    return providers.indexOf('password') !== -1;
+}
 
-    // 서버에서 인증 코드 생성 및 10분 유효기간으로 저장 (클라이언트는 코드를 알 수 없음)
-    const code = String(Math.floor(100000 + Math.random() * 900000));
-    const verifyKey = emailToKey(email);
-    const verifyRef = admin.database().ref('emailVerifications/' + verifyKey);
-    try {
-        // 같은 주소로 60초 안에 다시 요청하면 메일을 또 보내지 않는다(제3자에게 메일을
-        // 반복 발송시키는 폭탄·SMTP 남용 방지). 클라이언트는 재시도 안내만 받는다.
-        const prev = (await verifyRef.once('value')).val();
-        if (prev && prev.lastSentAt && Date.now() - prev.lastSentAt < 60 * 1000) {
-            return res.status(429).json({ error: 'too_frequent', message: '잠시 후 다시 시도해 주세요.' });
-        }
-        await verifyRef.set({
-            code, expiresAt: Date.now() + 10 * 60 * 1000, lastSentAt: Date.now(), attempts: 0
+// Firebase Auth 전체 사용자를 페이지 단위로 훑어 대상만 모은다(최대 maxUsers명까지만).
+async function collectLegacyEmailUsers(maxUsers) {
+    const out = [];
+    let pageToken;
+    let scanned = 0;
+    do {
+        const page = await admin.auth().listUsers(1000, pageToken);
+        scanned += (page.users || []).length;
+        (page.users || []).forEach(u => {
+            if (out.length >= maxUsers) return;
+            if (isLegacyEmailCandidate(u)) {
+                out.push({
+                    uid: u.uid,
+                    email: u.email,
+                    created: u.metadata && u.metadata.creationTime ? u.metadata.creationTime : null,
+                    lastSignIn: u.metadata && u.metadata.lastSignInTime ? u.metadata.lastSignInTime : null
+                });
+            }
         });
+        pageToken = page.pageToken;
+    } while (pageToken && out.length < maxUsers);
+    return { users: out, scanned, truncated: !!pageToken };
+}
+
+// ① 대상 확인 — 아무것도 바꾸지 않는다.
+app.get('/admin/legacy-email-users', async (req, res) => {
+    if (!admin.apps.length) return res.status(503).json({ error: 'firebase_admin_unavailable' });
+    const adminDecoded = await requireAdminRequest(req, res);
+    if (!adminDecoded) return;
+    const maxUsers = Math.min(Math.max(parseInt(String(req.query.limit || '500'), 10) || 500, 1), 2000);
+    try {
+        const r = await collectLegacyEmailUsers(maxUsers);
+        res.json({ count: r.users.length, scanned: r.scanned, truncated: r.truncated, users: r.users });
     } catch (e) {
-        console.error('sendVerifyEmail DB write failed:', e.message);
-        return res.status(500).json({ error: 'Failed to store verification code' });
-    }
-
-    const html = `
-<!DOCTYPE html>
-<html>
-<head><meta charset="utf-8"></head>
-<body style="margin:0;padding:0;background:#0d0e12;font-family:'Helvetica Neue',Arial,sans-serif;">
-  <table width="100%" cellpadding="0" cellspacing="0" style="background:#0d0e12;padding:40px 0;">
-    <tr><td align="center">
-      <table width="480" cellpadding="0" cellspacing="0" style="background:#16181f;border-radius:16px;overflow:hidden;max-width:480px;">
-        <tr>
-          <td align="center" style="padding:36px 40px 24px;">
-            <div style="font-size:22px;font-weight:800;letter-spacing:3px;color:#ffffff;">BOOK TALK</div>
-            <div style="width:40px;height:2px;background:#00e5ff;margin:10px auto 0;border-radius:2px;"></div>
-          </td>
-        </tr>
-        <tr>
-          <td align="center" style="padding:0 40px 28px;">
-            <p style="color:rgba(255,255,255,0.55);font-size:14px;line-height:1.7;margin:0 0 28px;">
-              아래 인증 코드를 입력하여 이메일 인증을 완료해 주세요.<br>
-              <span style="font-size:12px;color:rgba(255,255,255,0.3);">Enter the code below to verify your email.</span>
-            </p>
-            <div style="background:#0d0e12;border:1.5px solid rgba(0,229,255,0.3);border-radius:12px;padding:22px 40px;display:inline-block;">
-              <div style="font-size:36px;font-weight:700;letter-spacing:10px;color:#00e5ff;">${code}</div>
-            </div>
-            <p style="color:rgba(255,255,255,0.25);font-size:11px;margin:20px 0 0;">이 코드는 10분간 유효합니다 · Valid for 10 minutes</p>
-          </td>
-        </tr>
-        <tr>
-          <td align="center" style="padding:20px 40px 32px;border-top:1px solid rgba(255,255,255,0.06);">
-            <p style="color:rgba(255,255,255,0.2);font-size:11px;margin:0;">본인이 요청하지 않았다면 이 메일을 무시해 주세요.<br>If you didn't request this, please ignore this email.</p>
-          </td>
-        </tr>
-      </table>
-    </td></tr>
-  </table>
-</body>
-</html>`;
-
-    try {
-        const mode = await sendVerificationMail(email, `[BOOK TALK] 이메일 인증 코드: ${code}`, html);
-        console.log('sendVerifyEmail sent via ' + mode + ' to ' + maskEmail(email));
-        res.json({ ok: true });
-    } catch (err) {
-        console.error('sendVerifyEmail error (' + (mailSenderMode() || 'none') + '):', err.message);
-        res.status(502).json({
-            error: err.message,
-            message: '인증 메일을 보내지 못했어요. 잠시 후 다시 시도해 주세요.'
-        });
+        console.error('[admin/legacy-email-users] error:', e.message);
+        res.status(500).json({ error: e.message });
     }
 });
 
-app.post('/verifyEmailCode', async (req, res) => {
-    const { email, code } = req.body;
-    if (!email || !code) return res.status(400).json({ error: 'email and code required' });
-    // 로그인 전 엔드포인트라 IP 한도로 6자리 코드 대입 반복을 줄인다(코드당 10회 제한과 함께 이중).
-    const codeIpLimit = checkIpRateLimit('verifyCode', clientIp(req));
-    if (!codeIpLimit.ok) return rejectRateLimited(res, 'verifyCode', codeIpLimit.retryAfter);
-    if (!admin.apps.length) return res.status(503).json({ error: 'Firebase Admin not initialized' });
+// ② 일괄 인증 처리 — 기본은 미리보기(dryRun). 실제 변경은 dryRun:false + confirm 문구가 있어야 한다.
+//    body: { dryRun?: boolean, confirm?: 'verify-legacy-emails', uids?: string[] }
+app.post('/admin/legacy-email-users/verify', async (req, res) => {
+    if (!admin.apps.length) return res.status(503).json({ error: 'firebase_admin_unavailable' });
+    const adminDecoded = await requireAdminRequest(req, res);
+    if (!adminDecoded) return;
+    const body = req.body || {};
+    const dryRun = body.dryRun !== false;              // 명시적으로 false를 줘야 실제로 바꾼다
+    const CONFIRM = 'verify-legacy-emails';
+    if (!dryRun && String(body.confirm || '') !== CONFIRM) {
+        return res.status(400).json({
+            error: 'confirm_required',
+            message: "실제 변경은 confirm: '" + CONFIRM + "'를 함께 보내야 실행됩니다."
+        });
+    }
 
     try {
-        const ref = admin.database().ref('emailVerifications/' + emailToKey(email));
-        const snap = await ref.once('value');
-        const data = snap.val();
-
-        if (!data) return res.json({ ok: false, error: 'invalid_code' });
-        if (data.expiresAt < Date.now()) {
-            await ref.remove();
-            return res.json({ ok: false, error: 'code_expired' });
-        }
-        if (String(data.code) !== String(code)) {
-            // 6자리 코드를 무한정 대입하지 못하도록 시도 횟수를 센다(10회 넘으면 코드 폐기).
-            const attempts = (data.attempts || 0) + 1;
-            if (attempts >= 10) {
-                await ref.remove();
-                return res.json({ ok: false, error: 'too_many_attempts' });
+        let targets;
+        if (Array.isArray(body.uids) && body.uids.length) {
+            // 지정한 uid만 처리 — 부분 실행·재실행에 쓴다(대상이 아닌 계정은 건너뜀).
+            const wanted = body.uids.map(String).slice(0, 2000);
+            const found = [];
+            for (const uid of wanted) {
+                try {
+                    const u = await admin.auth().getUser(uid);
+                    if (isLegacyEmailCandidate(u)) {
+                        found.push({ uid: u.uid, email: u.email, created: u.metadata && u.metadata.creationTime, lastSignIn: u.metadata && u.metadata.lastSignInTime });
+                    }
+                } catch (e) {
+                    console.warn('[legacy-verify] getUser failed:', uid, e.code || e.message);
+                }
             }
-            await ref.update({ attempts });
-            return res.json({ ok: false, error: 'invalid_code' });
+            targets = { users: found, scanned: wanted.length, truncated: false };
+        } else {
+            const all = await collectLegacyEmailUsers(5000);
+            targets = all;
         }
 
-        await ref.remove(); // 1회용 코드
-        res.json({ ok: true });
-    } catch (err) {
-        console.error('verifyEmailCode error:', err.message);
-        res.status(500).json({ error: err.message });
+        if (dryRun) {
+            return res.json({
+                dryRun: true,
+                count: targets.users.length,
+                scanned: targets.scanned,
+                truncated: targets.truncated,
+                users: targets.users,
+                next: "실제로 바꾸려면 같은 요청에 dryRun:false, confirm:'" + CONFIRM + "'를 넣어 다시 보내세요."
+            });
+        }
+
+        const updated = [];
+        const failed = [];
+        for (const t of targets.users) {
+            try {
+                await admin.auth().updateUser(t.uid, { emailVerified: true });
+                updated.push(t.uid);
+            } catch (e) {
+                failed.push({ uid: t.uid, error: e.code || e.message });
+            }
+        }
+        console.log('[legacy-verify] updated ' + updated.length + ' / failed ' + failed.length + ' by ' + adminDecoded.uid);
+        res.json({ dryRun: false, updated: updated.length, failed: failed.length, errors: failed });
+    } catch (e) {
+        console.error('[admin/legacy-email-users/verify] error:', e.message);
+        res.status(500).json({ error: e.message });
     }
 });
 
@@ -2134,6 +2091,8 @@ app.get('/health', (req, res) => {
         status: 'ok',
         firebaseAdmin: !!admin.apps.length,
         authGrace: AUTH_GRACE,
+        emailVerifyGate: true,       // password 계정은 email_verified=true 여야 음성·AI 이용 가능
+        mailer: 'firebase',          // 인증 메일은 Firebase Auth가 발송(서버 메일 발송 없음)
         aiDailyDay: ai.day,          // KST 기준 날짜(자정에 리셋)
         aiDailyUsed: ai.used,
         aiDailyLimit: ai.limit,
@@ -2148,11 +2107,7 @@ app.listen(PORT, () => {
     if (!admin.apps.length) {
         console.warn('[WARN] Firebase Admin 미초기화 — FIREBASE_SERVICE_ACCOUNT 환경변수를 확인하세요.');
     }
-    if (!mailSenderMode()) {
-        console.warn('[WARN] 이메일 발송 경로 없음 — GMAIL_USER/GMAIL_PASS 또는 SENDGRID_API_KEY/RESEND_API_KEY를 넣으세요(이메일 인증 불가).');
-    } else {
-        console.log('[mail] 발송 경로: ' + mailSenderMode() + (mailSenderMode() === 'gmail' ? ' (Render 무료 플랜은 SMTP 차단 — 유료 인스턴스나 HTTPS API 필요)' : ''));
-    }
+    console.log('[auth] 이메일 인증 게이트 ON — password 계정은 email_verified=true 전까지 음성·AI 403');
     if (AUTH_GRACE) {
         console.warn('[WARN] AUTH_GRACE 켜짐 — 배포 과도기 모드입니다. 두 배포 확인 후 이 환경변수를 지우세요.');
     }

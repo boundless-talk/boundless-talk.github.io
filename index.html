@@ -630,6 +630,22 @@ select { background: #0d0e12; color: rgba(255,255,255,0.5); border: 1px solid rg
             50% { opacity: 0.35; }
         }
 
+        /* 이메일 인증 대기 화면(회원가입 직후 · 인증 전 로그인) — 다크/큐트 모드 둘 다 톤을 맞춘다 */
+        .bt-verify-title { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+        .bt-verify-desc { font-size: 12px; color: rgba(255,255,255,0.45); line-height: 1.7; }
+        .bt-verify-desc b { color: rgba(255,255,255,0.72); font-weight: 700; }
+        .bt-verify-email { color: rgba(255,255,255,0.78); font-weight: 600; word-break: break-all; }
+        .bt-verify-note { margin-top: 12px; padding: 10px 12px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; font-size: 11.5px; color: rgba(255,255,255,0.42); line-height: 1.65; text-align: left; }
+        .bt-verify-secondary { margin-top: 8px !important; background: rgba(255,255,255,0.07) !important; color: rgba(255,255,255,0.82) !important; }
+        .bt-verify-secondary:disabled { color: rgba(255,255,255,0.3) !important; cursor: not-allowed; }
+        .bt-verify-logout { background: transparent; border: none; color: rgba(255,255,255,0.3); font-size: 12px; cursor: pointer; margin-top: 8px; width: 100%; padding: 6px; }
+        html[data-cute-mode="cute"] .bt-verify-desc { color: rgba(36,31,26,0.5); }
+        html[data-cute-mode="cute"] .bt-verify-desc b { color: #241f1a; }
+        html[data-cute-mode="cute"] .bt-verify-email { color: #241f1a; }
+        html[data-cute-mode="cute"] .bt-verify-note { background: rgba(36,31,26,0.05); border-color: rgba(36,31,26,0.08); color: rgba(36,31,26,0.5); }
+        html[data-cute-mode="cute"] .bt-verify-secondary { background: rgba(36,31,26,0.06) !important; color: #241f1a !important; }
+        html[data-cute-mode="cute"] .bt-verify-logout { color: rgba(36,31,26,0.35); }
+
         /* 비밀번호 찾기 버튼 스타일 */
 #find-pw-btn {
     background: transparent;
@@ -3274,36 +3290,41 @@ body.bt-bar-open #bt-bottom-bar { display: flex; }
         </div>
     </div>
 
-    <!-- 이메일 회원가입 모달 -->
+    <!-- 이메일 회원가입 모달 — 1단계(이메일·비밀번호 입력) → 2단계(인증 메일 확인 화면) -->
     <div class="modal-overlay" id="signup-modal" onclick="if(event.target===this) closeSignupModal()">
         <div class="modal-content" style="max-width:340px; text-align:left; position:relative;">
             <div class="step-indicator">
                 <div class="step-dot active" id="step-dot-1"></div>
                 <div style="width:20px; height:1px; background:rgba(255,255,255,0.1);"></div>
                 <div class="step-dot" id="step-dot-2"></div>
-                <div style="width:20px; height:1px; background:rgba(255,255,255,0.1);"></div>
-                <div class="step-dot" id="step-dot-3"></div>
             </div>
 
             <div id="signup-step-1">
                 <input type="email" id="signup-email-input" placeholder="가입할 이메일 주소" style="margin-bottom:0;">
-                <div class="form-hint" id="signup-hint-1" style="margin-top:8px;">인증 메일을 발송해 드립니다.</div>
-                <button class="auth-submit-btn primary" id="send-verify-btn" style="margin-top:10px;">인증 메일 발송</button>
-            </div>
-
-            <div id="signup-step-2" style="display:none; text-align:center;">
-                <div class="form-hint" id="signup-hint-2">이메일로 발송된 6자리 코드를 입력하세요.</div>
-                <input type="text" id="verify-code-input" placeholder="인증 코드 6자리" maxlength="6" style="text-align:center; letter-spacing:6px; font-size:18px; margin-top:10px;">
-                <button class="auth-submit-btn primary" id="check-verify-btn" style="margin-top:12px;">인증 확인</button>
-                <button style="background:transparent; border:none; color:rgba(255,255,255,0.3); font-size:12px; cursor:pointer; margin-top:6px; width:100%; padding:6px;" id="resend-verify-btn">코드 재전송</button>
-            </div>
-
-            <div id="signup-step-3" style="display:none;">
-                <input type="password" id="signup-pw-input" placeholder="비밀번호 (영문+숫자+특수문자)" style="margin-bottom:0;">
+                <input type="password" id="signup-pw-input" placeholder="비밀번호 (영문+숫자+특수문자)" style="margin-bottom:0; margin-top:10px;">
                 <input type="password" id="signup-pw-confirm-input" placeholder="비밀번호 확인 (재입력)" style="margin-bottom:0; margin-top:10px;">
                 <div class="form-hint" id="pw-match-hint" style="margin-top:6px; min-height:16px;"></div>
-                <button class="auth-submit-btn primary" id="email-signup-btn" style="margin-top:4px;" disabled>가입 완료</button>
+                <div class="form-hint" id="signup-hint-1" style="margin-top:2px;">가입하면 입력한 주소로 인증 메일을 보내 드려요.</div>
+                <button class="auth-submit-btn primary" id="email-signup-btn" style="margin-top:10px;" disabled>가입 완료</button>
             </div>
+        </div>
+    </div>
+
+    <!-- 이메일 인증 대기 화면 — 회원가입 직후와 '인증 전 이메일 로그인' 둘 다 여기로 온다.
+         인증을 끝내거나 로그아웃하기 전에는 닫히지 않는다(바깥 클릭으로도 닫히지 않음). -->
+    <div class="modal-overlay" id="email-verify-modal">
+        <div class="modal-content" style="max-width:340px;">
+            <div class="bt-verify-title" id="email-verify-title">이메일 인증을 완료해 주세요</div>
+            <div class="bt-verify-desc" id="email-verify-desc">
+                <span class="bt-verify-email" id="email-verify-address"></span>
+                <span id="email-verify-desc-text" style="display:block; margin-top:2px;">인증 메일을 보냈어요. 메일이 안 보이면 <b>스팸함</b>도 확인해 주세요.</span>
+            </div>
+            <div class="bt-verify-note" id="email-verify-ios-note">
+                아이폰 홈 화면 앱에서는 메일 링크가 Safari로 열려요. 링크를 누른 뒤 앱으로 돌아와 아래 [인증 완료 확인] 버튼을 눌러 주세요.
+            </div>
+            <button class="auth-submit-btn primary" id="email-verify-check-btn" style="margin-top:14px;">인증 완료 확인</button>
+            <button class="auth-submit-btn bt-verify-secondary" id="email-verify-resend-btn">인증 메일 다시 보내기</button>
+            <button class="bt-verify-logout" id="email-verify-logout-btn">로그아웃</button>
         </div>
     </div>
 
@@ -4070,7 +4091,15 @@ body.bt-bar-open #bt-bottom-bar { display: flex; }
         while (true) {
             const u = auth.currentUser;
             if (u) {
-                try { return await u.getIdToken(); } catch (e) { /* 만료 갱신 실패 → 잠깐 뒤 재시도 */ }
+                try {
+                    // 메일 인증을 막 마쳤으면 예전 토큰(email_verified=false)이 남아 있을 수 있다 —
+                    // 서버(authorizeUsage)가 403을 주지 않도록 첫 요청에서 한 번 강제로 새로 받는다.
+                    let needFresh = false;
+                    try { needFresh = localStorage.getItem('bt_verify_fresh') === '1'; } catch (e) {}
+                    const tok = await u.getIdToken(needFresh);
+                    if (needFresh) { try { localStorage.removeItem('bt_verify_fresh'); } catch (e) {} }
+                    return tok;
+                } catch (e) { /* 만료 갱신 실패 → 잠깐 뒤 재시도 */ }
             } else if (authStateSettled()) {
                 // 로그인 상태 확인이 끝났는데도 사용자가 없으면 기다릴 이유가 없다
                 return null;
@@ -6008,21 +6037,33 @@ body.bt-bar-open #bt-bottom-bar { display: flex; }
             loginBtnText: "Login",
             signupFormTitle: "Email Sign Up",
             signupEmailPlaceholder: "Email address to register",
-            signupHint1: "We will send you a verification email.",
-            sendVerifyBtnText: "Send Verification Email",
-            sendVerifyBtnLoading: "Sending...",
-            signupHint2: "Please check your email and click the verification link.<br>Once done, click the button below.",
-            checkVerifyBtnText: "Confirm Verification",
-            checkVerifyBtnLoading: "Checking...",
-            resendVerifyBtnText: "Resend Email",
+            signupHint1: "We will email a verification link to this address.",
             signupPwPlaceholder: "Password (letter + number + special char)",
             signupPwConfirmPlaceholder: "Confirm Password (re-enter)",
             emailSignupBtnText: "Complete Sign Up",
             emailSignupBtnLoading: "Processing...",
-            stepLabels: ["Enter Email", "Verify Email", "Set Password"],
+            stepLabels: ["Your details", "Verify email"],
             pwHintMin: "8+ chars with letter, number & special character (!@#$ etc.)",
             pwHintMismatch: "Passwords do not match.",
             pwHintMatch: "✓ Passwords match.",
+            signupNeedEmail: "Please enter your email address.",
+            signupBadEmail: "That email address does not look right.",
+            signupEmailInUse: "This email is already signed up. Log in and we can send the verification email again.",
+            signupError: "We could not complete the sign-up. Please try again.",
+            loginTooMany: "Too many attempts. Please try again in a little while.",
+            emailVerifyTitle: "Verify your email to continue",
+            emailVerifyDesc: "We sent you a verification link. If you cannot find it, please check the <b>spam folder</b> too.",
+            emailVerifyIosNote: "In the iPhone home-screen app, the link in the email opens in Safari. After tapping it, come back to the app and press [Confirm Verification] below.",
+            emailVerifyCheckBtn: "Confirm Verification",
+            emailVerifyCheckLoading: "Checking...",
+            emailVerifyResendBtn: "Resend Verification Email",
+            emailVerifyResendCooldown: "You can resend in {s}s",
+            emailVerifyResendSent: "Verification email sent again. Check the spam folder too.",
+            emailVerifyLogoutBtn: "Log out",
+            emailVerifyNotYet: "Not verified yet. Please open the link in the email first.",
+            emailVerifyMailFailed: "Your account was created, but the verification email could not be sent. Please press [Resend Verification Email].",
+            emailVerifyTooMany: "Too many email requests. Please try again in a little while.",
+            emailVerifyError: "We could not check your verification. Please try again.",
         introDesc: `Some conversations change you.<br>Where the most honest voices gather.`,
         introBtn: "Start listening",
         introHowBtn: "How it works",
@@ -6137,21 +6178,33 @@ body.bt-bar-open #bt-bottom-bar { display: flex; }
             loginBtnText: "로그인",
             signupFormTitle: "이메일 회원가입",
             signupEmailPlaceholder: "가입할 이메일 주소",
-            signupHint1: "인증 메일을 발송해 드립니다.",
-            sendVerifyBtnText: "인증 메일 발송",
-            sendVerifyBtnLoading: "발송 중...",
-            signupHint2: "이메일을 확인하고 인증 링크를 클릭하세요.<br>완료 후 아래 버튼을 눌러주세요.",
-            checkVerifyBtnText: "인증 완료 확인",
-            checkVerifyBtnLoading: "확인 중...",
-            resendVerifyBtnText: "메일 재전송",
+            signupHint1: "가입하면 입력한 주소로 인증 메일을 보내 드려요.",
             signupPwPlaceholder: "비밀번호 (영문+숫자+특수문자)",
             signupPwConfirmPlaceholder: "비밀번호 확인 (재입력)",
             emailSignupBtnText: "가입 완료",
             emailSignupBtnLoading: "처리 중...",
-            stepLabels: ["이메일 입력", "메일 인증", "비밀번호 설정"],
+            stepLabels: ["가입 정보", "메일 인증"],
             pwHintMin: "영문+숫자+특수문자(!@#$ 등) 조합 8자 이상이어야 합니다.",
             pwHintMismatch: "비밀번호가 일치하지 않습니다.",
             pwHintMatch: "✓ 비밀번호가 일치합니다.",
+            signupNeedEmail: "이메일을 입력해 주세요.",
+            signupBadEmail: "이메일 주소 형식이 올바르지 않아요.",
+            signupEmailInUse: "이미 가입된 이메일이에요. 로그인 후 인증 메일을 다시 받을 수 있어요.",
+            signupError: "가입을 마치지 못했어요. 잠시 후 다시 시도해 주세요.",
+            loginTooMany: "로그인 시도가 너무 많아요. 잠시 후 다시 시도해 주세요.",
+            emailVerifyTitle: "이메일 인증을 완료해 주세요",
+            emailVerifyDesc: "인증 메일을 보냈어요. 메일이 안 보이면 <b>스팸함</b>도 확인해 주세요.",
+            emailVerifyIosNote: "아이폰 홈 화면 앱에서는 메일 링크가 Safari로 열려요. 링크를 누른 뒤 앱으로 돌아와 아래 [인증 완료 확인] 버튼을 눌러 주세요.",
+            emailVerifyCheckBtn: "인증 완료 확인",
+            emailVerifyCheckLoading: "확인 중...",
+            emailVerifyResendBtn: "인증 메일 다시 보내기",
+            emailVerifyResendCooldown: "{s}초 뒤 다시 보낼 수 있어요",
+            emailVerifyResendSent: "인증 메일을 다시 보냈어요. 스팸함도 확인해 주세요.",
+            emailVerifyLogoutBtn: "로그아웃",
+            emailVerifyNotYet: "아직 인증이 확인되지 않았어요. 메일의 링크를 먼저 눌러 주세요.",
+            emailVerifyMailFailed: "계정은 만들어졌지만 인증 메일을 보내지 못했어요. [인증 메일 다시 보내기]를 눌러 주세요.",
+            emailVerifyTooMany: "메일을 너무 많이 요청했어요. 잠시 후 다시 시도해 주세요.",
+            emailVerifyError: "인증 상태를 확인하지 못했어요. 잠시 후 다시 시도해 주세요.",
         introDesc: `어떤 대화는 당신을 변화시킵니다.<br>지금, 가장 솔직한 목소리들이 모이는 곳.`,
         introBtn: "시작하기",
         introHowBtn: "이용 방법",
@@ -6300,6 +6353,12 @@ body.bt-bar-open #bt-bottom-bar { display: flex; }
 
         if (user) {
             isGuest = user.isAnonymous;
+            // 이메일/비밀번호 계정인데 아직 메일 인증 전이면 서비스 화면을 열지 않고 인증 대기 화면으로
+            // 보낸다(재발송·인증 완료 확인·로그아웃만 가능). 익명(둘러보기)과 구글 로그인 계정은 해당 없음.
+            if (btIsEmailUnverified(user)) {
+                btShowEmailVerify(user);
+                return;
+            }
             // 우리가 조용히 만든 익명 세션이면: 동의·생년월일 없이 방 목록부터 보여주는 둘러보기 상태
             isPreviewSession = isGuest && _previewSignInRequested && !_guestJustConsented;
             _previewFreshSession = isPreviewSession;
@@ -7086,36 +7145,21 @@ document.getElementById('part-title-label').innerText = lang.partLabel;
         document.getElementById('email-login-btn').innerText = lang.loginBtnText;
 
         document.getElementById('signup-email-input').placeholder = lang.signupEmailPlaceholder;
-        document.getElementById('signup-hint-1').innerText = lang.signupHint1;
-
-        const sendBtn = document.getElementById('send-verify-btn');
-        if (sendBtn.disabled && (sendBtn.innerText === "발송 중..." || sendBtn.innerText === "Sending...")) {
-            sendBtn.innerText = lang.sendVerifyBtnLoading;
-        } else {
-            sendBtn.innerText = lang.sendVerifyBtnText;
-        }
-
-        document.getElementById('signup-hint-2').innerHTML = lang.signupHint2;
-
-        const checkBtn = document.getElementById('check-verify-btn');
-        if (checkBtn.disabled && (checkBtn.innerText === "확인 중..." || checkBtn.innerText === "Checking...")) {
-            checkBtn.innerText = lang.checkVerifyBtnLoading;
-        } else {
-            checkBtn.innerText = lang.checkVerifyBtnText;
-        }
-
-        document.getElementById('resend-verify-btn').innerText = lang.resendVerifyBtnText;
         document.getElementById('signup-pw-input').placeholder = lang.signupPwPlaceholder;
         document.getElementById('signup-pw-confirm-input').placeholder = lang.signupPwConfirmPlaceholder;
+        const signupHintEl = document.getElementById('signup-hint-1');
+        if (signupHintEl) signupHintEl.innerText = lang.signupHint1;
 
         const signupBtn = document.getElementById('email-signup-btn');
         if (signupBtn.disabled && (signupBtn.innerText === "처리 중..." || signupBtn.innerText === "Processing...")) {
             signupBtn.innerText = lang.emailSignupBtnLoading;
-        } else {
+        } else if (signupBtn) {
             signupBtn.innerText = lang.emailSignupBtnText;
         }
 
-        // 현재 스텝 인디케이터 라벨 실시간 갱신
+        // 인증 대기 화면(회원가입 직후 · 인증 전 로그인) 문구 — 진행 중인 쿨다운/확인 버튼은 건드리지 않는다
+        if (typeof btUpdateEmailVerifyLang === 'function') btUpdateEmailVerifyLang();
+
         // 실시간 비밀번호 검증 텍스트 갱신
         checkPwMatch();
 
@@ -7337,8 +7381,16 @@ document.getElementById('part-title-label').innerText = lang.partLabel;
             return;
         }
         auth.signInWithEmailAndPassword(email, password)
-            .catch(() => {
-                alert(currentLang === 'ko' ? "로그인 실패: 이메일이나 비밀번호를 확인해주세요." : "Login failed: Check your email and password.");
+            .then(() => {
+                // 인증 전 계정이면 위 onAuthStateChanged가 인증 대기 화면으로 안내한다
+                loginFormOpen = false;
+                document.getElementById('login-form-panel').classList.remove('open');
+                document.getElementById('password-input').value = "";
+            })
+            .catch((err) => {
+                const errLang = textData[currentLang] || textData.ko;
+                if (err && err.code === 'auth/too-many-requests') alert(errLang.loginTooMany);
+                else alert(currentLang === 'ko' ? "로그인 실패: 이메일이나 비밀번호를 확인해주세요." : "Login failed: Check your email and password.");
             });
     });
 
@@ -7375,128 +7427,161 @@ document.getElementById('part-title-label').innerText = lang.partLabel;
     }
 });
 
-    // ── 회원가입 단계별 로직 ──
-    let signupVerifiedEmail = null;
-    let tempSignupUser = null;
+    // ── 이메일 회원가입 (2단계) ──────────────────────────────────────────
+    //  1단계: 이메일 + 비밀번호 + 비밀번호 확인 → 계정 생성 후 인증 메일 발송
+    //  2단계: 인증 대기 화면(#email-verify-modal) — '인증 전 이메일 로그인'도 같은 화면을 쓴다.
+    //  인증 메일은 Firebase Auth가 직접 보낸다(sendEmailVerification). 서버는 메일을 보내지 않는다.
+    const EMAIL_VERIFY_CONTINUE_URL = 'https://boundless-talk.github.io/';
 
     function resetSignupSteps() {
-        signupVerifiedEmail = null;
-        tempSignupUser = null;
+        const lang = textData[currentLang] || textData.ko;
         showSignupStep(1);
         document.getElementById('signup-email-input').value = "";
         document.getElementById('signup-pw-input').value = "";
         document.getElementById('signup-pw-confirm-input').value = "";
-        document.getElementById('pw-match-hint').innerText = "";
-        document.getElementById('email-signup-btn').disabled = true;
+        const hint = document.getElementById('pw-match-hint');
+        hint.innerText = "";
+        hint.style.color = "";
+        const btn = document.getElementById('email-signup-btn');
+        btn.disabled = true;
+        btn.innerText = lang.emailSignupBtnText;
     }
 
+    // 2단계까지는 이 모달 안에서 입력하지 않는다(인증 대기 화면이 따로 뜸) — 점 표시만 맞춰 둔다.
     function showSignupStep(step) {
-        document.getElementById('signup-step-1').style.display = step === 1 ? 'block' : 'none';
-        document.getElementById('signup-step-2').style.display = step === 2 ? 'block' : 'none';
-        document.getElementById('signup-step-3').style.display = step === 3 ? 'block' : 'none';
-        ['step-dot-1','step-dot-2','step-dot-3'].forEach((id, i) => {
-            document.getElementById(id).classList.toggle('active', i < step);
+        document.getElementById('signup-step-1').style.display = 'block';
+        ['step-dot-1', 'step-dot-2'].forEach((id, i) => {
+            const el = document.getElementById(id);
+            if (el) el.classList.toggle('active', i < step);
         });
     }
 
-    // ── 회원가입 인증 코드 관리 ──
-    let signupVerifyCode = null;       // 생성한 6자리 코드
-    let signupVerifyEmail = null;      // 인증 대상 이메일
+    // 비밀번호(이메일) 계정이면서 아직 메일 인증 전인가 — 익명·구글 로그인 계정은 막지 않는다.
+    function btIsEmailUnverified(user) {
+        if (!user || user.isAnonymous) return false;
+        const providers = (user.providerData || []).map(p => p && p.providerId);
+        if (providers.indexOf('password') === -1) return false;
+        return user.emailVerified !== true;
+    }
 
-    // Step 1: 인증 코드 발송 (Render 서버 /sendVerifyEmail 경유 — 2단계에서 Netlify 함수 제거)
-    document.getElementById('send-verify-btn').addEventListener('click', async () => {
-        const email = document.getElementById('signup-email-input').value.trim();
-        if (!email) {
-            alert(currentLang === 'ko' ? "이메일을 입력해 주세요." : "Please enter your email.");
-            return;
-        }
+    // ── 인증 대기 화면 ──
+    let emailVerifyResendAt = 0;      // 재발송 쿨다운이 끝나는 시각
+    let emailVerifyTicker = null;
 
-        const btn = document.getElementById('send-verify-btn');
-        btn.disabled = true;
-        btn.innerText = textData[currentLang].sendVerifyBtnLoading;
+    function btUpdateEmailVerifyLang() {
+        const lang = textData[currentLang] || textData.ko;
+        const setText = (id, value) => {
+            const el = document.getElementById(id);
+            if (el && value) el.innerText = value;
+        };
+        setText('email-verify-title', lang.emailVerifyTitle);
+        const descEl = document.getElementById('email-verify-desc-text');
+        if (descEl && lang.emailVerifyDesc) descEl.innerHTML = lang.emailVerifyDesc;
+        setText('email-verify-ios-note', lang.emailVerifyIosNote);
+        const checkBtn = document.getElementById('email-verify-check-btn');
+        if (checkBtn && !checkBtn.disabled) checkBtn.innerText = lang.emailVerifyCheckBtn;
+        const resendBtn = document.getElementById('email-verify-resend-btn');
+        if (resendBtn && !resendBtn.disabled) resendBtn.innerText = lang.emailVerifyResendBtn;
+        setText('email-verify-logout-btn', lang.emailVerifyLogoutBtn);
+    }
 
-        try {
-            // 이미 가입된 이메일인지 먼저 확인 (로그인 시도 → 성공하면 이미 존재)
-            // fetchSignInMethodsForEmail으로 체크
-            const methods = await auth.fetchSignInMethodsForEmail(email);
-            if (methods.length > 0) {
-                alert(currentLang === 'ko' ? "이미 가입된 이메일입니다. 이메일 로그인을 이용해 주세요." : "Email already in use. Please log in instead.");
-                btn.disabled = false;
-                btn.innerText = textData[currentLang].sendVerifyBtnText;
+    function btShowEmailVerify(user) {
+        const addrEl = document.getElementById('email-verify-address');
+        if (addrEl) addrEl.textContent = (user && user.email) || '';
+        const modal = document.getElementById('email-verify-modal');
+        if (modal) modal.classList.add('active');
+        // 뒤쪽 로그인 패널은 접어 둔다(인증 화면이 그 위에 뜬다)
+        const panel = document.getElementById('login-form-panel');
+        if (panel) panel.classList.remove('open');
+        try { loginFormOpen = false; } catch (e) { /* 아직 초기화 전이면 무시 */ }
+        btStartEmailVerifyCooldown(0);
+        btUpdateEmailVerifyLang();
+    }
+
+    // 60초 쿨다운 — 같은 메일을 연달아 요청하지 못하게 한다(Firebase 쪽 한도도 함께 걸린다).
+    function btStartEmailVerifyCooldown(seconds) {
+        emailVerifyResendAt = Date.now() + (seconds || 0) * 1000;
+        const btn = document.getElementById('email-verify-resend-btn');
+        if (!btn) return;
+        if (emailVerifyTicker) { clearInterval(emailVerifyTicker); emailVerifyTicker = null; }
+        const tick = () => {
+            const lang = textData[currentLang] || textData.ko;
+            const left = Math.ceil((emailVerifyResendAt - Date.now()) / 1000);
+            if (left > 0) {
+                btn.disabled = true;
+                btn.innerText = String(lang.emailVerifyResendCooldown || '').replace('{s}', String(left));
                 return;
             }
-
-            // 서버에서 코드 생성 및 발송 (클라이언트는 코드를 알 수 없음)
-            signupVerifyEmail = email;
-
-            const res = await fetch(TOKEN_SERVER_URL + "/sendVerifyEmail", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ email })
-            });
-            const data = await res.json().catch(() => ({}));
-
-            if (!res.ok) {
-                throw new Error(data.message || (currentLang === 'ko' ? "메일을 보내지 못했어요. 잠시 후 다시 시도해 주세요." : "Could not send the email. Please try again."));
-            }
-
-            showSignupStep(2);
-        } catch (error) {
-            alert("오류: " + error.message);
+            if (emailVerifyTicker) { clearInterval(emailVerifyTicker); emailVerifyTicker = null; }
             btn.disabled = false;
-            btn.innerText = textData[currentLang].sendVerifyBtnText;
-        }
-    });
+            btn.innerText = lang.emailVerifyResendBtn;
+        };
+        tick();
+        if (emailVerifyResendAt > Date.now()) emailVerifyTicker = setInterval(tick, 1000);
+    }
 
-    // Step 2: 인증 코드 확인 (서버에서 검증)
-    document.getElementById('check-verify-btn').addEventListener('click', async () => {
-        const inputCode = document.getElementById('verify-code-input')?.value.trim();
-        if (!inputCode) {
-            alert(currentLang === 'ko' ? "인증 코드를 입력해 주세요." : "Please enter the verification code.");
-            return;
-        }
-        const btn = document.getElementById('check-verify-btn');
+    // 인증을 마쳤을 때 — 인증된 상태로 앱을 다시 시작한다(로그인 흐름·생년월일 확인이 그대로 이어진다).
+    function btEmailVerifiedGo() {
+        const modal = document.getElementById('email-verify-modal');
+        if (modal) modal.classList.remove('active');
+        // 새로고침 뒤 첫 서버 요청이 새 토큰을 쓰도록 표시해 둔다(waitForIdToken 참고)
+        try { localStorage.setItem('bt_verify_fresh', '1'); } catch (e) {}
+        try { location.reload(); } catch (e) { try { location.href = location.href; } catch (e2) {} }
+    }
+
+    // [인증 완료 확인] — Firebase에 저장된 인증 상태를 다시 읽어 확인한다.
+    // (아이폰 홈 화면 앱에서는 메일 링크가 Safari로 열려서, 앱은 그 사실을 스스로 알 수 없다)
+    document.getElementById('email-verify-check-btn').addEventListener('click', async () => {
+        const lang = textData[currentLang] || textData.ko;
+        const btn = document.getElementById('email-verify-check-btn');
+        if (!auth.currentUser) { btEmailVerifiedGo(); return; }
         btn.disabled = true;
+        btn.innerText = lang.emailVerifyCheckLoading;
         try {
-            const res = await fetch(TOKEN_SERVER_URL + "/verifyEmailCode", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ email: signupVerifyEmail, code: inputCode })
-            });
-            const data = await res.json();
-            if (data.ok) {
-                signupVerifiedEmail = signupVerifyEmail;
-                showSignupStep(3);
-            } else if (data.error === 'code_expired') {
-                alert(currentLang === 'ko' ? "인증 코드가 만료되었습니다. 재전송해 주세요." : "Code expired. Please request a new one.");
-            } else {
-                alert(currentLang === 'ko' ? "인증 코드가 올바르지 않습니다. 다시 확인해 주세요." : "Incorrect code. Please try again.");
+            await auth.currentUser.reload();
+            if (auth.currentUser.emailVerified !== true) {
+                alert(lang.emailVerifyNotYet);
+                return;
             }
-        } catch(e) {
-            alert(currentLang === 'ko' ? "오류가 발생했습니다. 다시 시도해 주세요." : "An error occurred. Please try again.");
+            // 서버(authorizeUsage)는 ID 토큰의 email_verified 클레임을 본다 —
+            // 인증 직후에는 예전 토큰이 남아 있으므로 한 번 강제로 새로 받아 둔다.
+            try { await auth.currentUser.getIdToken(true); } catch (e) { console.warn('token refresh failed:', e && e.message); }
+            btEmailVerifiedGo();
+        } catch (e) {
+            alert(lang.emailVerifyError);
         } finally {
             btn.disabled = false;
+            btn.innerText = lang.emailVerifyCheckBtn;
         }
     });
 
-    // Step 2: 코드 재전송
-    document.getElementById('resend-verify-btn').addEventListener('click', async () => {
-        if (!signupVerifyEmail) return;
+    // [인증 메일 다시 보내기]
+    document.getElementById('email-verify-resend-btn').addEventListener('click', async () => {
+        const lang = textData[currentLang] || textData.ko;
+        const user = auth.currentUser;
+        if (!user) return;
+        if (Date.now() < emailVerifyResendAt) return;
+        const btn = document.getElementById('email-verify-resend-btn');
+        btn.disabled = true;
         try {
-            const res = await fetch(TOKEN_SERVER_URL + "/sendVerifyEmail", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ email: signupVerifyEmail })
-            });
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok) throw new Error(data.message || "메일 발송 실패");
-            alert(currentLang === 'ko' ? "인증 코드를 재전송했습니다." : "Verification code resent.");
-        } catch(e) {
-            alert("재전송 실패: " + e.message);
+            await user.sendEmailVerification({ url: EMAIL_VERIFY_CONTINUE_URL });
+            btStartEmailVerifyCooldown(60);
+            alert(lang.emailVerifyResendSent);
+        } catch (e) {
+            const code = e && e.code;
+            if (code === 'auth/too-many-requests') { alert(lang.emailVerifyTooMany); btStartEmailVerifyCooldown(60); }
+            else { alert(lang.emailVerifyMailFailed); btStartEmailVerifyCooldown(0); }
         }
     });
 
-    // Step 3: 비밀번호 입력 실시간 확인
+    // [로그아웃] — 인증을 그만두고 나갈 때의 유일한 출구
+    document.getElementById('email-verify-logout-btn').addEventListener('click', async () => {
+        document.getElementById('email-verify-modal').classList.remove('active');
+        if (emailVerifyTicker) { clearInterval(emailVerifyTicker); emailVerifyTicker = null; }
+        try { await auth.signOut(); } catch (e) { console.error('signOut failed:', e && e.message); }
+    });
+
+    // 비밀번호 실시간 확인
     function checkPwMatch() {
         const pw = document.getElementById('signup-pw-input').value;
         const pw2 = document.getElementById('signup-pw-confirm-input').value;
@@ -7523,26 +7608,45 @@ document.getElementById('part-title-label').innerText = lang.partLabel;
     document.getElementById('signup-pw-input').addEventListener('input', checkPwMatch);
     document.getElementById('signup-pw-confirm-input').addEventListener('input', checkPwMatch);
 
-    // Step 3: 가입 완료 — 여기서 처음으로 계정 생성 (자동 로그인 없음)
+    // 1단계 완료 — 계정 생성 + 인증 메일 발송 → 인증 대기 화면(2단계)으로
     document.getElementById('email-signup-btn').addEventListener('click', async () => {
-        if (!signupVerifyEmail) return;
+        const lang = textData[currentLang] || textData.ko;
+        const email = document.getElementById('signup-email-input').value.trim();
         const pw = document.getElementById('signup-pw-input').value;
+        const pw2 = document.getElementById('signup-pw-confirm-input').value;
         const btn = document.getElementById('email-signup-btn');
-        btn.disabled = true;
-        btn.innerText = textData[currentLang].emailSignupBtnLoading;
 
+        if (!email) { alert(lang.signupNeedEmail); return; }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { alert(lang.signupBadEmail); return; }
+        if (pw !== pw2) { alert(lang.pwHintMismatch); return; }
+
+        btn.disabled = true;
+        btn.innerText = lang.emailSignupBtnLoading;
+        let mailFailed = false;
         try {
-            // 이 시점에 계정 생성 → Firebase 자동 로그인되지만 이미 완료 단계라 자연스러움
-            await auth.createUserWithEmailAndPassword(signupVerifyEmail, pw);
-            alert(currentLang === 'ko' ? "🎉 회원가입이 완료되었습니다! 환영합니다." : "🎉 Signup complete! Welcome.");
+            const cred = await auth.createUserWithEmailAndPassword(email, pw);
+            const user = (cred && cred.user) || auth.currentUser;
+            try {
+                await user.sendEmailVerification({ url: EMAIL_VERIFY_CONTINUE_URL });
+            } catch (mailErr) {
+                mailFailed = true;
+                console.warn('sendEmailVerification failed:', mailErr && mailErr.code, mailErr && mailErr.message);
+            }
             signupFormOpen = false;
-            signupVerifyCode = null;
-            signupVerifyEmail = null;
             document.getElementById('signup-modal').classList.remove('active');
-        } catch(e) {
-            alert("오류: " + e.message);
+            showSignupStep(2);
+            btShowEmailVerify(user);
+            if (mailFailed) alert(lang.emailVerifyMailFailed);
+        } catch (e) {
+            const code = e && e.code;
+            if (code === 'auth/email-already-in-use') alert(lang.signupEmailInUse);
+            else if (code === 'auth/weak-password') alert(lang.pwHintMin);
+            else if (code === 'auth/invalid-email') alert(lang.signupBadEmail);
+            else if (code === 'auth/too-many-requests') alert(lang.emailVerifyTooMany);
+            else alert(lang.signupError);
+        } finally {
             btn.disabled = false;
-            btn.innerText = textData[currentLang].emailSignupBtnText;
+            btn.innerText = lang.emailSignupBtnText;
         }
     });
 
@@ -7757,6 +7861,8 @@ document.getElementById('part-title-label').innerText = lang.partLabel;
         // 게스트는 방 만들기/참여하기 모두 막고 로그인을 유도함 — 여러 진입 경로가
         // 결국 다 이 핸들러로 모이므로 여기서 최종적으로 한 번 더 막아둠
         if (isGuest || !auth.currentUser) { promptGuestLogin(); return; }
+        // 이메일 인증 전 계정은 방에 들어가거나 방을 열 수 없다(음성·자막·AI는 서버도 403으로 막는다)
+        if (btIsEmailUnverified(auth.currentUser)) { btShowEmailVerify(auth.currentUser); return; }
         if (isJoined || isJoining ||
             client.connectionState === "CONNECTING" ||
             client.connectionState === "CONNECTED" ||

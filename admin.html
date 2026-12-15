@@ -630,6 +630,24 @@
                 <div class="section-title">미처리 이의신청</div>
             </div>
             <div id="dash-appeals"></div>
+
+            <!-- 이메일 인증 — 예전 6자리 코드로 가입한 계정 일괄 처리 -->
+            <div class="section-header" style="margin-top:28px;">
+                <div class="section-title" style="font-size:14px;">이메일 인증 — 기존 계정 일괄 처리</div>
+            </div>
+            <div style="background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:16px; margin-bottom:20px;">
+                <div style="font-size:12px; color:var(--text-dim); line-height:1.75; margin-bottom:12px;">
+                    예전 6자리 코드로 가입한 이메일 계정은 Firebase에 <b>인증 전</b>으로 남아 있어, 새 기준에서는 음성·자막·AI를 쓸 수 없습니다.<br>
+                    먼저 <b>대상 확인</b>으로 몇 명인지 보고, 목록이 맞으면 <b>일괄 인증 처리</b>를 눌러 한 번에 인증 상태로 바꾸세요.
+                    구글·게스트 계정은 대상이 아닙니다.
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button onclick="loadLegacyEmailUsers()" style="padding:7px 13px;font-size:12px;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:6px;cursor:pointer;">🔍 대상 확인</button>
+                    <button onclick="verifyLegacyEmailUsers()" style="padding:7px 13px;font-size:12px;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:6px;cursor:pointer;">✅ 일괄 인증 처리</button>
+                </div>
+                <div id="legacy-email-status" style="font-size:12px;color:var(--text-dim);margin-top:12px;"></div>
+                <div id="legacy-email-list" style="margin-top:10px;"></div>
+            </div>
         </div>
 
         <!-- 전체 회원 -->
@@ -911,6 +929,74 @@
             return !!(data && data.admin);
         } catch (e) {
             return false;
+        }
+    }
+
+    // ── 이메일 인증: 예전 6자리 코드로 가입한 계정 일괄 처리 ──
+    // 서버(/admin/legacy-email-users)가 Firebase Auth 전체를 훑어 '비밀번호 가입 + 인증 전' 계정만 골라 준다.
+    // 실제 변경은 서버도 확인 문구(confirm)까지 받아야 실행된다(dryRun 기본값 = 미리보기).
+    let legacyEmailCache = null;
+
+    async function legacyEmailApi(method, path, body) {
+        const user = auth.currentUser;
+        if (!user) throw new Error('로그인이 필요합니다.');
+        const idToken = await user.getIdToken();
+        const res = await fetch(TOKEN_SERVER_URL + path, {
+            method: method,
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + idToken },
+            body: body ? JSON.stringify(body) : undefined
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.message || data.error || ('HTTP ' + res.status));
+        return data;
+    }
+
+    function renderLegacyEmailList(users) {
+        const box = document.getElementById('legacy-email-list');
+        if (!box) return;
+        if (!users || !users.length) { box.innerHTML = ''; return; }
+        box.innerHTML = '<div class="table-wrap"><table><thead><tr><th>UID</th><th>이메일</th><th>가입일</th><th>최근 로그인</th></tr></thead><tbody>'
+            + users.map(u => `<tr>
+                    <td class="uid-cell" title="${escHtml(u.uid)}">${escHtml(String(u.uid).substring(0, 10))}...</td>
+                    <td>${escHtml(u.email || '')}</td>
+                    <td>${escHtml(u.created ? new Date(u.created).toLocaleDateString('ko-KR') : '—')}</td>
+                    <td>${escHtml(u.lastSignIn ? new Date(u.lastSignIn).toLocaleDateString('ko-KR') : '—')}</td>
+                </tr>`).join('')
+            + '</tbody></table></div>';
+    }
+
+    async function loadLegacyEmailUsers() {
+        const status = document.getElementById('legacy-email-status');
+        status.textContent = '확인 중...';
+        try {
+            const data = await legacyEmailApi('GET', '/admin/legacy-email-users');
+            legacyEmailCache = data;
+            status.textContent = data.count === 0
+                ? '대상 계정이 없습니다 — 모두 인증 상태입니다.'
+                : `인증 전 이메일 계정 ${data.count}명 (전체 ${data.scanned}명 확인${data.truncated ? ', 일부만 표시' : ''})`;
+            renderLegacyEmailList(data.users);
+        } catch (e) {
+            legacyEmailCache = null;
+            status.textContent = '확인하지 못했습니다: ' + e.message;
+        }
+    }
+
+    async function verifyLegacyEmailUsers() {
+        const status = document.getElementById('legacy-email-status');
+        if (!legacyEmailCache) {
+            status.textContent = '먼저 [대상 확인]을 눌러 몇 명인지 확인해 주세요.';
+            return;
+        }
+        const n = legacyEmailCache.count || 0;
+        if (!n) { status.textContent = '처리할 계정이 없습니다.'; return; }
+        if (!confirm(`인증 전 이메일 계정 ${n}명을 '인증 완료'로 바꿉니다. 계속할까요?`)) return;
+        status.textContent = '처리 중...';
+        try {
+            const data = await legacyEmailApi('POST', '/admin/legacy-email-users/verify', { dryRun: false, confirm: 'verify-legacy-emails' });
+            status.textContent = `완료: ${data.updated}명 인증 처리${data.failed ? `, 실패 ${data.failed}명` : ''}.`;
+            await loadLegacyEmailUsers();
+        } catch (e) {
+            status.textContent = '처리하지 못했습니다: ' + e.message;
         }
     }
 
