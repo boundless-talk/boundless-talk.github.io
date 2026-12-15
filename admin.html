@@ -894,15 +894,25 @@
     const auth = firebase.auth();
     const db = firebase.database();
 
-    // ── 관리자 UID 목록 (여기에 본인 UID 추가) ──
-    const ADMIN_UIDS = new Set([
-         'Gtm5D4E4eOXuUbYWnT94QV9dXRq2'  
-    ]);
-    // 관리자 이메일로도 체크 가능
-    const ADMIN_EMAILS = new Set([
-         'freesia9353@gmail.com'
-    ]);
+    // ── 관리자 판별 ──
+    // 이 파일은 GitHub Pages로 공개되므로 관리자 UID·이메일을 여기에 두지 않는다.
+    // 서버(/admin/whoami)가 ID 토큰을 검증해 관리자 여부를 알려주고, 관리자 전용 API도
+    // 서버에서 같은 기준으로 다시 검증한다.
     const TOKEN_SERVER_URL = 'https://b-talk-0gi0.onrender.com';
+    async function checkIsAdmin(user) {
+        try {
+            const idToken = await user.getIdToken();
+            const res = await fetch(TOKEN_SERVER_URL + '/admin/whoami', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ idToken })
+            });
+            const data = await res.json().catch(() => ({}));
+            return !!(data && data.admin);
+        } catch (e) {
+            return false;
+        }
+    }
 
     let allUsers = {};
     let allReports = {};
@@ -918,7 +928,7 @@
             document.getElementById('login-screen').style.display = 'flex';
             return;
         }
-        const isAdmin = ADMIN_UIDS.has(user.uid) || ADMIN_EMAILS.has(user.email);
+        const isAdmin = await checkIsAdmin(user);
         if (!isAdmin) {
             document.getElementById('login-error').style.display = 'block';
             document.getElementById('login-screen').style.display = 'flex';
@@ -1670,7 +1680,9 @@
                     <span style="font-size:12px;color:var(--text-dim);">${ROOM_CAT_LABELS[r.category] || r.category} · ${r.style === 'polite' ? '정중하게' : '친구처럼'}${r.pingpong ? ' · 🏓 핑퐁' : ''}</span>
                     ${kindBadge}
                 </div>
-                <div style="font-size:14px;color:var(--text);margin-bottom:10px;">${escHtml(r.title)}</div>
+                <div style="font-size:14px;color:var(--text);margin-bottom:6px;">${escHtml(r.bookTitle || r.title)}</div>
+                ${r.bookIsbn ? `<div style="font-size:11px;color:var(--text-dim);margin-bottom:6px;">📚 ISBN ${escHtml(r.bookIsbn)}${r.bookAuthor ? ' · ' + escHtml(r.bookAuthor) : ''}</div>` : ''}
+                ${r.question ? `<div style="font-size:12px;color:var(--text);background:var(--surface2);border-radius:6px;padding:6px 10px;margin-bottom:6px;">Q. ${escHtml(r.question)}</div>` : ''}
                 <div style="font-size:12px;color:var(--text-dim);margin-bottom:4px;">👤 만든 사람: <span style="color:var(--text);">${creatorLabel}</span></div>
                 <div style="font-size:12px;color:var(--text-dim);margin-bottom:12px;">🙋 참여예약(알림 구독) ${(r.participants || []).length}명${reserverLabels.length ? ' — ' + reserverLabels.join(', ') : ''}</div>
                 <div style="font-size:11px;color:var(--text-dim);margin-bottom:12px;">생성 ${fmtDate(r.createdAt)} · 만료 ${fmtDate(r.expiresAt)}</div>

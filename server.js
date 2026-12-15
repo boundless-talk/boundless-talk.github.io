@@ -6,9 +6,30 @@ const OpenAI = require('openai');
 const nodemailer = require('nodemailer');
 const admin = require('firebase-admin');
 
-// admin.html과 동일한 관리자 목록 — 여기 없는 계정은 예약방 삭제 등 관리자 전용 엔드포인트를 쓸 수 없음
-const ADMIN_UIDS = new Set(['Gtm5D4E4eOXuUbYWnT94QV9dXRq2']);
-const ADMIN_EMAILS = new Set(['freesia9353@gmail.com']);
+// ── 관리자 판별 ──
+// 이 파일은 GitHub Pages로 그대로 공개되는 저장소 루트에 있으므로, 관리자 UID·개인 이메일을
+// 코드에 평문으로 두면 누구나 볼 수 있다(표적 피싱·비밀번호 대입의 과녁).
+//  → 관리자 UID 목록은 Render 환경변수 ADMIN_UIDS(콤마 구분)에만 둔다. ADMIN_EMAILS도
+//    환경변수로만 지원하며 코드에 기본값을 두지 않는다.
+const ADMIN_UIDS = new Set((process.env.ADMIN_UIDS || '').split(',').map(s => s.trim()).filter(Boolean));
+const ADMIN_EMAILS = new Set((process.env.ADMIN_EMAILS || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean));
+
+function isAdminDecoded(decoded) {
+    if (!decoded) return false;
+    if (decoded.uid && ADMIN_UIDS.has(decoded.uid)) return true;
+    if (decoded.email && ADMIN_EMAILS.has(String(decoded.email).toLowerCase())) return true;
+    return false;
+}
+
+// 요청의 ID 토큰 검증 — Authorization: Bearer 헤더를 우선하고, 없으면 본문의 idToken을 쓴다.
+// 본문의 uid/email 같은 값은 절대 신뢰하지 않는다(이 함수가 돌려준 decoded 값만 사용).
+async function verifyIdTokenFromRequest(req) {
+    const header = String((req.headers && req.headers.authorization) || '');
+    const bearer = header.toLowerCase().startsWith('bearer ') ? header.slice(7).trim() : null;
+    const idToken = bearer || (req.body && req.body.idToken) || null;
+    if (!idToken || !admin.apps.length) return null;
+    try { return await admin.auth().verifyIdToken(idToken); } catch (e) { return null; }
+}
 
 // Gmail SMTP (Resend 샌드박스는 계정 소유자 본인 메일로만 발송 가능해서, 임의 수신자에게 보내려면 이쪽을 씀)
 const gmailTransporter = (process.env.GMAIL_USER && process.env.GMAIL_PASS)
@@ -106,10 +127,17 @@ const DODO_PRODUCTS = {
 // 체크아웃 세션 생성 — 프론트엔드가 이 URL로 리다이렉트하면 Dodo 결제 페이지로 이동
 app.post('/dodo/create-checkout', express.json(), async (req, res) => {
     if (!dodoClient) return res.status(503).json({ error: 'Dodo Payments not configured' });
-    const { plan, uid, email } = req.body;
-    if (!plan || !uid || !DODO_PRODUCTS[plan]) {
-        return res.status(400).json({ error: 'Invalid plan or missing uid' });
+    const { plan } = req.body || {};
+    if (!plan || !DODO_PRODUCTS[plan]) {
+        return res.status(400).json({ error: 'Invalid plan' });
     }
+    // 결제 세션의 metadata.uid는 웹훅에서 구독 부여 대상이 된다. 본문의 uid를 그대로 믿으면
+    // 누구나 남의 uid로 결제 세션을 만들 수 있으므로, 반드시 ID 토큰으로 본인을 확인한 뒤
+    // 검증된 uid만 싣는다(클라이언트가 보낸 uid/email은 사용하지 않음).
+    const decoded = await verifyIdTokenFromRequest(req);
+    if (!decoded) return res.status(401).json({ error: 'idToken required' });
+    const uid = decoded.uid;
+    const email = decoded.email || undefined;
     try {
         const session = await dodoClient.checkoutSessions.create({
             product_cart: [{ product_id: DODO_PRODUCTS[plan], quantity: 1 }],
@@ -197,8 +225,11 @@ app.get('/dailyVisitors', async (req, res) => {
 });
 app.post('/dailyVisitors/record', async (req, res) => {
     if (!admin.apps.length) return res.json({ count: 0 });
-    const { uid } = req.body;
-    if (!uid) return res.status(400).json({ error: 'uid required' });
+    // 방문자 집계도 본문 uid를 믿지 않고 토큰으로 확인한 uid만 센다(둘러보기 게스트도 익명
+    // 세션 토큰을 가지고 있으므로 정상 동작하고, 임의 uid로 집계를 부풀릴 수는 없게 된다).
+    const decoded = await verifyIdTokenFromRequest(req);
+    if (!decoded) return res.status(401).json({ error: 'idToken required' });
+    const uid = decoded.uid;
     try {
         const dateRef = admin.database().ref('stats/dailyVisitors/' + todayKstDateKey());
         await dateRef.child(uid).set(true);
@@ -496,6 +527,10 @@ function serializeRoom(id, r, uid) {
         style: r.style === 'polite' ? 'polite' : 'casual',
         pingpong: !!r.pingpong,
         channelId: r.channelId || null,
+        // 책으로 연 방 — 기존 주제 방은 이 세 필드가 없으므로 null 로 내려간다(기존 방 호환 유지)
+        bookIsbn: r.bookIsbn || null,
+        bookAuthor: r.bookAuthor || null,
+        question: r.question || null,
         startAt: r.startAt || null,
         createdAt: r.createdAt || 0,
         expiresAt: r.expiresAt || 0,
@@ -510,12 +545,22 @@ function serializeRoom(id, r, uid) {
 // 방 만들기 — startAt을 안 주면 "지금 바로" 방
 app.post('/rooms/create', express.json(), async (req, res) => {
     if (!admin.apps.length) return res.status(503).json({ error: 'Firebase Admin not initialized' });
-    const { idToken, title, category, style, pingpong, fcmToken, startAt, channelId } = req.body || {};
+    const { idToken, title, category, style, pingpong, fcmToken, startAt, channelId, bookIsbn, bookAuthor, question } = req.body || {};
     if (!idToken || !title) return res.status(400).json({ error: 'idToken, title required' });
 
     let uid;
     try { uid = (await admin.auth().verifyIdToken(idToken)).uid; }
     catch (e) { return res.status(401).json({ error: 'Invalid token' }); }
+
+    // 책으로 연 방이면 ISBN을 정규화해 저장한다(책 이름만 있는 옛 주제 방도 계속 허용).
+    // 책 제목·질문은 길이만 제한하고, AI(요약·번역·모더레이션) 프롬프트로는 절대 보내지 않는다.
+    let isbn13 = null;
+    if (bookIsbn) {
+        isbn13 = normalizeIsbn(bookIsbn).isbn13;
+        if (!isbn13) return res.status(400).json({ error: 'invalid_isbn', message: '책 정보를 확인할 수 없어요. 책을 다시 선택해 주세요.' });
+    }
+    const bookTitle = isbn13 ? String(title).slice(0, 200) : null;
+    const roomQuestion = question ? String(question).trim().slice(0, 120) : null;
 
     // 너무 먼 미래로 잡으면 노쇼가 급증하므로 24시간 이내로 제한
     let start = null;
@@ -529,6 +574,10 @@ app.post('/rooms/create', express.json(), async (req, res) => {
     try {
         const now = Date.now();
         const roomId = 'r' + now.toString(36) + Math.random().toString(36).slice(2, 8);
+        // 책 방의 채널은 ISBN 기준(b_{isbn13}) — 같은 책이면 누구나 같은 채널로 모인다(핑퐁이면 _pp).
+        const finalChannelId = channelId
+            ? String(channelId).slice(0, 200)
+            : (isbn13 ? 'b_' + isbn13 + (pingpong ? '_pp' : '') : null);
         await admin.database().ref(`rooms/${roomId}`).set({
             title: String(title).slice(0, 200),
             category: String(category || 'general').slice(0, 32),
@@ -537,7 +586,11 @@ app.post('/rooms/create', express.json(), async (req, res) => {
             // "지금" 방의 실제 Agora 채널 ID. 저장해두면, 나중에 다 나가서 activeTopics(실시간
             // 접속 현황)에서 사라져도 이 값으로 정확히 같은 채널에 재입장할 수 있다 — 없으면
             // 주제를 재정규화해서 다른 채널로 새고 서로 연결이 안 될 위험이 있음.
-            channelId: channelId ? String(channelId).slice(0, 200) : null,
+            channelId: finalChannelId,
+            bookIsbn: isbn13,
+            bookTitle,
+            bookAuthor: bookAuthor ? String(bookAuthor).slice(0, 120) : null,
+            question: roomQuestion,
             createdAt: now,
             createdBy: uid,
             startAt: start,
@@ -547,7 +600,7 @@ app.post('/rooms/create', express.json(), async (req, res) => {
             participants: { [uid]: { fcmToken: fcmToken || null, joinedAt: now, nCount: 0, nDate: kstDayKey(now) } }
         });
         touchRoomsUpdated();
-        res.json({ success: true, roomId });
+        res.json({ success: true, roomId, channelId: finalChannelId });
     } catch (e) {
         console.error('[rooms/create] error:', e.message);
         res.status(500).json({ error: e.message });
@@ -796,14 +849,9 @@ setInterval(async () => {
 // 반드시 관리자 인증을 거친 뒤에만 응답함
 app.post('/admin/scheduled-rooms-today', async (req, res) => {
     if (!admin.apps.length) return res.json({ rooms: [] });
-    const { idToken } = req.body || {};
-    let decoded;
-    try {
-        decoded = await admin.auth().verifyIdToken(idToken);
-    } catch (e) {
-        return res.status(401).json({ error: 'Invalid token' });
-    }
-    if (!ADMIN_UIDS.has(decoded.uid) && !ADMIN_EMAILS.has(decoded.email)) {
+    const decoded = await verifyIdTokenFromRequest(req);
+    if (!decoded) return res.status(401).json({ error: 'Invalid token' });
+    if (!isAdminDecoded(decoded)) {
         return res.status(403).json({ error: 'Forbidden' });
     }
     try {
@@ -838,16 +886,11 @@ app.post('/admin/scheduled-rooms-today', async (req, res) => {
 // 관리자 패널에서 오늘 예약된 방을 강제로 삭제 — 예약자 전원의 좌석 기록도 함께 지워짐
 app.post('/admin/delete-scheduled-room', async (req, res) => {
     if (!admin.apps.length) return res.status(503).json({ error: 'Firebase Admin not initialized' });
-    const { idToken, roomId } = req.body;
-    if (!idToken || !roomId) return res.status(400).json({ error: 'idToken, roomId required' });
-
-    let decoded;
-    try {
-        decoded = await admin.auth().verifyIdToken(idToken);
-    } catch (e) {
-        return res.status(401).json({ error: 'Invalid token' });
-    }
-    if (!ADMIN_UIDS.has(decoded.uid) && !ADMIN_EMAILS.has(decoded.email)) {
+    const { roomId } = req.body || {};
+    if (!roomId) return res.status(400).json({ error: 'roomId required' });
+    const decoded = await verifyIdTokenFromRequest(req);
+    if (!decoded) return res.status(401).json({ error: 'Invalid token' });
+    if (!isAdminDecoded(decoded)) {
         return res.status(403).json({ error: 'Forbidden' });
     }
 
@@ -866,11 +909,9 @@ app.post('/admin/delete-scheduled-room', async (req, res) => {
 // 누가 참여예약(알림 구독)했는지까지 내려줌. uid가 노출되므로 관리자 인증 필수.
 app.post('/admin/rooms', async (req, res) => {
     if (!admin.apps.length) return res.json({ rooms: [] });
-    const { idToken } = req.body || {};
-    let decoded;
-    try { decoded = await admin.auth().verifyIdToken(idToken); }
-    catch (e) { return res.status(401).json({ error: 'Invalid token' }); }
-    if (!ADMIN_UIDS.has(decoded.uid) && !ADMIN_EMAILS.has(decoded.email)) {
+    const decoded = await verifyIdTokenFromRequest(req);
+    if (!decoded) return res.status(401).json({ error: 'Invalid token' });
+    if (!isAdminDecoded(decoded)) {
         return res.status(403).json({ error: 'Forbidden' });
     }
     try {
@@ -907,12 +948,11 @@ app.post('/admin/rooms', async (req, res) => {
 // 관리자 패널에서 /rooms/ 방을 강제로 삭제
 app.post('/admin/delete-room', async (req, res) => {
     if (!admin.apps.length) return res.status(503).json({ error: 'Firebase Admin not initialized' });
-    const { idToken, roomId } = req.body || {};
-    if (!idToken || !roomId) return res.status(400).json({ error: 'idToken, roomId required' });
-    let decoded;
-    try { decoded = await admin.auth().verifyIdToken(idToken); }
-    catch (e) { return res.status(401).json({ error: 'Invalid token' }); }
-    if (!ADMIN_UIDS.has(decoded.uid) && !ADMIN_EMAILS.has(decoded.email)) {
+    const { roomId } = req.body || {};
+    if (!roomId) return res.status(400).json({ error: 'roomId required' });
+    const decoded = await verifyIdTokenFromRequest(req);
+    if (!decoded) return res.status(401).json({ error: 'Invalid token' });
+    if (!isAdminDecoded(decoded)) {
         return res.status(403).json({ error: 'Forbidden' });
     }
     try {
@@ -923,6 +963,13 @@ app.post('/admin/delete-room', async (req, res) => {
         console.error('[admin/delete-room] error:', e.message);
         res.status(500).json({ error: e.message });
     }
+});
+
+// 관리자 여부 확인 — 관리자 UID/이메일을 클라이언트(공개 웹)에 심지 않기 위해,
+// 로그인한 사용자가 관리자인지는 서버가 판단해서 결과만 내려준다.
+app.post('/admin/whoami', async (req, res) => {
+    const decoded = await verifyIdTokenFromRequest(req);
+    res.json({ admin: isAdminDecoded(decoded), signedIn: !!decoded });
 });
 
 // ── 회원탈퇴 ──
@@ -980,12 +1027,229 @@ app.post('/delete-account', async (req, res) => {
         // onDisconnect가 발동하지 않고, 탈퇴한 유저가 대기자 수에 영원히 잡혀 있게 됨)
         await db.ref('waiting/' + uid).remove().catch(() => {});
 
+        // 책 데이터 정리 — 내 책장(비공개·공개 사본)과 다른 사람 책에 달린 내 공개 독후감.
+        // 공개 독후감은 publicReviews/{isbn13}/{uid} 로 책별로 흘어져 있어서, 각 책 아래의
+        // 내 항목만 골라 지운다(다른 사람 독후감은 남겨야 함).
+        await db.ref('shelves/' + uid).remove().catch(e => console.error('[delete-account] shelves remove failed:', e.message));
+        await db.ref('publicShelves/' + uid).remove().catch(e => console.error('[delete-account] publicShelves remove failed:', e.message));
+        try {
+            const reviewSnap = await db.ref('publicReviews').once('value');
+            const reviewUpdates = {};
+            Object.keys(reviewSnap.val() || {}).forEach(isbn => { reviewUpdates[`${isbn}/${uid}`] = null; });
+            if (Object.keys(reviewUpdates).length) await db.ref('publicReviews').update(reviewUpdates);
+        } catch (e) {
+            console.error('[delete-account] publicReviews cleanup failed:', e.message);
+        }
+
         await admin.auth().deleteUser(uid);
         console.log(`[delete-account] account deleted: uid=${uid}`);
         res.json({ success: true });
     } catch (e) {
         console.error('[delete-account] error:', e.message);
         res.status(500).json({ error: e.message });
+    }
+});
+
+// ══════════════════════════════════════════════════════════════════════
+//  도서 정보 (카카오 책 검색 프록시 + RTDB 서지정보 캐시)
+//
+//  키는 서버 환경변수(KAKAO_REST_API_KEY)에만 있고 클라이언트는 /books/* 만 호출한다.
+//
+//  저장 정책(카카오 운영정책·약관 준수): 표지(thumbnail)·소개(contents)·가격은 저장하지 않는다.
+//  서지정보(title/author/publisher/pubdate/isbn)만 두고 fetchedAt 기준 30일이 지나면 다시 받아
+//  최신으로 유지한다. 검색 결과의 재판매와 AI 입력은 금지이므로, bookTitle/bookIsbn 은
+//  /transcribe·/summarize·/reportUser·/translate 등 어떤 AI 프롬프트에도 넣지 않는다.
+// ══════════════════════════════════════════════════════════════════════
+const BOOK_CACHE_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30일 지나면 카카오에서 다시 받아 갱신
+const BOOK_MEM_TTL_MS = 60 * 1000;                  // 같은 검색어 반복 호출은 60초 메모리 캐시
+const _bookMem = new Map();
+
+// 카카오는 isbn 을 "8996991341 9788996991342" 처럼 10·13을 함께 준다. 하이픈·공백이 섞여도
+// 분리하고, 10자리만 있으면 13자리를 계산해 만든다(13 우선). 유효하지 않으면 null.
+function normalizeIsbn(raw) {
+    const upper = String(raw || '').toUpperCase();
+    let isbn10 = null, isbn13 = null;
+    // 1) 10·13자리 런을 먼저 집어낸다(카카오의 "10 13" 형태, 공백 구분)
+    (upper.match(/[0-9X]+/g) || []).forEach(run => {
+        if (run.length === 13 && /^[0-9]{13}$/.test(run)) isbn13 = isbn13 || run;
+        else if (run.length === 10 && /^[0-9]{9}[0-9X]$/.test(run)) isbn10 = isbn10 || run;
+    });
+    // 2) 하이픈이 끼어 런이 잘게 쪼개진 경우(978-89-969913-4-2)는 구분자를 다 지우고 다시 본다
+    if (!isbn13 && !isbn10) {
+        const compact = upper.replace(/[^0-9X]/g, '');
+        if (compact.length === 13 && /^[0-9]{13}$/.test(compact)) isbn13 = compact;
+        else if (compact.length === 10 && /^[0-9]{9}[0-9X]$/.test(compact)) isbn10 = compact;
+    }
+    if (!isbn13 && isbn10) {
+        const body = '978' + isbn10.slice(0, 9);
+        let sum = 0;
+        for (let i = 0; i < 12; i++) sum += Number(body[i]) * (i % 2 ? 3 : 1);
+        isbn13 = body + String((10 - (sum % 10)) % 10);
+    }
+    return { isbn10, isbn13 };
+}
+
+// 카카오 제목/저자에는 <b> 강조 태그와 HTML 엔티티가 섞여 온다.
+function stripTags(s) {
+    return String(s || '')
+        .replace(/<[^>]*>/g, '')
+        .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
+        .replace(/&#39;/g, "'").replace(/&amp;/g, '&')
+        .trim();
+}
+
+// 카카오 응답 1건 → 저장·응답용 최소 서지정보. ISBN이 없는 결과는 책장에 담을 수 없으므로 버린다.
+function normalizeKakaoBook(item) {
+    const { isbn10, isbn13 } = normalizeIsbn(item.isbn);
+    if (!isbn13) return null;
+    const authors = Array.isArray(item.authors) ? item.authors.map(stripTags).filter(Boolean) : [];
+    const title = stripTags(item.title);
+    if (!title) return null;
+    return {
+        isbn13,
+        isbn10,
+        title,
+        author: authors.join('·') || (item.publisher ? '' : '저자 미상'),
+        authors,
+        publisher: stripTags(item.publisher),
+        pubdate: String(item.datetime || '').slice(0, 10),
+        source: 'kakao'
+    };
+}
+
+async function kakaoSearchBooks(query, page = 1, size = 20, target = null) {
+    const key = process.env.KAKAO_REST_API_KEY;
+    if (!key) {
+        const err = new Error('BOOK_SEARCH_NOT_CONFIGURED');
+        err.status = 503;
+        throw err;
+    }
+    const params = new URLSearchParams({ query, page: String(page), size: String(size) });
+    if (target) params.set('target', target);
+    const r = await fetch('https://dapi.kakao.com/v3/search/book?' + params.toString(), {
+        headers: { Authorization: 'KakaoAK ' + key }
+    });
+    if (!r.ok) {
+        const err = new Error('KAKAO_' + r.status);
+        err.status = r.status === 429 ? 429 : 502;
+        throw err;
+    }
+    const data = await r.json();
+    return (data.documents || []).map(normalizeKakaoBook).filter(Boolean);
+}
+
+// books/{isbn13} 캐시 쓰기. 이미 신선한(30일 이내) 캐시는 건드리지 않는다.
+async function cacheBooks(books) {
+    if (!admin.apps.length || !books.length) return;
+    try {
+        const db = admin.database();
+        const now = Date.now();
+        const snap = await db.ref('books').once('value');
+        const cached = snap.val() || {};
+        const updates = {};
+        books.forEach(b => {
+            const prev = cached[b.isbn13];
+            if (prev && prev.fetchedAt && now - prev.fetchedAt < BOOK_CACHE_TTL_MS) return;
+            updates[`books/${b.isbn13}`] = {
+                title: b.title,
+                author: b.author,
+                authors: b.authors || [],
+                publisher: b.publisher,
+                pubdate: b.pubdate,
+                isbn10: b.isbn10 || null,
+                isbn13: b.isbn13,
+                source: b.source || 'kakao',
+                fetchedAt: now,
+                updatedAt: prev && prev.updatedAt ? prev.updatedAt : now
+            };
+            if (b.isbn10) updates[`isbnIndex/${b.isbn10}`] = b.isbn13;
+        });
+        if (Object.keys(updates).length) await db.ref().update(updates);
+    } catch (e) {
+        console.error('[books] cache write failed:', e.message);
+    }
+}
+
+// ISBN으로 단건 조회 — 캐시가 신선하면 카카오를 부르지 않는다(쿼터 절약).
+async function getBookByIsbn(rawIsbn) {
+    let { isbn10, isbn13 } = normalizeIsbn(rawIsbn);
+    if (!isbn13 && !isbn10) return null;
+    if (admin.apps.length) {
+        try {
+            const db = admin.database();
+            if (!isbn13 && isbn10) {
+                const idx = (await db.ref('isbnIndex/' + isbn10).once('value')).val();
+                if (idx) isbn13 = idx;
+            }
+            if (isbn13) {
+                const cached = (await db.ref('books/' + isbn13).once('value')).val();
+                if (cached && cached.title && cached.fetchedAt && Date.now() - cached.fetchedAt < BOOK_CACHE_TTL_MS) {
+                    return { isbn13, isbn10: cached.isbn10 || isbn10, title: cached.title, author: cached.author || '', authors: cached.authors || [], publisher: cached.publisher || '', pubdate: cached.pubdate || '', source: cached.source || 'kakao', cached: true };
+                }
+            }
+        } catch (e) {
+            console.warn('[books] cache read failed:', e.message);
+        }
+    }
+    const query = isbn13 || isbn10;
+    const found = await kakaoSearchBooks(query, 1, 10, 'isbn');
+    const hit = found.find(b => (isbn13 && b.isbn13 === isbn13) || (isbn10 && b.isbn10 === isbn10)) || found[0] || null;
+    if (hit) {
+        await cacheBooks([hit]);
+        return { ...hit, cached: false };
+    }
+    return null;
+}
+
+// 책 검색 — 제목/저자/출판사로 찾고, 클라이언트가 책장·방 만들기에 쓰는 최소 필드만 내려준다.
+app.get('/books/search', async (req, res) => {
+    const q = String(req.query.q || '').trim();
+    const page = Math.min(Math.max(parseInt(req.query.page, 10) || 1, 1), 50);
+    const size = Math.min(Math.max(parseInt(req.query.size, 10) || 20, 1), 50);
+    if (!q) return res.status(400).json({ error: 'q required', message: '검색어를 입력해 주세요.' });
+    if (q.length > 80) return res.status(400).json({ error: 'q too long', message: '검색어가 너무 길어요.' });
+
+    const memKey = `${page}|${size}|${q}`;
+    const hit = _bookMem.get(memKey);
+    if (hit && Date.now() - hit.at < BOOK_MEM_TTL_MS) {
+        return res.json({ books: hit.books, cached: true });
+    }
+
+    try {
+        const books = await kakaoSearchBooks(q, page, size);
+        _bookMem.set(memKey, { at: Date.now(), books });
+        if (_bookMem.size > 200) _bookMem.delete(_bookMem.keys().next().value);
+        // 캐시 쓰기는 응답을 막지 않는다(검색 체감 속도 우선)
+        cacheBooks(books);
+        res.json({
+            books: books.map(b => ({ isbn13: b.isbn13, isbn10: b.isbn10, title: b.title, author: b.author, publisher: b.publisher, pubdate: b.pubdate })),
+            cached: false
+        });
+    } catch (e) {
+        const missingKey = e.message === 'BOOK_SEARCH_NOT_CONFIGURED';
+        console.error('[books/search] error:', e.message);
+        res.status(e.status || 500).json({
+            error: e.message,
+            message: missingKey
+                ? '도서 검색이 아직 설정되지 않았어요. 잠시 후 다시 시도해 주세요.'
+                : (e.status === 429 ? '도서 검색 요청이 너무 많아요. 잠시 후 다시 시도해 주세요.' : '책을 찾지 못했어요. 잠시 후 다시 시도해 주세요.')
+        });
+    }
+});
+
+// 단건 조회 (책장 상세·방 만들기 확인용)
+app.get('/books/:isbn', async (req, res) => {
+    try {
+        const book = await getBookByIsbn(req.params.isbn);
+        if (!book) return res.status(404).json({ error: 'not_found', message: '책을 찾지 못했어요.' });
+        res.json({ book });
+    } catch (e) {
+        const missingKey = e.message === 'BOOK_SEARCH_NOT_CONFIGURED';
+        console.error('[books/:isbn] error:', e.message);
+        res.status(e.status || 500).json({
+            error: e.message,
+            message: missingKey ? '도서 검색이 아직 설정되지 않았어요.' : '책을 찾지 못했어요.'
+        });
     }
 });
 
@@ -1331,9 +1595,17 @@ app.post('/sendVerifyEmail', async (req, res) => {
 
     // 서버에서 인증 코드 생성 및 10분 유효기간으로 저장 (클라이언트는 코드를 알 수 없음)
     const code = String(Math.floor(100000 + Math.random() * 900000));
+    const verifyKey = emailToKey(email);
+    const verifyRef = admin.database().ref('emailVerifications/' + verifyKey);
     try {
-        await admin.database().ref('emailVerifications/' + emailToKey(email)).set({
-            code, expiresAt: Date.now() + 10 * 60 * 1000
+        // 같은 주소로 60초 안에 다시 요청하면 메일을 또 보내지 않는다(제3자에게 메일을
+        // 반복 발송시키는 폭탄·SMTP 남용 방지). 클라이언트는 재시도 안내만 받는다.
+        const prev = (await verifyRef.once('value')).val();
+        if (prev && prev.lastSentAt && Date.now() - prev.lastSentAt < 60 * 1000) {
+            return res.status(429).json({ error: 'too_frequent', message: '잠시 후 다시 시도해 주세요.' });
+        }
+        await verifyRef.set({
+            code, expiresAt: Date.now() + 10 * 60 * 1000, lastSentAt: Date.now(), attempts: 0
         });
     } catch (e) {
         console.error('sendVerifyEmail DB write failed:', e.message);
@@ -1350,7 +1622,7 @@ app.post('/sendVerifyEmail', async (req, res) => {
       <table width="480" cellpadding="0" cellspacing="0" style="background:#16181f;border-radius:16px;overflow:hidden;max-width:480px;">
         <tr>
           <td align="center" style="padding:36px 40px 24px;">
-            <div style="font-size:22px;font-weight:800;letter-spacing:3px;color:#ffffff;">BOUNDLESS TALK</div>
+            <div style="font-size:22px;font-weight:800;letter-spacing:3px;color:#ffffff;">BOOK TALK</div>
             <div style="width:40px;height:2px;background:#00e5ff;margin:10px auto 0;border-radius:2px;"></div>
           </td>
         </tr>
@@ -1379,9 +1651,9 @@ app.post('/sendVerifyEmail', async (req, res) => {
 
     try {
         const info = await gmailTransporter.sendMail({
-            from: `BOUNDLESS TALK <${process.env.GMAIL_USER}>`,
+            from: `BOOK TALK <${process.env.GMAIL_USER}>`,
             to: email,
-            subject: `[BOUNDLESS TALK] 이메일 인증 코드: ${code}`,
+            subject: `[BOOK TALK] 이메일 인증 코드: ${code}`,
             html
         });
         console.log('sendVerifyEmail sent via Gmail, messageId:', info.messageId);
@@ -1408,6 +1680,13 @@ app.post('/verifyEmailCode', async (req, res) => {
             return res.json({ ok: false, error: 'code_expired' });
         }
         if (String(data.code) !== String(code)) {
+            // 6자리 코드를 무한정 대입하지 못하도록 시도 횟수를 센다(10회 넘으면 코드 폐기).
+            const attempts = (data.attempts || 0) + 1;
+            if (attempts >= 10) {
+                await ref.remove();
+                return res.json({ ok: false, error: 'too_many_attempts' });
+            }
+            await ref.update({ attempts });
             return res.json({ ok: false, error: 'invalid_code' });
         }
 
@@ -1427,7 +1706,12 @@ app.post('/notify-admin-login', async (req, res) => {
     // 진단용: 이 요청이 서버까지 실제로 도달해서 어떻게 처리됐는지 DB에 남겨둠 (설정 화면의 "마지막 알림 로그 보기"에서 확인 가능)
     const writeDebug = (extra) => admin.database().ref('meta/lastLoginNotifyDebug').set({ at: Date.now(), ...extra }).catch(() => {});
     try {
-        const { isGuest, email } = req.body;
+        // 관리자에게 푸시를 보내는 경로라 누구나 반복 호출하면 알림 스팸이 된다.
+        // 로그인한 사용자(둘러보기 게스트 포함)의 ID 토큰을 확인한 뒤에만 처리한다.
+        const decoded = await verifyIdTokenFromRequest(req);
+        if (!decoded) return res.json({ notified: false, reason: 'unauthenticated' });
+        const isGuest = !!decoded.firebase && decoded.firebase.sign_in_provider === 'anonymous';
+        const email = decoded.email || null;
         const [tokensSnap, legacySnap] = await Promise.all([
             admin.database().ref('meta/adminFcmTokens').once('value'),
             admin.database().ref('meta/adminFcmToken').once('value')

@@ -14,7 +14,7 @@ firebase.initializeApp({
 const messaging = firebase.messaging();
 
 // 캐시 (기존 로직 유지)
-const CACHE = 'btalk-v4';
+const CACHE = 'btalk-v5';
 const STATIC = ['/icon.svg', '/manifest.json', '/logo-transparent.png', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -54,7 +54,7 @@ messaging.onBackgroundMessage(payload => {
     const { title, body } = payload.notification || {};
     // 포그라운드 핸들러(index.html)와 같은 tag를 써서, 혹시 둘 다 발생해도 중복이 아니라 하나로 합쳐지게 함
     const tag = payload.messageId || payload.fcmMessageId || (payload.data && payload.data.id) || 'btalk-notify';
-    self.registration.showNotification(title || '딩동! 🌌', {
+    self.registration.showNotification(title || '📚 책톡방에 새 소식이 있어요', {
         body: body || '',
         icon: '/icon192.png',
         badge: '/icon192.png',
@@ -67,18 +67,20 @@ messaging.onBackgroundMessage(payload => {
 self.addEventListener('notificationclick', e => {
     e.notification.close();
     const data = e.notification.data || {};
-    const topic = data.topic;
+    const topic = data.topic;   // 책으로 연 방이면 책 제목
     const style = data.style;
     const pp = data.pp;
+    const book = data.book;     // 책으로 연 방이면 ISBN-13
     let url = topic ? `/?join=${encodeURIComponent(topic)}` : '/';
     if (topic && style) url += `&style=${encodeURIComponent(style)}`;
     if (topic && pp) url += `&pp=${encodeURIComponent(pp)}`;
+    if (book) url += `&book=${encodeURIComponent(book)}`;
     e.waitUntil(
         clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
             for (const c of list) {
                 if (c.url.includes(self.location.origin)) {
                     c.focus();
-                    c.postMessage({ type: 'PUSH_JOIN', topic, style, pp });
+                    c.postMessage({ type: 'PUSH_JOIN', topic, style, pp, book });
                     return;
                 }
             }

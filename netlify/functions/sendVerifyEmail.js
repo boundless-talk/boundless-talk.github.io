@@ -67,7 +67,7 @@ exports.handler = async (event) => {
       <table width="440" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:14px;overflow:hidden;max-width:440px;border:1px solid #ececec;">
         <tr>
           <td align="center" style="padding:32px 40px 8px;">
-            <span style="font-size:17px;font-weight:700;letter-spacing:-0.02em;color:#1a1a1a;">boundless talk</span>
+            <span style="font-size:17px;font-weight:700;letter-spacing:-0.02em;color:#1a1a1a;">book talk</span>
           </td>
         </tr>
         <tr>
@@ -82,7 +82,7 @@ exports.handler = async (event) => {
         </tr>
         <tr>
           <td align="center" style="padding:24px 40px 28px;">
-            <p style="color:#b5b5b5;font-size:11.5px;line-height:1.6;margin:0;border-top:1px solid #f0f0f0;padding-top:16px;">본인이 요청한 인증이 아니라면 이 메일을 무시하셔도 안전합니다.<br>이 메일은 boundless talk 이메일 인증을 위해 발송되었습니다.</p>
+            <p style="color:#b5b5b5;font-size:11.5px;line-height:1.6;margin:0;border-top:1px solid #f0f0f0;padding-top:16px;">본인이 요청한 인증이 아니라면 이 메일을 무시하셔도 안전합니다.<br>이 메일은 book talk 이메일 인증을 위해 발송되었습니다.</p>
           </td>
         </tr>
       </table>
@@ -93,7 +93,7 @@ exports.handler = async (event) => {
 
     try {
         await transporter.sendMail({
-            from: `"boundless talk" <${process.env.GMAIL_USER}>`,
+            from: `"book talk" <${process.env.GMAIL_USER}>`,
             to: email,
             subject: `이메일 인증 코드가 도착했어요`,
             html

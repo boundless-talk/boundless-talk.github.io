@@ -3,17 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Boundless Talk - 주제 기반 그룹 음성 대화 | 언어교환 </title>
-    <meta name="description" content="Boundless Talk — 관심 있는 주제로 전 세계 사람들과 실시간 음성 대화를 나누세요. 실시간 번역 자막 지원, 그룹 대화, 앱 설치 불필요. A topic-driven voice discussion platform with real-time translated subtitles.">
-    <meta name="keywords" content="음성대화, 주제토론, 그룹채팅, 언어교환, 실시간번역, 대화연습, voice chat, topic discussion, language exchange, group conversation, speaking practice">
-    <meta property="og:title" content="Boundless Talk — 주제 기반 그룹 음성 대화">
-    <meta property="og:description" content="관심 있는 주제로 전 세계 사람들과 실시간 음성 대화를 나누세요. 실시간 번역 자막 지원. A topic-driven voice discussion platform with real-time translated subtitles.">
+    <title>B-TALK · Book Talk — One Book. Four Seats.</title>
+    <meta name="description" content="B-TALK · Book Talk — 읽은 책을 책장에 기록하고, 책 한 권으로 최대 4명이 음성으로 이야기하세요. 실시간 번역 자막, 앱 설치 불필요. Read a book, record it, and talk about it with up to four people. One Book. Four Seats.">
+    <meta name="keywords" content="독서, 책, 독후감, 책장, 북클럽, 독서모임, 음성대화, 실시간번역, 언어교환, books, reading, book club, book talk, voice chat, language exchange">
+    <meta property="og:title" content="B-TALK · Book Talk — One Book. Four Seats.">
+    <meta property="og:description" content="읽은 책을 책장에 기록하고, 책 한 권으로 최대 4명이 음성으로 이야기하세요. 실시간 번역 자막. Read a book, record it, and talk about it with up to four people.">
     <meta property="og:url" content="https://boundless-talk.github.io/">
     <meta property="og:type" content="website">
     <meta property="og:image" content="https://boundless-talk.github.io/logoboundlesstalk.png">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Boundless Talk — 주제 기반 그룹 음성 대화">
-    <meta name="twitter:description" content="관심 있는 주제로 전 세계 사람들과 실시간 음성 대화를 나누세요. 실시간 번역 자막 지원. A topic-driven voice discussion platform with real-time translated subtitles.">
+    <meta name="twitter:title" content="B-TALK · Book Talk — One Book. Four Seats.">
+    <meta name="twitter:description" content="읽은 책을 책장에 기록하고, 책 한 권으로 최대 4명이 음성으로 이야기하세요. Read a book, record it, and talk about it with up to four people.">
     <meta name="twitter:image" content="https://boundless-talk.github.io/logoboundlesstalk.png">
     <link rel="canonical" href="https://boundless-talk.github.io/">
     <meta name="google-site-verification" content="5Q7376bEwALtvcMyr7Qm3iQAMWxuQelfDSjgcPAVO3k" />
@@ -35,7 +35,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="B-Talk">
+    <meta name="apple-mobile-web-app-title" content="Book Talk">
     <link rel="apple-touch-icon" href="icon192.png?v=3">
     <link rel="icon" type="image/png" href="icon192.png?v=3">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1045,7 +1045,7 @@ select { background: #0d0e12; color: rgba(255,255,255,0.5); border: 1px solid rg
     white-space: nowrap;
 }
 
-/* 친구 리스트 아이템 디자인 */
+/* 북친 리스트 아이템 디자인 */
 .friend-item-box {
     display: flex;
     justify-content: space-between;
@@ -1078,7 +1078,7 @@ select { background: #0d0e12; color: rgba(255,255,255,0.5); border: 1px solid rg
 .friend-call-btn:hover { background: var(--accent-hover); }
 
 
-/* 친구 닉네임 입력 모달 */
+/* 북친 닉네임 입력 모달 */
 .nickname-modal-overlay {
     position: fixed; top: 0; left: 0; width: 100%; height: 100%;
     background: rgba(0,0,0,0.85); backdrop-filter: blur(8px);
@@ -1121,7 +1121,7 @@ select { background: #0d0e12; color: rgba(255,255,255,0.5); border: 1px solid rg
 #notify-preprompt-modal .nickname-modal-actions { gap: 8px; justify-content: center; }
 #notify-preprompt-modal .nickname-modal-actions button { flex: 0 1 auto; width: auto; padding: 6px 16px; font-size: 12px; }
 
-/* 친구 요청 수신 알림 배너 */
+/* 북친 요청 수신 알림 배너 */
 #friend-request-banner {
     position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
     border-radius: 16px; padding: 16px 20px; z-index: 10500;
@@ -1144,7 +1144,7 @@ select { background: #0d0e12; color: rgba(255,255,255,0.5); border: 1px solid rg
 .frb-reject-btn { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.6); border: 1px solid rgba(255,255,255,0.1) !important; }
 .frb-reject-btn:hover { background: rgba(255,255,255,0.1); }
 
-/* 친구 목록 아이템 — 닉네임 편집 버튼 (닉네임 옆 작은 연필 아이콘) */
+/* 북친 목록 아이템 — 닉네임 편집 버튼 (닉네임 옆 작은 연필 아이콘) */
 .friend-edit-icon-btn {
     background: transparent; border: none;
     color: rgba(255,255,255,0.3); padding: 0; margin: 0; width: auto;
@@ -1972,7 +1972,7 @@ select { background: #0d0e12; color: rgba(255,255,255,0.5); border: 1px solid rg
         html[data-cute-mode="cute"] .battery-modal-body { border-color: rgba(36,31,26,0.4); }
         html[data-cute-mode="cute"] .battery-modal-nub { background: rgba(36,31,26,0.4); }
 
-        /* 친구 목록의 미니 배터리 표시 */
+        /* 북친 목록의 미니 배터리 표시 */
         .friend-battery-mini { display: inline-flex; align-items: center; gap: 3px; vertical-align: middle; }
         .friend-battery-mini-body {
             width: 16px; height: 9px; border: 1px solid rgba(255,255,255,0.4); border-radius: 2px;
@@ -2131,13 +2131,403 @@ select { background: #0d0e12; color: rgba(255,255,255,0.5); border: 1px solid rg
         html[data-cute-mode="cute"] .mycircles-empty { color: rgba(36,31,26,.5); }
         html[data-cute-mode="cute"] .mycircles-rejoin-btn { color: rgba(36,31,26,.5); border-color: rgba(0,0,0,.1); }
         html[data-cute-mode="cute"] .mycircles-rejoin-btn:hover { border-color: #8a2f2a; color: #8a2f2a; }
+
+/* ══════════════════════════════════════════════════════════════════════
+   Book Talk 1단계 — 내 책방(홈) 화면
+   · 정면에서 본 평면 책방 일러스트(창문·나무 책장·스탠드·화분) + 책등
+   · 아이소메트릭/아바타 없음, 책 표지 이미지 없음(제목 해시로 색을 정한 책등만)
+   ══════════════════════════════════════════════════════════════════════ */
+#bookhome-screen {
+    display: none;
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 0 0 92px;
+    box-sizing: border-box;
+    color: #f5f4f2;
+}
+html[data-cute-mode="cute"] #bookhome-screen { color: #241f1a; }
+
+.bt-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    /* 우상단에는 앱 공용 설정(⋮)·언어·배터리가 고정으로 떠 있어 겹치지 않게 자리를 비워둔다 */
+    padding: 10px 76px 6px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    backdrop-filter: blur(12px);
+    background: linear-gradient(to bottom, rgba(11,11,12,0.92), rgba(11,11,12,0.55));
+}
+html[data-cute-mode="cute"] .bt-topbar { background: linear-gradient(to bottom, rgba(247,244,238,0.95), rgba(247,244,238,0.6)); }
+.bt-brand { display: flex; align-items: center; gap: 7px; }
+.bt-brand-logo { font-size: 21px; line-height: 1; color: var(--accent-color); font-weight: 800; }
+.bt-brand-word { font-size: 14px; font-weight: 800; letter-spacing: 0.08em; }
+.bt-top-actions { display: flex; align-items: center; gap: 6px; }
+.bt-icon-btn {
+    width: 36px; height: 36px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+    color: inherit; font-size: 15px; cursor: pointer;
+}
+html[data-cute-mode="cute"] .bt-icon-btn { background: rgba(0,0,0,0.04); border-color: rgba(0,0,0,0.1); }
+.bt-icon-btn:active { transform: scale(0.94); }
+
+/* ── 책방 카드 ── */
+.bt-room-card {
+    margin: 8px 16px 10px;
+    padding: 14px 15px 13px;
+    border-radius: 16px;
+    background: #1a1c21;
+    border: 1px solid rgba(255,255,255,0.07);
+}
+html[data-cute-mode="cute"] .bt-room-card { background: #fffdf8; border-color: rgba(0,0,0,0.08); }
+.bt-room-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.bt-room-name { font-size: 16.5px; font-weight: 800; letter-spacing: -0.01em; }
+.bt-nickname { font-size: 12px; color: rgba(255,255,255,0.45); margin-top: 2px; }
+html[data-cute-mode="cute"] .bt-nickname { color: rgba(36,31,26,0.45); }
+.bt-edit-btn {
+    flex: 0 0 auto; font-size: 11px; font-weight: 600; padding: 5px 9px;
+    border-radius: 9px; border: 1px solid rgba(255,255,255,0.12);
+    background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.7); cursor: pointer;
+}
+html[data-cute-mode="cute"] .bt-edit-btn { border-color: rgba(0,0,0,0.12); background: rgba(0,0,0,0.03); color: rgba(36,31,26,0.6); }
+.bt-reading { margin-top: 11px; padding-top: 10px; border-top: 1px dashed rgba(255,255,255,0.09); }
+html[data-cute-mode="cute"] .bt-reading { border-top-color: rgba(0,0,0,0.09); }
+.bt-reading-label { font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; color: var(--accent-color); text-transform: uppercase; }
+.bt-reading-title { display: block; margin-top: 4px; font-size: 13.5px; font-weight: 700; }
+.bt-reading-note { margin-top: 3px; font-size: 12px; line-height: 1.5; color: rgba(255,255,255,0.5); word-break: keep-all; }
+html[data-cute-mode="cute"] .bt-reading-note { color: rgba(36,31,26,0.55); }
+
+/* ── 탭 ── */
+.bt-tabs {
+    display: flex; gap: 4px; margin: 4px 16px 12px; padding: 3px;
+    border-radius: 12px; background: rgba(255,255,255,0.05);
+}
+html[data-cute-mode="cute"] .bt-tabs { background: rgba(0,0,0,0.04); }
+.bt-tab {
+    flex: 1; padding: 8px 0; border-radius: 9px; border: none; background: transparent;
+    color: rgba(255,255,255,0.5); font-size: 12.5px; font-weight: 700; cursor: pointer;
+}
+html[data-cute-mode="cute"] .bt-tab { color: rgba(36,31,26,0.5); }
+.bt-tab.active { background: rgba(255,255,255,0.1); color: #fff; }
+html[data-cute-mode="cute"] .bt-tab.active { background: #fff; color: #241f1a; box-shadow: 0 1px 4px rgba(0,0,0,0.07); }
+
+/* ── 책장 일러스트: 정면에서 본 평면 방 ── */
+.bt-room-wrap { margin: 0 16px 10px; }
+.bt-room {
+    position: relative;
+    border-radius: 16px;
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    background:
+        linear-gradient(180deg, #efe6d6 0%, #e9dfcd 68%, #d9cbb4 68%, #cfc0a6 100%);
+    border: 1px solid rgba(0,0,0,0.08);
+    box-shadow: inset 0 0 0 6px rgba(255,255,255,0.35);
+}
+/* 창문 (왼쪽 위) */
+.bt-win {
+    position: absolute; left: 7%; top: 9%; width: 26%; height: 26%;
+    background: linear-gradient(160deg, #cfe6f2 0%, #eaf3f6 55%, #bfd8e6 100%);
+    border: 3px solid #f6efe2; border-radius: 4px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.12), inset 0 0 12px rgba(255,255,255,0.55);
+}
+.bt-win::before, .bt-win::after {
+    content: ""; position: absolute; background: #f6efe2;
+}
+.bt-win::before { left: 50%; top: 0; bottom: 0; width: 3px; transform: translateX(-1.5px); }
+.bt-win::after { top: 50%; left: 0; right: 0; height: 3px; transform: translateY(-1.5px); }
+/* 창문 커튼 */
+.bt-curtain {
+    position: absolute; top: 7%; height: 30%; width: 7%;
+    background: linear-gradient(90deg, rgba(214,169,141,0.85), rgba(232,196,171,0.6));
+    border-radius: 0 0 8px 8px;
+}
+.bt-curtain.l { left: 4.5%; }
+.bt-curtain.r { left: 27.5%; }
+/* 스탠드 (오른쪽 위) */
+.bt-lamp { position: absolute; right: 9%; top: 8%; width: 20%; height: 34%; }
+.bt-lamp-shade {
+    position: absolute; left: 22%; top: 0; width: 56%; height: 34%;
+    background: linear-gradient(180deg, #f0c98a, #e2ae63);
+    border-radius: 50% 50% 6px 6px / 70% 70% 6px 6px;
+    box-shadow: 0 0 22px rgba(240,201,138,0.75);
+}
+.bt-lamp-pole { position: absolute; left: 48%; top: 33%; width: 4%; height: 52%; background: #8b7355; border-radius: 2px; }
+.bt-lamp-base { position: absolute; left: 30%; bottom: 8%; width: 40%; height: 7%; background: #8b7355; border-radius: 50%; }
+.bt-lamp-glow {
+    position: absolute; left: -30%; top: 20%; width: 160%; height: 90%;
+    background: radial-gradient(ellipse at 50% 10%, rgba(255,225,160,0.55), rgba(255,225,160,0) 70%);
+    pointer-events: none;
+}
+/* 나무 책장 (가운데 아래) */
+.bt-shelf {
+    position: absolute; left: 8%; right: 8%; bottom: 6%; height: 52%;
+    background: linear-gradient(180deg, #b98a5e 0%, #a97c51 100%);
+    border-radius: 6px 6px 3px 3px;
+    box-shadow: inset 0 0 0 2px rgba(120,80,45,0.35), 0 6px 14px rgba(90,60,35,0.22);
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 6px 6px 0;
+    box-sizing: border-box;
+}
+.bt-shelf-tier {
+    position: relative;
+    flex: 1 1 0;
+    display: flex; align-items: flex-end; gap: 3px;
+    padding: 0 5px 5px;
+    min-height: 0;
+}
+.bt-shelf-tier + .bt-shelf-tier { border-top: 3px solid #8a5f3b; }
+/* 화분 (오른쪽 아래) */
+.bt-plant { position: absolute; right: 3%; bottom: 6%; width: 16%; height: 22%; }
+.bt-plant-pot {
+    position: absolute; left: 22%; bottom: 0; width: 56%; height: 42%;
+    background: linear-gradient(180deg, #c9795a, #a85c40);
+    border-radius: 3px 3px 8px 8px;
+}
+.bt-plant-leaf {
+    position: absolute; left: 50%; bottom: 38%; width: 8px; height: 62%;
+    background: #5f8f5f; border-radius: 50% 50% 4px 4px;
+    transform-origin: bottom center;
+}
+.bt-plant-leaf.a { transform: translateX(-50%) rotate(-18deg); }
+.bt-plant-leaf.b { transform: translateX(-50%) rotate(0deg); height: 70%; }
+.bt-plant-leaf.c { transform: translateX(-50%) rotate(18deg); }
+/* 바닥 러그 */
+.bt-rug {
+    position: absolute; left: 12%; right: 12%; bottom: 0; height: 8%;
+    background: radial-gradient(ellipse at 50% 100%, rgba(120,90,60,0.22), rgba(120,90,60,0) 70%);
+}
+
+/* 책등 — 표지 이미지 없이 제목 해시로 색을 정한다 */
+.bt-spine {
+    flex: 0 0 auto;
+    width: 13px;
+    border-radius: 2px 2px 1px 1px;
+    box-shadow: inset -2px 0 0 rgba(0,0,0,0.18), inset 1px 0 0 rgba(255,255,255,0.22);
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.15s ease;
+}
+.bt-spine:hover { transform: translateY(-3px); }
+.bt-spine-title {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    font-size: 8px; font-weight: 700; letter-spacing: 0.02em;
+    color: rgba(255,255,255,0.92);
+    text-shadow: 0 1px 1px rgba(0,0,0,0.35);
+    padding: 4px 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.bt-spine-empty {
+    flex: 0 0 auto; width: 13px; height: 100%;
+    border: 1px dashed rgba(120,80,45,0.35); border-radius: 2px;
+}
+.bt-shelf-hint {
+    position: relative; z-index: 2; margin: 0 16px 4px;
+    font-size: 11px; text-align: center; color: rgba(255,255,255,0.42);
+}
+html[data-cute-mode="cute"] .bt-shelf-hint { color: rgba(36,31,26,0.45); }
+.bt-count {
+    margin: 6px 16px 14px; font-size: 12.5px; font-weight: 700; text-align: center;
+    color: rgba(255,255,255,0.75);
+}
+html[data-cute-mode="cute"] .bt-count { color: rgba(36,31,26,0.7); }
+
+/* ── 섹션 ── */
+.bt-section-title {
+    display: flex; align-items: center; justify-content: space-between;
+    margin: 2px 16px 8px; font-size: 13px; font-weight: 800;
+}
+.bt-section-more { font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.4); cursor: pointer; }
+html[data-cute-mode="cute"] .bt-section-more { color: rgba(36,31,26,0.4); }
+.bt-empty {
+    margin: 0 16px 16px; padding: 16px 14px; border-radius: 13px;
+    background: rgba(255,255,255,0.03); border: 1px dashed rgba(255,255,255,0.1);
+    font-size: 12px; line-height: 1.6; text-align: center; color: rgba(255,255,255,0.45);
+    word-break: keep-all;
+}
+html[data-cute-mode="cute"] .bt-empty { background: rgba(0,0,0,0.02); border-color: rgba(0,0,0,0.1); color: rgba(36,31,26,0.45); }
+
+/* LIVE 카드 */
+.bt-live-card {
+    margin: 0 16px 10px; padding: 12px 13px; border-radius: 14px;
+    background: #1a1c21; border: 1px solid rgba(255,255,255,0.08); cursor: pointer;
+}
+html[data-cute-mode="cute"] .bt-live-card { background: #fffdf8; border-color: rgba(0,0,0,0.08); }
+.bt-live-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.bt-live-book { font-size: 13.5px; font-weight: 800; line-height: 1.35; word-break: keep-all; }
+.bt-live-seats { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+.bt-seat-dot { width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,0.14); }
+.bt-seat-dot.on { background: var(--accent-color); box-shadow: 0 0 6px rgba(var(--accent-rgb),0.6); }
+.bt-live-sub { margin-top: 5px; font-size: 11.5px; color: rgba(255,255,255,0.45); }
+html[data-cute-mode="cute"] .bt-live-sub { color: rgba(36,31,26,0.5); }
+.bt-live-bottom { display: flex; align-items: center; justify-content: space-between; margin-top: 9px; gap: 8px; }
+.bt-live-q { font-size: 11.5px; color: rgba(255,255,255,0.55); line-height: 1.45; word-break: keep-all; }
+html[data-cute-mode="cute"] .bt-live-q { color: rgba(36,31,26,0.55); }
+.bt-enter-btn {
+    flex: 0 0 auto; padding: 7px 13px; border-radius: 10px; border: none;
+    background: var(--accent-color); color: #041025; font-size: 12px; font-weight: 800; cursor: pointer;
+}
+.bt-enter-btn:disabled { background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.35); }
+
+/* 독후감 항목 */
+.bt-review-item {
+    margin: 0 16px 9px; padding: 11px 12px; border-radius: 13px;
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07);
+}
+html[data-cute-mode="cute"] .bt-review-item { background: #fffdf8; border-color: rgba(0,0,0,0.07); }
+.bt-review-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.bt-review-book { font-size: 12.5px; font-weight: 800; line-height: 1.35; word-break: keep-all; }
+.bt-stars { font-size: 11px; letter-spacing: 1px; color: #ffd166; flex: 0 0 auto; }
+.bt-stars .off { color: rgba(255,255,255,0.16); }
+html[data-cute-mode="cute"] .bt-stars .off { color: rgba(0,0,0,0.14); }
+.bt-review-body { margin-top: 6px; font-size: 12px; line-height: 1.6; color: rgba(255,255,255,0.6); word-break: keep-all; }
+html[data-cute-mode="cute"] .bt-review-body { color: rgba(36,31,26,0.62); }
+.bt-review-date { margin-top: 6px; font-size: 10.5px; color: rgba(255,255,255,0.3); }
+html[data-cute-mode="cute"] .bt-review-date { color: rgba(36,31,26,0.35); }
+.bt-lock-badge { font-size: 10px; color: rgba(255,255,255,0.35); }
+html[data-cute-mode="cute"] .bt-lock-badge { color: rgba(36,31,26,0.35); }
+
+/* 책장 탭 */
+.bt-shelf-toolbar {
+    display: flex; align-items: center; justify-content: space-between;
+    margin: 0 16px 10px; font-size: 12px; color: rgba(255,255,255,0.5);
+}
+html[data-cute-mode="cute"] .bt-shelf-toolbar { color: rgba(36,31,26,0.5); }
+.bt-add-btn {
+    padding: 7px 12px; border-radius: 10px; border: 1px solid rgba(var(--accent-rgb),0.4);
+    background: rgba(var(--accent-rgb),0.12); color: var(--accent-color);
+    font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.bt-book-row {
+    margin: 0 16px 9px; padding: 11px 12px; border-radius: 13px;
+    background: #1a1c21; border: 1px solid rgba(255,255,255,0.07);
+}
+html[data-cute-mode="cute"] .bt-book-row { background: #fffdf8; border-color: rgba(0,0,0,0.07); }
+.bt-book-row-top { display: flex; gap: 10px; align-items: flex-start; }
+.bt-mini-spine { flex: 0 0 auto; width: 12px; height: 46px; border-radius: 2px; box-shadow: inset -2px 0 0 rgba(0,0,0,0.18); }
+.bt-book-meta { flex: 1 1 auto; min-width: 0; }
+.bt-book-title { font-size: 13px; font-weight: 800; line-height: 1.35; word-break: keep-all; }
+.bt-book-author { margin-top: 2px; font-size: 11px; color: rgba(255,255,255,0.42); }
+html[data-cute-mode="cute"] .bt-book-author { color: rgba(36,31,26,0.45); }
+.bt-status-row { display: flex; gap: 5px; margin-top: 8px; flex-wrap: wrap; }
+.bt-status-btn {
+    padding: 5px 9px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer;
+    border: 1px solid rgba(255,255,255,0.12); background: transparent; color: rgba(255,255,255,0.55);
+}
+html[data-cute-mode="cute"] .bt-status-btn { border-color: rgba(0,0,0,0.12); color: rgba(36,31,26,0.55); }
+.bt-status-btn.active { border-color: var(--accent-color); background: rgba(var(--accent-rgb),0.14); color: var(--accent-color); }
+.bt-row-actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; align-items: center; }
+.bt-mini-btn {
+    padding: 6px 10px; border-radius: 9px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+    border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.05); color: inherit;
+}
+html[data-cute-mode="cute"] .bt-mini-btn { border-color: rgba(0,0,0,0.12); background: rgba(0,0,0,0.03); }
+.bt-mini-btn.danger { color: #ff8080; border-color: rgba(255,128,128,0.3); }
+.bt-toggle {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 11px;
+    color: rgba(255,255,255,0.5); cursor: pointer; user-select: none;
+}
+html[data-cute-mode="cute"] .bt-toggle { color: rgba(36,31,26,0.55); }
+.bt-toggle input { accent-color: var(--accent-color); }
+.bt-review-preview {
+    margin-top: 8px; padding: 8px 9px; border-radius: 9px; font-size: 11.5px; line-height: 1.55;
+    background: rgba(255,255,255,0.03); color: rgba(255,255,255,0.55); word-break: keep-all;
+}
+html[data-cute-mode="cute"] .bt-review-preview { background: rgba(0,0,0,0.03); color: rgba(36,31,26,0.6); }
+
+/* ── 하단 탭 ── */
+.bt-bottom-bar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 500;
+    display: flex; justify-content: space-around; align-items: center;
+    max-width: 480px; margin: 0 auto;
+    padding: 7px 6px calc(7px + env(safe-area-inset-bottom, 0px));
+    background: rgba(15,16,19,0.94);
+    border-top: 1px solid rgba(255,255,255,0.08);
+    backdrop-filter: blur(14px);
+    box-sizing: border-box;
+}
+html[data-cute-mode="cute"] .bt-bottom-bar { background: rgba(250,247,241,0.96); border-top-color: rgba(0,0,0,0.08); }
+.bt-bb {
+    flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    padding: 4px 0; border: none; background: transparent; cursor: pointer;
+    font-size: 10.5px; font-weight: 700; color: rgba(255,255,255,0.4);
+}
+html[data-cute-mode="cute"] .bt-bb { color: rgba(36,31,26,0.4); }
+.bt-bb span { font-size: 17px; line-height: 1; }
+.bt-bb.active { color: var(--accent-color); }
+
+/* ── 모달(책방 정보 편집 / 책 담기 / 책 고르기) ── */
+.bt-modal-box {
+    width: calc(100% - 32px); max-width: 420px; max-height: 86vh; overflow-y: auto;
+    background: #17181c; border: 1px solid rgba(255,255,255,0.1); border-radius: 18px;
+    padding: 18px 18px 16px; box-sizing: border-box; color: #f5f4f2;
+}
+html[data-cute-mode="cute"] .bt-modal-box { background: #fffdf8; color: #241f1a; border-color: rgba(0,0,0,0.1); }
+.bt-modal-title { font-size: 15px; font-weight: 800; margin-bottom: 12px; }
+.bt-field-label { font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.45); margin: 10px 0 5px; }
+html[data-cute-mode="cute"] .bt-field-label { color: rgba(36,31,26,0.5); }
+.bt-input, .bt-textarea {
+    width: 100%; box-sizing: border-box; padding: 10px 11px; border-radius: 11px;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+    color: inherit; font-size: 13px; font-family: inherit; outline: none;
+}
+html[data-cute-mode="cute"] .bt-input, html[data-cute-mode="cute"] .bt-textarea { background: rgba(0,0,0,0.04); border-color: rgba(0,0,0,0.12); }
+.bt-textarea { min-height: 92px; resize: vertical; line-height: 1.6; }
+.bt-counter { margin-top: 3px; font-size: 10.5px; text-align: right; color: rgba(255,255,255,0.32); }
+html[data-cute-mode="cute"] .bt-counter { color: rgba(36,31,26,0.35); }
+.bt-modal-actions { display: flex; gap: 8px; margin-top: 14px; }
+.bt-modal-actions button {
+    flex: 1; padding: 11px; border-radius: 12px; border: none; font-size: 13px; font-weight: 700; cursor: pointer;
+}
+.bt-primary-btn { background: var(--accent-color); color: #041025; }
+.bt-ghost-btn { background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.7); }
+html[data-cute-mode="cute"] .bt-ghost-btn { background: rgba(0,0,0,0.05); color: rgba(36,31,26,0.7); }
+.bt-search-row { display: flex; gap: 7px; }
+.bt-search-row input { flex: 1 1 auto; }
+.bt-search-row button {
+    flex: 0 0 auto; padding: 0 14px; border-radius: 11px; border: none;
+    background: var(--accent-color); color: #041025; font-size: 12.5px; font-weight: 800; cursor: pointer;
+}
+.bt-result-list { margin-top: 10px; max-height: 42vh; overflow-y: auto; }
+.bt-result-row {
+    display: flex; align-items: center; gap: 9px; padding: 9px 8px; border-radius: 10px; cursor: pointer;
+}
+.bt-result-row:hover { background: rgba(255,255,255,0.06); }
+html[data-cute-mode="cute"] .bt-result-row:hover { background: rgba(0,0,0,0.04); }
+.bt-result-title { font-size: 12.5px; font-weight: 700; line-height: 1.35; }
+.bt-result-sub { font-size: 11px; color: rgba(255,255,255,0.42); margin-top: 2px; }
+html[data-cute-mode="cute"] .bt-result-sub { color: rgba(36,31,26,0.45); }
+.bt-result-note { font-size: 11.5px; line-height: 1.6; color: rgba(255,255,255,0.5); text-align: center; padding: 10px 4px; }
+html[data-cute-mode="cute"] .bt-result-note { color: rgba(36,31,26,0.5); }
+.bt-picked-book {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 9px 11px; border-radius: 11px; margin-top: 6px;
+    background: rgba(var(--accent-rgb),0.1); border: 1px solid rgba(var(--accent-rgb),0.35);
+    font-size: 12.5px; font-weight: 700;
+}
+.bt-star-picker { display: flex; gap: 3px; margin-top: 4px; }
+.bt-star-picker button {
+    background: none; border: none; padding: 2px; font-size: 21px; line-height: 1; cursor: pointer;
+    color: rgba(255,255,255,0.18);
+}
+html[data-cute-mode="cute"] .bt-star-picker button { color: rgba(0,0,0,0.15); }
+.bt-star-picker button.on { color: #ffd166; }
+.bt-rating-value { font-size: 12px; font-weight: 700; color: #ffd166; margin-left: 6px; }
     </style>
 </head>
 <body class="intro-open">
     <script>document.documentElement.setAttribute('data-cute-mode', localStorage.getItem('btalk_cute_mode') === 'cute' ? 'cute' : 'dark');</script>
 
     <div id="invite-banner" style="display:none; position:fixed; bottom:30px; left:50%; transform:translateX(-50%); background:rgba(13,14,18,0.95); border:1px solid rgba(var(--accent-rgb),0.4); border-radius:16px; padding:18px 24px; z-index:9999; text-align:center; min-width:280px;">
-    <div id="invite-text" style="font-size:14px; color:#fff; margin-bottom:14px;">친구가 대화를 요청했어요! 🎉</div>
+    <div id="invite-text" style="font-size:14px; color:#fff; margin-bottom:14px;">북친가 대화를 요청했어요! 🎉</div>
     <div style="display:flex; gap:10px; justify-content:center;">
         <button onclick="respondInvite('accepted')" style="background:rgba(var(--accent-rgb),0.15); border:1px solid rgba(var(--accent-rgb),0.5); color:var(--accent-color); border-radius:20px; padding:8px 22px; cursor:pointer; font-size:13px;">좋아</button>
         <button onclick="respondInvite('rejected')" style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.15); color:rgba(255,255,255,0.5); border-radius:20px; padding:8px 22px; cursor:pointer; font-size:13px;">나중에</button>
@@ -2203,7 +2593,7 @@ select { background: #0d0e12; color: rgba(255,255,255,0.5); border: 1px solid rg
         <div class="intro-glow" aria-hidden="true"></div>
         <img class="app-logo-dark" src="logoboundlesstalk.png" alt="" style="width:150px; height:150px; object-fit:contain; position:relative; filter:drop-shadow(0 0 40px rgba(var(--accent-rgb),0.25));">
         <img class="app-logo-cute" src="logoboundlesstalk.png" alt="" style="width:150px; height:150px; object-fit:contain; position:relative; filter:drop-shadow(0 0 40px rgba(var(--accent-rgb),0.25));">
-        <div class="intro-wordmark" id="intro-wordmark">boundless talk</div>
+        <div class="intro-wordmark" id="intro-wordmark">book talk</div>
         <p class="intro-desc" id="intro-desc" style="margin-top:12px; margin-bottom:14px;">Some conversations change you.<br>Where the most honest voices gather.</p>
         <div style="display:flex; gap:14px; flex-wrap:wrap; justify-content:center;">
             <button class="intro-start-btn" id="intro-start-btn" onclick="startFromIntro()">Start listening</button>
@@ -2228,12 +2618,12 @@ select { background: #0d0e12; color: rgba(255,255,255,0.5); border: 1px solid rg
     <!-- How It Works 팝업 -->
     <div id="intro-screen-2" class="modal-overlay" onclick="if(event.target===this) closeIntro2()">
         <div class="modal-content" style="max-width:400px; max-height:94vh; overflow-y:auto; padding:24px 26px;">
-            <div class="intro-title" style="font-size:17px; line-height:1.35; letter-spacing:3px; margin-bottom:4px; text-align:center;" id="intro2-title">WELCOME TO<br>BOUNDLESS TALK</div>
-            <div class="intro2-subheader" id="intro2-subheader">A TOPIC-DRIVEN GLOBAL VOICE DISCUSSION PLATFORM</div>
+            <div class="intro-title" style="font-size:17px; line-height:1.35; letter-spacing:3px; margin-bottom:4px; text-align:center;" id="intro2-title">WELCOME TO<br>BOOK TALK</div>
+            <div class="intro2-subheader" id="intro2-subheader">ONE BOOK. FOUR SEATS.</div>
             <div id="intro2-steps" style="text-align:left; margin-bottom:12px; display:flex; flex-direction:column; gap:14px;">
-                <div class="intro2-step"><span class="intro2-num">01</span><p id="intro2-s1"><strong>Pick a Topic</strong><br><span style="font-size:13px; color:rgba(255,255,255,0.5);">Got something to say? Type your topic or jump right into an active table!</span></p></div>
-                <div class="intro2-step"><span class="intro2-num">02</span><p id="intro2-s2"><strong>Fuel the Chat</strong><br><span style="font-size:13px; color:rgba(255,255,255,0.5);">Enjoy 10 free minutes every session. Want to keep the vibe going? Upgrade anytime!</span></p></div>
-                <div class="intro2-step"><span class="intro2-num">03</span><p id="intro2-s3"><strong>Tag &amp; Charge</strong><br><span style="font-size:13px; color:rgba(255,255,255,0.5);">Save your favorite speakers to chat again, and send them a ⚡ to top up their Talk Charge!</span></p></div>
+                <div class="intro2-step"><span class="intro2-num">01</span><p id="intro2-s1"><strong>Pick a Book</strong><br><span style="font-size:13px; color:rgba(255,255,255,0.5);">Search a book and add it to your shelf, or pick one you already read.</span></p></div>
+                <div class="intro2-step"><span class="intro2-num">02</span><p id="intro2-s2"><strong>Open a Table</strong><br><span style="font-size:13px; color:rgba(255,255,255,0.5);">One book, four seats. Open a voice room with your book and room for four.</span></p></div>
+                <div class="intro2-step"><span class="intro2-num">03</span><p id="intro2-s3"><strong>Talk &amp; Charge</strong><br><span style="font-size:13px; color:rgba(255,255,255,0.5);">Enjoy 10 free minutes every session, save speakers you liked as book friends, and send them a ⚡ Talk Charge.</span></p></div>
                 <div class="intro2-step"><span class="intro2-num">04</span><p id="intro2-s4"><strong>Keep it Chill</strong><br><span style="font-size:13px; color:rgba(255,255,255,0.5);">Be respectful. Anyone ruining the vibe will be reported and banned immediately.</span><span class="intro2-warn-bar"><span class="intro2-warn-step">Warning</span><span class="intro2-warn-arrow">→</span><span class="intro2-warn-step">24h Ban</span><span class="intro2-warn-arrow">→</span><span class="intro2-warn-step intro2-warn-final">Permanent Ban</span></span></p></div>
             </div>
         </div>
@@ -2341,9 +2731,9 @@ select { background: #0d0e12; color: rgba(255,255,255,0.5); border: 1px solid rg
 
     <div id="main-container">
         <div class="title-block" id="title-block">
-            <img class="app-logo-dark" src="logoboundlesstalk.png" alt="Boundless Talk" style="width:80px; height:80px; display:block; margin:0 auto 12px; object-fit:contain; filter:drop-shadow(0 0 24px rgba(var(--accent-rgb),0.2));">
-            <img class="app-logo-cute" src="logoboundlesstalk.png" alt="Boundless Talk" style="width:80px; height:80px; display:block; margin:0 auto 12px; object-fit:contain; filter:drop-shadow(0 0 24px rgba(var(--accent-rgb),0.2));">
-            <h2 id="app-title" style="font-size:18px; font-weight:800; letter-spacing:-0.02em; text-transform:none; white-space:nowrap;">Log in to boundless talk</h2>
+            <img class="app-logo-dark" src="logoboundlesstalk.png" alt="Book Talk" style="width:80px; height:80px; display:block; margin:0 auto 12px; object-fit:contain; filter:drop-shadow(0 0 24px rgba(var(--accent-rgb),0.2));">
+            <img class="app-logo-cute" src="logoboundlesstalk.png" alt="Book Talk" style="width:80px; height:80px; display:block; margin:0 auto 12px; object-fit:contain; filter:drop-shadow(0 0 24px rgba(var(--accent-rgb),0.2));">
+            <h2 id="app-title" style="font-size:18px; font-weight:800; letter-spacing:-0.02em; text-transform:none; white-space:nowrap;">Log in to Book Talk</h2>
             <p id="app-subtitle" class="sub-title">No names, no faces — just voices.</p>
         </div>
 
@@ -2388,18 +2778,182 @@ select { background: #0d0e12; color: rgba(255,255,255,0.5); border: 1px solid rg
 
         <div id="talk-controls" style="display: none; width: 100%;">
 
+    <!-- ══════════════════════════════════════════════════════════════════
+         Book Talk 1단계 — 내 책방(홈) 화면
+         · 1단계에서 만들지 않는 기능(방문자 수, 책방 산책, 북친, 한마디, 책장 꾸미기, 알림 목록)은
+           화면에 두지 않는다(숨김이 아니라 미구현 — 단계가 오면 그때 추가).
+         ══════════════════════════════════════════════════════════════════ -->
+    <div id="bookhome-screen">
+        <div class="bt-topbar">
+            <div class="bt-brand">
+                <span class="bt-brand-logo">∞</span>
+                <span class="bt-brand-word">B-TALK</span>
+            </div>
+            <div class="bt-top-actions">
+                <button class="bt-icon-btn" id="bt-search-btn" onclick="btOpenSearchForRoom()" title="책으로 방 찾기">🔍</button>
+            </div>
+        </div>
+
+        <div class="bt-room-card">
+            <div class="bt-room-card-head">
+                <div>
+                    <div class="bt-room-name" id="bt-room-name">내 책방</div>
+                    <div class="bt-nickname" id="bt-nickname">@</div>
+                </div>
+                <button class="bt-edit-btn" id="bt-edit-profile-btn" onclick="btOpenProfileEdit()">책방 정보</button>
+            </div>
+            <div class="bt-reading">
+                <span class="bt-reading-label">요즘 읽는 책</span>
+                <span class="bt-reading-title" id="bt-reading-title">아직 정하지 않았어요</span>
+                <div class="bt-reading-note" id="bt-reading-note"></div>
+            </div>
+        </div>
+
+        <div class="bt-tabs">
+            <button class="bt-tab active" id="bt-tab-btn-home" onclick="btSwitchTab('home')">홈</button>
+            <button class="bt-tab" id="bt-tab-btn-shelf" onclick="btSwitchTab('shelf')">책장</button>
+            <button class="bt-tab" id="bt-tab-btn-reviews" onclick="btSwitchTab('reviews')">독후감</button>
+        </div>
+
+        <div id="bt-panel-home">
+            <div class="bt-room-wrap">
+                <div class="bt-room" id="bt-room-illustration">
+                    <div class="bt-win"></div>
+                    <div class="bt-curtain l"></div>
+                    <div class="bt-curtain r"></div>
+                    <div class="bt-lamp">
+                        <div class="bt-lamp-glow"></div>
+                        <div class="bt-lamp-pole"></div>
+                        <div class="bt-lamp-shade"></div>
+                        <div class="bt-lamp-base"></div>
+                    </div>
+                    <div class="bt-shelf" id="bt-shelf-tiers">
+                        <div class="bt-shelf-tier" id="bt-tier-2"></div>
+                        <div class="bt-shelf-tier" id="bt-tier-1"></div>
+                    </div>
+                    <div class="bt-plant">
+                        <div class="bt-plant-leaf a"></div>
+                        <div class="bt-plant-leaf b"></div>
+                        <div class="bt-plant-leaf c"></div>
+                        <div class="bt-plant-pot"></div>
+                    </div>
+                    <div class="bt-rug"></div>
+                </div>
+            </div>
+            <div class="bt-count" id="bt-shelf-count">책장에 0권 · 올해 0권</div>
+
+            <div class="bt-section-title">
+                <span>내 책장에 있는 책으로 열린 방</span>
+            </div>
+            <div id="bt-live-list"></div>
+
+            <div class="bt-section-title">
+                <span>최근 독후감</span>
+                <span class="bt-section-more" onclick="btSwitchTab('reviews')">전체 보기</span>
+            </div>
+            <div id="bt-recent-reviews"></div>
+        </div>
+
+        <div id="bt-panel-shelf" style="display:none;">
+            <div class="bt-shelf-toolbar">
+                <span id="bt-shelf-summary">0권</span>
+                <button class="bt-add-btn" onclick="btOpenSearchForShelf()">＋ 책 담기</button>
+            </div>
+            <div id="bt-shelf-list"></div>
+        </div>
+
+        <div id="bt-panel-reviews" style="display:none;">
+            <div id="bt-review-list"></div>
+        </div>
+
+    </div>
+
+        <div class="bt-bottom-bar" id="bt-bottom-bar" style="display:none;">
+            <button class="bt-bb active" id="bt-bb-home" onclick="btBottomTab('home')"><span>🏠</span>내 책방</button>
+            <button class="bt-bb" id="bt-bb-talk" onclick="btBottomTab('talk')"><span>🎙</span>책톡방</button>
+            <button class="bt-bb" id="bt-bb-my" onclick="btBottomTab('my')"><span>👤</span>마이</button>
+        </div>
+    <!-- 책방 정보 편집 -->
+    <div class="modal-overlay" id="bt-profile-modal" onclick="if(event.target===this) this.classList.remove('active')">
+        <div class="bt-modal-box">
+            <div class="bt-modal-title">책방 정보</div>
+            <div class="bt-field-label">책방 이름</div>
+            <input type="text" class="bt-input" id="bt-profile-roomname" maxlength="20" placeholder="예: 재경의 서재">
+            <div class="bt-field-label">닉네임</div>
+            <input type="text" class="bt-input" id="bt-profile-nickname" maxlength="20" placeholder="예: 밤샘독서가">
+            <div class="bt-field-label">요즘 읽는 책</div>
+            <button class="bt-mini-btn" style="width:100%;" onclick="btPickReadingBook()">내 책장에서 고르기</button>
+            <div class="bt-picked-book" id="bt-profile-reading-picked" style="display:none;">
+                <span id="bt-profile-reading-title"></span>
+                <span class="bt-section-more" onclick="btClearReadingBook()">지우기</span>
+            </div>
+            <div class="bt-field-label">한 줄 소개</div>
+            <input type="text" class="bt-input" id="bt-profile-note" maxlength="60" placeholder="예: 조용한 밤에 읽은 책을 나눕니다">
+            <div class="bt-counter"><span id="bt-profile-note-count">0</span>/60</div>
+            <div class="bt-modal-actions">
+                <button class="bt-ghost-btn" onclick="document.getElementById('bt-profile-modal').classList.remove('active')">취소</button>
+                <button class="bt-primary-btn" onclick="btSaveProfile()">저장</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 책 검색(책 담기 / 방 열기 공용) -->
+    <div class="modal-overlay" id="bt-search-modal" onclick="if(event.target===this) this.classList.remove('active')">
+        <div class="bt-modal-box">
+            <div class="bt-modal-title" id="bt-search-title">책 찾기</div>
+            <div class="bt-search-row">
+                <input type="text" class="bt-input" id="bt-search-input" placeholder="책 제목, 저자, 출판사로 검색" autocomplete="off">
+                <button id="bt-search-submit" onclick="btRunSearch()">검색</button>
+            </div>
+            <div class="bt-result-list" id="bt-search-results"></div>
+        </div>
+    </div>
+
+    <!-- 책 한 권 관리(상태·별점·독후감·공개 범위) -->
+    <div class="modal-overlay" id="bt-book-modal" onclick="if(event.target===this) this.classList.remove('active')">
+        <div class="bt-modal-box">
+            <div class="bt-modal-title" id="bt-book-modal-title">책</div>
+            <div class="bt-book-author" id="bt-book-modal-author"></div>
+
+            <div class="bt-field-label">상태</div>
+            <div class="bt-status-row" id="bt-book-status-row">
+                <button class="bt-status-btn" data-status="reading" onclick="btSetStatus('reading')">읽는 중</button>
+                <button class="bt-status-btn" data-status="done" onclick="btSetStatus('done')">다 읽음</button>
+                <button class="bt-status-btn" data-status="want" onclick="btSetStatus('want')">읽고 싶음</button>
+            </div>
+
+            <div class="bt-field-label">별점 <span class="bt-rating-value" id="bt-book-rating-value">0</span></div>
+            <div class="bt-star-picker" id="bt-book-stars"></div>
+
+            <div class="bt-field-label">독후감</div>
+            <textarea class="bt-textarea" id="bt-book-review" maxlength="2000" placeholder="읽고 난 생각을 남겨보세요."></textarea>
+            <div class="bt-counter"><span id="bt-book-review-count">0</span>/2000</div>
+
+            <div class="bt-row-actions" style="margin-top:10px;">
+                <label class="bt-toggle"><input type="checkbox" id="bt-book-public-shelf"> 책장 공개</label>
+                <label class="bt-toggle"><input type="checkbox" id="bt-book-public-review"> 독후감 공개</label>
+            </div>
+
+            <div class="bt-modal-actions">
+                <button class="bt-ghost-btn" onclick="btRemoveBook()" style="color:#ff8080;">책장에서 빼기</button>
+                <button class="bt-primary-btn" onclick="btSaveBook()">저장</button>
+            </div>
+        </div>
+    </div>
+
+
         <!-- ── Discover: 라이브 방 둘러보기 ── -->
         <div id="discover-screen">
             <div class="disco-brand-fixed" id="disco-brand-fixed">
-                <img class="disco-navbar-logo app-logo-dark" src="logoboundlesstalk.png" alt="Boundless Talk">
-                <img class="disco-navbar-logo app-logo-cute" src="logoboundlesstalk.png" alt="Boundless Talk">
-                <span class="disco-navbar-word">boundless talk</span>
+                <img class="disco-navbar-logo app-logo-dark" src="logoboundlesstalk.png" alt="Book Talk">
+                <img class="disco-navbar-logo app-logo-cute" src="logoboundlesstalk.png" alt="Book Talk">
+                <span class="disco-navbar-word">book talk</span>
             </div>
             <div class="disco-navbar">
                 <div class="disco-navbar-links">
-                    <a class="active" id="nav-tab-discover" onclick="switchDiscoTab('discover')">Discover</a><a id="nav-tab-trending" onclick="switchDiscoTab('trending')">Trending</a><a id="nav-tab-mycircles" onclick="switchDiscoTab('mycircles')">My Tables</a>
+                    <a class="active" id="nav-tab-discover" onclick="switchDiscoTab('discover')">책톡방</a><a id="nav-tab-trending" onclick="switchDiscoTab('trending')">인기</a><a id="nav-tab-mycircles" onclick="switchDiscoTab('mycircles')">내 기록</a>
                 </div>
-                <button class="disco-navbar-cta" id="disco-navbar-cta-btn" onclick="openDiscoCreateModal()">Start a table</button>
+                <button class="disco-navbar-cta" id="disco-navbar-cta-btn" onclick="openDiscoCreateModal()">책으로 열기</button>
             </div>
 
             <!-- 로그인 전 둘러보기(preview) 안내 바 — 첫 방문자도 로그인·약관 없이 방 목록부터 보게 하고,
@@ -2411,17 +2965,17 @@ select { background: #0d0e12; color: rgba(255,255,255,0.5); border: 1px solid rg
 
             <!-- 방이 하나도 없어 보여도 "아무도 없나?" 하는 불안감을 줄여주는 오늘 방문자 수 배지 -->
             <div style="text-align:center; margin:2px 0 10px;">
-                <span class="disco-live-count" id="daily-visitors-text">Today: 0 visitors</span>
+                <span class="disco-live-count" id="daily-visitors-text">오늘 0명이 다녀갔어요</span>
             </div>
 
             <div id="discover-tab-discover">
-                <div class="disco-eyebrow" id="disco-eyebrow">Live now</div>
+                <div class="disco-eyebrow" id="disco-eyebrow">One Book. Four Seats.</div>
                 <div class="disco-head">
-                    <h2 class="disco-title" id="disco-title">Discover</h2>
+                    <h2 class="disco-title" id="disco-title">책톡방</h2>
                     <span class="disco-live-count" id="disco-live-count-text">0개 방 진행 중</span>
                 </div>
                 <div class="disco-search-row">
-                    <input type="text" id="disco-search-input" class="disco-search-input" placeholder="주제 검색...">
+                    <input type="text" id="disco-search-input" class="disco-search-input" placeholder="책 제목·저자 검색...">
                 </div>
                 <div class="disco-chip-row" id="disco-chip-row"></div>
                 <div class="disco-trending-row" id="disco-trending-row"></div>
@@ -2430,7 +2984,7 @@ select { background: #0d0e12; color: rgba(255,255,255,0.5); border: 1px solid rg
                     <label class="disco-filter"><input type="checkbox" id="disco-filter-sched" onchange="applyDiscoFilter('sched')"><span id="disco-filter-sched-label">시간지정</span></label>
                 </div>
                 <div class="disco-grid" id="disco-grid"></div>
-                <div class="disco-empty" id="disco-empty" style="display:none;">지금 진행 중인 방이 없어요. 먼저 써클을 시작해보세요!</div>
+                <div class="disco-empty" id="disco-empty" style="display:none;">지금 열린 책톡방이 없어요. 책을 골라 첫 방을 열어보세요!</div>
             </div>
 
             <div id="discover-tab-trending" style="display:none;">
@@ -2461,9 +3015,9 @@ select { background: #0d0e12; color: rgba(255,255,255,0.5); border: 1px solid rg
 
             <div id="discover-tab-mycircles" style="display:none;">
                 <div class="disco-head" style="margin-bottom:2px;">
-                    <h2 class="disco-title" id="mycircles-title">My Tables</h2>
+                    <h2 class="disco-title" id="mycircles-title">내 기록</h2>
                 </div>
-                <p class="mycircles-subtext" id="mycircles-subtext">Anonymous by design — your history lives only on this device.</p>
+                <p class="mycircles-subtext" id="mycircles-subtext">내가 참여한 기록과 번개 내역입니다. 책장 공개 범위는 내 책방에서 직접 고를 수 있어요.</p>
 
                 <div class="mycircles-subtabs">
                     <button class="mycircles-subtab active" id="subtab-recent" onclick="switchMyCirclesSubtab('recent')">Recently joined</button>
@@ -2490,10 +3044,18 @@ select { background: #0d0e12; color: rgba(255,255,255,0.5); border: 1px solid rg
         <!-- ── 방 만들기 모달 ── -->
         <div class="modal-overlay" id="disco-create-modal" onclick="if(event.target===this) closeDiscoCreateModal()">
             <div class="disco-modal-box">
-                <div class="disco-modal-title" id="disco-create-title">Start a table</div>
+                <div class="disco-modal-title" id="disco-create-title">책으로 방 열기</div>
 
-                <div class="disco-modal-label" id="disco-create-topic-label">주제</div>
-                <input type="text" id="disco-create-topic-input" placeholder="예: 오늘 있었던 일, F1, 자취 꿀팁">
+                <div class="disco-modal-label" id="disco-create-topic-label">책</div>
+                <!-- 기존 주제 입력은 숨기고(값 전달용으로만 유지) 책 검색으로 대체한다 -->
+                <input type="text" id="disco-create-topic-input" placeholder="책 제목" style="display:none;">
+                <button class="bt-mini-btn" id="bt-create-book-btn" style="width:100%; padding:11px;" onclick="btOpenSearch('room')">책 검색해서 고르기</button>
+                <div class="bt-picked-book" id="bt-create-book-picked" style="display:none;">
+                    <span id="bt-create-book-picked-title"></span>
+                    <span class="bt-section-more" onclick="btClearCreateBook()">다른 책</span>
+                </div>
+                <div class="disco-modal-label" id="disco-create-question-label">이야기할 질문 (선택)</div>
+                <input type="text" id="disco-create-question-input" maxlength="120" placeholder="예: 이 책에서 가장 오래 남은 문장은?">
                 <div style="margin-top:10px;">
                     <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
                         <div id="disco-create-when-toggle" class="disco-seg-toggle" onclick="toggleDiscoCreateWhen()">
@@ -2528,7 +3090,7 @@ select { background: #0d0e12; color: rgba(255,255,255,0.5); border: 1px solid rg
                     </div>
                 </div>
 
-                <button class="disco-modal-submit" id="disco-create-submit-btn" onclick="submitDiscoCreate()">Start a table</button>
+                <button class="disco-modal-submit" id="disco-create-submit-btn" onclick="submitDiscoCreate()">방 열기</button>
             </div>
         </div>
 
@@ -2753,31 +3315,31 @@ select { background: #0d0e12; color: rgba(255,255,255,0.5); border: 1px solid rg
             <div class="badge-select-grid">
                 <button class="badge-vote-btn btn-disabled" id="btn-send-bolt" onclick="executeSendBolt()">⚡ <span id="label-send-bolt">Send Lightning</span></button>
                 <button class="badge-vote-btn btn-disabled" id="btn-add-friend" onclick="executeAddFriend()" style="background: rgba(var(--accent-rgb), 0.05); border-color: rgba(var(--accent-rgb), 0.4);">
-        <span id="label-add-friend">Add Friend</span>
+        <span id="label-add-friend">Add Book Friend</span>
     </button>
             </div>
         </div>
     </div>
 
 
-    <!-- 친구 추가 닉네임 입력 모달 -->
+    <!-- 북친 추가 닉네임 입력 모달 -->
     <div class="nickname-modal-overlay" id="nickname-modal">
         <div class="nickname-modal-box">
-            <h3 id="nickname-modal-title">친구 닉네임 설정</h3>
-            <p id="nickname-modal-desc">이 친구를 어떤 이름으로 저장할까요?<br>나만 볼 수 있는 이름입니다.</p>
+            <h3 id="nickname-modal-title">북친 닉네임 설정</h3>
+            <p id="nickname-modal-desc">이 북친를 어떤 이름으로 저장할까요?<br>나만 볼 수 있는 이름입니다.</p>
             <input type="text" id="nickname-input" placeholder="닉네임 입력 (최대 12자)" maxlength="12">
             <div class="nickname-modal-actions">
                 <button class="nm-cancel-btn" id="nm-cancel-btn" onclick="closeNicknameModal()">취소</button>
-                <button class="nm-confirm-btn intro2-start-btn" id="nm-confirm-btn" onclick="confirmFriendRequest()">친구 요청 보내기</button>
+                <button class="nm-confirm-btn intro2-start-btn" id="nm-confirm-btn" onclick="confirmFriendRequest()">북친 요청 보내기</button>
             </div>
         </div>
     </div>
 
-    <!-- 친구 이름 변경 모달 -->
+    <!-- 북친 이름 변경 모달 -->
     <div class="nickname-modal-overlay" id="rename-friend-modal">
         <div class="nickname-modal-box">
-            <h3 id="rename-friend-modal-title">친구 닉네임 변경</h3>
-            <p id="rename-friend-modal-desc">이 친구를 어떤 이름으로 저장할까요?<br>나만 볼 수 있는 이름입니다.</p>
+            <h3 id="rename-friend-modal-title">북친 닉네임 변경</h3>
+            <p id="rename-friend-modal-desc">이 북친를 어떤 이름으로 저장할까요?<br>나만 볼 수 있는 이름입니다.</p>
             <input type="text" id="rename-friend-input" placeholder="닉네임 입력 (최대 12자)" maxlength="12">
             <div class="nickname-modal-actions">
                 <button class="nm-cancel-btn" id="rename-friend-cancel-btn" onclick="closeRenameFriendModal()">취소</button>
@@ -2856,11 +3418,11 @@ select { background: #0d0e12; color: rgba(255,255,255,0.5); border: 1px solid rg
         </div>
     </div>
 
-    <!-- 친구 요청 수신 배너 -->
+    <!-- 북친 요청 수신 배너 -->
     <div id="friend-request-banner" class="glass-card">
         <div class="frb-top">
-            <div class="frb-title" id="frb-title">💌 친구 요청이 왔어요!</div>
-            <div class="frb-desc" id="frb-desc">통하는 게 있었나 봐요!<br>상대방이 '다음에 또 얘기하자'며 친구 요청을 슬쩍 던졌습니다.<br>잡을까요, 말까요?</div>
+            <div class="frb-title" id="frb-title">💌 북친 요청이 왔어요!</div>
+            <div class="frb-desc" id="frb-desc">통하는 게 있었나 봐요!<br>상대방이 '다음에 또 얘기하자'며 북친 요청을 슬쩍 던졌습니다.<br>잡을까요, 말까요?</div>
         </div>
         <div class="frb-nickname-row">
             <input type="text" id="frb-nickname-input" placeholder="상대방 닉네임 (나만 보임)" maxlength="12">
@@ -2878,9 +3440,9 @@ select { background: #0d0e12; color: rgba(255,255,255,0.5); border: 1px solid rg
         <div class="room-body">
             <div class="room-top-bar" id="room-top-bar">
                 <div class="room-top-brand">
-                    <img class="disco-navbar-logo app-logo-dark" src="logoboundlesstalk.png" alt="Boundless Talk">
-                    <img class="disco-navbar-logo app-logo-cute" src="logoboundlesstalk.png" alt="Boundless Talk">
-                    <span class="disco-navbar-word">boundless talk</span>
+                    <img class="disco-navbar-logo app-logo-dark" src="logoboundlesstalk.png" alt="Book Talk">
+                    <img class="disco-navbar-logo app-logo-cute" src="logoboundlesstalk.png" alt="Book Talk">
+                    <span class="disco-navbar-word">book talk</span>
                 </div>
                 <div id="room-top-lang-slot"></div>
             </div>
@@ -2891,6 +3453,8 @@ select { background: #0d0e12; color: rgba(255,255,255,0.5); border: 1px solid rg
                     <span class="speech-style-badge" id="room-topic-style-badge" style="display:none;"></span>
                 </div>
                 <div class="room-topic-display" id="room-topic-display">—</div>
+                <!-- 책으로 연 방: 방장이 적은 "이야기할 질문" 한 줄 -->
+                <div id="room-question-display" style="display:none; margin-top:8px; padding:8px 11px; border-radius:10px; background:rgba(var(--accent-rgb),0.08); border:1px solid rgba(var(--accent-rgb),0.22); font-size:12.5px; line-height:1.5; color:rgba(255,255,255,0.75); word-break:keep-all;"></div>
             </div>
             <div class="room-ring-wrap">
                 <div class="room-participants-section">
@@ -3013,7 +3577,7 @@ select { background: #0d0e12; color: rgba(255,255,255,0.5); border: 1px solid rg
 
     <div class="modal-overlay" id="consent-modal" onclick="if(event.target===this) document.getElementById('consent-modal').classList.remove('active')">
         <div class="modal-content" style="max-width:380px; text-align:left; position:relative;">
-            <h3 id="consent-title" style="font-size:20px; font-weight:800; letter-spacing:-0.01em; margin-bottom:20px;">Boundless Talk 이용 약관</h3>
+            <h3 id="consent-title" style="font-size:20px; font-weight:800; letter-spacing:-0.01em; margin-bottom:20px;">Book Talk 이용 약관</h3>
             <div style="display:flex; flex-direction:column; gap:16px; margin-bottom:22px;">
                 <label class="consent-check-item consent-check-item-master">
                     <input type="checkbox" id="consent-master" onchange="toggleConsentAll()">
@@ -3039,7 +3603,7 @@ select { background: #0d0e12; color: rgba(255,255,255,0.5); border: 1px solid rg
     <!-- About 메뉴 모달 -->
     <div class="modal-overlay" id="about-modal" onclick="if(event.target===this) this.classList.remove('active')">
         <div class="modal-content" style="max-width:320px;">
-            <h3 style="margin-bottom:18px; font-size:18px; letter-spacing:2px;">BOUNDLESS TALK</h3>
+            <h3 style="margin-bottom:18px; font-size:18px; letter-spacing:2px;">BOOK TALK</h3>
             <div style="display:flex; flex-direction:column; gap:4px;">
                 <button onclick="openAboutPage('product')" style="background:rgba(255,255,255,0.04); border:none; color:rgba(255,255,255,0.8); font-size:14px; padding:14px 16px; border-radius:10px; text-align:left; cursor:pointer; width:100%;" onmouseover="this.style.background='rgba(var(--accent-rgb),0.08)'" onmouseout="this.style.background='rgba(255,255,255,0.04)'" id="about-btn-product"><span id="about-label-product">서비스 소개</span></button>
                 <button onclick="openAboutPage('pricing')" style="background:rgba(255,255,255,0.04); border:none; color:rgba(255,255,255,0.8); font-size:14px; padding:14px 16px; border-radius:10px; text-align:left; cursor:pointer; width:100%;" onmouseover="this.style.background='rgba(var(--accent-rgb),0.08)'" onmouseout="this.style.background='rgba(255,255,255,0.04)'" id="about-btn-pricing"><span id="about-label-pricing">요금제</span></button>
@@ -3326,11 +3890,14 @@ select { background: #0d0e12; color: rgba(255,255,255,0.5); border: 1px solid rg
         database.ref('meta/lastLoginNotifyAttempt').set({
             at: Date.now(), isGuest: guestFlag, email: user.email || null, ua: navigator.userAgent.slice(0, 80)
         }).catch(() => {});
-        fetch(TOKEN_SERVER_URL + '/notify-admin-login', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ isGuest: guestFlag, email: user.email || null })
-        }).catch(() => {});
+        // 서버는 ID 토큰을 검증한 뒤에만 알림을 보낸다(누구나 호출해 알림 스팸을 만드는 것 방지)
+        Promise.resolve(user.getIdToken())
+            .then(idToken => fetch(TOKEN_SERVER_URL + '/notify-admin-login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ idToken })
+            }))
+            .catch(() => {});
     }
 
     // 관리자용 진단: 마지막 로그인 알림 시도/발송 결과를 확인
@@ -3484,9 +4051,28 @@ select { background: #0d0e12; color: rgba(255,255,255,0.5); border: 1px solid rg
     // 로그인/인트로가 끝나기도 전인 지금 시점에 미리 한 번 깨워둬서, 실제로 Discover 화면에
     // 도달했을 땐 이미 깨어있을 확률을 높인다(응답은 안 기다림, 그냥 깨우기만 하는 용도).
     fetch(TOKEN_SERVER_URL + '/health').catch(() => {});
-    const SIGNAL_SERVER_URL = "https://kvdb.io/YAPuhyeXZWiNidFcsstzqK/";
-    const ADMIN_UID = "Gtm5D4E4eOXuUbYWnT94QV9dXRq2";
-    const ADMIN_EMAIL = "freesia9353@gmail.com";
+    // 예전 kvdb.io 시그널 버킷은 읽기/쓰기 키가 공개 URL에 그대로 노출돼 누구나 접근할 수 있었고,
+    // 실제 시그널링은 이미 Firebase RTDB로 옮겨져 쓰이지 않는다 → 상수 자체를 제거했다.
+    // 관리자 여부는 서버(/admin/whoami)가 ID 토큰을 검증해 판단한다.
+    // 이 파일은 GitHub Pages로 공개되므로 관리자 UID·개인 이메일을 여기에 두지 않는다.
+    let isAdminFlag = false;
+    async function checkAdminStatus() {
+        try {
+            const u = auth.currentUser;
+            if (!u || u.isAnonymous) { isAdminFlag = false; return false; }
+            const idToken = await u.getIdToken();
+            const res = await fetch(TOKEN_SERVER_URL + '/admin/whoami', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ idToken })
+            });
+            const data = await res.json().catch(() => ({}));
+            isAdminFlag = !!(data && data.admin);
+        } catch (e) {
+            isAdminFlag = false;
+        }
+        return isAdminFlag;
+    }
     let loginNotifiedThisSession = false;
 
     let client = AgoraRTC.createClient({ mode: "rtc", codec: "vp8" });
@@ -3620,6 +4206,9 @@ select { background: #0d0e12; color: rgba(255,255,255,0.5); border: 1px solid rg
     // "Start a table"로 새 실시간 방을 만드는 경우에만 true — join-btn 핸들러에서 최종 채널이
     // 정해진 뒤 /rooms/ 시스템에 등록해서, 모두 나가도 방 자체는 남아 재입장이 가능하게 함
     let pendingRoomsCreate = false;
+    // 책으로 방을 만들 때 실어 보낼 책 정보 {isbn13, title, author, question}
+    // — 주제 정규화를 건너뛰고 채널 ID를 b_{isbn13} 로 고정하는 신호로도 쓴다.
+    let pendingBookCreate = null;
     let discoCreatePP = false;
 
     function renderDiscoChipRow() {
@@ -3907,6 +4496,7 @@ select { background: #0d0e12; color: rgba(255,255,255,0.5); border: 1px solid rg
         }
         discoRoomsListFirstLoadDone = true;
         renderDiscoGrid();
+        if (typeof btRenderLive === 'function') btRenderLive();
     }
 
     function createTimedRoomCardEl(room) {
@@ -4048,6 +4638,9 @@ select { background: #0d0e12; color: rgba(255,255,255,0.5); border: 1px solid rg
                     pingpong: r.pingpong,
                     style: r.style,
                     roomId: r.id,
+                    bookIsbn: r.bookIsbn || null,
+                    bookAuthor: r.bookAuthor || null,
+                    question: r.question || null,
                     avatarEmoji: null,
                     avatarColor: null,
                     joined: !!r.joined,
@@ -4060,11 +4653,27 @@ select { background: #0d0e12; color: rgba(255,255,255,0.5); border: 1px solid rg
         if (discoActiveCategory !== 'all') items = items.filter(it => it.category === discoActiveCategory);
         if (discoSearchQuery) {
             const q = discoSearchQuery.toLowerCase();
-            items = items.filter(it => (it.text || '').toLowerCase().includes(q));
+            // 책으로 연 방은 제목(책 이름)과 저자로도 찾을 수 있다
+            items = items.filter(it => {
+                const hay = [it.text, it.room && it.room.bookTitle, it.room && it.room.bookAuthor]
+                    .filter(Boolean).join(' ').toLowerCase();
+                return hay.includes(q);
+            });
         }
+
+        // 내 책장에 있는 책으로 열린 방을 목록 위에 우선 표시(ISBN 기준)
+        const btShelfIsbnSet = new Set(Object.keys((typeof btShelf !== 'undefined' && btShelf) ? btShelf : {}));
+        const inMyShelf = (it) => {
+            const room = it.room || {};
+            const isbn = room.bookIsbn || btIsbnFromChannel(room.channelId);
+            return !!(isbn && btShelfIsbnSet.has(isbn));
+        };
 
         // 실시간 방이 먼저(그 중에서도 사람이 있는 방이 먼저), 시간지정 방은 시작이 임박한 순서대로
         items.sort((a, b) => {
+            const sa = inMyShelf(a) ? 1 : 0;
+            const sb = inMyShelf(b) ? 1 : 0;
+            if (sa !== sb) return sb - sa;
             if (a.kind !== b.kind) return a.kind === 'live' ? -1 : 1;
             if (a.kind === 'live') return (b.room.occupancy > 0 ? 1 : 0) - (a.room.occupancy > 0 ? 1 : 0);
             if (a.kind === 'sched') return a.room.startAt - b.room.startAt;
@@ -4275,7 +4884,7 @@ select { background: #0d0e12; color: rgba(255,255,255,0.5); border: 1px solid rg
         const submit = document.getElementById('disco-create-submit-btn');
         if (submit) submit.textContent = discoCreateScheduled
             ? (isKo ? '방 만들기' : 'Schedule table')
-            : 'Start a table';
+            : '책으로 열기';
     }
     // 시간만 선택 — 이미 지난 시각은 자동으로 다음 날로 처리한다.
     function populateDiscoWhenSelects() {
@@ -4796,32 +5405,38 @@ select { background: #0d0e12; color: rgba(255,255,255,0.5); border: 1px solid rg
     function updateDiscoCtaLabel() {
         const btn = document.getElementById('disco-navbar-cta-btn');
         if (!btn) return;
-        btn.textContent = isWithinOperatingHours() ? 'Start a table' : 'Schedule a table';
+        btn.textContent = isWithinOperatingHours() ? '책으로 열기' : '시간 정해 열기';
     }
 
     async function submitDiscoCreate() {
         if (isJoined || isJoining) return;
         const isKo = currentLang === 'ko';
-        const topicInput = document.getElementById('disco-create-topic-input');
-        const topic = topicInput.value.normalize('NFC').trim();
-        if (!topic) {
-            alert(isKo ? '주제를 입력해 주세요.' : 'Please enter a topic.');
-            topicInput.focus();
+        // 책으로만 방을 연다 — 책을 고르지 않으면 만들지 않는다(주제 입력 방식은 1단계에서 종료)
+        const picked = btCreateBook;
+        if (!picked || !picked.isbn13) {
+            alert(isKo ? '책을 먼저 골라 주세요.' : 'Please pick a book first.');
+            btOpenSearch('room');
             return;
         }
+        const topic = String(picked.title || '').normalize('NFC').trim();
+        const questionInput = document.getElementById('disco-create-question-input');
+        const question = questionInput ? questionInput.value.trim().slice(0, 120) : '';
         // 시간지정 방은 지금 들어가는 게 아니라 목록에 올려두고 그 시각에 모인다
         if (discoCreateScheduled) {
             if (!discoCreateStartAt) {
                 alert(isKo ? '시작 시간을 정해주세요.' : 'Please pick a start time.');
                 return;
             }
-            submitScheduledRoomV2(topic);
+            submitScheduledRoomV2(topic, question);
             return;
         }
         pendingRoomCategory = discoCreateSelectedCat;
         pingpongMode = discoCreatePP;
         setPingpongToggleUI(pingpongMode);
         selectedSpeechStyle = discoCreateStyle;
+        // 책 방: 채널은 b_{isbn13}(+_pp) 로 고정하고, 방 제목은 책 제목, 질문은 선택값
+        pendingBookCreate = { isbn13: picked.isbn13, title: topic, author: picked.author || '', question };
+        pendingRoomQuestion = question || null;
         document.getElementById('topic-input').value = topic;
         closeDiscoCreateModal();
         // 실시간 방을 /rooms/ 시스템에 등록하는 건 join-btn 핸들러에서 최종 topic/channelId가
@@ -4833,12 +5448,13 @@ select { background: #0d0e12; color: rgba(255,255,255,0.5); border: 1px solid rg
         document.getElementById('join-btn').click();
     }
 
-    async function submitScheduledRoomV2(topic) {
+    async function submitScheduledRoomV2(topic, question) {
         const isKo = currentLang === 'ko';
         if (isGuest || !auth.currentUser) { closeDiscoCreateModal(); promptGuestLogin(); return; }
         const btn = document.getElementById('disco-create-submit-btn');
         if (btn) btn.disabled = true;
         const startAt = discoCreateStartAt;
+        const book = pendingBookCreate || btCreateBook || null;
         try {
             const { token } = await maybeGetFcmToken();
             const idToken = await auth.currentUser.getIdToken();
@@ -4848,7 +5464,10 @@ select { background: #0d0e12; color: rgba(255,255,255,0.5); border: 1px solid rg
                 body: JSON.stringify({
                     idToken, title: topic, category: discoCreateSelectedCat,
                     style: discoCreateStyle, pingpong: discoCreatePP,
-                    fcmToken: token, startAt: startAt
+                    fcmToken: token, startAt: startAt,
+                    bookIsbn: book ? book.isbn13 : null,
+                    bookAuthor: book ? (book.author || null) : null,
+                    question: question || null
                 })
             });
             const data = await res.json();
@@ -4877,12 +5496,16 @@ select { background: #0d0e12; color: rgba(255,255,255,0.5); border: 1px solid rg
         renderDiscoChipRow();
         renderDiscoGrid();
         const searchInput = document.getElementById('disco-search-input');
-        if (searchInput) searchInput.placeholder = isKo ? '주제 검색...' : 'Search topics...';
+        if (searchInput) searchInput.placeholder = isKo ? '책 제목·저자 검색...' : 'Search a book title or author...';
         const setText = (id, ko, en) => { const el = document.getElementById(id); if (el) el.textContent = isKo ? ko : en; };
         const setPh = (id, ko, en) => { const el = document.getElementById(id); if (el) el.placeholder = isKo ? ko : en; };
-        setText('disco-create-title', 'Start a table', 'Start a table');
-        setText('disco-create-topic-label', '주제', 'Topic');
-        setPh('disco-create-topic-input', '예: 오늘 있었던 일, F1, 자취 꿀팁', 'e.g. today\'s highlight, F1, dorm life tips');
+        setText('disco-create-title', '책으로 방 열기', 'Open a book table');
+        setText('disco-create-topic-label', '책', 'Book');
+        setText('disco-create-question-label', '이야기할 질문 (선택)', 'Question to start with (optional)');
+        setText('bt-create-book-btn', '책 검색해서 고르기', 'Search a book');
+        setPh('disco-create-question-input', '예: 이 책에서 가장 오래 남은 문장은?', 'e.g. Which line stayed with you?');
+        if (typeof btRefreshTexts === 'function') btRefreshTexts();
+        setPh('disco-create-topic-input', '책 제목', 'Book title');
         setText('disco-create-cat-label', '카테고리', 'Category');
         setText('disco-create-style-label', '말투', 'Tone');
         setText('disco-style-row-label', '이 방의 말투', 'This table\'s tone');
@@ -4890,7 +5513,7 @@ select { background: #0d0e12; color: rgba(255,255,255,0.5); border: 1px solid rg
         setText('disco-create-style-polite', '정중하게', 'Polite');
         setText('disco-create-mode-label', '모드', 'Mode');
         setText('disco-pp-row-label', '핑퐁 모드 (순서대로 1분 30초씩 발언)', 'Ping Pong mode (take 90s turns speaking in order)');
-        setText('disco-create-submit-btn', discoCreateScheduled ? '방 만들기' : 'Start a table', discoCreateScheduled ? 'Schedule table' : 'Start a table');
+        setText('disco-create-submit-btn', discoCreateScheduled ? '시간 정해 열기' : '방 열기', discoCreateScheduled ? 'Schedule a table' : 'Open table');
         setText('disco-filter-live-label', '실시간', 'Live');
         setText('disco-filter-sched-label', '시간지정', 'Scheduled');
         setDiscoCreateWhenUI(discoCreateScheduled);
@@ -4913,7 +5536,7 @@ select { background: #0d0e12; color: rgba(255,255,255,0.5); border: 1px solid rg
         setText('subtab-recent', '최근 참여', 'Recently joined');
         setText('subtab-battery', '배터리 로그', 'Battery log');
         setText('subtab-subscription', '구독', 'Subscription');
-        setText('subtab-friends', '친구', 'Friends');
+        setText('subtab-friends', '북친', 'Book friends');
         setText('mycircles-sub-label', '구독 현황', 'Subscription');
         setText('mycircles-withdrawal-link', '회원탈퇴', 'Delete account');
         setText('trending-col-topic', '카테고리', 'Category');
@@ -5296,7 +5919,7 @@ select { background: #0d0e12; color: rgba(255,255,255,0.5); border: 1px solid rg
     // 다국어 데이터 사전 사전 정의
     const textData = {
         en: {
-            title: "Log in to boundless talk",
+            title: "Log in to Book Talk",
             subtitle: "No names, no faces — just voices.",
             placeholder: "What's on your mind? (e.g., career, books, life advice...)",
             maxPeopleLabel: "Max People:",
@@ -5354,9 +5977,9 @@ select { background: #0d0e12; color: rgba(255,255,255,0.5); border: 1px solid rg
         introDesc: `Some conversations change you.<br>Where the most honest voices gather.`,
         introBtn: "Start listening",
         introHowBtn: "How it works",
-        intro2Btn: "Shall We Pick a Topic?",
-        intro2Title: "WELCOME TO<br>BOUNDLESS TALK",
-        intro2Subheader: "A TOPIC-DRIVEN GLOBAL VOICE DISCUSSION PLATFORM",
+        intro2Btn: "Shall We Pick a Book?",
+        intro2Title: "WELCOME TO<br>BOOK TALK",
+        intro2Subheader: "ONE BOOK. FOUR SEATS.",
         payModalTitle: "✦ Uninterrupted.",
         payModalSub: "",
         payModalClose: "Not now",
@@ -5375,23 +5998,23 @@ select { background: #0d0e12; color: rgba(255,255,255,0.5); border: 1px solid rg
         payRefundNote: "Up to 2 hours a day, for a comfortable experience.<br>Full refund within 14 days, cancel anytime.",
         payRefundNoteMain: "Up to 2 hours a day, for a comfortable experience.<br>Full refund within 14 days, cancel anytime.",
         payCountdown: "Call ends in",
-        intro2S1: `<strong>Pick a Topic</strong><br><span style="font-size:13px;color:rgba(255,255,255,0.5);">Got something to say? Type your topic or jump right into an active table!</span>`,
-        intro2S2: `<strong>Fuel the Chat</strong><br><span style="font-size:13px;color:rgba(255,255,255,0.5);">Enjoy 10 free minutes every session. Want to keep the vibe going? Upgrade anytime!</span>`,
-        intro2S3: `<strong>Tag &amp; Charge</strong><br><span style="font-size:13px;color:rgba(255,255,255,0.5);">Save your favorite speakers to chat again, and send them a ⚡ to top up their Talk Charge!</span>`,
+        intro2S1: `<strong>Pick a Book</strong><br><span style="font-size:13px;color:rgba(255,255,255,0.5);">Search a book, add it to your shelf, or pick one you already read.</span>`,
+        intro2S2: `<strong>Open a Table</strong><br><span style="font-size:13px;color:rgba(255,255,255,0.5);">One book, four seats. Open a voice room for your book.</span>`,
+        intro2S3: `<strong>Talk &amp; Charge</strong><br><span style="font-size:13px;color:rgba(255,255,255,0.5);">Save speakers you liked as book friends, and send them a ⚡ to top up their Talk Charge.</span>`,
         intro2S4: `<strong>Keep it Chill</strong><br><span style="font-size:13px;color:rgba(255,255,255,0.5);">Be respectful. Anyone ruining the vibe will be reported and banned immediately.</span><span class="intro2-warn-bar"><span class="intro2-warn-step">Warning</span><span class="intro2-warn-arrow">→</span><span class="intro2-warn-step">24h Ban</span><span class="intro2-warn-arrow">→</span><span class="intro2-warn-step intro2-warn-final">Permanent Ban</span></span>`,
         intro2S5: ``,
         intro2S6: ``,
         intro2S7: ``,
         guestLoginBtn: "👀 Continue as guest<br>— no account needed",
-        addFriendBtn: "➕ ADD FRIEND",
-        friendsModalTitle: "MY FRIEND LIST",
-        noFriends: "No friends added yet.<br>Make some friends after a talk!",
-        noFriendsGuest: "Log in to add friends",
+        addFriendBtn: "➕ ADD BOOK FRIEND",
+        friendsModalTitle: "MY BOOK FRIENDS",
+        noFriends: "No book friends yet.<br>Add someone you enjoyed talking with!",
+        noFriendsGuest: "Log in to add book friends",
         lastTalked: "Last talked:",
         callBtn: "Call",
         editNickname: "✏️ Rename",
         unfriend: "🚫 Unfriend",
-        frbTitle: "💌 Friend request received!",
+        frbTitle: "💌 Book friend request received!",
         frbDesc: "Looks like you two clicked!<br>They'd love to chat again — what do you say?",
         frbPlaceholder: "Their nickname (only visible to you)",
         frbAccept: "Sure, let's talk again! 😊",
@@ -5416,7 +6039,7 @@ select { background: #0d0e12; color: rgba(255,255,255,0.5); border: 1px solid rg
         waitingNone: "No one is ready to chat right now.",
         waitingOne: "1 person is ready to chat!",
         waitingMany: (n) => `${n} people are ready to chat!`,
-        dailyVisitorsText: (n) => `Today: ${n} ${n === 1 ? 'visitor' : 'visitors'}`,
+        dailyVisitorsText: (n) => `${n} ${n === 1 ? 'person visited' : 'people visited'} today`,
         pwaBannerTitle: "Add to Home Screen for a better experience",
         pwaBannerDesc: "Launches instantly like an app — one tap and you're in. On iOS, adding to Home Screen is required to receive notifications.",
         pwaInstallBtn: "Add to Home Screen",
@@ -5425,7 +6048,7 @@ select { background: #0d0e12; color: rgba(255,255,255,0.5); border: 1px solid rg
         iosBannerDesc: `Tap the share button (⬆) below,<br>then select <strong style="color:rgba(255,255,255,0.7);">"Add to Home Screen"</strong>.`,
         },
         ko: {
-            title: "boundless talk",
+            title: "book talk",
             subtitle: "누구든 마음 놓고 얘기할 수 있는 곳",
             placeholder: "어떤 이야기할래요? (예: 커리어, 독서, 고민상담...)",
             maxPeopleLabel: "최대 인원:",
@@ -5484,8 +6107,8 @@ select { background: #0d0e12; color: rgba(255,255,255,0.5); border: 1px solid rg
         introBtn: "시작하기",
         introHowBtn: "이용 방법",
         intro2Btn: "입장하기",
-        intro2Title: "WELCOME TO<br>BOUNDLESS TALK",
-        intro2Subheader: "전 세계와 연결되는 주제 기반 라이브 음성 토론 플랫폼",
+        intro2Title: "WELCOME TO<br>BOOK TALK",
+        intro2Subheader: "책 한 권, 네 자리. 읽은 책으로 이야기하는 음성 서재",
         payModalTitle: "✦ 아무런 방해없이",
         payModalSub: "",
         payModalClose: "나중에 하기",
@@ -5504,28 +6127,28 @@ select { background: #0d0e12; color: rgba(255,255,255,0.5); border: 1px solid rg
         payRefundNote: "쾌적한 환경을 위해 일 최대 2시간까지 이용 가능합니다.<br>구독 후 14일 이내 요청 시 전액 환불과 함께 즉시 해지됩니다.",
         payRefundNoteMain: "쾌적한 환경을 위해 일 최대 2시간까지 이용 가능합니다.<br>구독 후 14일 이내 요청 시 전액 환불과 함께 즉시 해지됩니다.",
         payCountdown: "통화 종료까지",
-        intro2S1: `<strong>주제 던지기</strong><br><span style="font-size:13px;color:rgba(255,255,255,0.5);">지금 하고 싶은 이야기를 입력하거나, 이미 활기찬 테이블에 바로 조인하세요!</span>`,
-        intro2S2: `<strong>10분의 몰입</strong><br><span style="font-size:13px;color:rgba(255,255,255,0.5);">매 세션 10분은 완전히 무료! 대화 흐름을 끊고 싶지 않다면 언제든 구독해보세요.</span>`,
-        intro2S3: `<strong>크루 저장 &amp; 번개 충전</strong><br><span style="font-size:13px;color:rgba(255,255,255,0.5);">또 얘기하고 싶은 대화 상대를 저장하고, 번개(⚡)를 보내 대화충전량을 채워주세요!</span>`,
+        intro2S1: `<strong>책 고르기</strong><br><span style="font-size:13px;color:rgba(255,255,255,0.5);">책을 검색해 책장에 담고, 읽은 책으로 바로 이야기를 시작하세요.</span>`,
+        intro2S2: `<strong>책으로 방 열기</strong><br><span style="font-size:13px;color:rgba(255,255,255,0.5);">책 한 권에 네 자리. 같은 책을 읽은 사람과 음성으로 이야기해요.</span>`,
+        intro2S3: `<strong>북친 저장 &amp; 번개 충전</strong><br><span style="font-size:13px;color:rgba(255,255,255,0.5);">또 이야기하고 싶은 사람을 북친으로 저장하고, 번개(⚡)를 보내 대화충전량을 채워주세요!</span>`,
         intro2S4: `<strong>매너가 필수</strong><br><span style="font-size:13px;color:rgba(255,255,255,0.5);">서로를 존중해주세요. 대화 흐름을 깨거나 불쾌감을 주면 바로 아웃입니다.</span><span class="intro2-warn-bar"><span class="intro2-warn-step">경고</span><span class="intro2-warn-arrow">→</span><span class="intro2-warn-step">24시간 정지</span><span class="intro2-warn-arrow">→</span><span class="intro2-warn-step intro2-warn-final">영구 정지</span></span>`,
         intro2S5: ``,
         intro2S6: ``,
         intro2S7: ``,
         guestLoginBtn: "👀 계정 없이<br>게스트로 계속하기",
-        addFriendBtn: "➕ 친구 추가",
-        friendsModalTitle: "나의 친구 목록",
-        noFriends: "아직 추가된 친구가 없습니다.<br>대화 후 친구를 맺어보세요!",
-        noFriendsGuest: "로그인 후 친구추가 하기",
+        addFriendBtn: "➕ 북친 추가",
+        friendsModalTitle: "나의 북친 목록",
+        noFriends: "아직 추가된 북친가 없습니다.<br>대화 후 북친를 맺어보세요!",
+        noFriendsGuest: "로그인 후 북친추가 하기",
         lastTalked: "마지막 대화:",
         callBtn: "연결",
         editNickname: "✏️ 이름 변경",
-        unfriend: "🚫 친구 끊기",
-        frbTitle: "💌 친구 요청이 왔어요!",
-        frbDesc: "통하는 게 있었나 봐요!<br>상대방이 '다음에 또 얘기하자'며 친구 요청을 슬쩍 던졌습니다.<br>잡을까요, 말까요?",
+        unfriend: "🚫 북친 끊기",
+        frbTitle: "💌 북친 요청이 왔어요!",
+        frbDesc: "통하는 게 있었나 봐요!<br>상대방이 '다음에 또 얘기하자'며 북친 요청을 슬쩍 던졌습니다.<br>잡을까요, 말까요?",
         frbPlaceholder: "상대방 닉네임 (나만 보임)",
         frbAccept: "좋아요! 다음에 또 대화해요!",
         frbReject: "즐거운 대화였어요, 안녕!",
-        friendAdded: "🎉 친구 목록에 추가되었습니다!",
+        friendAdded: "🎉 북친 목록에 추가되었습니다!",
         privateChannelAlert: (name) => `${name} 님과의 비밀 채널로 연결합니다...`,
         roomHeaderLabel: "대화 주제",
         icebrkLabel: "아이스브레이킹 제안",
@@ -5640,12 +6263,14 @@ select { background: #0d0e12; color: rgba(255,255,255,0.5); border: 1px solid rg
             //  실제로 구글/이메일로 로그인했을 때만 알림)
             if (!loginNotifiedThisSession) {
                 loginNotifiedThisSession = true;
-                if (!isPreviewSession && !(user.uid === ADMIN_UID || user.email === ADMIN_EMAIL)) {
-                    notifyAdminOfLogin(user, isGuest);
-                } else if (!isPreviewSession && 'Notification' in window && Notification.permission === 'granted') {
-                    // 운영자 기기의 FCM 토큰은 시간이 지나면 갱신될 수 있어, 이미 권한이 있는 상태라면
-                    // (제스처 없이도 토큰 재발급이 가능하므로) 앱을 열 때마다 조용히 최신 토큰으로 동기화
-                    syncAdminPushToken();
+                if (!isPreviewSession) {
+                    checkAdminStatus().then(isAdmin => {
+                        if (!isAdmin) {
+                            notifyAdminOfLogin(user, isGuest);
+                        } else if ('Notification' in window && Notification.permission === 'granted') {
+                            syncAdminPushToken();
+                        }
+                    });
                 }
             }
 
@@ -5700,6 +6325,9 @@ select { background: #0d0e12; color: rgba(255,255,255,0.5); border: 1px solid rg
                 document.getElementById("matching-status").innerText = "";
                 // 둘러보기 세션이면 방 목록 위에 "로그인하면 참여할 수 있어요" 안내 바를 띄운다
                 updatePreviewBar();
+                // 책방(Book Talk 홈) 화면 — 로그인한 실제 계정이면 첫 화면으로, 둘러보기 게스트는
+                // 기존처럼 방 목록(책톡방)부터 보여준다.
+                if (typeof btOnMainRevealed === 'function') btOnMainRevealed();
             }
 
             // ── Google 로그인: DOB 미등록 시 확인 모달 ──
@@ -5765,7 +6393,7 @@ select { background: #0d0e12; color: rgba(255,255,255,0.5); border: 1px solid rg
         currentInviteData = data;
         document.getElementById('invite-banner').style.display = 'block';
         document.getElementById('invite-text').textContent = currentLang === 'ko'
-            ? '친구가 대화를 요청했어요! 🎉'
+            ? '북친가 대화를 요청했어요! 🎉'
             : 'A friend wants to talk! 🎉';
     } else {
         document.getElementById('invite-banner').style.display = 'none';
@@ -5810,6 +6438,8 @@ database.ref('activeTopics').on('value', (snap) => {
         }
     });
     discoRooms = discoRoomsBuilt;
+    // 책방(홈)의 "내 책장 책으로 열린 방" 카드도 실시간으로 갱신
+    if (typeof btRenderLive === 'function') btRenderLive();
     renderDiscoGrid();
     // 방금까지 있던 채널이 이번엔 사라졌다면(=마지막 사람이 나가서 activeTopics에서 지워짐) 그 방을
     // 빈 방으로라도 Discover에 계속 보여주기 위해 /rooms/list 스냅샷을 바로 다시 불러온다 — 안 그러면
@@ -5916,11 +6546,14 @@ window.closeTopicInfoModal = closeTopicInfoModal;
                 database.ref('users/' + user.uid + '/lastLoginAt').set(Date.now());
                 // 오늘 다녀간 순 방문자 수 집계 — 클라이언트에서 직접 쓰면 Firebase 보안 규칙에
                 // 막힐 수 있어(실제로 PERMISSION_DENIED 확인됨), 서버(Admin SDK)를 거쳐 기록함
-                fetch(TOKEN_SERVER_URL + '/dailyVisitors/record', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ uid: user.uid })
-                }).then(r => r.json()).then(data => {
+                // 본문 uid는 서버가 신뢰하지 않는다 — ID 토큰을 보내고 서버가 검증한 uid만 집계된다
+                Promise.resolve(user.getIdToken())
+                    .then(idToken => fetch(TOKEN_SERVER_URL + '/dailyVisitors/record', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ idToken })
+                    }))
+                    .then(r => r.json()).then(data => {
                     _dailyVisitorCount = data.count || 0;
                     updateDailyVisitorBadge();
                 }).catch(e => console.warn('dailyVisitors record failed:', e.message));
@@ -5991,7 +6624,7 @@ window.closeTopicInfoModal = closeTopicInfoModal;
                 isSubscribed = !!(sub && sub.plan && sub.expiresAt && new Date(sub.expiresAt) > new Date());
             });
 
-            // 친구 요청 실시간 수신 리스너 시작
+            // 북친 요청 실시간 수신 리스너 시작
             startFriendRequestListener();
 
             // 대기자 presence 설정 (대화방 밖에 있을 때 waiting 노드에 등록)
@@ -6062,6 +6695,10 @@ window.closeTopicInfoModal = closeTopicInfoModal;
     function showLoggedOutScreen() {
         const guestBadge = document.getElementById('guest-badge');
         if (guestBadge) guestBadge.remove();
+        // 책방 리스너/화면 정리 — 다음 계정으로 로그인했을 때 이전 uid의 책장이 남지 않게
+        if (typeof btReset === 'function') btReset();
+        if (typeof btHideHome === 'function') btHideHome();
+        isAdminFlag = false;
 
         document.getElementById("auth-section").style.display = "flex";
         const logoutBtnEl = document.getElementById('logout-btn');
@@ -6193,7 +6830,7 @@ function updateUI() {
         const s7 = document.getElementById('intro2-s7'); if (s7) s7.innerHTML = lang.intro2S7;
         if(document.getElementById('label-add-friend')) document.getElementById('label-add-friend').innerText = lang.addFriendBtn;
 
-        // 친구 요청 배너 다국어
+        // 북친 요청 배너 다국어
         const frbTitleEl = document.getElementById('frb-title'); if (frbTitleEl) frbTitleEl.textContent = lang.frbTitle;
         const frbDescEl = document.getElementById('frb-desc'); if (frbDescEl) frbDescEl.innerHTML = lang.frbDesc;
         const frbInput = document.getElementById('frb-nickname-input'); if (frbInput) frbInput.placeholder = lang.frbPlaceholder;
@@ -6246,7 +6883,7 @@ function updateUI() {
 
         // 약관 동의 모달 다국어
         const isKo = currentLang === 'ko';
-        const ct = document.getElementById('consent-title'); if(ct) ct.textContent = isKo ? 'Boundless Talk 이용 약관' : 'Boundless Talk Terms';
+        const ct = document.getElementById('consent-title'); if(ct) ct.textContent = isKo ? 'Book Talk 이용 약관' : 'Book Talk Terms';
         const cml = document.getElementById('consent-master-label'); if(cml) cml.textContent = isKo ? '다음 모든 항목에 동의합니다' : 'I agree to all of the following';
         const cal = document.getElementById('consent-age-label'); if(cal) cal.textContent = isKo ? '만 18세 이상입니다' : 'I am 18 years of age or older';
         const cta = document.getElementById('consent-terms-and'); if(cta) cta.textContent = isKo ? '및' : 'and';
@@ -6274,26 +6911,26 @@ function updateUI() {
         if (inqText) inqText.placeholder = currentLang === 'ko' ? '문의 내용을 입력해주세요...' : 'Enter your message...';
         if (inqSubmit) inqSubmit.textContent = currentLang === 'ko' ? '보내기' : 'Send';
 
-        // 친구 추가 닉네임 입력 모달 다국어
+        // 북친 추가 닉네임 입력 모달 다국어
         const nmTitle = document.getElementById('nickname-modal-title');
         const nmDesc = document.getElementById('nickname-modal-desc');
         const nmInput = document.getElementById('nickname-input');
         const nmCancelBtn = document.getElementById('nm-cancel-btn');
         const nmConfirmBtn = document.getElementById('nm-confirm-btn');
-        if (nmTitle) nmTitle.textContent = currentLang === 'ko' ? '친구 닉네임 설정' : 'Set Friend Nickname';
-        if (nmDesc) nmDesc.innerHTML = currentLang === 'ko' ? '이 친구를 어떤 이름으로 저장할까요?<br>나만 볼 수 있는 이름입니다.' : "What would you like to save this friend as?<br>Only you can see this name.";
+        if (nmTitle) nmTitle.textContent = currentLang === 'ko' ? '북친 닉네임 설정' : 'Set Book Friend Nickname';
+        if (nmDesc) nmDesc.innerHTML = currentLang === 'ko' ? '이 북친를 어떤 이름으로 저장할까요?<br>나만 볼 수 있는 이름입니다.' : "What would you like to save this friend as?<br>Only you can see this name.";
         if (nmInput) nmInput.placeholder = currentLang === 'ko' ? '닉네임 입력 (최대 12자)' : 'Enter nickname (max 12 chars)';
         if (nmCancelBtn) nmCancelBtn.textContent = currentLang === 'ko' ? '취소' : 'Cancel';
-        if (nmConfirmBtn) nmConfirmBtn.textContent = currentLang === 'ko' ? '친구 요청 보내기' : 'Send Friend Request';
+        if (nmConfirmBtn) nmConfirmBtn.textContent = currentLang === 'ko' ? '북친 요청 보내기' : 'Send Book Friend Request';
 
-        // 친구 이름 변경 모달 다국어
+        // 북친 이름 변경 모달 다국어
         const rnTitle = document.getElementById('rename-friend-modal-title');
         const rnDesc = document.getElementById('rename-friend-modal-desc');
         const rnInput = document.getElementById('rename-friend-input');
         const rnCancelBtn = document.getElementById('rename-friend-cancel-btn');
         const rnConfirmBtn = document.getElementById('rename-friend-confirm-btn');
-        if (rnTitle) rnTitle.textContent = currentLang === 'ko' ? '친구 닉네임 변경' : 'Rename Friend';
-        if (rnDesc) rnDesc.innerHTML = currentLang === 'ko' ? '이 친구를 어떤 이름으로 저장할까요?<br>나만 볼 수 있는 이름입니다.' : "What would you like to save this friend as?<br>Only you can see this name.";
+        if (rnTitle) rnTitle.textContent = currentLang === 'ko' ? '북친 닉네임 변경' : 'Rename Book Friend';
+        if (rnDesc) rnDesc.innerHTML = currentLang === 'ko' ? '이 북친를 어떤 이름으로 저장할까요?<br>나만 볼 수 있는 이름입니다.' : "What would you like to save this friend as?<br>Only you can see this name.";
         if (rnInput) rnInput.placeholder = currentLang === 'ko' ? '닉네임 입력 (최대 12자)' : 'Enter nickname (max 12 chars)';
         if (rnCancelBtn) rnCancelBtn.textContent = currentLang === 'ko' ? '취소' : 'Cancel';
         if (rnConfirmBtn) rnConfirmBtn.textContent = currentLang === 'ko' ? '저장' : 'Save';
@@ -7111,12 +7748,17 @@ document.getElementById('part-title-label').innerText = lang.partLabel;
         // 알고 있는 channelId로 바로 직행하고 주제 재정규화 단계를 건너뜀
         const directChannelId = pendingDirectChannelId;
         pendingDirectChannelId = null;
+        // 이미 있는 방에 바로 들어가는 경우엔 새로 만들 책 정보가 쓰이지 않으므로 비운다
+        if (directChannelId) pendingBookCreate = null;
 
         let finalTopic;
         if (directChannelId) {
             finalTopic = rawTopic;
+        } else if (pendingBookCreate) {
+            // 책 방은 제목을 정규화하지 않는다(표시·방 제목이 책 제목과 같아야 함)
+            finalTopic = rawTopic;
         } else if (rawTopic.startsWith("🔒_")) {
-            finalTopic = rawTopic; // 친구 1:1 방은 AI를 거치지 않고 다이렉트 패스
+            finalTopic = rawTopic; // 북친 1:1 방은 AI를 거치지 않고 다이렉트 패스
             document.getElementById('matching-status').innerText = (currentLang === 'ko') ? "🔒 1:1 비밀 채널 개설 완료!" : "🔒 Private Channel Connected!";
             document.getElementById('matching-status').innerText = (currentLang === 'ko') ? "🔒 1:1 비밀 채널 개설 완료!" : "🔒 Private Channel Connected!";
 // 아래 두 줄 추가
@@ -7133,6 +7775,13 @@ document.getElementById('max-people-group').style.visibility = "hidden";
         let joinedOverflowRoom = false;
         if (directChannelId) {
             safeAgoraChannelId = directChannelId;
+        } else if (pendingBookCreate) {
+            // 같은 책이면 누구나 같은 채널로 모인다. 정원이 차면 아래 resolveChannelForCapacity가
+            // 기존 방식대로 _r2, _r3… 를 붙여 다음 방을 만든다.
+            const bookChannelBase = 'b_' + pendingBookCreate.isbn13 + (pingpongMode ? '_pp' : '');
+            const resolved = await resolveChannelForCapacity(bookChannelBase, maxPeople);
+            safeAgoraChannelId = resolved.channelId;
+            joinedOverflowRoom = resolved.roomIndex > 1;
         } else {
             const baseAgoraChannelId = encodeURIComponent(finalTopic).replace(/%/g, "_").slice(0, 60) + (pingpongMode && !finalTopic.startsWith('🔒_') ? '_pp' : '');
             if (finalTopic.startsWith('🔒_')) {
@@ -7151,14 +7800,22 @@ document.getElementById('max-people-group').style.visibility = "hidden";
             if (!finalTopic.startsWith('🔒_')) {
                 try {
                     const idToken = await auth.currentUser.getIdToken();
+                    const book = pendingBookCreate;
                     const res = await fetch(TOKEN_SERVER_URL + '/rooms/create', {
                         method: 'POST', headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ idToken, title: finalTopic, category: pendingRoomCategory, style: selectedSpeechStyle, pingpong: pingpongMode, channelId: safeAgoraChannelId })
+                        body: JSON.stringify({
+                            idToken, title: finalTopic, category: pendingRoomCategory,
+                            style: selectedSpeechStyle, pingpong: pingpongMode, channelId: safeAgoraChannelId,
+                            bookIsbn: book ? book.isbn13 : null,
+                            bookAuthor: book ? (book.author || null) : null,
+                            question: book ? (book.question || null) : null
+                        })
                     });
                     const data = await res.json();
                     if (data.success) pendingRoomsRoomId = data.roomId;
                 } catch(e) { console.warn('rooms/create for live room failed:', e.message); }
             }
+            pendingBookCreate = null;
         }
 
         const dbg = (msg) => { document.getElementById('debug-log').innerText += msg + '\n'; };
@@ -7239,7 +7896,7 @@ document.getElementById('max-people-group').style.visibility = "hidden";
             // 다만 이건 브라우저/OS의 백그라운드 정책을 우회하는 게 아니라 힌트를 줄 뿐이라 100% 보장은 아님
             if ('mediaSession' in navigator) {
                 try {
-                    navigator.mediaSession.metadata = new MediaMetadata({ title: 'Boundless Talk', artist: currentLang === 'ko' ? '대화 중' : 'In a conversation' });
+                    navigator.mediaSession.metadata = new MediaMetadata({ title: 'Book Talk', artist: currentLang === 'ko' ? '대화 중' : 'In a conversation' });
                     navigator.mediaSession.playbackState = 'playing';
                 } catch (e) { /* 일부 브라우저는 MediaMetadata 미지원 */ }
             }
@@ -7395,6 +8052,9 @@ database.ref('activeTopics/' + safeAgoraChannelId).on('value', snap => {
             topicInput.disabled = true;
 
             renderParticipantsUI();
+            // 방에 들어온 시점의 "이야기할 질문"을 고정해 둔다(다른 방으로 이동하면 새 값으로 교체)
+            currentRoomQuestion = pendingRoomQuestion || null;
+            pendingRoomQuestion = null;
             showRoomScreen(finalTopic);
 
             // 핑퐁 모드 시작
@@ -7693,6 +8353,13 @@ database.ref('activeTopics/' + safeAgoraChannelId).on('value', snap => {
     function showRoomScreen(topic) {
         const displayTopic = (topic && topic.startsWith('🔒_')) ? (currentLang === 'ko' ? '🔒 1:1 대화' : '🔒 Private Chat') : (topic || '—');
         document.getElementById('room-topic-display').textContent = displayTopic;
+        // 책으로 연 방이면 방장이 적은 질문을 주제 아래에 한 줄로 보여준다(없으면 숨김)
+        const questionEl = document.getElementById('room-question-display');
+        if (questionEl) {
+            const q = pendingRoomQuestion || currentRoomQuestion || null;
+            if (q) { questionEl.textContent = 'Q. ' + q; questionEl.style.display = 'block'; }
+            else { questionEl.textContent = ''; questionEl.style.display = 'none'; }
+        }
         const topicStyleBadge = document.getElementById('room-topic-style-badge');
         if (topicStyleBadge) {
             const isPrivate = topic && topic.startsWith('🔒_');
@@ -8457,7 +9124,7 @@ database.ref('activeTopics/' + safeAgoraChannelId).on('value', snap => {
         if (!list) return;
         list.innerHTML = '';
 
-        // 내 자리 (원 위쪽, 아이콘 없음 — 자기 자신은 친구추가/신고 대상이 아님)
+        // 내 자리 (원 위쪽, 아이콘 없음 — 자기 자신은 북친추가/신고 대상이 아님)
         {
             const meEl = document.createElement('div');
             meEl.className = 'room-seat part-item speaking-slot';
@@ -8489,7 +9156,7 @@ database.ref('activeTopics/' + safeAgoraChannelId).on('value', snap => {
                 <div class="room-seat-name">${nickname}${batteryTag}</div>
                 <div class="pp-seat-timer" id="pp-seat-timer-${uid}"></div>
                 <div class="room-seat-icons">
-                    <span class="room-seat-icon" title="${currentLang === 'ko' ? '친구 추가' : 'Add friend'}" onclick="addFriendMidCall('${fbUid}')">＋</span>
+                    <span class="room-seat-icon" title="${currentLang === 'ko' ? '북친 추가' : 'Add friend'}" onclick="addFriendMidCall('${fbUid}')">＋</span>
                     <span class="room-seat-icon" title="${currentLang === 'ko' ? '신고' : 'Report'}" onclick="reportParticipant('${fbUid}')">⚑</span>
                 </div>`;
             list.appendChild(el);
@@ -8644,28 +9311,28 @@ database.ref('activeTopics/' + safeAgoraChannelId).on('value', snap => {
         openReportModal(uid);
     }
 
-    // 대화방 원형 좌석에서 특정 참여자를 바로 친구 추가 (통화 종료 후가 아니라 통화 중에 바로)
+    // 대화방 원형 좌석에서 특정 참여자를 바로 북친 추가 (통화 종료 후가 아니라 통화 중에 바로)
     async function addFriendMidCall(uid) {
         if (!auth.currentUser) return;
         if (isGuest) {
-            showBadgeToast(currentLang === 'ko' ? '게스트는 친구 추가를 이용할 수 없어요. 로그인 후 이용해 주세요.' : 'Guests cannot add friends. Please sign in.');
+            showBadgeToast(currentLang === 'ko' ? '게스트는 북친 추가를 이용할 수 없어요. 로그인 후 이용해 주세요.' : 'Guests cannot add book friends. Please sign in.');
             return;
         }
         const myUid = auth.currentUser.uid;
         if (uid === myUid) return;
         if (uidToIsGuest[uid]) {
-            alert(currentLang === 'ko' ? '게스트 유저는 친구로 추가할 수 없습니다.' : 'Guest users cannot be added as friends.');
+            alert(currentLang === 'ko' ? '게스트 유저는 북친로 추가할 수 없습니다.' : 'Guest users cannot be added as book friends.');
             return;
         }
         try {
             const snap = await database.ref(`users/${myUid}/friends/${uid}`).once('value');
             const status = snap.exists() ? snap.val().status : null;
             if (status === 'accepted') {
-                alert(currentLang === 'ko' ? "이미 친구로 등록된 사용자입니다." : "Already your friend.");
+                alert(currentLang === 'ko' ? "이미 북친로 등록된 사용자입니다." : "Already your friend.");
                 return;
             }
             if (status === 'pending_sent') {
-                alert(currentLang === 'ko' ? "이미 친구 요청을 보낸 상태입니다." : "Friend request already sent.");
+                alert(currentLang === 'ko' ? "이미 북친 요청을 보낸 상태입니다." : "Book friend request already sent.");
                 return;
             }
         } catch(e) { console.error('addFriendMidCall check failed:', e); }
@@ -9327,8 +9994,8 @@ database.ref('activeTopics/' + safeAgoraChannelId).on('value', snap => {
         const user = auth.currentUser;
         if (!user || user.isAnonymous) {
             alert(currentLang === 'ko'
-                ? '무료 통화가 종료되었습니다.\n회원가입하면 친구 추가, 번개(⚡) 보내기 등 더 많은 기능을 이용할 수 있어요!'
-                : 'Your free call has ended.\nSign up to unlock friends, sending lightning, and more!');
+                ? '무료 통화가 종료되었습니다.\n회원가입하면 북친 추가, 번개(⚡) 보내기 등 더 많은 기능을 이용할 수 있어요!'
+                : 'Your free call has ended.\nSign up to unlock book friends, sending lightning, and more!');
             return;
         }
         const modal = document.getElementById('payment-modal');
@@ -9363,10 +10030,12 @@ database.ref('activeTopics/' + safeAgoraChannelId).on('value', snap => {
             return;
         }
         try {
+            // 결제 세션의 대상 uid는 서버가 ID 토큰으로 확인한다(본문 uid를 신뢰하지 않음)
+            const idToken = await user.getIdToken();
             const res = await fetch(TOKEN_SERVER_URL + '/dodo/create-checkout', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ plan, uid: user.uid, email: user.email || undefined })
+                body: JSON.stringify({ plan, idToken })
             });
             const data = await res.json();
             if (data.checkout_url) {
@@ -9462,6 +10131,9 @@ database.ref('activeTopics/' + safeAgoraChannelId).on('value', snap => {
     // showCeremony=false는 로그아웃/게스트체험끝내기 도중 조용히 방만 정리할 때 씀
     // (대기자 재등록, 대화 리포트/배지 모달 세리머니는 어차피 바로 로그아웃할 거라 불필요)
     async function leaveRoom(showCeremony) {
+        currentRoomQuestion = null;
+        pendingRoomQuestion = null;
+        pendingBookCreate = null;
         // 요약본을 "최근 참여" 목록의 어느 대화와 연결할지 — UI가 초기화되기 전에 미리 읽어둔다
         try {
             const topicEl = document.getElementById('room-topic-display');
@@ -9624,6 +10296,8 @@ database.ref('activeTopics/' + safeAgoraChannelId).on('value', snap => {
     // 방금 나간 대화방의 주제 — leaveRoom()에서 채워서 requestAISummary()가 어느 테이블의
     // 요약인지 알 수 있게 함 (My Tables > Recently joined > 요약 보기 에서 다시 볼 수 있도록 저장)
     let pendingSummaryTopic = null;
+    // 지금 대화 중인 방의 "이야기할 질문" — 방 화면에 표시하고, 나갈 때 비운다
+    let currentRoomQuestion = null;
     // AI 대화 요약 함수 — summarize.js Netlify Function 호출
     async function requestAISummary() {
         try {
@@ -9666,13 +10340,13 @@ database.ref('activeTopics/' + safeAgoraChannelId).on('value', snap => {
         container.innerHTML = "";
         selectedVoteTarget = null;
 
-        // 게스트는 배지 보내기 / 친구 추가 비활성화
+        // 게스트는 배지 보내기 / 북친 추가 비활성화
         const addFriendBtn = document.getElementById('btn-add-friend');
         const voteBtns = document.querySelectorAll('.badge-vote-btn:not(#vote-skip)');
         if (isGuest) {
             if (addFriendBtn) addFriendBtn.style.display = 'none';
             voteBtns.forEach(b => { b.style.display = 'none'; });
-            container.innerHTML = `<div class="vote-target-empty-note" style="font-size:13px; padding:14px; line-height:1.6;">${currentLang === 'ko' ? "🔒 번개 보내기와 친구 추가는<br>로그인 후 이용할 수 있어요." : "🔒 Lightning & friend features<br>are available after sign-up."}</div>`;
+            container.innerHTML = `<div class="vote-target-empty-note" style="font-size:13px; padding:14px; line-height:1.6;">${currentLang === 'ko' ? "🔒 번개 보내기와 북친 추가는<br>로그인 후 이용할 수 있어요." : "🔒 Lightning & friend features<br>are available after sign-up."}</div>`;
             return;
         } else {
             if (addFriendBtn) addFriendBtn.style.display = '';
@@ -9767,7 +10441,7 @@ database.ref('activeTopics/' + safeAgoraChannelId).on('value', snap => {
 
             badgeSentThisSession = true;
             showBadgeToast(textData[currentLang].badgeSuccess);
-            // 번개는 보냈어도 같은 상대에게 친구 추가는 계속 할 수 있어야 하므로
+            // 번개는 보냈어도 같은 상대에게 북친 추가는 계속 할 수 있어야 하므로
             // 선택 상태(selectedVoteTarget)는 유지하고 번개 버튼만 비활성화
             const boltBtn = document.getElementById('btn-send-bolt');
             if (boltBtn) { boltBtn.classList.add('btn-disabled'); boltBtn.disabled = true; }
@@ -9813,12 +10487,12 @@ function formatDate(timestamp) {
     return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;
 }
 
-// ── 친구 추가 신규 시스템 ──
+// ── 북친 추가 신규 시스템 ──
 let pendingFriendTargetUid = null;      // 요청 보낼 상대 UID
 let incomingRequestSenderUid = null;    // 수신한 요청의 발신자 UID
 let friendRequestListener = null;       // Firebase 리스너 참조
 
-// 1. 친구 추가 버튼 클릭 → 닉네임 입력 모달 열기
+// 1. 북친 추가 버튼 클릭 → 닉네임 입력 모달 열기
 async function executeAddFriend() {
     if (!auth.currentUser) return;
     if (!selectedVoteTarget) {
@@ -9826,14 +10500,14 @@ async function executeAddFriend() {
         return;
     }
     if (isGuest) {
-        showBadgeToast(currentLang === 'ko' ? '게스트는 친구 추가를 이용할 수 없어요. 로그인 후 이용해 주세요.' : 'Guests cannot add friends. Please sign in.');
+        showBadgeToast(currentLang === 'ko' ? '게스트는 북친 추가를 이용할 수 없어요. 로그인 후 이용해 주세요.' : 'Guests cannot add book friends. Please sign in.');
         return;
     }
     const myUid = auth.currentUser.uid;
     if (selectedVoteTarget === myUid) return;
 
     if (uidToIsGuest[selectedVoteTarget]) {
-        showBadgeToast(currentLang === 'ko' ? '게스트 유저는 친구로 추가할 수 없습니다.' : 'Guest users cannot be added as friends.');
+        showBadgeToast(currentLang === 'ko' ? '게스트 유저는 북친로 추가할 수 없습니다.' : 'Guest users cannot be added as book friends.');
         return;
     }
 
@@ -9843,11 +10517,11 @@ async function executeAddFriend() {
         const status = snap.exists() ? snap.val().status : null;
 
         if (status === 'accepted') {
-            showBadgeToast(currentLang === 'ko' ? "이미 친구로 등록된 사용자입니다." : "Already your friend.");
+            showBadgeToast(currentLang === 'ko' ? "이미 북친로 등록된 사용자입니다." : "Already your friend.");
             return;
         }
         if (status === 'pending_sent') {
-            showBadgeToast(currentLang === 'ko' ? "이미 친구 요청을 보낸 상태입니다." : "Friend request already sent.");
+            showBadgeToast(currentLang === 'ko' ? "이미 북친 요청을 보낸 상태입니다." : "Book friend request already sent.");
             return;
         }
     } catch(e) {
@@ -9889,14 +10563,14 @@ async function confirmFriendRequest() {
             timestamp: now
         });
 
-        showBadgeToast(currentLang === 'ko' ? "✅ 친구 요청을 보냈습니다! 상대방이 수락하면 친구가 됩니다." : "✅ Friend request sent!");
+        showBadgeToast(currentLang === 'ko' ? "✅ 북친 요청을 보냈습니다! 상대방이 수락하면 북친가 됩니다." : "✅ Friend request sent!");
         closeNicknameModal();
     } catch(e) {
         console.error("Friend request failed:", e);
     }
 }
 
-// 3. 로그인 후 / 앱 진입 시 수신된 친구 요청 실시간 감지
+// 3. 로그인 후 / 앱 진입 시 수신된 북친 요청 실시간 감지
 function startFriendRequestListener() {
     if (!auth.currentUser) return;
     const myUid = auth.currentUser.uid;
@@ -9916,7 +10590,7 @@ function startFriendRequestListener() {
     });
 }
 
-// 4. 친구 요청 수락
+// 4. 북친 요청 수락
 async function acceptFriendRequest() {
     const myUid = auth.currentUser ? auth.currentUser.uid : null;
     if (!myUid || !incomingRequestSenderUid) return;
@@ -9929,7 +10603,7 @@ async function acceptFriendRequest() {
 
     const now = Date.now();
     try {
-        // 내 친구 목록에 수락 상태로 저장
+        // 내 북친 목록에 수락 상태로 저장
         await database.ref(`users/${myUid}/friends/${incomingRequestSenderUid}`).set({
             status: 'accepted',
             nickname: nickname,
@@ -9946,13 +10620,13 @@ async function acceptFriendRequest() {
 
         document.getElementById('friend-request-banner').classList.remove('show');
         incomingRequestSenderUid = null;
-        alert(currentLang === 'ko' ? "🎉 친구가 되었습니다!" : "🎉 You are now friends!");
+        alert(currentLang === 'ko' ? "🎉 북친가 되었습니다!" : "🎉 You are now friends!");
     } catch(e) {
         console.error("Accept friend failed:", e);
     }
 }
 
-// 5. 친구 요청 거절
+// 5. 북친 요청 거절
 async function rejectFriendRequest() {
     const myUid = auth.currentUser ? auth.currentUser.uid : null;
     if (!myUid || !incomingRequestSenderUid) return;
@@ -9970,7 +10644,7 @@ async function rejectFriendRequest() {
     }
 }
 
-// 6. 친구 닉네임 편집
+// 6. 북친 닉네임 편집
 let renameFriendTargetUid = null;
 function editFriendNickname(friendUid, currentNickname) {
     renameFriendTargetUid = friendUid;
@@ -10001,7 +10675,7 @@ function loadFriendsList() {
     const container = document.getElementById('mycircles-friends-panel');
     if (!container) return;
 
-    // 게스트는 계정이 없어 친구를 맺을 수 없으므로, DB 조회 없이 로그인 유도 문구만 보여줌
+    // 게스트는 계정이 없어 북친를 맺을 수 없으므로, DB 조회 없이 로그인 유도 문구만 보여줌
     if (isGuest) {
         container.innerHTML = `<div class="friends-empty-msg" onclick="promptGuestLogin()" style="cursor:pointer;">${textData[currentLang].noFriendsGuest}</div>`;
         return;
@@ -10019,7 +10693,7 @@ function loadFriendsList() {
         container.innerHTML = ""; // 데이터가 도착하면 로딩 문구 제거
         const friendsData = snapshot.val();
 
-        // accepted 상태인 친구만 필터
+        // accepted 상태인 북친만 필터
         const accepted = friendsData
             ? Object.entries(friendsData).filter(([, v]) => v.status === 'accepted')
             : [];
@@ -10035,7 +10709,7 @@ function loadFriendsList() {
         const sorted = accepted.sort((a, b) => (b[1].lastTalked || 0) - (a[1].lastTalked || 0));
 
         sorted.forEach(([friendUid, info]) => {
-            const displayName = info.nickname || `익명 친구 (${friendUid.substring(0,8)})`;
+            const displayName = info.nickname || `익명 북친 (${friendUid.substring(0,8)})`;
             const dateStr = formatDate(info.lastTalked);
 
             const el = document.createElement('div');
@@ -10120,7 +10794,7 @@ function loadFriendsList() {
             el.appendChild(actionGroup);
             container.appendChild(el);
 
-            // [개선 1-2] 친구의 접속 상태 경로를 변수에 저장하고 추적 배열에 삽입
+            // [개선 1-2] 북친의 접속 상태 경로를 변수에 저장하고 추적 배열에 삽입
             const presenceRef = database.ref(`users/${friendUid}/presence/online`);
             activePresenceRefs.push(presenceRef);
 
@@ -10167,9 +10841,13 @@ function openSettingsModal() {
     const adminBtn = document.getElementById('admin-push-btn');
     const adminDebugBtn = document.getElementById('admin-push-debug-btn');
     const user = auth.currentUser;
-    const isAdminUser = !!user && (user.uid === ADMIN_UID || user.email === ADMIN_EMAIL);
-    if (adminBtn) adminBtn.style.display = isAdminUser ? 'block' : 'none';
-    if (adminDebugBtn) adminDebugBtn.style.display = isAdminUser ? 'block' : 'none';
+    // 캐시된 값으로 먼저 그려두고, 서버 판정 결과가 오면 다시 맞춘다
+    const applyAdminUi = (isAdminUser) => {
+        if (adminBtn) adminBtn.style.display = isAdminUser ? 'block' : 'none';
+        if (adminDebugBtn) adminDebugBtn.style.display = isAdminUser ? 'block' : 'none';
+    };
+    applyAdminUi(!!user && isAdminFlag);
+    if (user) checkAdminStatus().then(applyAdminUi);
 }
 function closeSettingsModal() {
     document.getElementById('settings-modal-overlay').classList.remove('open');
@@ -10371,7 +11049,7 @@ async function loadSettingsMyPage() {
 }
 
 function closeFriendsModal() {
-    // [개선 1-3] 친구 목록을 벗어날 때 모든 친구의 실시간 접속 상태 관찰을 종료(.off())하여 메모리 누수 방지
+    // [개선 1-3] 북친 목록을 벗어날 때 모든 북친의 실시간 접속 상태 관찰을 종료(.off())하여 메모리 누수 방지
     if (activePresenceRefs.length > 0) {
         activePresenceRefs.forEach(ref => ref.off());
         activePresenceRefs = []; // 배열 비우기
@@ -10381,7 +11059,7 @@ function closeFriendsModal() {
 async function unfriendUser(friendUid) {
     if (!auth.currentUser) return;
     const myUid = auth.currentUser.uid;
-    const confirm = window.confirm(currentLang === 'ko' ? '친구를 끊으시겠어요? 상대방 목록에서도 삭제됩니다.' : 'Remove this friend? They will also be removed from your list.');
+    const confirm = window.confirm(currentLang === 'ko' ? '북친를 끊으시겠어요? 상대방 목록에서도 삭제됩니다.' : 'Remove this friend? They will also be removed from your list.');
     if (!confirm) return;
     try {
         await database.ref(`users/${myUid}/friends/${friendUid}`).remove();
@@ -10405,7 +11083,7 @@ async function connectToFriend(friendUid) {
 
         const presenceSnap = await database.ref(`users/${friendUid}/presence/online`).once('value');
         if (presenceSnap.val() !== true) {
-            setTimeout(() => alert(currentLang === 'ko' ? "친구가 현재 오프라인 상태입니다." : "This friend is currently offline."), 0);
+            setTimeout(() => alert(currentLang === 'ko' ? "북친가 현재 오프라인 상태입니다." : "This friend is currently offline."), 0);
             return;
         }
 
@@ -10439,7 +11117,7 @@ async function connectToFriend(friendUid) {
     const toast = document.createElement('div');
     toast.id = 'invite-waiting-toast';
     toast.style.cssText = 'position:fixed;top:30px;left:50%;transform:translateX(-50%);background:rgba(var(--accent-rgb),0.1);border:1px solid rgba(var(--accent-rgb),0.3);color:#fff;padding:12px 22px;border-radius:16px;font-size:13px;z-index:9999;';
-    toast.textContent = currentLang === 'ko' ? '친구에게 대화 요청을 보냈어요... ⏳' : 'Invite sent, waiting...';
+    toast.textContent = currentLang === 'ko' ? '북친에게 대화 요청을 보냈어요... ⏳' : 'Invite sent, waiting...';
     document.body.appendChild(toast);
 
     const inviteRef = database.ref(`invites/${friendUid}`);
@@ -10447,7 +11125,7 @@ async function connectToFriend(friendUid) {
         inviteRef.off('value');
         await database.ref(`invites/${friendUid}`).remove();
         toast.remove();
-        alert(currentLang === 'ko' ? '친구가 응답하지 않았어요.' : 'No response from friend.');
+        alert(currentLang === 'ko' ? '북친가 응답하지 않았어요.' : 'No response from friend.');
     }, 30000);
 
     inviteRef.on('value', async (snap) => {
@@ -10467,7 +11145,7 @@ async function connectToFriend(friendUid) {
             clearTimeout(timeout);
             toast.remove();
             await database.ref(`invites/${friendUid}`).remove();
-            alert(currentLang === 'ko' ? '친구가 나중에 하자고 했어요.' : 'Friend declined.');
+            alert(currentLang === 'ko' ? '북친가 나중에 하자고 했어요.' : 'Friend declined.');
         }
     });
     } catch(e) {
@@ -10494,12 +11172,17 @@ async function respondInvite(response) {
     const ABOUT_CONTENT = {
         terms: {
             en: { title: '📄 Terms of Service', content:
-`Last updated: July 2026
+`Last updated: December 2026
 
-By using B-TALK, you agree to these Terms of Service.
+By using B-TALK (Book Talk), you agree to these Terms of Service.
 
 ─── Service Conditions ───
-B-TALK is an anonymous voice chat platform. You must be 18 years of age or older to use this service. During sign-up (or on your first login), you will be asked to provide your date of birth. If you do not meet this age requirement, you will not be permitted to create an account or use the service. By accessing B-TALK, you confirm that you meet this requirement and that the information you provide is accurate.
+B-TALK (also called Book Talk) is a voice book-talk service. You keep a shelf of the books you read (status, rating, and a written review), and you can open a voice room for a book where up to four people talk together. You must be 18 years of age or older to use this service. During sign-up (or on your first login), you will be asked to provide your date of birth. If you do not meet this age requirement, you will not be permitted to create an account or use the service. By accessing B-TALK, you confirm that you meet this requirement and that the information you provide is accurate.
+
+─── Bookroom, Shelf & Public Ranges ───
+Your bookroom shows a nickname, a bookroom name, the book you are currently reading with a one-line introduction, and your shelf. You choose the public range yourself: each book's shelf entry and each review can be set to public or private. Items you leave private are visible only to you; items you make public are shown to other users on your public shelf and public reviews. You can change or withdraw this setting at any time by toggling it off, which removes the public copy of that item.
+
+Book metadata (title, author, publisher, publication date, ISBN) is provided by the Daum/Kakao book search service.
 
 ─── Subscription & Billing ───
 Free users: Up to 10 minutes per conversation.
@@ -10560,12 +11243,17 @@ We reserve the right to modify or discontinue the service, or these Terms, at an
 ─── Governing Law ───
 These Terms shall be governed by the laws of the Republic of Korea, without prejudice to any mandatory consumer protection rights you may have under the laws of your country of residence.` },
             ko: { title: '📄 이용약관', content:
-`최종 업데이트: 2026년 7월
+`최종 업데이트: 2026년 12월
 
-B-TALK을 이용함으로써 본 이용약관에 동의하는 것으로 간주됩니다.
+B-TALK(Book Talk)을 이용함으로써 본 이용약관에 동의하는 것으로 간주됩니다.
 
 ─── 서비스 이용 조건 ───
-B-TALK은 익명 음성 채팅 플랫폼입니다. 만 18세 이상만 이용 가능합니다. 회원가입 또는 첫 로그인 시 생년월일 입력을 요청합니다. 해당 조건을 충족하지 않는 경우 계정 생성 및 서비스 이용이 불가합니다. 서비스 접속 시 해당 조건을 충족하며 제공한 정보가 정확함을 확인하는 것으로 간주됩니다.
+B-TALK(Book Talk)은 책으로 이야기하는 음성 서비스입니다. 읽은 책을 책장에 기록하고(상태·별점·독후감), 책 한 권으로 최대 4명이 함께하는 음성 방을 열 수 있습니다. 만 18세 이상만 이용 가능합니다. 회원가입 또는 첫 로그인 시 생년월일 입력을 요청합니다. 해당 조건을 충족하지 않는 경우 계정 생성 및 서비스 이용이 불가합니다. 서비스 접속 시 해당 조건을 충족하며 제공한 정보가 정확함을 확인하는 것으로 간주됩니다.
+
+─── 책방, 책장 및 공개 범위 ───
+책방에는 닉네임, 책방 이름, 요즘 읽는 책과 한 줄 소개, 책장이 표시됩니다. 공개 범위는 이용자가 직접 정합니다. 책장의 각 책과 각 독후감은 공개 또는 비공개로 설정할 수 있으며, 비공개로 둔 항목은 본인만 볼 수 있고 공개한 항목만 다른 이용자에게 공개 책장·공개 독후감으로 표시됩니다. 설정은 언제든 바꿀 수 있고, 공개를 끄면 해당 항목의 공개 사본이 삭제됩니다.
+
+도서 정보(제목·저자·출판사·출간일·ISBN)는 다음(Daum)/카카오 책 검색 서비스를 통해 제공됩니다.
 
 ─── 구독 및 결제 ───
 무료 이용자: 대화당 최대 10분간 음성 통화를 이용하실 수 있어요.
@@ -10640,6 +11328,8 @@ B-TALK is committed to protecting your privacy.
 • IP address — collected automatically by our server infrastructure
 • Inquiry messages — stored in Firebase when you contact us
 • Usage data — session timestamps, channel activity, report and moderation history
+• Bookroom and shelf data — nickname, bookroom name, one-line introduction, the book you are currently reading, and for each shelved book: ISBN, reading status, rating (0.5 steps), your written review (up to 2,000 characters), and its public/private setting
+• Public copies — only for items you mark public: the public shelf entry and the public review attached to your nickname. Turning the setting off deletes that public copy.
 
 ─── How We Use Your Information ───
 • To provide and operate the B-TALK service
@@ -10648,6 +11338,9 @@ B-TALK is committed to protecting your privacy.
 • To review reported conversations and take moderation action
 • To respond to inquiries and appeals
 
+─── Book Metadata ───
+Book titles, authors, publishers, publication dates and ISBNs come from the Daum/Kakao book search service and are cached only as bibliographic data (no cover images, descriptions or prices are stored) and refreshed periodically.
+
 ─── Firebase & Google ───
 We use Firebase (Google LLC) for authentication, real-time database, and hosting. Your data may be processed on Google's servers. Please refer to Google's Privacy Policy for details.
 
@@ -10655,7 +11348,7 @@ We use Firebase (Google LLC) for authentication, real-time database, and hosting
 We use minimal cookies for session management and language preferences. No advertising cookies are used.
 
 ─── Data Retention ───
-Account data is retained until you delete your account. Inquiry messages are retained for support purposes. Reported call recordings are retained only for the duration of the moderation and appeal process, then deleted.
+Account data is retained until you delete your account. Deleting your account removes your bookroom settings, your private shelf, your public shelf copies and the public reviews you wrote. Inquiry messages are retained for support purposes. Reported call recordings are retained only for the duration of the moderation and appeal process, then deleted.
 
 ─── Your Rights ───
 You may request deletion of your data, or request removal of a report from your record via a successful appeal, by using the in-app Contact form.
@@ -10678,6 +11371,8 @@ B-TALK은 이용자의 개인정보 보호를 중요하게 생각합니다.
 • IP 주소 — 서버 인프라에 의해 자동 수집
 • 문의 메시지 — 문의 시 Firebase에 저장
 • 이용 데이터 — 세션 시간, 채널 활동, 신고 및 제재 이력
+• 책방 및 책장 데이터 — 닉네임, 책방 이름, 한 줄 소개, 요즘 읽는 책, 그리고 책장에 담은 책마다 ISBN·읽기 상태·별점(0.5 단위)·독후감(최대 2,000자)·공개/비공개 설정
+• 공개 사본 — 공개로 설정한 항목에 한해 공개 책장 항목과 닉네임이 붙은 공개 독후감이 저장됩니다. 공개를 끄면 해당 공개 사본은 삭제됩니다.
 
 ─── 정보 이용 목적 ───
 • B-TALK 서비스 제공 및 운영
@@ -10686,6 +11381,9 @@ B-TALK은 이용자의 개인정보 보호를 중요하게 생각합니다.
 • 신고된 대화 검토 및 제재 조치
 • 문의 및 이의신청 응대
 
+─── 도서 정보 ───
+도서 제목·저자·출판사·출간일·ISBN은 다음(Daum)/카카오 책 검색 서비스를 통해 제공되며, 서지정보만 캐시하고(표지 이미지·소개문·가격은 저장하지 않음) 주기적으로 최신 상태로 갱신합니다.
+
 ─── Firebase 및 Google ───
 인증, 실시간 데이터베이스, 호스팅을 위해 Firebase(Google LLC)를 사용합니다. 이용자 데이터는 Google 서버에서 처리될 수 있습니다. 자세한 내용은 Google 개인정보처리방침을 참조하세요.
 
@@ -10693,7 +11391,7 @@ B-TALK은 이용자의 개인정보 보호를 중요하게 생각합니다.
 세션 관리 및 언어 설정을 위한 최소한의 쿠키만 사용합니다. 광고 목적의 쿠키는 사용하지 않습니다.
 
 ─── 데이터 보존 ───
-계정 데이터는 탈퇴 시까지 보존됩니다. 문의 메시지는 지원 목적으로 보관됩니다. 신고된 통화 녹음은 신고 처리 및 이의신청 기간에 한해 보존 후 삭제됩니다.
+계정 데이터는 탈퇴 시까지 보존됩니다. 회원탈퇴 시 책방 설정, 비공개 책장, 공개 책장 사본, 작성한 공개 독후감이 함께 삭제됩니다. 문의 메시지는 지원 목적으로 보관됩니다. 신고된 통화 녹음은 신고 처리 및 이의신청 기간에 한해 보존 후 삭제됩니다.
 
 ─── 이용자 권리 ───
 개인정보 삭제 요청 또는 이의신청을 통한 신고 기록 삭제 요청은 앱 내 문의하기를 이용해 주세요.
@@ -10706,7 +11404,7 @@ B-TALK은 만 18세 이상 이용자를 대상으로 하며, 미성년자를 대
         },
         guidelines: {
             en: { title: '📋 Community Guidelines', content:
-`B-TALK is a topic-based voice chat platform for open, anonymous conversations among adults (18+). Users join 1-on-1 or small group (up to 4) voice rooms based on shared topics — it is not a dating or matchmaking service, and there is no profile browsing, photo-based matching, or romantic intent in the product design. To keep it safe and welcoming for everyone, please follow these guidelines.
+`B-TALK is a book-based voice talk service for adults (18+). Users keep a shelf of the books they read and join small group (up to 4) voice rooms opened for a book — it is not a dating or matchmaking service, and there is no profile browsing, photo-based matching, or romantic intent in the product design. To keep it safe and welcoming for everyone, please follow these guidelines.
 
 ─── Be Respectful ───
 Treat every person with basic respect, regardless of their background, opinion, or identity.
@@ -10732,7 +11430,7 @@ If you believe you were penalized unfairly, you may appeal through the in-app Co
 
 Users are responsible for their own conversations and behavior.` },
             ko: { title: '📋 커뮤니티 가이드라인', content:
-`B-TALK은 주제를 기반으로 성인(만 18세 이상)이 1대1 또는 소그룹(최대 4명)으로 대화하는 익명 음성 채팅 플랫폼입니다. 데이팅이나 매칭 서비스가 아니며, 프로필 열람이나 사진 기반 매칭, 로맨틱한 의도가 제품 설계에 포함되어 있지 않습니다. 모두가 안전하고 편안하게 이용할 수 있도록 아래 가이드라인을 준수해 주세요.
+`B-TALK은 책을 기반으로 성인(만 18세 이상)이 소그룹(최대 4명)으로 대화하는 음성 서비스입니다. 데이팅이나 매칭 서비스가 아니며, 프로필 열람이나 사진 기반 매칭, 로맨틱한 의도가 제품 설계에 포함되어 있지 않습니다. 모두가 안전하고 편안하게 이용할 수 있도록 아래 가이드라인을 준수해 주세요.
 
 ─── 서로 존중하기 ───
 상대방의 배경, 의견, 정체성에 관계없이 기본적인 예의를 지켜주세요.
@@ -10775,7 +11473,7 @@ Users are responsible for their own conversations and behavior.` },
 • If you believe a report against you was unjustified, you can appeal via the Contact form; justified appeals result in the report being removed from your record.
 
 ─── Protecting Your Privacy ───
-• B-TALK is anonymous by design. Your identity is represented by an animal avatar.
+• Your bookroom shows the nickname, bookroom name and the shelf items you chose to make public. Items you leave private are visible only to you — check the public/private toggle on each book before sharing your bookroom.
 • Do not reveal your identity unless you choose to.
 • Be aware that others may attempt to identify you through indirect clues in conversation.
 
@@ -10800,7 +11498,7 @@ B-TALK only provides a platform for connecting users. Users are solely responsib
 • 신고가 부당하다고 판단되는 경우, 문의하기를 통해 이의신청을 제출할 수 있습니다. 이의신청이 인정되면 해당 신고 기록이 삭제됩니다.
 
 ─── 개인정보 보호 ───
-• B-TALK은 익명을 기반으로 설계되어 있습니다. 이용자는 동물 아바타로 표시됩니다.
+• 책방에는 닉네임·책방 이름과 공개로 설정한 책장 항목이 표시됩니다. 비공개로 둔 항목은 본인만 볼 수 있으니, 책을 공개하기 전에 각 책의 공개/비공개 설정을 확인해 주세요.
 • 본인이 원하지 않는 한 신원을 밝히지 않아도 됩니다.
 • 대화 중 간접적인 단서를 통해 신원을 파악하려는 시도에 주의하세요.
 
@@ -10811,22 +11509,23 @@ B-TALK only provides a platform for connecting users. Users are solely responsib
 B-TALK은 이용자 간 연결을 위한 플랫폼만을 제공합니다. 대화 내용에 대한 책임은 전적으로 이용자에게 있으며, 대화 내용은 B-TALK의 의견을 대변하지 않습니다.` }
         },
         product: {
-            en: { title: '🎙️ About B-Talk', content:
-`B-TALK is a live, topic-driven group voice chat platform where you talk with strangers in real time about a topic you actually care about.
+            en: { title: '📚 About Book Talk', content:
+`B-TALK (Book Talk) is a voice service for books: One Book. Four Seats. Keep a shelf of what you read, then talk about one book with up to four people in real time.
 
 ─── What You Can Do ───
-• Type a topic you want to talk about right now, or jump straight into an already-active table
-• Join a live group voice conversation (real-time voice, not text) with multiple participants
+• Search a book and put it on your shelf with a reading status (reading / finished / want to read), a star rating and a written review
+• Open a voice room for a book and let up to four people join — anyone who read the same book lands in the same room
+• Add one optional question when you open a room; it is shown at the top of the room
 • Use real-time auto-translation to talk across languages (Pass feature)
-• Save people you enjoyed talking to, and send/receive ⚡ lightning to top up your Talk Charge
+• Save people you enjoyed talking with as book friends, and send/receive ⚡ lightning to top up their Talk Charge
 
 ─── Who It's For ───
-• People who enjoy meeting new perspectives and talking with strangers
-• Language exchange learners looking for real conversation partners
-• Anyone who wants to talk freely and anonymously, without a profile-based identity
+• Readers who want to talk about a book with someone who read it too
+• Book clubs and reading groups that meet by voice instead of text
+• Language learners who want real conversation practice about something they read
 
 ─── Not a Dating App ───
-B-TALK is not a dating or romantic matchmaking service. There is no profile browsing, no photo-based matching, and no romantic intent built into the product — tables are joined purely by shared topic of conversation.
+B-TALK is not a dating or romantic matchmaking service. There is no photo-based matching and no romantic intent built into the product — rooms are joined purely by the book you read.
 
 ─── Safety ───
 Only users aged 18+ can sign up. Reported behavior triggers an automatic short recording (up to 30 seconds) for review, and enforcement follows a Warning → 24h Ban → Permanent Ban path. See our Safety page for details.
@@ -10834,21 +11533,22 @@ Only users aged 18+ can sign up. Reported behavior triggers an automatic short r
 ─── How It's Priced ───
 Every session starts with 10 free minutes. To keep talking longer, you can subscribe for up to 2 hours of calls per day. See the Pricing page for exact plans.` },
             ko: { title: '🎙️ 서비스 소개', content:
-`B-TALK은 지금 관심 있는 주제로 낯선 사람과 실시간 그룹 음성 대화를 나누는 플랫폼입니다.
+`B-TALK(Book Talk)은 책으로 이야기하는 음성 서비스입니다. One Book. Four Seats. 읽은 책을 책장에 남기고, 책 한 권으로 최대 네 명이 실시간으로 이야기해요.
 
 ─── 무엇을 할 수 있나요 ───
-• 지금 이야기하고 싶은 주제를 직접 입력하거나, 이미 열려 있는 테이블에 바로 참여
-• 여러 명이 함께 참여하는 실시간 그룹 음성 채팅 (텍스트가 아닌 실제 음성 대화)
+• 책을 검색해 책장에 담고, 읽기 상태(읽는 중/다 읽음/읽고 싶음)·별점·독후감 남기기
+• 책으로 음성 방을 열고 최대 네 명이 함께 대화 — 같은 책을 읽은 사람은 같은 방으로 모입니다
+• 방을 열 때 '이야기할 질문'을 한 줄 적으면 방 화면 위에 표시됩니다
 • 실시간 자동 번역으로 언어가 달라도 대화 가능 (패스권 기능)
-• 마음에 맞았던 대화 상대를 저장하고, 번개(⚡)를 주고받아 대화충전량 충전
+• 마음에 맞았던 사람을 북친으로 저장하고, 번개(⚡)를 주고받아 대화충전량 충전
 
 ─── 이런 분들에게 ───
-• 새로운 관점과 낯선 사람과의 대화를 즐기고 싶은 분
-• 언어교환·외국어 회화 연습 상대를 찾는 분
-• 프로필 없이 익명으로 부담 없이 대화하고 싶은 분
+• 같은 책을 읽은 사람과 이야기하고 싶은 분
+• 텍스트 대신 음성으로 모이는 독서 모임·북클럽
+• 읽은 것에 대해 실제로 말해보며 언어를 연습하고 싶은 분
 
 ─── 데이팅 앱이 아닙니다 ───
-B-TALK은 데이팅이나 로맨틱 매칭 서비스가 아닙니다. 프로필 열람, 사진 기반 매칭, 로맨틱 목적의 기능은 전혀 없으며, 오직 공통 관심 주제를 기준으로 테이블에 참여합니다.
+B-TALK은 데이팅이나 로맨틱 매칭 서비스가 아닙니다. 사진 기반 매칭이나 로맨틱 목적의 기능은 전혀 없으며, 오직 함께 읽은 책을 기준으로 방에 참여합니다.
 
 ─── 안전 장치 ───
 만 18세 이상만 가입할 수 있으며, 신고 접수 시 자동으로 짧은 녹음(최대 30초)이 검토용으로 저장되고 경고 → 24시간 정지 → 영구 정지 순으로 제재됩니다. 자세한 내용은 안전 정책 페이지를 참고하세요.
@@ -10887,20 +11587,20 @@ Request a refund within 14 days of subscribing for a full refund and immediate c
 
 ─── 🗓️ 월간 구독 ($4.99 / 월) ───
 결제 방식: 매월 자동 갱신 (언제든 해지 가능)
-제공 혜택: 대화 세션당 시간 제한 없음(10분 이상 통화 가능) · 실시간 번역 기능 제공 · 친구 추가 및 번개(⚡) 기능(보내기/받기) 완벽 지원
+제공 혜택: 대화 세션당 시간 제한 없음(10분 이상 통화 가능) · 실시간 번역 기능 제공 · 북친 추가 및 번개(⚡) 기능(보내기/받기) 완벽 지원
 
 ─── 📅 주간 구독 ($1.99 / 주) ───
 결제 방식: 7일마다 자동 갱신 (언제든 해지 가능)
-제공 혜택: 대화 세션당 시간 제한 없음(10분 이상 통화 가능) · 실시간 번역 기능 제공 · 친구 추가 및 번개(⚡) 기능(보내기/받기) 완벽 지원
+제공 혜택: 대화 세션당 시간 제한 없음(10분 이상 통화 가능) · 실시간 번역 기능 제공 · 북친 추가 및 번개(⚡) 기능(보내기/받기) 완벽 지원
 
 ─── 🆓 무료 회원 ───
 이용 조건: 회원가입 후 로그인 시 적용
-제공 혜택: 친구 추가 가능, 번개(⚡) 보내기 및 받기 가능
+제공 혜택: 북친 추가 가능, 번개(⚡) 보내기 및 받기 가능
 제한 사항: 대화 세션당 최대 10분 제한 (실시간 번역 기능 이용 불가)
 
 ─── 👤 게스트 체험 (비회원) ───
 이용 조건: 별도 가입 없이 바로 맛보기 가능
-제한 사항: 대화 세션당 최대 10분 제한 (친구 추가, 번개 기능, 실시간 번역 이용 불가)
+제한 사항: 대화 세션당 최대 10분 제한 (북친 추가, 번개 기능, 실시간 번역 이용 불가)
 
 ─── 환불 정책 ───
 구독 후 14일 이내 요청 시 전액 환불과 함께 즉시 해지됩니다. 14일이 지난 후에는 환불은 어려우나, 해지하더라도 남은 결제 기간 동안은 계속 이용할 수 있고 다음 결제부터는 청구되지 않습니다.` }
@@ -11460,6 +12160,923 @@ function showSuspendOverlay(until, reason, uid) {
   window.addEventListener('appinstalled', () => {
     hideInstallBanner('pwa-banner');
   });
+</script>
+<script>
+/* ══════════════════════════════════════════════════════════════════════
+   Book Talk 1단계 — 내 책방(홈) · 책장 · 독후감 · 책으로 방 열기
+   ──────────────────────────────────────────────────────────────────────
+   · 저장 위치
+       users/{uid}/bookroom                  책방 이름·닉네임·요즘 읽는 책·한 줄 소개 (본인만)
+       shelves/{uid}/{isbn13}                내 책장 (비공개 원본)
+       publicShelves/{uid}/{isbn13}          공개 사본 (공개한 항목만)
+       publicReviews/{isbn13}/{uid}          공개 독후감 (공개한 것만)
+   · 쓰기는 항상 다중경로 update 한 번으로 원본+공개 사본을 함께 맞춘다
+     (공개를 끄면 공개 사본을 지운다 → 규칙이 단순해지고 새는 경로가 없다).
+   · 책 제목·ISBN은 AI(요약·번역·모더레이션) 프롬프트에 절대 넣지 않는다.
+   ══════════════════════════════════════════════════════════════════════ */
+
+// 책등 색 팔레트 — 표지 이미지를 쓰지 않고 제목 해시로만 색을 정한다(다크/라이트 모두 대비 확보)
+const BT_SPINE_PALETTE = [
+    '#8a5a44', '#4f6d7a', '#6b705c', '#7d5a75', '#5c6784',
+    '#9a6a3f', '#3f6f66', '#8c5f5a', '#556b8c', '#7a6a4f',
+    '#4d5d6c', '#6f5548', '#5f7263', '#75566a', '#43566b'
+];
+
+let btShelf = {};              // isbn13 → 책장 항목
+let btProfile = {};            // users/{uid}/bookroom
+let btUid = null;
+let btReady = false;
+let btShelfRef = null;
+let btProfileRef = null;
+let btActiveTab = 'home';
+let btEditingIsbn = null;      // 책 관리 모달에서 편집 중인 책
+let btEditingDraft = null;     // 모달 안에서 만지고 있는 임시 값
+let btSearchMode = 'shelf';    // shelf | room | reading
+let btSearchResults = [];
+let btSearchToken = 0;
+let btCreateBook = null;       // 방 만들기 모달에서 고른 책
+let pendingRoomQuestion = null; // 방 화면에 띄울 "이야기할 질문"
+
+function btIsKo() { return typeof currentLang !== 'undefined' && currentLang === 'ko'; }
+function btEl(id) { return document.getElementById(id); }
+function btEscape(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function btToast(msg) {
+    if (typeof showBadgeToast === 'function') showBadgeToast(msg);
+}
+
+// ── 제목 → 책등 색 (결정적 해시) ──
+function btSpineColor(seed) {
+    const s = String(seed || '');
+    let h = 0;
+    for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 100000007;
+    return BT_SPINE_PALETTE[h % BT_SPINE_PALETTE.length];
+}
+
+// ── 채널 ID에서 ISBN 읽기 (b_{isbn13}[_pp|_r2]) ──
+function btIsbnFromChannel(channelId) {
+    const m = String(channelId || '').match(/^b_(\d{13})/);
+    return m ? m[1] : null;
+}
+
+// ── 준비 / 초기화 ──
+function btCanUseShelf() {
+    return !!(auth.currentUser && !auth.currentUser.isAnonymous);
+}
+
+function btOnMainRevealed() {
+    // 로그인한 실제 계정이면 책방이 첫 화면, 둘러보기 게스트는 기존처럼 방 목록부터
+    if (btCanUseShelf()) {
+        btShowHome();
+        btInit();
+        // 홈의 LIVE 카드(내 책장 책으로 열린 방)를 채우기 위해 방 목록을 한 번 받아둔다
+        if (typeof fetchScheduledRoomsV2 === 'function') { try { fetchScheduledRoomsV2(); } catch (e) {} }
+    } else {
+        btHideHome();
+        btShowShelfLock(false);
+    }
+}
+
+function btInit() {
+    const user = auth.currentUser;
+    if (!user || user.isAnonymous) return;
+    if (btUid === user.uid && btReady) { btRenderAll(); return; }
+    btReset();
+    btUid = user.uid;
+    btShelfRef = database.ref('shelves/' + user.uid);
+    btProfileRef = database.ref('users/' + user.uid + '/bookroom');
+    btShelfRef.on('value', snap => {
+        btShelf = snap.val() || {};
+        btReady = true;
+        btRenderAll();
+    });
+    btProfileRef.on('value', snap => {
+        btProfile = snap.val() || {};
+        btRenderProfile();
+        btRenderAll();
+    });
+    btReady = true;
+    btRenderProfile();
+    btRenderAll();
+}
+
+function btReset() {
+    if (btShelfRef) { try { btShelfRef.off(); } catch (e) {} btShelfRef = null; }
+    if (btProfileRef) { try { btProfileRef.off(); } catch (e) {} btProfileRef = null; }
+    btUid = null; btShelf = {}; btProfile = {}; btReady = false;
+}
+
+// ── 화면 전환 ──
+function btShowHome() {
+    const home = btEl('bookhome-screen');
+    const discover = btEl('discover-screen');
+    if (home) home.style.display = 'block';
+    if (discover) discover.style.display = 'none';
+    const bar = btEl('bt-bottom-bar');
+    if (bar) bar.style.display = 'flex';
+    document.body.classList.add('bt-bar-open');
+    btSetBottom('home');
+}
+
+function btHideHome() {
+    const home = btEl('bookhome-screen');
+    if (home) home.style.display = 'none';
+    if (btEl('discover-screen')) btEl('discover-screen').style.display = 'block';
+    const bar = btEl('bt-bottom-bar');
+    if (bar) bar.style.display = 'none';
+    document.body.classList.remove('bt-bar-open');
+}
+
+function btSetBottom(which) {
+    ['home', 'talk', 'my'].forEach(k => {
+        const el = btEl('bt-bb-' + k);
+        if (el) el.classList.toggle('active', k === which);
+    });
+}
+
+function btBottomTab(which) {
+    if (which === 'home') {
+        btShowHome();
+        btSwitchTab(btActiveTab || 'home');
+    } else if (which === 'talk') {
+        const home = btEl('bookhome-screen');
+        if (home) home.style.display = 'none';
+        if (btEl('discover-screen')) btEl('discover-screen').style.display = 'block';
+        const bar = btEl('bt-bottom-bar');
+        if (bar) { bar.style.display = 'flex'; }
+        document.body.classList.add('bt-bar-open');
+        btSetBottom('talk');
+        if (typeof renderDiscoGrid === 'function') renderDiscoGrid();
+    } else if (which === 'my') {
+        btSetBottom('my');
+        if (typeof openSettingsModal === 'function') openSettingsModal();
+    }
+}
+
+function btSwitchTab(tab) {
+    btActiveTab = tab;
+    ['home', 'shelf', 'reviews'].forEach(k => {
+        const panel = btEl('bt-panel-' + k);
+        if (panel) panel.style.display = (k === tab) ? 'block' : 'none';
+        const btn = btEl('bt-tab-btn-' + k);
+        if (btn) btn.classList.toggle('active', k === tab);
+    });
+    if (tab === 'home') btSetBottom('home');
+    btRenderAll();
+}
+
+function btShowShelfLock(show) {
+    // 게스트/둘러보기: 책방 탭 자체를 노출하지 않는다(로그인 전에는 기존 방 목록 화면 그대로)
+    const lock = btEl('bt-shelf-lock');
+    if (lock) lock.style.display = show ? 'block' : 'none';
+}
+
+// ── 책방 카드 ──
+function btDefaultNickname() {
+    const user = auth.currentUser;
+    if (!user) return '독자';
+    if (user.displayName) return String(user.displayName).slice(0, 20);
+    if (user.email) return String(user.email).split('@')[0].slice(0, 20);
+    return '독자';
+}
+
+function btRenderProfile() {
+    const nick = btProfile.nickname || btDefaultNickname();
+    const roomName = btProfile.roomName || (nick + (btIsKo() ? '의 책방' : "'s bookroom"));
+    if (btEl('bt-room-name')) btEl('bt-room-name').textContent = roomName;
+    if (btEl('bt-nickname')) btEl('bt-nickname').textContent = '@' + nick;
+    const titleEl = btEl('bt-reading-title');
+    const noteEl = btEl('bt-reading-note');
+    if (titleEl) titleEl.textContent = btProfile.readingTitle || (btIsKo() ? '아직 정하지 않았어요' : 'Not set yet');
+    if (noteEl) noteEl.textContent = btProfile.note || '';
+}
+
+function btOpenProfileEdit() {
+    if (!btCanUseShelf()) { if (typeof promptGuestLogin === 'function') promptGuestLogin(); return; }
+    const nick = btProfile.nickname || btDefaultNickname();
+    if (btEl('bt-profile-nickname')) btEl('bt-profile-nickname').value = nick;
+    if (btEl('bt-profile-roomname')) btEl('bt-profile-roomname').value = btProfile.roomName || (nick + (btIsKo() ? '의 책방' : "'s bookroom"));
+    if (btEl('bt-profile-note')) btEl('bt-profile-note').value = btProfile.note || '';
+    btEditingRefBook = { isbn13: btProfile.readingIsbn || null, title: btProfile.readingTitle || null };
+    btRenderReadingPicked();
+    btUpdateNoteCount();
+    const modal = btEl('bt-profile-modal');
+    if (modal) modal.classList.add('active');
+}
+
+let btEditingRefBook = null;
+
+function btRenderReadingPicked() {
+    const box = btEl('bt-profile-reading-picked');
+    const label = btEl('bt-profile-reading-title');
+    if (!box) return;
+    if (btEditingRefBook && btEditingRefBook.title) {
+        box.style.display = 'flex';
+        if (label) label.textContent = btEditingRefBook.title;
+    } else {
+        box.style.display = 'none';
+    }
+}
+
+function btClearReadingBook() {
+    btEditingRefBook = null;
+    btRenderReadingPicked();
+}
+
+function btPickReadingBook() {
+    btOpenSearch('reading');
+}
+
+function btUpdateNoteCount() {
+    const input = btEl('bt-profile-note');
+    const count = btEl('bt-profile-note-count');
+    if (input && count) count.textContent = String((input.value || '').length);
+}
+
+async function btSaveProfile() {
+    if (!btCanUseShelf()) return;
+    const nick = (btEl('bt-profile-nickname').value || '').trim().slice(0, 20);
+    const roomName = (btEl('bt-profile-roomname').value || '').trim().slice(0, 20);
+    const note = (btEl('bt-profile-note').value || '').trim().slice(0, 60);
+    const data = {
+        nickname: nick || btDefaultNickname(),
+        roomName: roomName || ((nick || btDefaultNickname()) + (btIsKo() ? '의 책방' : "'s bookroom")),
+        note,
+        readingIsbn: btEditingRefBook ? btEditingRefBook.isbn13 : null,
+        readingTitle: btEditingRefBook ? btEditingRefBook.title : null,
+        updatedAt: Date.now()
+    };
+    try {
+        await database.ref('users/' + btUid + '/bookroom').update(data);
+        btEl('bt-profile-modal').classList.remove('active');
+        btToast(btIsKo() ? '책방 정보를 저장했어요.' : 'Saved.');
+    } catch (e) {
+        console.error('btSaveProfile failed:', e.message);
+        btToast(btIsKo() ? '저장하지 못했어요: ' : 'Could not save: ' + e.message);
+    }
+}
+
+// ── 책등 렌더 ──
+function btBuildSpineEl(book) {
+    const el = document.createElement('div');
+    el.className = 'bt-spine';
+    el.style.background = btSpineColor(book.title || book.isbn13);
+    el.title = book.title || '';
+    const label = document.createElement('span');
+    label.className = 'bt-spine-title';
+    label.textContent = book.title || '';
+    el.appendChild(label);
+    el.onclick = () => btOpenBookModal(book.isbn13);
+    return el;
+}
+
+function btRenderShelfIllustration() {
+    const tier1 = btEl('bt-tier-1');
+    const tier2 = btEl('bt-tier-2');
+    if (!tier1 || !tier2) return;
+    tier1.innerHTML = '';
+    tier2.innerHTML = '';
+    const books = btShelfBooks();
+    const perTier = 13;
+    const shown = books.slice(0, perTier * 2);
+    const lower = shown.slice(0, perTier);
+    const upper = shown.slice(perTier, perTier * 2);
+    lower.forEach(b => tier1.appendChild(btBuildSpineEl(b)));
+    upper.forEach(b => tier2.appendChild(btBuildSpineEl(b)));
+    // 최소한의 빈 책장 느낌: 책이 없으면 점선 자리만
+    if (!books.length) {
+        for (let i = 0; i < 7; i++) {
+            const ph = document.createElement('div');
+            ph.className = 'bt-spine-empty';
+            tier1.appendChild(ph);
+        }
+    }
+}
+
+function btShelfBooks() {
+    return Object.keys(btShelf).map(isbn => Object.assign({ isbn13: isbn }, btShelf[isbn]))
+        .filter(b => b && b.title)
+        .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+}
+
+function btStars(rating10) {
+    const r = Number(rating10) || 0;
+    let out = '';
+    for (let i = 1; i <= 5; i++) {
+        const full = r >= i * 2;
+        const half = !full && r === i * 2 - 1;
+        if (full) out += '<span>★</span>';
+        else if (half) out += '<span>⯪</span>';
+        else out += '<span class="off">★</span>';
+    }
+    return out;
+}
+
+function btRatingText(rating10) {
+    const r = Number(rating10) || 0;
+    return r % 2 === 0 ? String(r / 2) : (r / 2).toFixed(1);
+}
+
+// ── 렌더: 전체 ──
+function btRenderAll() {
+    if (!btEl('bookhome-screen')) return;
+    btRenderProfile();
+    btRenderShelfIllustration();
+    btRenderCounts();
+    btRenderLive();
+    btRenderRecentReviews();
+    btRenderShelfTab();
+    btRenderReviewTab();
+}
+
+function btRenderCounts() {
+    const books = btShelfBooks();
+    const year = new Date().getFullYear();
+    const doneThisYear = books.filter(b => b.status === 'done' && b.finishedAt && new Date(b.finishedAt).getFullYear() === year).length;
+    const label = btIsKo()
+        ? `책장에 ${books.length}권 · 올해 ${doneThisYear}권`
+        : `${books.length} on the shelf · ${doneThisYear} this year`;
+    if (btEl('bt-shelf-count')) btEl('bt-shelf-count').textContent = label;
+    if (btEl('bt-shelf-summary')) btEl('bt-shelf-summary').textContent = btIsKo() ? `${books.length}권` : `${books.length} books`;
+}
+
+function btGetLiveRooms() {
+    const out = [];
+    const shelf = btShelf || {};
+    const push = (obj) => {
+        if (!obj.channelId) return;
+        if (out.some(o => o.channelId === obj.channelId)) return;
+        out.push(obj);
+    };
+    if (typeof discoEmptyLiveRooms !== 'undefined' && Array.isArray(discoEmptyLiveRooms)) {
+        discoEmptyLiveRooms.forEach(r => {
+            const isbn = r.bookIsbn || btIsbnFromChannel(r.channelId);
+            if (!isbn || !shelf[isbn]) return;
+            push({
+                isbn, title: r.title || (shelf[isbn] && shelf[isbn].title), question: r.question || null,
+                channelId: r.channelId, roomId: r.id, occupancy: r.occupantCount || 0,
+                participantCount: r.participantCount || 0, category: r.category, pingpong: r.pingpong,
+                style: r.style, maxPeople: r.maxPeople || 4
+            });
+        });
+    }
+    if (typeof discoRooms !== 'undefined' && Array.isArray(discoRooms)) {
+        discoRooms.forEach(r => {
+            const isbn = btIsbnFromChannel(r.channelId);
+            if (!isbn || !shelf[isbn]) return;
+            push({
+                isbn, title: r.topic || (shelf[isbn] && shelf[isbn].title), question: null,
+                channelId: r.channelId, roomId: r.roomId, occupancy: r.occupancy || 0,
+                participantCount: r.occupancy || 0, category: r.category, pingpong: r.pingpong,
+                style: r.style, maxPeople: r.maxPeople || 4
+            });
+        });
+    }
+    return out;
+}
+
+function btRenderLive() {
+    const box = btEl('bt-live-list');
+    if (!box) return;
+    box.innerHTML = '';
+    const rooms = btGetLiveRooms();
+    if (!rooms.length) {
+        const empty = document.createElement('div');
+        empty.className = 'bt-empty';
+        empty.textContent = btIsKo()
+            ? '내 책장에 있는 책으로 열린 방이 아직 없어요. 책을 골라 첫 방을 열어보세요.'
+            : 'No room is open for a book on your shelf yet. Pick a book and open the first one.';
+        box.appendChild(empty);
+        return;
+    }
+    rooms.slice(0, 5).forEach(room => {
+        const card = document.createElement('div');
+        card.className = 'bt-live-card';
+        const seats = Number(room.occupancy || room.participantCount || 0);
+        const max = Number(room.maxPeople || 4);
+        const dots = Array.from({ length: max }, (_, i) =>
+            `<span class="bt-seat-dot${i < seats ? ' on' : ''}"></span>`).join('');
+        card.innerHTML =
+            '<div class="bt-live-top">' +
+                '<div class="bt-live-book">' + btEscape(room.title) + '</div>' +
+                '<div class="bt-live-seats">' + dots + '</div>' +
+            '</div>' +
+            '<div class="bt-live-sub">' + (btIsKo()
+                ? `4석 중 ${seats}석 참여 중`
+                : `${seats} of ${max} seats taken`) + '</div>' +
+            (room.question ? '<div class="bt-live-bottom"><div class="bt-live-q">' + btEscape(room.question) + '</div></div>' : '') +
+            '<div class="bt-live-bottom"><div class="bt-live-q">' + btEscape(btIsKo() ? '같은 책을 읽은 사람과 이야기해 보세요' : 'Talk with someone who read the same book') + '</div><button class="bt-enter-btn">' + (btIsKo() ? '들어가기' : 'Enter') + '</button></div>';
+        card.querySelector('.bt-enter-btn').onclick = (e) => { e.stopPropagation(); btEnterRoom(room); };
+        card.onclick = () => btEnterRoom(room);
+        box.appendChild(card);
+    });
+}
+
+function btEnterRoom(room) {
+    if (typeof isJoined !== 'undefined' && isJoined) return;
+    pendingRoomQuestion = room.question || null;
+    btCreateBook = null;
+    if (typeof joinDiscoRoom === 'function') {
+        joinDiscoRoom({
+            channelId: room.channelId, topic: room.title, category: room.category || 'book',
+            maxPeople: room.maxPeople || 4, occupancy: room.occupancy || 0,
+            pingpong: room.pingpong, style: room.style, roomId: room.roomId,
+            avatarEmoji: null, avatarColor: null, joined: false, isHost: false
+        });
+    }
+}
+
+function btReviewItems() {
+    return btShelfBooks().filter(b => (b.review || '').trim().length > 0)
+        .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+}
+
+function btRenderReviewItem(book) {
+    const item = document.createElement('div');
+    item.className = 'bt-review-item';
+    const date = book.updatedAt ? new Date(book.updatedAt) : null;
+    const dateText = date ? `${date.getFullYear()}.${String(date.getMonth() + 1).padStart(2, '0')}.${String(date.getDate()).padStart(2, '0')}` : '';
+    item.innerHTML =
+        '<div class="bt-review-head">' +
+            '<div class="bt-review-book">' + btEscape(book.title) +
+                (book.publicReview ? '' : ' <span class="bt-lock-badge">🔒</span>') +
+            '</div>' +
+            '<div class="bt-stars">' + (book.rating ? btStars(book.rating) + ' ' + btRatingText(book.rating) : '') + '</div>' +
+        '</div>' +
+        '<div class="bt-review-body">' + btEscape(book.review).replace(/\n/g, '<br>') + '</div>' +
+        '<div class="bt-review-date">' + dateText + '</div>';
+    item.onclick = () => btOpenBookModal(book.isbn13);
+    return item;
+}
+
+function btRenderRecentReviews() {
+    const box = btEl('bt-recent-reviews');
+    if (!box) return;
+    box.innerHTML = '';
+    const items = btReviewItems();
+    if (!items.length) {
+        const empty = document.createElement('div');
+        empty.className = 'bt-empty';
+        empty.textContent = btIsKo()
+            ? '아직 독후감이 없어요. 다 읽은 책에 별점과 한 줄 감상을 남겨보세요.'
+            : 'No reviews yet. Add a rating and a note to a book you finished.';
+        box.appendChild(empty);
+        return;
+    }
+    items.slice(0, 3).forEach(b => box.appendChild(btRenderReviewItem(b)));
+}
+
+function btRenderReviewTab() {
+    const box = btEl('bt-review-list');
+    if (!box) return;
+    box.innerHTML = '';
+    const items = btReviewItems();
+    if (!items.length) {
+        const empty = document.createElement('div');
+        empty.className = 'bt-empty';
+        empty.textContent = btIsKo() ? '아직 독후감이 없어요.' : 'No reviews yet.';
+        box.appendChild(empty);
+        return;
+    }
+    items.forEach(b => box.appendChild(btRenderReviewItem(b)));
+}
+
+function btStatusLabel(status) {
+    if (status === 'reading') return btIsKo() ? '읽는 중' : 'Reading';
+    if (status === 'done') return btIsKo() ? '다 읽음' : 'Finished';
+    if (status === 'want') return btIsKo() ? '읽고 싶음' : 'Want to read';
+    return btIsKo() ? '읽고 싶음' : 'Want to read';
+}
+
+function btRenderShelfTab() {
+    const box = btEl('bt-shelf-list');
+    if (!box) return;
+    box.innerHTML = '';
+    const books = btShelfBooks();
+    if (!books.length) {
+        const empty = document.createElement('div');
+        empty.className = 'bt-empty';
+        empty.textContent = btIsKo()
+            ? '책장이 비어 있어요. [＋ 책 담기]로 첫 책을 담아보세요.'
+            : 'Your shelf is empty. Tap [＋ Add a book] to start.';
+        box.appendChild(empty);
+        return;
+    }
+    books.forEach(book => {
+        const row = document.createElement('div');
+        row.className = 'bt-book-row';
+        const spine = document.createElement('div');
+        spine.className = 'bt-mini-spine';
+        spine.style.background = btSpineColor(book.title);
+
+        const meta = document.createElement('div');
+        meta.className = 'bt-book-meta';
+        meta.innerHTML =
+            '<div class="bt-book-title">' + btEscape(book.title) + '</div>' +
+            '<div class="bt-book-author">' + btEscape(book.author || '') +
+                (book.publisher ? ' · ' + btEscape(book.publisher) : '') + '</div>';
+
+        const statusRow = document.createElement('div');
+        statusRow.className = 'bt-status-row';
+        ['reading', 'done', 'want'].forEach(st => {
+            const b = document.createElement('button');
+            b.className = 'bt-status-btn' + (book.status === st ? ' active' : '');
+            b.textContent = btStatusLabel(st);
+            b.onclick = (e) => { e.stopPropagation(); btQuickSetStatus(book.isbn13, st); };
+            statusRow.appendChild(b);
+        });
+        meta.appendChild(statusRow);
+
+        if ((book.review || '').trim()) {
+            const preview = document.createElement('div');
+            preview.className = 'bt-review-preview';
+            preview.textContent = book.review.length > 90 ? book.review.slice(0, 90) + '…' : book.review;
+            meta.appendChild(preview);
+        }
+
+        const actions = document.createElement('div');
+        actions.className = 'bt-row-actions';
+        const editBtn = document.createElement('button');
+        editBtn.className = 'bt-mini-btn';
+        editBtn.textContent = btIsKo() ? '별점·독후감' : 'Rating & review';
+        editBtn.onclick = (e) => { e.stopPropagation(); btOpenBookModal(book.isbn13); };
+        actions.appendChild(editBtn);
+        if (book.rating) {
+            const r = document.createElement('span');
+            r.className = 'bt-stars';
+            r.innerHTML = btStars(book.rating) + ' ' + btRatingText(book.rating);
+            actions.appendChild(r);
+        }
+        meta.appendChild(actions);
+
+        const top = document.createElement('div');
+        top.className = 'bt-book-row-top';
+        top.appendChild(spine);
+        top.appendChild(meta);
+        row.appendChild(top);
+        row.onclick = () => btOpenBookModal(book.isbn13);
+        box.appendChild(row);
+    });
+}
+
+// ── 책 한 권 관리 모달 ──
+function btOpenBookModal(isbn) {
+    const book = btShelf[isbn];
+    if (!book) return;
+    btEditingIsbn = isbn;
+    btEditingDraft = {
+        status: book.status || 'want',
+        rating: Number(book.rating) || 0,
+        review: book.review || '',
+        publicShelf: !!book.publicShelf,
+        publicReview: !!book.publicReview,
+        finishedAt: book.finishedAt || null
+    };
+    if (btEl('bt-book-modal-title')) btEl('bt-book-modal-title').textContent = book.title || '';
+    if (btEl('bt-book-modal-author')) btEl('bt-book-modal-author').textContent = [book.author, book.publisher].filter(Boolean).join(' · ');
+    if (btEl('bt-book-review')) btEl('bt-book-review').value = btEditingDraft.review;
+    if (btEl('bt-book-public-shelf')) btEl('bt-book-public-shelf').checked = btEditingDraft.publicShelf;
+    if (btEl('bt-book-public-review')) btEl('bt-book-public-review').checked = btEditingDraft.publicReview;
+    btRenderBookModalState();
+    const modal = btEl('bt-book-modal');
+    if (modal) modal.classList.add('active');
+}
+
+function btRenderBookModalState() {
+    if (!btEditingDraft) return;
+    document.querySelectorAll('#bt-book-status-row .bt-status-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.status === btEditingDraft.status);
+    });
+    const stars = btEl('bt-book-stars');
+    if (stars) {
+        stars.innerHTML = '';
+        for (let i = 1; i <= 5; i++) {
+            const b = document.createElement('button');
+            const v = btEditingDraft.rating;
+            b.textContent = v >= i * 2 ? '★' : (v === i * 2 - 1 ? '⯪' : '☆');
+            b.className = (v >= i * 2 || v === i * 2 - 1) ? 'on' : '';
+            b.onclick = () => {
+                // 한 번 누르면 반 개, 같은 별을 다시 누르면 한 개 (0.5 단위)
+                const current = btEditingDraft.rating;
+                btEditingDraft.rating = (current === i * 2) ? (i * 2 - 1) : (i * 2);
+                btRenderBookModalState();
+            };
+            stars.appendChild(b);
+        }
+    }
+    if (btEl('bt-book-rating-value')) btEl('bt-book-rating-value').textContent = btRatingText(btEditingDraft.rating);
+    if (btEl('bt-book-review-count')) btEl('bt-book-review-count').textContent = String((btEditingDraft.review || '').length);
+}
+
+function btSetStatus(status) {
+    if (!btEditingDraft) return;
+    btEditingDraft.status = status;
+    if (status === 'done' && !btEditingDraft.finishedAt) btEditingDraft.finishedAt = Date.now();
+    if (status !== 'done') btEditingDraft.finishedAt = null;
+    btRenderBookModalState();
+}
+
+async function btQuickSetStatus(isbn, status) {
+    const book = btShelf[isbn];
+    if (!book) return;
+    btEditingIsbn = isbn;
+    btEditingDraft = {
+        status,
+        rating: Number(book.rating) || 0,
+        review: book.review || '',
+        publicShelf: !!book.publicShelf,
+        publicReview: !!book.publicReview,
+        finishedAt: (status === 'done') ? (book.finishedAt || Date.now()) : null
+    };
+    await btPersistBook(false);
+}
+
+async function btSaveBook() {
+    if (!btEditingDraft || !btEditingIsbn) return;
+    const reviewEl = btEl('bt-book-review');
+    if (reviewEl) btEditingDraft.review = reviewEl.value.slice(0, 2000);
+    const shelfEl = btEl('bt-book-public-shelf');
+    const reviewPubEl = btEl('bt-book-public-review');
+    if (shelfEl) btEditingDraft.publicShelf = shelfEl.checked;
+    if (reviewPubEl) btEditingDraft.publicReview = reviewPubEl.checked;
+    const ok = await btPersistBook(true);
+    if (ok) {
+        const modal = btEl('bt-book-modal');
+        if (modal) modal.classList.remove('active');
+        btToast(btIsKo() ? '저장했어요.' : 'Saved.');
+    }
+}
+
+async function btPersistBook(showError) {
+    if (!btEditingDraft || !btEditingIsbn || !btUid) return false;
+    const isbn = btEditingIsbn;
+    const prev = btShelf[isbn] || {};
+    const now = Date.now();
+    const d = btEditingDraft;
+    const review = (d.review || '').slice(0, 2000);
+    const hasReview = review.trim().length > 0;
+    const nickname = btProfile.nickname || btDefaultNickname();
+
+    const original = Object.assign({}, prev, {
+        title: prev.title || '',
+        author: prev.author || '',
+        publisher: prev.publisher || '',
+        pubdate: prev.pubdate || '',
+        status: d.status,
+        rating: Math.max(0, Math.min(10, Math.round(Number(d.rating) || 0))),
+        review,
+        publicShelf: !!d.publicShelf,
+        publicReview: !!d.publicReview,
+        createdAt: prev.createdAt || now,
+        updatedAt: now,
+        finishedAt: d.finishedAt || null
+    });
+
+    // 다중경로 update: 비공개 원본 + 공개 사본을 한 번에 맞춘다
+    const updates = {};
+    updates['shelves/' + btUid + '/' + isbn] = original;
+    updates['publicShelves/' + btUid + '/' + isbn] = d.publicShelf ? {
+        title: original.title,
+        author: original.author,
+        status: original.status,
+        rating: original.rating,
+        updatedAt: now
+    } : null;
+    updates['publicReviews/' + isbn + '/' + btUid] = (d.publicReview && hasReview) ? {
+        review,
+        rating: original.rating,
+        nickname,
+        updatedAt: now
+    } : null;
+
+    try {
+        await database.ref().update(updates);
+        return true;
+    } catch (e) {
+        console.error('btPersistBook failed:', e.message);
+        if (showError) btToast(btIsKo() ? '저장하지 못했어요: ' + e.message : 'Could not save: ' + e.message);
+        return false;
+    }
+}
+
+async function btRemoveBook() {
+    if (!btEditingIsbn || !btUid) return;
+    const isbn = btEditingIsbn;
+    const book = btShelf[isbn] || {};
+    const ok = window.confirm(btIsKo()
+        ? `"${book.title || ''}" 책과 남긴 독후감을 책장에서 뺄까요?`
+        : `Remove "${book.title || ''}" from your shelf?`);
+    if (!ok) return;
+    const updates = {};
+    updates['shelves/' + btUid + '/' + isbn] = null;
+    updates['publicShelves/' + btUid + '/' + isbn] = null;
+    updates['publicReviews/' + isbn + '/' + btUid] = null;
+    try {
+        await database.ref().update(updates);
+        const modal = btEl('bt-book-modal');
+        if (modal) modal.classList.remove('active');
+        btToast(btIsKo() ? '책장에서 뺐어요.' : 'Removed.');
+    } catch (e) {
+        console.error('btRemoveBook failed:', e.message);
+        btToast(btIsKo() ? '빼지 못했어요: ' + e.message : 'Could not remove: ' + e.message);
+    }
+}
+
+// ── 책 검색 ──
+function btOpenSearch(mode) {
+    if (!btCanUseShelf()) { if (typeof promptGuestLogin === 'function') promptGuestLogin(); return; }
+    btSearchMode = mode;
+    const titles = {
+        shelf: btIsKo() ? '책 담기' : 'Add a book',
+        room: btIsKo() ? '어떤 책으로 이야기할까요?' : 'Which book?',
+        reading: btIsKo() ? '요즘 읽는 책 고르기' : 'Pick a book you are reading'
+    };
+    if (btEl('bt-search-title')) btEl('bt-search-title').textContent = titles[mode] || titles.shelf;
+    if (btEl('bt-search-input')) btEl('bt-search-input').value = '';
+    btSearchResults = [];
+    btRenderSearchResults(null);
+    const modal = btEl('bt-search-modal');
+    if (modal) modal.classList.add('active');
+    setTimeout(() => { const i = btEl('bt-search-input'); if (i) i.focus(); }, 120);
+}
+
+function btOpenSearchForShelf() { btOpenSearch('shelf'); }
+function btOpenSearchForRoom() { btOpenSearch('room'); }
+
+async function btRunSearch() {
+    const q = (btEl('bt-search-input').value || '').trim();
+    if (!q) { btRenderSearchResults([]); return; }
+    const token = ++btSearchToken;
+    btRenderSearchResults('loading');
+    try {
+        const res = await fetch(TOKEN_SERVER_URL + '/books/search?q=' + encodeURIComponent(q) + '&size=20');
+        const data = await res.json().catch(() => ({}));
+        if (token !== btSearchToken) return;
+        if (!res.ok) {
+            btRenderSearchResults('error', (data && data.message) || (btIsKo() ? '책을 찾지 못했어요. 잠시 후 다시 시도해 주세요.' : 'Search failed. Please try again.'));
+            return;
+        }
+        btSearchResults = data.books || [];
+        btRenderSearchResults(btSearchResults.length ? 'results' : 'empty');
+    } catch (e) {
+        if (token !== btSearchToken) return;
+        btRenderSearchResults('error', btIsKo() ? '검색 서버에 연결하지 못했어요.' : 'Could not reach the search server.');
+    }
+}
+
+function btRenderSearchResults(kind, message) {
+    const box = btEl('bt-search-results');
+    if (!box) return;
+    box.innerHTML = '';
+    if (kind === 'loading') {
+        box.innerHTML = '<div class="bt-result-note">' + (btIsKo() ? '찾는 중…' : 'Searching…') + '</div>';
+        return;
+    }
+    if (kind === 'error') {
+        box.innerHTML = '<div class="bt-result-note">' + btEscape(message || '') + '</div>';
+        return;
+    }
+    if (kind === 'empty') {
+        box.innerHTML = '<div class="bt-result-note">' + (btIsKo() ? '검색 결과가 없어요. 다른 검색어로 시도해 보세요.' : 'No results. Try another keyword.') + '</div>';
+        return;
+    }
+    // 검색어가 없을 때: 내 책장에서 바로 고르기
+    const list = kind === 'results' ? btSearchResults : btShelfBooks();
+    if (kind !== 'results') {
+        if (!list.length) {
+            box.innerHTML = '<div class="bt-result-note">' + (btIsKo() ? '책 제목을 검색해 첫 책을 담아보세요.' : 'Search a title to add your first book.') + '</div>';
+            return;
+        }
+        const head = document.createElement('div');
+        head.className = 'bt-result-note';
+        head.style.textAlign = 'left';
+        head.textContent = btIsKo() ? '내 책장에서 고르기' : 'Pick from your shelf';
+        box.appendChild(head);
+    }
+    list.forEach(b => {
+        const row = document.createElement('div');
+        row.className = 'bt-result-row';
+        const spine = document.createElement('div');
+        spine.className = 'bt-mini-spine';
+        spine.style.background = btSpineColor(b.title);
+        spine.style.height = '34px';
+        const meta = document.createElement('div');
+        meta.style.flex = '1 1 auto';
+        meta.style.minWidth = '0';
+        meta.innerHTML = '<div class="bt-result-title">' + btEscape(b.title) + '</div>' +
+            '<div class="bt-result-sub">' + btEscape([b.author, b.publisher, b.pubdate].filter(Boolean).join(' · ')) + '</div>';
+        row.appendChild(spine);
+        row.appendChild(meta);
+        row.onclick = () => btSelectSearchedBook(b);
+        box.appendChild(row);
+    });
+}
+
+async function btSelectSearchedBook(book) {
+    const modal = btEl('bt-search-modal');
+    if (btSearchMode === 'room') {
+        btCreateBook = { isbn13: book.isbn13, title: book.title, author: book.author || '' };
+        btRenderCreateBookPicked();
+        if (modal) modal.classList.remove('active');
+        return;
+    }
+    if (btSearchMode === 'reading') {
+        btEditingRefBook = { isbn13: book.isbn13, title: book.title };
+        btRenderReadingPicked();
+        if (modal) modal.classList.remove('active');
+        return;
+    }
+    // 내 책장에 담기 — 이미 있으면 그 책 관리 모달로
+    if (btShelf[book.isbn13]) {
+        if (modal) modal.classList.remove('active');
+        btOpenBookModal(book.isbn13);
+        return;
+    }
+    if (!btUid) return;
+    const now = Date.now();
+    const entry = {
+        title: book.title || '',
+        author: book.author || '',
+        publisher: book.publisher || '',
+        pubdate: book.pubdate || '',
+        status: 'want',
+        rating: 0,
+        review: '',
+        publicShelf: false,
+        publicReview: false,
+        createdAt: now,
+        updatedAt: now,
+        finishedAt: null
+    };
+    const updates = {};
+    updates['shelves/' + btUid + '/' + book.isbn13] = entry;
+    updates['publicShelves/' + btUid + '/' + book.isbn13] = null;
+    try {
+        await database.ref().update(updates);
+        if (modal) modal.classList.remove('active');
+        btToast(btIsKo() ? `"${book.title}"을(를) 책장에 담았어요.` : `Added "${book.title}".`);
+        btSwitchTab('shelf');
+    } catch (e) {
+        console.error('btAddShelfBook failed:', e.message);
+        btToast(btIsKo() ? '담지 못했어요: ' + e.message : 'Could not add: ' + e.message);
+    }
+}
+
+// ── 방 만들기: 책 고르기 ──
+function btRenderCreateBookPicked() {
+    const picked = btEl('bt-create-book-picked');
+    const label = btEl('bt-create-book-picked-title');
+    if (!picked) return;
+    if (btCreateBook && btCreateBook.title) {
+        picked.style.display = 'flex';
+        if (label) label.textContent = btCreateBook.title;
+        const hidden = btEl('disco-create-topic-input');
+        if (hidden) hidden.value = btCreateBook.title;
+    } else {
+        picked.style.display = 'none';
+        const hidden = btEl('disco-create-topic-input');
+        if (hidden) hidden.value = '';
+    }
+}
+
+function btClearCreateBook() {
+    btCreateBook = null;
+    btRenderCreateBookPicked();
+    btOpenSearch('room');
+}
+
+// ── 언어 전환 등에서 호출 ──
+function btRefreshTexts() {
+    btRenderAll();
+    btRenderCreateBookPicked();
+}
+
+
+// ── 화면이 준비된 뒤 붙이는 이벤트(검색 Enter, 글자 수 카운터) ──
+(function btWireEvents() {
+    const searchInput = btEl('bt-search-input');
+    if (searchInput) {
+        searchInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') { e.preventDefault(); btRunSearch(); }
+        });
+    }
+    const note = btEl('bt-profile-note');
+    if (note) note.addEventListener('input', btUpdateNoteCount);
+    const review = btEl('bt-book-review');
+    if (review) {
+        review.addEventListener('input', () => {
+            if (btEditingDraft) {
+                btEditingDraft.review = review.value.slice(0, 2000);
+                if (btEl('bt-book-review-count')) btEl('bt-book-review-count').textContent = String(btEditingDraft.review.length);
+            }
+        });
+    }
+    // 책방 화면은 기본 숨김(로그인/둘러보기 판정 뒤 btOnMainRevealed가 연다)
+    const home = btEl('bookhome-screen');
+    if (home) home.style.display = 'none';
+})();
+
 </script>
 </body>
 </html>
