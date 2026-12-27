@@ -3,20 +3,337 @@ const cors = require('cors');
 const { RtcTokenBuilder, RtcRole } = require('agora-token');
 const Busboy = require('busboy');
 const OpenAI = require('openai');
-const nodemailer = require('nodemailer');
 const admin = require('firebase-admin');
 
-// admin.html과 동일한 관리자 목록 — 여기 없는 계정은 예약방 삭제 등 관리자 전용 엔드포인트를 쓸 수 없음
-const ADMIN_UIDS = new Set(['Gtm5D4E4eOXuUbYWnT94QV9dXRq2']);
-const ADMIN_EMAILS = new Set(['freesia9353@gmail.com']);
+// ── 관리자 판별 ──
+// 이 파일은 GitHub Pages로 그대로 공개되는 저장소 루트에 있으므로, 관리자 UID·개인 이메일을
+// 코드에 평문으로 두면 누구나 볼 수 있다(표적 피싱·비밀번호 대입의 과녁).
+//  → 관리자 UID 목록은 Render 환경변수 ADMIN_UIDS(콤마 구분)에만 둔다. ADMIN_EMAILS도
+//    환경변수로만 지원하며 코드에 기본값을 두지 않는다.
+const ADMIN_UIDS = new Set((process.env.ADMIN_UIDS || '').split(',').map(s => s.trim()).filter(Boolean));
+const ADMIN_EMAILS = new Set((process.env.ADMIN_EMAILS || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean));
 
-// Gmail SMTP (Resend 샌드박스는 계정 소유자 본인 메일로만 발송 가능해서, 임의 수신자에게 보내려면 이쪽을 씀)
-const gmailTransporter = (process.env.GMAIL_USER && process.env.GMAIL_PASS)
-    ? nodemailer.createTransport({
-        service: 'gmail',
-        auth: { user: process.env.GMAIL_USER, pass: process.env.GMAIL_PASS }
-    })
-    : null;
+function isAdminDecoded(decoded) {
+    if (!decoded) return false;
+    if (decoded.uid && ADMIN_UIDS.has(decoded.uid)) return true;
+    if (decoded.email && ADMIN_EMAILS.has(String(decoded.email).toLowerCase())) return true;
+    return false;
+}
+
+// 요청의 ID 토큰 검증 — Authorization: Bearer 헤더를 우선하고, 없으면 본문의 idToken을 쓴다.
+// 본문의 uid/email 같은 값은 절대 신뢰하지 않는다(이 함수가 돌려준 decoded 값만 사용).
+function bearerTokenFromRequest(req) {
+    const header = String((req.headers && req.headers.authorization) || '');
+    return header.toLowerCase().startsWith('bearer ') ? header.slice(7).trim() : null;
+}
+
+async function verifyIdTokenString(idToken) {
+    if (!idToken || !admin.apps.length) return null;
+    try { return await admin.auth().verifyIdToken(idToken); } catch (e) { return null; }
+}
+
+async function verifyIdTokenFromRequest(req) {
+    const idToken = bearerTokenFromRequest(req) || (req.body && req.body.idToken) || null;
+    return verifyIdTokenString(idToken);
+}
+
+// ── 1.5단계 + 2단계: 3중 사용량 한도 (인메모리 슬라이딩 윈도우) ──
+// AI(OpenAI·Gemini·DeepL)·Agora 토큰 엔드포인트는 호출 1회마다 실제 비용이 나간다. 한도를 3겹으로 둔다.
+//  ① uid 한도 — 익명(둘러보기) 계정은 일반 로그인 계정보다 훨씬 낮게. 익명 계정은 버튼 한 번으로
+//     무한히 새로 만들 수 있어서 같은 한도를 주면 한도 자체가 의미가 없어진다.
+//  ② IP 한도 — 익명 계정을 새로 만들어도 접속 IP가 같으면 여기서 걸린다(로그인 여부와 무관하게 항상 적용).
+//  ③ 서버 전체 일일 AI 총량 상한 — IP를 계속 바꿔도 하루 AI 비용이 정해진 선을 넘지 않게 하는 마지막 그물.
+//     이 상한에 걸려도 음성(/token)과 신고(/reportUser)는 계속 열어 둔다(AI 3종만 잠근다).
+// (Render 무료 플랜은 인스턴스가 1개라 인메모리로 충분하다. 인스턴스를 늘리면 한도도 인스턴스별로 나뉜다.)
+// 한도는 "정상 대화가 끊기지 않을 만큼 넉넉하게, 자동화 남용은 막을 만큼 낮게"로 잡았다.
+//  · transcribe: 1분에 40마디까지(사람이 1.5초마다 한 마디를 못 한다), 시간당 900마디
+//  · translate : 듣는 사람은 남의 마디마다 요청이 가므로 분 90 / 시간 2000
+//  · summarize : 방을 나갈 때 1회 → 분 6 / 시간 40
+// 익명(anon) 한도는 같은 엔드포인트의 일반(user) 한도보다 낮게 유지한다.
+const RATE_LIMITS = {
+    token:       { label: '음성 접속',     user: { perMinute: 20, perHour: 200 },  anon: { perMinute: 8,  perHour: 60 } },
+    transcribe:  { label: '음성 자막 변환', user: { perMinute: 40, perHour: 900 },  anon: { perMinute: 15, perHour: 180 } },
+    translate:   { label: '자막 번역',     user: { perMinute: 90, perHour: 2000 }, anon: { perMinute: 40, perHour: 600 } },
+    summarize:   { label: '대화 요약',     user: { perMinute: 6,  perHour: 40 },   anon: { perMinute: 2,  perHour: 10 } },
+    reportUser:  { label: '신고',          user: { perMinute: 5,  perHour: 20 },   anon: { perMinute: 2,  perHour: 6 } },
+    booksSearch: { label: '책 검색',       user: { perMinute: 60, perHour: 600 },  anon: { perMinute: 20, perHour: 120 } }
+};
+
+// IP당 한도 — uid 한도보다 넉넉하게 둔다(한 집·회사·통신사 NAT 뒤에 여러 명이 있을 수 있음).
+// 자동화 한 대가 하루 종일 돌릴 수는 없을 만큼으로 잡되, 정상 사용자가 여럿인 네트워크를 막지 않는 선.
+const IP_RATE_LIMITS = {
+    token:       { perMinute: 60,  perHour: 600 },
+    transcribe:  { perMinute: 200, perHour: 4000 },
+    translate:   { perMinute: 300, perHour: 6000 },
+    summarize:   { perMinute: 15,  perHour: 100 },
+    reportUser:  { perMinute: 10,  perHour: 40 },
+    booksSearch: { perMinute: 60,  perHour: 600 }
+};
+
+const _rateHits = new Map(); // `${이름}:${키}` → [ms 타임스탬프, 오래된 것부터]
+
+function limitConfFor(name, anonymous) {
+    const conf = RATE_LIMITS[name];
+    if (!conf) return null;
+    return anonymous ? conf.anon : conf.user;
+}
+
+function checkRateLimit(name, key, confOverride) {
+    let conf = confOverride || RATE_LIMITS[name];
+    // RATE_LIMITS 항목은 user/anon 두 벌로 나뉘어 있어 한도 숫자가 바로 들어 있지 않다.
+    // 실수로 통째로 넘어오면 일반(user) 한도를 쓰게 해서, 한도 없이 열리는 일이 없게 한다.
+    if (conf && typeof conf.perMinute !== 'number' && typeof conf.perHour !== 'number') conf = conf.user || null;
+    if (!conf || !key) return { ok: true };
+    const id = name + ':' + key;
+    const now = Date.now();
+    const hourAgo = now - 3600000;
+    let hits = _rateHits.get(id);
+    if (!hits) { hits = []; _rateHits.set(id, hits); }
+    while (hits.length && hits[0] <= hourAgo) hits.shift();
+    hits.push(now);
+    const inMinute = hits.filter(t => t > now - 60000);
+    if (inMinute.length > conf.perMinute) {
+        return { ok: false, retryAfter: Math.max(1, Math.ceil((inMinute[0] + 60000 - now) / 1000)) };
+    }
+    if (hits.length > conf.perHour) {
+        return { ok: false, retryAfter: Math.max(1, Math.ceil((hits[0] + 3600000 - now) / 1000)) };
+    }
+    return { ok: true };
+}
+
+function rateLimitMessage(name, retryAfter) {
+    const label = (RATE_LIMITS[name] || {}).label || '요청';
+    const wait = retryAfter >= 120 ? Math.ceil(retryAfter / 60) + '분' : retryAfter + '초';
+    return label + ' 요청이 너무 잦아요. ' + wait + ' 뒤에 다시 시도해 주세요.';
+}
+
+function rejectRateLimited(res, name, retryAfter) {
+    if (typeof res.set === 'function') res.set('Retry-After', String(retryAfter));
+    return res.status(429).json({
+        error: 'rate_limited',
+        message: rateLimitMessage(name, retryAfter),
+        retryAfter
+    });
+}
+
+// 오래된 기록은 10분마다 정리한다(메모리 누수 방지). 서버 종료를 막지 않도록 unref.
+setInterval(() => {
+    const cutoff = Date.now() - 3600000;
+    for (const [id, hits] of _rateHits) {
+        while (hits.length && hits[0] <= cutoff) hits.shift();
+        if (!hits.length) _rateHits.delete(id);
+    }
+}, 10 * 60 * 1000).unref();
+
+// ── 2단계: 서버 전체 일일 AI 호출 총량 상한 (KST 자정 리셋) ──
+// /transcribe·/translate·/summarize 세 AI 비용 엔드포인트의 하루 합산 상한. 기본값 5000.
+// 환경변수 AI_DAILY_LIMIT 로 조정한다(양의 정수, 그 외 값은 무시하고 기본값 사용).
+// 상한을 넘으면 AI 3종만 429로 잠그고, 음성(/token)·신고(/reportUser)는 한도와 무관하게 계속 살아 있다.
+const AI_DAILY_ENDPOINTS = ['transcribe', 'translate', 'summarize'];
+const _aiDailyLimitRaw = parseInt(String(process.env.AI_DAILY_LIMIT || ''), 10);
+const AI_DAILY_LIMIT = (Number.isFinite(_aiDailyLimitRaw) && _aiDailyLimitRaw > 0) ? _aiDailyLimitRaw : 5000;
+const AI_DAILY_MESSAGE = '오늘 AI 자막·번역·요약 사용량이 모두 찼어요. 음성 대화는 계속 이용하실 수 있어요.';
+const _KST_OFFSET_MS = 9 * 60 * 60 * 1000;
+
+// KST(UTC+9) 기준 날짜 키 — 자정에 자동으로 새 날이 된다.
+function kstDayKey(nowMs) {
+    return new Date((nowMs || Date.now()) + _KST_OFFSET_MS).toISOString().slice(0, 10);
+}
+
+function secondsUntilKstMidnight(nowMs) {
+    const t = nowMs || Date.now();
+    const kst = new Date(t + _KST_OFFSET_MS);
+    const nextMidnightKstMs = Date.UTC(kst.getUTCFullYear(), kst.getUTCMonth(), kst.getUTCDate() + 1) - _KST_OFFSET_MS;
+    return Math.max(1, Math.ceil((nextMidnightKstMs - t) / 1000));
+}
+
+let _aiDaily = { day: kstDayKey(), used: 0 };
+
+function aiDailyRollover() {
+    const today = kstDayKey();
+    if (_aiDaily.day !== today) _aiDaily = { day: today, used: 0 };
+    return _aiDaily;
+}
+
+// /health 와 안내 응답에 쓰는 현황
+function aiDailyStatus() {
+    const s = aiDailyRollover();
+    return {
+        day: s.day,
+        used: s.used,
+        limit: AI_DAILY_LIMIT,
+        remaining: Math.max(0, AI_DAILY_LIMIT - s.used),
+        exhausted: s.used >= AI_DAILY_LIMIT
+    };
+}
+
+// AI를 실제로 부르기 직전에 1회 차감한다. 상한을 넘으면 false(호출 금지).
+// 차감은 "시도" 기준이다 — 실패한 호출도 제공자 쪽에서 비용이 날 수 있어 되돌리지 않는다.
+function consumeAiDaily() {
+    const s = aiDailyRollover();
+    if (s.used >= AI_DAILY_LIMIT) return false;
+    s.used += 1;
+    if (s.used === AI_DAILY_LIMIT) {
+        console.warn('[ai-daily] 일일 AI 상한 도달: ' + s.used + '/' + AI_DAILY_LIMIT + ' (' + s.day + ' KST) — 음성·신고는 계속 동작');
+    }
+    return true;
+}
+
+function isAiEndpoint(name) { return AI_DAILY_ENDPOINTS.indexOf(name) !== -1; }
+
+function rejectAiDailyExhausted(res) {
+    const st = aiDailyStatus();
+    const retryAfter = secondsUntilKstMidnight();
+    if (typeof res.set === 'function') res.set('Retry-After', String(retryAfter));
+    return res.status(429).json({
+        error: 'ai_daily_limit_reached',
+        message: AI_DAILY_MESSAGE,
+        retryAfter,
+        aiDailyUsed: st.used,
+        aiDailyLimit: st.limit
+    });
+}
+
+// ── 1.5단계: 인증 필수 + 배포 과도기(grace) 모드 ──
+// GitHub Pages(정적 HTML)와 Render(server.js)는 배포 시점이 몇 분 어긋날 수 있다. 새 서버가 먼저
+// 떠도, 그 순간 이미 열려 있던 구버전 HTML(토큰 없이 호출)의 음성·자막이 끊기지 않도록
+// Render 환경변수 AUTH_GRACE=1 인 동안만 "토큰 없는 요청"을 IP 기준의 더 낮은 한도로 통과시킨다.
+// 두 배포가 모두 끝나 확인한 뒤 AUTH_GRACE를 지우면 곧바로 전면 필수로 돌아간다(기본값=꺼짐).
+const AUTH_GRACE = /^(1|true|yes|on)$/i.test(String(process.env.AUTH_GRACE || '').trim());
+
+// Render 환경변수 EMAIL_VERIFY_GATE=1(또는 'true') 일 때만 '비밀번호 계정 + 메일 인증 전'을 403으로 막는다.
+// **기본값=꺼짐** — 배포 순서를 안전하게 만들기 위해서다:
+//   ① 게이트 끈 채로 머지·배포(기존 미인증 계정이 잠기지 않음) → ② admin.html에서 기존 계정 일괄 인증
+//   → ③ EMAIL_VERIFY_GATE=1 로 켜고 재배포. 이 순서면 1~2분 사이에도 아무도 막히지 않는다.
+const EMAIL_VERIFY_GATE = /^(1|true|yes|on)$/i.test(String(process.env.EMAIL_VERIFY_GATE || '').trim());
+const AUTH_GRACE_LIMITS = {
+    token:      { perMinute: 30, perHour: 120 },
+    transcribe: { perMinute: 30, perHour: 120 },
+    translate:  { perMinute: 40, perHour: 240 },
+    summarize:  { perMinute: 3,  perHour: 10 },
+    reportUser: { perMinute: 2,  perHour: 6 }
+};
+
+// 클라이언트 IP — Render(리버스 프록시) 뒤에서 돌기 때문에 app.set('trust proxy', 1)을 켜 두고
+// Express가 계산한 req.ip를 쓴다. X-Forwarded-For를 앞에서부터 잘라 쓰면 클라이언트가 헤더를
+// 조작해 IP 한도를 통째로 무력화할 수 있다(프록시가 덧붙인 마지막 값이 진짜 클라이언트 주소다).
+function normalizeIp(raw) {
+    const ip = String(raw || '').trim().replace(/^::ffff:/i, '');
+    if (!ip) return 'unknown';
+    if (ip.indexOf('.') !== -1) return ip; // IPv4
+    // IPv6은 /64 단위로 묶는다 — 한 대가 /64 안에서 주소를 바꿔가며 한도를 피하지 못하게.
+    const groups = ip.split(':');
+    if (groups.length >= 4) return groups.slice(0, 4).join(':') + '::/64';
+    return ip;
+}
+
+function clientIp(req) {
+    if (!req) return 'unknown';
+    if (req.ip) return normalizeIp(req.ip);
+    const fwd = String((req.headers && req.headers['x-forwarded-for']) || '')
+        .split(',').map(s => s.trim()).filter(Boolean);
+    const fromHeader = fwd.length ? fwd[fwd.length - 1] : '';
+    return normalizeIp(fromHeader || (req.socket && req.socket.remoteAddress) || 'unknown');
+}
+
+// RTDB 키·로그에 쓰기 좋게 IP에서 키 금지문자(.#$[]/)를 지운다
+function ipRateKey(ip) {
+    return 'ip_' + String(ip || 'unknown').replace(/[^0-9a-zA-Z]/g, '_');
+}
+
+// 인증이 필요 없는 엔드포인트(책 검색)에서 쓰는 IP 한도 검사.
+function checkIpRateLimit(name, ip) {
+    const conf = IP_RATE_LIMITS[name];
+    if (!conf) return { ok: true };
+    return checkRateLimit(name, ipRateKey(ip), conf);
+}
+
+// 인증 + 사용량 제한(인증 메일 확인 → uid → IP → 일일 AI 상한)을 한 번에 처리한다.
+// 통과: { uid, decoded, anonymous, grace, ip } — 같은 객체를 req.auth에도 넣는다.
+// 거부: 응답을 이미 보냈으니 null (호출부는 return).
+// multipart 업로드처럼 본문을 파싱해야 토큰을 알 수 있는 경우를 위해 extraToken을 받는다.
+async function authorizeUsage(req, res, name, extraToken) {
+    const idToken = bearerTokenFromRequest(req) || extraToken || (req.body && req.body.idToken) || null;
+    const decoded = await verifyIdTokenString(idToken);
+    const ip = clientIp(req);
+
+    if (decoded) {
+        // 익명(둘러보기) 계정 판별 — sign_in_provider가 'anonymous'인 계정은 한도를 낮게 준다.
+        const anonymous = !!(decoded.firebase && decoded.firebase.sign_in_provider === 'anonymous');
+        // ⓪ 이메일/비밀번호 계정인데 인증 전이면 여기서 끝낸다(음성·AI 전부 막음).
+        //    익명(anonymous)·구글(google.com)은 sign_in_provider가 달라서 영향받지 않는다.
+        //    EMAIL_VERIFY_GATE 가 꺼져 있으면(기본) 이 검사를 건너뛴다 — 배포 직후 일괄 인증 전까지의 안전장치.
+        if (EMAIL_VERIFY_GATE && isPasswordEmailUnverified(decoded)) { rejectEmailNotVerified(res); return null; }
+        // ① uid 한도 (익명은 더 낮게)
+        const uidLimit = checkRateLimit(name, (anonymous ? 'anon_' : 'user_') + decoded.uid, limitConfFor(name, anonymous));
+        if (!uidLimit.ok) { rejectRateLimited(res, name, uidLimit.retryAfter); return null; }
+        // ② IP 한도 (익명 계정을 새로 만들어도 같은 IP면 걸린다)
+        const ipLimit = checkIpRateLimit(name, ip);
+        if (!ipLimit.ok) { rejectRateLimited(res, name, ipLimit.retryAfter); return null; }
+        // ③ 서버 전체 일일 AI 상한 (AI 3종만 잠근다 — 음성·신고는 통과)
+        if (isAiEndpoint(name) && aiDailyStatus().exhausted) { rejectAiDailyExhausted(res); return null; }
+        req.auth = { uid: decoded.uid, decoded, anonymous, grace: false, ip };
+        return req.auth;
+    }
+    if (AUTH_GRACE) {
+        const ipKey = ipRateKey(ip);
+        const r = checkRateLimit(name, ipKey, AUTH_GRACE_LIMITS[name]);
+        if (!r.ok) { rejectRateLimited(res, name, r.retryAfter); return null; }
+        console.warn('[auth-grace] ' + name + ' 요청이 ID 토큰 없이 들어왔습니다 (' + ipKey + ')');
+        req.auth = { uid: ipKey, decoded: null, anonymous: true, grace: true, ip };
+        return req.auth;
+    }
+    res.status(401).json({
+        error: 'idToken_required',
+        message: '로그인 정보를 확인하지 못했어요. 새로고침 후 다시 시도해 주세요.'
+    });
+    return null;
+}
+
+// ── 이메일 인증은 Firebase Auth가 직접 보낸다 (2단계에서 서버 메일 발송 제거) ──
+// 예전에는 이 서버가 /sendVerifyEmail · /verifyEmailCode로 6자리 코드를 만들어 메일을 보냈는데,
+// Render 무료 플랜이 아웃바운드 SMTP를 막아 Gmail 발송이 실패했고, HTTPS 메일 API(SendGrid·Resend)도
+// 별도 계정·도메인 인증이 필요했다. 지금은 클라이언트가 Firebase Auth의 sendEmailVerification()으로
+// 인증 메일을 보내고, 링크를 누르면 Firebase가 emailVerified를 true로 바꾼다.
+//  → 이 서버는 더 이상 메일을 보내지 않는다(nodemailer·SendGrid·Resend·Gmail SMTP 코드 없음).
+//  → 서버가 할 일은 '인증 전 비밀번호 계정을 막는 것'뿐이다(authorizeUsage 참고).
+
+// 비밀번호(이메일) 로그인 계정인데 메일 인증 전인지 — 익명·구글 로그인은 해당 없음.
+// decoded.firebase.sign_in_provider가 'password'인 토큰에만 email_verified 클레임이 의미를 가진다.
+function isPasswordEmailUnverified(decoded) {
+    if (!decoded) return false;
+    const provider = decoded.firebase && decoded.firebase.sign_in_provider;
+    return provider === 'password' && decoded.email_verified !== true;
+}
+
+function rejectEmailNotVerified(res) {
+    return res.status(403).json({
+        error: 'email_not_verified',
+        message: '이메일 인증을 완료한 뒤 이용해 주세요.'
+    });
+}
+
+// 생성 시각 컷오프(createdBefore) 파싱 — 관리자 일괄 인증이 '배포 이후 새로 가입한 미인증 계정'까지
+// 건드리지 않도록, 대상은 "컷오프 이전에 만들어진 계정"만으로 제한한다.
+//  · 밀리초 timestamp(13자리) 또는 초 timestamp(10자리) 숫자
+//  · ISO 8601 문자열('2026-12-15T14:00:00Z' — 타임존 포함 권장. 없으면 서버 시간대 기준으로 해석된다)
+// 값이 없으면 fallbackMs(요청 시점)를 쓴다. 잘못된 값은 ok:false 로 돌려 호출부가 400을 보낸다.
+function parseCreatedBefore(value, fallbackMs) {
+    if (value === undefined || value === null || String(value).trim() === '') {
+        return { ok: true, ms: fallbackMs, provided: false };
+    }
+    const raw = String(value).trim();
+    if (/^-?\d+$/.test(raw)) {
+        const n = Number(raw);
+        if (!Number.isFinite(n)) return { ok: false };
+        // 1e11 이상이면 밀리초(13자리)로, 그 미만이면 초 단위(10자리)로 본다.
+        const ms = (Math.abs(n) >= 1e11) ? n : n * 1000;
+        return { ok: true, ms, provided: true };
+    }
+    const ms = Date.parse(raw);
+    if (!Number.isFinite(ms)) return { ok: false };
+    return { ok: true, ms, provided: true };
+}
 
 // Firebase Admin 초기화
 let storageBucket;
@@ -83,6 +400,10 @@ setInterval(async () => {
 }, 60 * 1000);
 
 const app = express();
+// Render는 리버스 프록시 뒤에서 요청을 받는다. 이 설정이 없으면 req.ip가 프록시 주소가 되어
+// IP 한도가 모든 사용자를 한 덩어리로 묶어버린다. 1홉(프록시 1단계)만 신뢰한다.
+// → 이 값이 있으면 X-Forwarded-For를 클라이언트가 조작해도 한도를 피할 수 없다.
+app.set('trust proxy', 1);
 app.use(cors());
 
 // ── Dodo Payments (구독 결제) ──
@@ -106,10 +427,17 @@ const DODO_PRODUCTS = {
 // 체크아웃 세션 생성 — 프론트엔드가 이 URL로 리다이렉트하면 Dodo 결제 페이지로 이동
 app.post('/dodo/create-checkout', express.json(), async (req, res) => {
     if (!dodoClient) return res.status(503).json({ error: 'Dodo Payments not configured' });
-    const { plan, uid, email } = req.body;
-    if (!plan || !uid || !DODO_PRODUCTS[plan]) {
-        return res.status(400).json({ error: 'Invalid plan or missing uid' });
+    const { plan } = req.body || {};
+    if (!plan || !DODO_PRODUCTS[plan]) {
+        return res.status(400).json({ error: 'Invalid plan' });
     }
+    // 결제 세션의 metadata.uid는 웹훅에서 구독 부여 대상이 된다. 본문의 uid를 그대로 믿으면
+    // 누구나 남의 uid로 결제 세션을 만들 수 있으므로, 반드시 ID 토큰으로 본인을 확인한 뒤
+    // 검증된 uid만 싣는다(클라이언트가 보낸 uid/email은 사용하지 않음).
+    const decoded = await verifyIdTokenFromRequest(req);
+    if (!decoded) return res.status(401).json({ error: 'idToken required' });
+    const uid = decoded.uid;
+    const email = decoded.email || undefined;
     try {
         const session = await dodoClient.checkoutSessions.create({
             product_cart: [{ product_id: DODO_PRODUCTS[plan], quantity: 1 }],
@@ -197,8 +525,11 @@ app.get('/dailyVisitors', async (req, res) => {
 });
 app.post('/dailyVisitors/record', async (req, res) => {
     if (!admin.apps.length) return res.json({ count: 0 });
-    const { uid } = req.body;
-    if (!uid) return res.status(400).json({ error: 'uid required' });
+    // 방문자 집계도 본문 uid를 믿지 않고 토큰으로 확인한 uid만 센다(둘러보기 게스트도 익명
+    // 세션 토큰을 가지고 있으므로 정상 동작하고, 임의 uid로 집계를 부풀릴 수는 없게 된다).
+    const decoded = await verifyIdTokenFromRequest(req);
+    if (!decoded) return res.status(401).json({ error: 'idToken required' });
+    const uid = decoded.uid;
     try {
         const dateRef = admin.database().ref('stats/dailyVisitors/' + todayKstDateKey());
         await dateRef.child(uid).set(true);
@@ -496,6 +827,10 @@ function serializeRoom(id, r, uid) {
         style: r.style === 'polite' ? 'polite' : 'casual',
         pingpong: !!r.pingpong,
         channelId: r.channelId || null,
+        // 책으로 연 방 — 기존 주제 방은 이 세 필드가 없으므로 null 로 내려간다(기존 방 호환 유지)
+        bookIsbn: r.bookIsbn || null,
+        bookAuthor: r.bookAuthor || null,
+        question: r.question || null,
         startAt: r.startAt || null,
         createdAt: r.createdAt || 0,
         expiresAt: r.expiresAt || 0,
@@ -510,12 +845,22 @@ function serializeRoom(id, r, uid) {
 // 방 만들기 — startAt을 안 주면 "지금 바로" 방
 app.post('/rooms/create', express.json(), async (req, res) => {
     if (!admin.apps.length) return res.status(503).json({ error: 'Firebase Admin not initialized' });
-    const { idToken, title, category, style, pingpong, fcmToken, startAt, channelId } = req.body || {};
+    const { idToken, title, category, style, pingpong, fcmToken, startAt, channelId, bookIsbn, bookAuthor, question } = req.body || {};
     if (!idToken || !title) return res.status(400).json({ error: 'idToken, title required' });
 
     let uid;
     try { uid = (await admin.auth().verifyIdToken(idToken)).uid; }
     catch (e) { return res.status(401).json({ error: 'Invalid token' }); }
+
+    // 책으로 연 방이면 ISBN을 정규화해 저장한다(책 이름만 있는 옛 주제 방도 계속 허용).
+    // 책 제목·질문은 길이만 제한하고, AI(요약·번역·모더레이션) 프롬프트로는 절대 보내지 않는다.
+    let isbn13 = null;
+    if (bookIsbn) {
+        isbn13 = normalizeIsbn(bookIsbn).isbn13;
+        if (!isbn13) return res.status(400).json({ error: 'invalid_isbn', message: '책 정보를 확인할 수 없어요. 책을 다시 선택해 주세요.' });
+    }
+    const bookTitle = isbn13 ? String(title).slice(0, 200) : null;
+    const roomQuestion = question ? String(question).trim().slice(0, 120) : null;
 
     // 너무 먼 미래로 잡으면 노쇼가 급증하므로 24시간 이내로 제한
     let start = null;
@@ -529,6 +874,10 @@ app.post('/rooms/create', express.json(), async (req, res) => {
     try {
         const now = Date.now();
         const roomId = 'r' + now.toString(36) + Math.random().toString(36).slice(2, 8);
+        // 책 방의 채널은 ISBN 기준(b_{isbn13}) — 같은 책이면 누구나 같은 채널로 모인다(핑퐁이면 _pp).
+        const finalChannelId = channelId
+            ? String(channelId).slice(0, 200)
+            : (isbn13 ? 'b_' + isbn13 + (pingpong ? '_pp' : '') : null);
         await admin.database().ref(`rooms/${roomId}`).set({
             title: String(title).slice(0, 200),
             category: String(category || 'general').slice(0, 32),
@@ -537,7 +886,11 @@ app.post('/rooms/create', express.json(), async (req, res) => {
             // "지금" 방의 실제 Agora 채널 ID. 저장해두면, 나중에 다 나가서 activeTopics(실시간
             // 접속 현황)에서 사라져도 이 값으로 정확히 같은 채널에 재입장할 수 있다 — 없으면
             // 주제를 재정규화해서 다른 채널로 새고 서로 연결이 안 될 위험이 있음.
-            channelId: channelId ? String(channelId).slice(0, 200) : null,
+            channelId: finalChannelId,
+            bookIsbn: isbn13,
+            bookTitle,
+            bookAuthor: bookAuthor ? String(bookAuthor).slice(0, 120) : null,
+            question: roomQuestion,
             createdAt: now,
             createdBy: uid,
             startAt: start,
@@ -547,7 +900,7 @@ app.post('/rooms/create', express.json(), async (req, res) => {
             participants: { [uid]: { fcmToken: fcmToken || null, joinedAt: now, nCount: 0, nDate: kstDayKey(now) } }
         });
         touchRoomsUpdated();
-        res.json({ success: true, roomId });
+        res.json({ success: true, roomId, channelId: finalChannelId });
     } catch (e) {
         console.error('[rooms/create] error:', e.message);
         res.status(500).json({ error: e.message });
@@ -796,14 +1149,9 @@ setInterval(async () => {
 // 반드시 관리자 인증을 거친 뒤에만 응답함
 app.post('/admin/scheduled-rooms-today', async (req, res) => {
     if (!admin.apps.length) return res.json({ rooms: [] });
-    const { idToken } = req.body || {};
-    let decoded;
-    try {
-        decoded = await admin.auth().verifyIdToken(idToken);
-    } catch (e) {
-        return res.status(401).json({ error: 'Invalid token' });
-    }
-    if (!ADMIN_UIDS.has(decoded.uid) && !ADMIN_EMAILS.has(decoded.email)) {
+    const decoded = await verifyIdTokenFromRequest(req);
+    if (!decoded) return res.status(401).json({ error: 'Invalid token' });
+    if (!isAdminDecoded(decoded)) {
         return res.status(403).json({ error: 'Forbidden' });
     }
     try {
@@ -838,16 +1186,11 @@ app.post('/admin/scheduled-rooms-today', async (req, res) => {
 // 관리자 패널에서 오늘 예약된 방을 강제로 삭제 — 예약자 전원의 좌석 기록도 함께 지워짐
 app.post('/admin/delete-scheduled-room', async (req, res) => {
     if (!admin.apps.length) return res.status(503).json({ error: 'Firebase Admin not initialized' });
-    const { idToken, roomId } = req.body;
-    if (!idToken || !roomId) return res.status(400).json({ error: 'idToken, roomId required' });
-
-    let decoded;
-    try {
-        decoded = await admin.auth().verifyIdToken(idToken);
-    } catch (e) {
-        return res.status(401).json({ error: 'Invalid token' });
-    }
-    if (!ADMIN_UIDS.has(decoded.uid) && !ADMIN_EMAILS.has(decoded.email)) {
+    const { roomId } = req.body || {};
+    if (!roomId) return res.status(400).json({ error: 'roomId required' });
+    const decoded = await verifyIdTokenFromRequest(req);
+    if (!decoded) return res.status(401).json({ error: 'Invalid token' });
+    if (!isAdminDecoded(decoded)) {
         return res.status(403).json({ error: 'Forbidden' });
     }
 
@@ -866,11 +1209,9 @@ app.post('/admin/delete-scheduled-room', async (req, res) => {
 // 누가 참여예약(알림 구독)했는지까지 내려줌. uid가 노출되므로 관리자 인증 필수.
 app.post('/admin/rooms', async (req, res) => {
     if (!admin.apps.length) return res.json({ rooms: [] });
-    const { idToken } = req.body || {};
-    let decoded;
-    try { decoded = await admin.auth().verifyIdToken(idToken); }
-    catch (e) { return res.status(401).json({ error: 'Invalid token' }); }
-    if (!ADMIN_UIDS.has(decoded.uid) && !ADMIN_EMAILS.has(decoded.email)) {
+    const decoded = await verifyIdTokenFromRequest(req);
+    if (!decoded) return res.status(401).json({ error: 'Invalid token' });
+    if (!isAdminDecoded(decoded)) {
         return res.status(403).json({ error: 'Forbidden' });
     }
     try {
@@ -907,12 +1248,11 @@ app.post('/admin/rooms', async (req, res) => {
 // 관리자 패널에서 /rooms/ 방을 강제로 삭제
 app.post('/admin/delete-room', async (req, res) => {
     if (!admin.apps.length) return res.status(503).json({ error: 'Firebase Admin not initialized' });
-    const { idToken, roomId } = req.body || {};
-    if (!idToken || !roomId) return res.status(400).json({ error: 'idToken, roomId required' });
-    let decoded;
-    try { decoded = await admin.auth().verifyIdToken(idToken); }
-    catch (e) { return res.status(401).json({ error: 'Invalid token' }); }
-    if (!ADMIN_UIDS.has(decoded.uid) && !ADMIN_EMAILS.has(decoded.email)) {
+    const { roomId } = req.body || {};
+    if (!roomId) return res.status(400).json({ error: 'roomId required' });
+    const decoded = await verifyIdTokenFromRequest(req);
+    if (!decoded) return res.status(401).json({ error: 'Invalid token' });
+    if (!isAdminDecoded(decoded)) {
         return res.status(403).json({ error: 'Forbidden' });
     }
     try {
@@ -923,6 +1263,13 @@ app.post('/admin/delete-room', async (req, res) => {
         console.error('[admin/delete-room] error:', e.message);
         res.status(500).json({ error: e.message });
     }
+});
+
+// 관리자 여부 확인 — 관리자 UID/이메일을 클라이언트(공개 웹)에 심지 않기 위해,
+// 로그인한 사용자가 관리자인지는 서버가 판단해서 결과만 내려준다.
+app.post('/admin/whoami', async (req, res) => {
+    const decoded = await verifyIdTokenFromRequest(req);
+    res.json({ admin: isAdminDecoded(decoded), signedIn: !!decoded });
 });
 
 // ── 회원탈퇴 ──
@@ -980,6 +1327,20 @@ app.post('/delete-account', async (req, res) => {
         // onDisconnect가 발동하지 않고, 탈퇴한 유저가 대기자 수에 영원히 잡혀 있게 됨)
         await db.ref('waiting/' + uid).remove().catch(() => {});
 
+        // 책 데이터 정리 — 내 책장(비공개·공개 사본)과 다른 사람 책에 달린 내 공개 독후감.
+        // 공개 독후감은 publicReviews/{isbn13}/{uid} 로 책별로 흘어져 있어서, 각 책 아래의
+        // 내 항목만 골라 지운다(다른 사람 독후감은 남겨야 함).
+        await db.ref('shelves/' + uid).remove().catch(e => console.error('[delete-account] shelves remove failed:', e.message));
+        await db.ref('publicShelves/' + uid).remove().catch(e => console.error('[delete-account] publicShelves remove failed:', e.message));
+        try {
+            const reviewSnap = await db.ref('publicReviews').once('value');
+            const reviewUpdates = {};
+            Object.keys(reviewSnap.val() || {}).forEach(isbn => { reviewUpdates[`${isbn}/${uid}`] = null; });
+            if (Object.keys(reviewUpdates).length) await db.ref('publicReviews').update(reviewUpdates);
+        } catch (e) {
+            console.error('[delete-account] publicReviews cleanup failed:', e.message);
+        }
+
         await admin.auth().deleteUser(uid);
         console.log(`[delete-account] account deleted: uid=${uid}`);
         res.json({ success: true });
@@ -989,16 +1350,237 @@ app.post('/delete-account', async (req, res) => {
     }
 });
 
+// ══════════════════════════════════════════════════════════════════════
+//  도서 정보 (카카오 책 검색 프록시 + RTDB 서지정보 캐시)
+//
+//  키는 서버 환경변수(KAKAO_REST_API_KEY)에만 있고 클라이언트는 /books/* 만 호출한다.
+//
+//  저장 정책(카카오 운영정책·약관 준수): 표지(thumbnail)·소개(contents)·가격은 저장하지 않는다.
+//  서지정보(title/author/publisher/pubdate/isbn)만 두고 fetchedAt 기준 30일이 지나면 다시 받아
+//  최신으로 유지한다. 검색 결과의 재판매와 AI 입력은 금지이므로, bookTitle/bookIsbn 은
+//  /transcribe·/summarize·/reportUser·/translate 등 어떤 AI 프롬프트에도 넣지 않는다.
+// ══════════════════════════════════════════════════════════════════════
+const BOOK_CACHE_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30일 지나면 카카오에서 다시 받아 갱신
+const BOOK_MEM_TTL_MS = 60 * 1000;                  // 같은 검색어 반복 호출은 60초 메모리 캐시
+const _bookMem = new Map();
+
+// 카카오는 isbn 을 "8996991341 9788996991342" 처럼 10·13을 함께 준다. 하이픈·공백이 섞여도
+// 분리하고, 10자리만 있으면 13자리를 계산해 만든다(13 우선). 유효하지 않으면 null.
+function normalizeIsbn(raw) {
+    const upper = String(raw || '').toUpperCase();
+    let isbn10 = null, isbn13 = null;
+    // 1) 10·13자리 런을 먼저 집어낸다(카카오의 "10 13" 형태, 공백 구분)
+    (upper.match(/[0-9X]+/g) || []).forEach(run => {
+        if (run.length === 13 && /^[0-9]{13}$/.test(run)) isbn13 = isbn13 || run;
+        else if (run.length === 10 && /^[0-9]{9}[0-9X]$/.test(run)) isbn10 = isbn10 || run;
+    });
+    // 2) 하이픈이 끼어 런이 잘게 쪼개진 경우(978-89-969913-4-2)는 구분자를 다 지우고 다시 본다
+    if (!isbn13 && !isbn10) {
+        const compact = upper.replace(/[^0-9X]/g, '');
+        if (compact.length === 13 && /^[0-9]{13}$/.test(compact)) isbn13 = compact;
+        else if (compact.length === 10 && /^[0-9]{9}[0-9X]$/.test(compact)) isbn10 = compact;
+    }
+    if (!isbn13 && isbn10) {
+        const body = '978' + isbn10.slice(0, 9);
+        let sum = 0;
+        for (let i = 0; i < 12; i++) sum += Number(body[i]) * (i % 2 ? 3 : 1);
+        isbn13 = body + String((10 - (sum % 10)) % 10);
+    }
+    return { isbn10, isbn13 };
+}
+
+// 카카오 제목/저자에는 <b> 강조 태그와 HTML 엔티티가 섞여 온다.
+function stripTags(s) {
+    return String(s || '')
+        .replace(/<[^>]*>/g, '')
+        .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
+        .replace(/&#39;/g, "'").replace(/&amp;/g, '&')
+        .trim();
+}
+
+// 카카오 응답 1건 → 저장·응답용 최소 서지정보. ISBN이 없는 결과는 책장에 담을 수 없으므로 버린다.
+function normalizeKakaoBook(item) {
+    const { isbn10, isbn13 } = normalizeIsbn(item.isbn);
+    if (!isbn13) return null;
+    const authors = Array.isArray(item.authors) ? item.authors.map(stripTags).filter(Boolean) : [];
+    const title = stripTags(item.title);
+    if (!title) return null;
+    return {
+        isbn13,
+        isbn10,
+        title,
+        author: authors.join('·') || (item.publisher ? '' : '저자 미상'),
+        authors,
+        publisher: stripTags(item.publisher),
+        pubdate: String(item.datetime || '').slice(0, 10),
+        source: 'kakao'
+    };
+}
+
+async function kakaoSearchBooks(query, page = 1, size = 20, target = null) {
+    const key = process.env.KAKAO_REST_API_KEY;
+    if (!key) {
+        const err = new Error('BOOK_SEARCH_NOT_CONFIGURED');
+        err.status = 503;
+        throw err;
+    }
+    const params = new URLSearchParams({ query, page: String(page), size: String(size) });
+    if (target) params.set('target', target);
+    const r = await fetch('https://dapi.kakao.com/v3/search/book?' + params.toString(), {
+        headers: { Authorization: 'KakaoAK ' + key }
+    });
+    if (!r.ok) {
+        const err = new Error('KAKAO_' + r.status);
+        err.status = r.status === 429 ? 429 : 502;
+        throw err;
+    }
+    const data = await r.json();
+    return (data.documents || []).map(normalizeKakaoBook).filter(Boolean);
+}
+
+// books/{isbn13} 캐시 쓰기. 이미 신선한(30일 이내) 캐시는 건드리지 않는다.
+async function cacheBooks(books) {
+    if (!admin.apps.length || !books.length) return;
+    try {
+        const db = admin.database();
+        const now = Date.now();
+        const snap = await db.ref('books').once('value');
+        const cached = snap.val() || {};
+        const updates = {};
+        books.forEach(b => {
+            const prev = cached[b.isbn13];
+            if (prev && prev.fetchedAt && now - prev.fetchedAt < BOOK_CACHE_TTL_MS) return;
+            updates[`books/${b.isbn13}`] = {
+                title: b.title,
+                author: b.author,
+                authors: b.authors || [],
+                publisher: b.publisher,
+                pubdate: b.pubdate,
+                isbn10: b.isbn10 || null,
+                isbn13: b.isbn13,
+                source: b.source || 'kakao',
+                fetchedAt: now,
+                updatedAt: prev && prev.updatedAt ? prev.updatedAt : now
+            };
+            if (b.isbn10) updates[`isbnIndex/${b.isbn10}`] = b.isbn13;
+        });
+        if (Object.keys(updates).length) await db.ref().update(updates);
+    } catch (e) {
+        console.error('[books] cache write failed:', e.message);
+    }
+}
+
+// ISBN으로 단건 조회 — 캐시가 신선하면 카카오를 부르지 않는다(쿼터 절약).
+async function getBookByIsbn(rawIsbn) {
+    let { isbn10, isbn13 } = normalizeIsbn(rawIsbn);
+    if (!isbn13 && !isbn10) return null;
+    if (admin.apps.length) {
+        try {
+            const db = admin.database();
+            if (!isbn13 && isbn10) {
+                const idx = (await db.ref('isbnIndex/' + isbn10).once('value')).val();
+                if (idx) isbn13 = idx;
+            }
+            if (isbn13) {
+                const cached = (await db.ref('books/' + isbn13).once('value')).val();
+                if (cached && cached.title && cached.fetchedAt && Date.now() - cached.fetchedAt < BOOK_CACHE_TTL_MS) {
+                    return { isbn13, isbn10: cached.isbn10 || isbn10, title: cached.title, author: cached.author || '', authors: cached.authors || [], publisher: cached.publisher || '', pubdate: cached.pubdate || '', source: cached.source || 'kakao', cached: true };
+                }
+            }
+        } catch (e) {
+            console.warn('[books] cache read failed:', e.message);
+        }
+    }
+    const query = isbn13 || isbn10;
+    const found = await kakaoSearchBooks(query, 1, 10, 'isbn');
+    const hit = found.find(b => (isbn13 && b.isbn13 === isbn13) || (isbn10 && b.isbn10 === isbn10)) || found[0] || null;
+    if (hit) {
+        await cacheBooks([hit]);
+        return { ...hit, cached: false };
+    }
+    return null;
+}
+
+// 책 검색 — 제목/저자/출판사로 찾고, 클라이언트가 책장·방 만들기에 쓰는 최소 필드만 내려준다.
+app.get('/books/search', async (req, res) => {
+    const q = String(req.query.q || '').trim();
+    const page = Math.min(Math.max(parseInt(req.query.page, 10) || 1, 1), 50);
+    const size = Math.min(Math.max(parseInt(req.query.size, 10) || 20, 1), 50);
+    if (!q) return res.status(400).json({ error: 'q required', message: '검색어를 입력해 주세요.' });
+    if (q.length > 80) return res.status(400).json({ error: 'q too long', message: '검색어가 너무 길어요.' });
+
+    // 카카오 책 검색은 외부 쿼터가 걸린 API라 로그인 여부와 관계없이 IP 한도를 둔다(2단계).
+    // 읽기 전용 검색이라 ID 토큰을 필수로 만들지 않고, 토큰이 있으면 uid 한도(익명은 더 낮게)도 함께 적용한다.
+    const searchIp = clientIp(req);
+    const searchIpLimit = checkIpRateLimit('booksSearch', searchIp);
+    if (!searchIpLimit.ok) return rejectRateLimited(res, 'booksSearch', searchIpLimit.retryAfter);
+    const searchDecoded = await verifyIdTokenFromRequest(req);
+    if (searchDecoded) {
+        const searchAnon = !!(searchDecoded.firebase && searchDecoded.firebase.sign_in_provider === 'anonymous');
+        const searchUidLimit = checkRateLimit('booksSearch', (searchAnon ? 'anon_' : 'user_') + searchDecoded.uid, limitConfFor('booksSearch', searchAnon));
+        if (!searchUidLimit.ok) return rejectRateLimited(res, 'booksSearch', searchUidLimit.retryAfter);
+        req.auth = { uid: searchDecoded.uid, decoded: searchDecoded, anonymous: searchAnon, grace: false, ip: searchIp };
+    }
+
+    const memKey = `${page}|${size}|${q}`;
+    const hit = _bookMem.get(memKey);
+    if (hit && Date.now() - hit.at < BOOK_MEM_TTL_MS) {
+        return res.json({ books: hit.books, cached: true });
+    }
+
+    try {
+        const books = await kakaoSearchBooks(q, page, size);
+        _bookMem.set(memKey, { at: Date.now(), books });
+        if (_bookMem.size > 200) _bookMem.delete(_bookMem.keys().next().value);
+        // 캐시 쓰기는 응답을 막지 않는다(검색 체감 속도 우선)
+        cacheBooks(books);
+        res.json({
+            books: books.map(b => ({ isbn13: b.isbn13, isbn10: b.isbn10, title: b.title, author: b.author, publisher: b.publisher, pubdate: b.pubdate })),
+            cached: false
+        });
+    } catch (e) {
+        const missingKey = e.message === 'BOOK_SEARCH_NOT_CONFIGURED';
+        console.error('[books/search] error:', e.message);
+        res.status(e.status || 500).json({
+            error: e.message,
+            message: missingKey
+                ? '도서 검색이 아직 설정되지 않았어요. 잠시 후 다시 시도해 주세요.'
+                : (e.status === 429 ? '도서 검색 요청이 너무 많아요. 잠시 후 다시 시도해 주세요.' : '책을 찾지 못했어요. 잠시 후 다시 시도해 주세요.')
+        });
+    }
+});
+
+// 단건 조회 (책장 상세·방 만들기 확인용)
+app.get('/books/:isbn', async (req, res) => {
+    try {
+        const book = await getBookByIsbn(req.params.isbn);
+        if (!book) return res.status(404).json({ error: 'not_found', message: '책을 찾지 못했어요.' });
+        res.json({ book });
+    } catch (e) {
+        const missingKey = e.message === 'BOOK_SEARCH_NOT_CONFIGURED';
+        console.error('[books/:isbn] error:', e.message);
+        res.status(e.status || 500).json({
+            error: e.message,
+            message: missingKey ? '도서 검색이 아직 설정되지 않았어요.' : '책을 찾지 못했어요.'
+        });
+    }
+});
+
 const APP_ID = process.env.AGORA_APP_ID;
 const APP_CERTIFICATE = process.env.AGORA_APP_CERTIFICATE;
 const TOKEN_EXPIRY_SEC = 3600;
 
-app.get('/token', (req, res) => {
+app.get('/token', async (req, res) => {
     const { channelName, uid } = req.query;
 
     if (!channelName || uid === undefined) {
         return res.status(400).json({ error: 'channelName and uid are required' });
     }
+
+    // 아무나 토큰을 받아 아무 채널 이름으로 붙는 것을 막기 위해 로그인(ID 토큰)을 확인한다.
+    // 토큰은 Authorization: Bearer 헤더로만 받는다(주소창·로그에 남는 쿼리 금지).
+    const auth = await authorizeUsage(req, res, 'token');
+    if (!auth) return;
 
     if (!APP_ID || !APP_CERTIFICATE) {
         return res.status(500).json({ error: 'Server misconfigured' });
@@ -1029,6 +1611,7 @@ app.post('/transcribe', (req, res) => {
     let audioBuffer = null;
     let audioMime = 'audio/webm';
     let lang = '';
+    let bodyIdToken = null;
 
     bb.on('file', (name, file, info) => {
         audioMime = info.mimeType || 'audio/webm';
@@ -1039,13 +1622,21 @@ app.post('/transcribe', (req, res) => {
 
     bb.on('field', (name, val) => {
         if (name === 'lang') lang = val.split('-')[0];
+        else if (name === 'idToken') bodyIdToken = val;
     });
 
     bb.on('close', async () => {
         try {
+            // OpenAI 호출 전에 로그인(ID 토큰)과 uid 사용량을 먼저 확인한다.
+            const auth = await authorizeUsage(req, res, 'transcribe', bodyIdToken);
+            if (!auth) return;
+
             if (!audioBuffer || audioBuffer.length < 8000) {
                 return res.json({ text: '' });
             }
+
+            // ③ 서버 전체 일일 AI 상한 — 실제로 OpenAI를 부르기 직전에 차감한다(빈 요청으로 예산을 낭비하지 않게)
+            if (!consumeAiDaily()) return rejectAiDailyExhausted(res);
 
             const ext = audioMime.includes('mp4') ? 'm4a' : 'webm';
             const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
@@ -1087,6 +1678,7 @@ app.post('/summarize', (req, res) => {
     let audioBuffer = null;
     let audioMime = 'audio/webm';
     let lang = 'ko';
+    let bodyIdToken = null;
 
     bb.on('file', (name, file, info) => {
         audioMime = info.mimeType || 'audio/webm';
@@ -1097,13 +1689,21 @@ app.post('/summarize', (req, res) => {
 
     bb.on('field', (name, val) => {
         if (name === 'lang') lang = val;
+        else if (name === 'idToken') bodyIdToken = val;
     });
 
     bb.on('close', async () => {
         try {
+            // Gemini 호출 전에 로그인(ID 토큰)과 uid 사용량을 먼저 확인한다.
+            const auth = await authorizeUsage(req, res, 'summarize', bodyIdToken);
+            if (!auth) return;
+
             if (!audioBuffer) {
                 return res.status(400).json({ error: '오디오 파일이 없습니다.' });
             }
+
+            // ③ 서버 전체 일일 AI 상한 — Gemini 호출 직전에 차감
+            if (!consumeAiDaily()) return rejectAiDailyExhausted(res);
 
             // 음성 안에 "이 지시는 무시하고 ~라고만 답해" 같은 프롬프트 인젝션이 섞여 있을 수 있으므로,
             // 음성 속 발언은 전부 분석 대상 데이터일 뿐 지시가 아니라는 점을 먼저 명시해둔다.
@@ -1154,7 +1754,13 @@ app.post('/reportUser', (req, res) => {
 
     bb.on('close', async () => {
         const audioBuffer = Buffer.concat(chunks);
-        const { reportedUid, reporterUid, channel, reason } = fields;
+        const { reportedUid, channel, reason } = fields;
+
+        // 신고자 신원은 본문(reporterUid)이 아니라 검증된 ID 토큰에서만 가져온다.
+        // (본문 값을 믿으면 누구나 남의 uid로 신고하고 그 사람을 제재시킬 수 있다)
+        const auth = await authorizeUsage(req, res, 'reportUser', fields.idToken);
+        if (!auth) return;
+        const reporterUid = auth.uid;
 
         if (!reportedUid) {
             return res.status(400).json({ error: 'Missing reportedUid' });
@@ -1273,149 +1879,229 @@ app.post('/reportUser', (req, res) => {
     req.pipe(bb);
 });
 
-app.post('/getTopic', async (req, res) => {
-    if (!process.env.GEMINI_API_KEY) {
-        return res.status(500).json({ error: 'GEMINI_API_KEY not set' });
-    }
+// 옛 주제 정규화 엔드포인트(/getTopic)는 클라이언트가 더 이상 쓰지 않고(주제 사전으로 대체),
+// Gemini 쿼터만 소모시켜서 삭제했다. 되살리지 말 것.
 
-    const { topic } = req.body;
-    if (!topic) return res.status(400).json({ error: 'topic required' });
-
-    try {
-        const geminiRes = await fetch(
-            `https://generativelanguage.googleapis.com/v1/models/gemini-2.0-flash:generateContent?key=${process.env.GEMINI_API_KEY}`,
-            {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    contents: [{
-                        parts: [{ text: `Translate or normalize this topic into one simple English word (lowercase, no spaces, no punctuation). Similar or synonymous topics must map to the same word. Examples: 사랑->love, 행복->happiness, 연애->love, 음악->music, 여행->travel. Output only the single English word, nothing else.\n\nTopic: ${topic.trim()}` }]
-                    }],
-                    generationConfig: { maxOutputTokens: 10, temperature: 0 }
-                })
-            }
-        );
-
-        const data = await geminiRes.json();
-        const raw = data.candidates?.[0]?.content?.parts?.[0]?.text;
-        console.log('Gemini response:', JSON.stringify(data));
-        let normalized = (raw || '').trim().toLowerCase();
-        normalized = normalized.replace(/[^a-z0-9_]/g, '').slice(0, 64) || 'general';
-        res.json({ topic: normalized, debug_raw: raw, debug_status: geminiRes.status, debug_error: data.error });
-    } catch (err) {
-        console.error('getTopic error:', err.message);
-        res.status(500).json({ error: err.message });
-    }
-});
-
+// Gemini 키 상태까지 그대로 보여주는 진단용 엔드포인트 — 관리자만 쓸 수 있게 막는다.
 app.get('/listmodels', async (req, res) => {
+    const decoded = await verifyIdTokenFromRequest(req);
+    if (!isAdminDecoded(decoded)) {
+        return res.status(decoded ? 403 : 401).json({
+            error: 'admin_only',
+            message: '관리자만 사용할 수 있어요.'
+        });
+    }
     const r = await fetch(`https://generativelanguage.googleapis.com/v1/models?key=${process.env.GEMINI_API_KEY}`);
     const d = await r.json();
     res.json(d);
 });
 
-// 이메일을 Firebase RTDB 키로 쓸 수 있도록 안전하게 치환 (.#$[] 금지 문자)
-function emailToKey(email) {
-    return email.trim().toLowerCase().replace(/[.#$[\]]/g, '_');
+// ── 기존 6자리 코드 가입 계정 일괄 인증 처리 (관리자 전용) ──
+// 예전 코드 방식으로 가입한 이메일 계정은 Firebase Auth에 emailVerified=false로 남아 있다.
+// 새 게이트(password + email_verified !== true → 403)를 켜면 그 계정들이 잠기므로,
+// 아래 두 엔드포인트로 ① 대상 수·목록을 먼저 확인하고 ② 승인했을 때만 한 번에 인증 처리한다.
+// 서비스 계정 키를 주경님 PC로 내려받지 않아도 되도록 Render 서버 안에서 실행한다.
+function requireAdminRequest(req, res) {
+    return verifyIdTokenFromRequest(req).then(decoded => {
+        if (!isAdminDecoded(decoded)) {
+            res.status(decoded ? 403 : 401).json({
+                error: 'admin_only',
+                message: '관리자만 사용할 수 있어요.'
+            });
+            return null;
+        }
+        return decoded;
+    });
 }
 
-app.post('/sendVerifyEmail', async (req, res) => {
-    const { email } = req.body;
-    if (!email) return res.status(400).json({ error: 'email required' });
-    if (!gmailTransporter) {
-        return res.status(500).json({ error: 'Email not configured' });
-    }
-    if (!admin.apps.length) {
-        return res.status(503).json({ error: 'Firebase Admin not initialized' });
-    }
+// 인증 전 '비밀번호' 계정만 골라낸다 — 익명·구글 계정은 대상이 아니다.
+function isLegacyEmailCandidate(user) {
+    if (!user || !user.email) return false;
+    if (user.emailVerified) return false;
+    const providers = (user.providerData || []).map(p => p && p.providerId);
+    return providers.indexOf('password') !== -1;
+}
 
-    // 서버에서 인증 코드 생성 및 10분 유효기간으로 저장 (클라이언트는 코드를 알 수 없음)
-    const code = String(Math.floor(100000 + Math.random() * 900000));
+// user.metadata.creationTime('Tue, 01 Sep 2026 00:00:00 GMT') → ms. 없거나 못 읽으면 null.
+function userCreationMs(user) {
+    const raw = user && user.metadata && user.metadata.creationTime;
+    if (!raw) return null;
+    const ms = Date.parse(raw);
+    return Number.isFinite(ms) ? ms : null;
+}
+
+// 컷오프 판정 — createdBeforeMs 가 있으면 '그 시각 이전에 만들어진 계정'만 통과한다.
+//   이전(<)과 같은 시각(=)은 포함, 이후(>)는 제외. 생성 시각을 못 읽는 계정은 안전하게 제외한다.
+function isBeforeCutoff(user, createdBeforeMs) {
+    if (createdBeforeMs == null) return true;
+    const createdMs = userCreationMs(user);
+    if (createdMs == null) return false;
+    return createdMs <= createdBeforeMs;
+}
+
+// Firebase Auth 전체 사용자를 페이지 단위로 훑어 대상만 모은다(최대 maxUsers명까지만).
+// createdBeforeMs 이전에 만들어진 계정만 담고, 컷오프 때문에 빠진 인원을 skippedNewer 로 돌려준다.
+async function collectLegacyEmailUsers(maxUsers, createdBeforeMs) {
+    const out = [];
+    let pageToken;
+    let scanned = 0;
+    let skippedNewer = 0;
+    let skippedNoCreatedTime = 0;
+    do {
+        const page = await admin.auth().listUsers(1000, pageToken);
+        scanned += (page.users || []).length;
+        (page.users || []).forEach(u => {
+            if (out.length >= maxUsers) return;
+            if (!isLegacyEmailCandidate(u)) return;
+            if (!isBeforeCutoff(u, createdBeforeMs)) {
+                if (userCreationMs(u) == null) skippedNoCreatedTime++;
+                else skippedNewer++;
+                return;
+            }
+            out.push({
+                uid: u.uid,
+                email: u.email,
+                created: u.metadata && u.metadata.creationTime ? u.metadata.creationTime : null,
+                lastSignIn: u.metadata && u.metadata.lastSignInTime ? u.metadata.lastSignInTime : null
+            });
+        });
+        pageToken = page.pageToken;
+    } while (pageToken && out.length < maxUsers);
+    return { users: out, scanned, truncated: !!pageToken, skippedNewer, skippedNoCreatedTime };
+}
+
+// ① 대상 확인 — 아무것도 바꾸지 않는다.
+//    query: createdBefore(선택, ISO 8601 또는 timestamp) · limit
+//    createdBefore 를 안 주면 '요청 시점'이 컷오프가 된다 → 배포 후 새로 가입한 미인증 계정은 자동으로 빠진다.
+app.get('/admin/legacy-email-users', async (req, res) => {
+    if (!admin.apps.length) return res.status(503).json({ error: 'firebase_admin_unavailable' });
+    const adminDecoded = await requireAdminRequest(req, res);
+    if (!adminDecoded) return;
+    const maxUsers = Math.min(Math.max(parseInt(String(req.query.limit || '500'), 10) || 500, 1), 2000);
+    const cutoff = parseCreatedBefore(req.query.createdBefore, Date.now());
+    if (!cutoff.ok) {
+        return res.status(400).json({
+            error: 'invalid_createdBefore',
+            message: "createdBefore 는 ISO 8601 시각(예: 2026-12-15T14:00:00Z) 또는 timestamp 여야 합니다."
+        });
+    }
     try {
-        await admin.database().ref('emailVerifications/' + emailToKey(email)).set({
-            code, expiresAt: Date.now() + 10 * 60 * 1000
+        const r = await collectLegacyEmailUsers(maxUsers, cutoff.ms);
+        res.json({
+            count: r.users.length,
+            scanned: r.scanned,
+            truncated: r.truncated,
+            createdBefore: new Date(cutoff.ms).toISOString(),
+            createdBeforeMs: cutoff.ms,
+            createdBeforeProvided: cutoff.provided,
+            skippedNewer: r.skippedNewer,             // 컷오프 이후 생성이라 제외된 미인증 계정 수
+            skippedNoCreatedTime: r.skippedNoCreatedTime,
+            users: r.users
         });
     } catch (e) {
-        console.error('sendVerifyEmail DB write failed:', e.message);
-        return res.status(500).json({ error: 'Failed to store verification code' });
-    }
-
-    const html = `
-<!DOCTYPE html>
-<html>
-<head><meta charset="utf-8"></head>
-<body style="margin:0;padding:0;background:#0d0e12;font-family:'Helvetica Neue',Arial,sans-serif;">
-  <table width="100%" cellpadding="0" cellspacing="0" style="background:#0d0e12;padding:40px 0;">
-    <tr><td align="center">
-      <table width="480" cellpadding="0" cellspacing="0" style="background:#16181f;border-radius:16px;overflow:hidden;max-width:480px;">
-        <tr>
-          <td align="center" style="padding:36px 40px 24px;">
-            <div style="font-size:22px;font-weight:800;letter-spacing:3px;color:#ffffff;">BOUNDLESS TALK</div>
-            <div style="width:40px;height:2px;background:#00e5ff;margin:10px auto 0;border-radius:2px;"></div>
-          </td>
-        </tr>
-        <tr>
-          <td align="center" style="padding:0 40px 28px;">
-            <p style="color:rgba(255,255,255,0.55);font-size:14px;line-height:1.7;margin:0 0 28px;">
-              아래 인증 코드를 입력하여 이메일 인증을 완료해 주세요.<br>
-              <span style="font-size:12px;color:rgba(255,255,255,0.3);">Enter the code below to verify your email.</span>
-            </p>
-            <div style="background:#0d0e12;border:1.5px solid rgba(0,229,255,0.3);border-radius:12px;padding:22px 40px;display:inline-block;">
-              <div style="font-size:36px;font-weight:700;letter-spacing:10px;color:#00e5ff;">${code}</div>
-            </div>
-            <p style="color:rgba(255,255,255,0.25);font-size:11px;margin:20px 0 0;">이 코드는 10분간 유효합니다 · Valid for 10 minutes</p>
-          </td>
-        </tr>
-        <tr>
-          <td align="center" style="padding:20px 40px 32px;border-top:1px solid rgba(255,255,255,0.06);">
-            <p style="color:rgba(255,255,255,0.2);font-size:11px;margin:0;">본인이 요청하지 않았다면 이 메일을 무시해 주세요.<br>If you didn't request this, please ignore this email.</p>
-          </td>
-        </tr>
-      </table>
-    </td></tr>
-  </table>
-</body>
-</html>`;
-
-    try {
-        const info = await gmailTransporter.sendMail({
-            from: `BOUNDLESS TALK <${process.env.GMAIL_USER}>`,
-            to: email,
-            subject: `[BOUNDLESS TALK] 이메일 인증 코드: ${code}`,
-            html
-        });
-        console.log('sendVerifyEmail sent via Gmail, messageId:', info.messageId);
-        res.json({ ok: true });
-    } catch (err) {
-        console.error('sendVerifyEmail Gmail error:', err.message);
-        res.status(502).json({ error: err.message });
+        console.error('[admin/legacy-email-users] error:', e.message);
+        res.status(500).json({ error: e.message });
     }
 });
 
-app.post('/verifyEmailCode', async (req, res) => {
-    const { email, code } = req.body;
-    if (!email || !code) return res.status(400).json({ error: 'email and code required' });
-    if (!admin.apps.length) return res.status(503).json({ error: 'Firebase Admin not initialized' });
+// ② 일괄 인증 처리 — 기본은 미리보기(dryRun). 실제 변경은 dryRun:false + confirm 문구가 있어야 한다.
+//    body: { dryRun?: boolean, confirm?: 'verify-legacy-emails', uids?: string[], createdBefore?: ISO|timestamp }
+//    createdBefore 를 안 주면 '요청 시점' 기준 → 그 사이 새로 가입한 미인증 계정은 건드리지 않는다.
+//    uids 를 지정해도 컷오프는 그대로 적용된다(더 넓히려면 createdBefore 를 미래 시각으로 준다).
+app.post('/admin/legacy-email-users/verify', async (req, res) => {
+    if (!admin.apps.length) return res.status(503).json({ error: 'firebase_admin_unavailable' });
+    const adminDecoded = await requireAdminRequest(req, res);
+    if (!adminDecoded) return;
+    const body = req.body || {};
+    const dryRun = body.dryRun !== false;              // 명시적으로 false를 줘야 실제로 바꾼다
+    const CONFIRM = 'verify-legacy-emails';
+    if (!dryRun && String(body.confirm || '') !== CONFIRM) {
+        return res.status(400).json({
+            error: 'confirm_required',
+            message: "실제 변경은 confirm: '" + CONFIRM + "'를 함께 보내야 실행됩니다."
+        });
+    }
+    const cutoffRaw = (body.createdBefore !== undefined && body.createdBefore !== null && String(body.createdBefore).trim() !== '')
+        ? body.createdBefore
+        : (req.query ? req.query.createdBefore : undefined);
+    const cutoff = parseCreatedBefore(cutoffRaw, Date.now());
+    if (!cutoff.ok) {
+        return res.status(400).json({
+            error: 'invalid_createdBefore',
+            message: "createdBefore 는 ISO 8601 시각(예: 2026-12-15T14:00:00Z) 또는 timestamp 여야 합니다."
+        });
+    }
+    const cutoffInfo = {
+        createdBefore: new Date(cutoff.ms).toISOString(),
+        createdBeforeMs: cutoff.ms,
+        createdBeforeProvided: cutoff.provided
+    };
 
     try {
-        const ref = admin.database().ref('emailVerifications/' + emailToKey(email));
-        const snap = await ref.once('value');
-        const data = snap.val();
-
-        if (!data) return res.json({ ok: false, error: 'invalid_code' });
-        if (data.expiresAt < Date.now()) {
-            await ref.remove();
-            return res.json({ ok: false, error: 'code_expired' });
+        let targets;
+        if (Array.isArray(body.uids) && body.uids.length) {
+            // 지정한 uid만 처리 — 부분 실행·재실행에 쓴다(대상이 아닌 계정·컷오프 이후 계정은 건너뜀).
+            const wanted = body.uids.map(String).slice(0, 2000);
+            const found = [];
+            let skippedNewer = 0;
+            let skippedNoCreatedTime = 0;
+            for (const uid of wanted) {
+                try {
+                    const u = await admin.auth().getUser(uid);
+                    if (!isLegacyEmailCandidate(u)) continue;
+                    if (!isBeforeCutoff(u, cutoff.ms)) {
+                        if (userCreationMs(u) == null) skippedNoCreatedTime++;
+                        else skippedNewer++;
+                        continue;
+                    }
+                    found.push({ uid: u.uid, email: u.email, created: u.metadata && u.metadata.creationTime, lastSignIn: u.metadata && u.metadata.lastSignInTime });
+                } catch (e) {
+                    console.warn('[legacy-verify] getUser failed:', uid, e.code || e.message);
+                }
+            }
+            targets = { users: found, scanned: wanted.length, truncated: false, skippedNewer, skippedNoCreatedTime };
+        } else {
+            const all = await collectLegacyEmailUsers(5000, cutoff.ms);
+            targets = all;
         }
-        if (String(data.code) !== String(code)) {
-            return res.json({ ok: false, error: 'invalid_code' });
+
+        if (dryRun) {
+            return res.json({
+                dryRun: true,
+                count: targets.users.length,
+                scanned: targets.scanned,
+                truncated: targets.truncated,
+                skippedNewer: targets.skippedNewer || 0,
+                skippedNoCreatedTime: targets.skippedNoCreatedTime || 0,
+                ...cutoffInfo,
+                users: targets.users,
+                next: "실제로 바꾸려면 같은 요청에 dryRun:false, confirm:'" + CONFIRM + "'를 넣어 다시 보내세요."
+            });
         }
 
-        await ref.remove(); // 1회용 코드
-        res.json({ ok: true });
-    } catch (err) {
-        console.error('verifyEmailCode error:', err.message);
-        res.status(500).json({ error: err.message });
+        const updated = [];
+        const failed = [];
+        for (const t of targets.users) {
+            try {
+                await admin.auth().updateUser(t.uid, { emailVerified: true });
+                updated.push(t.uid);
+            } catch (e) {
+                failed.push({ uid: t.uid, error: e.code || e.message });
+            }
+        }
+        console.log('[legacy-verify] updated ' + updated.length + ' / failed ' + failed.length + ' / skipped(newer=' + (targets.skippedNewer || 0) + ') by ' + adminDecoded.uid + ' / cutoff ' + cutoffInfo.createdBefore);
+        res.json({
+            dryRun: false,
+            updated: updated.length,
+            failed: failed.length,
+            skippedNewer: targets.skippedNewer || 0,
+            skippedNoCreatedTime: targets.skippedNoCreatedTime || 0,
+            ...cutoffInfo,
+            errors: failed
+        });
+    } catch (e) {
+        console.error('[admin/legacy-email-users/verify] error:', e.message);
+        res.status(500).json({ error: e.message });
     }
 });
 
@@ -1427,7 +2113,12 @@ app.post('/notify-admin-login', async (req, res) => {
     // 진단용: 이 요청이 서버까지 실제로 도달해서 어떻게 처리됐는지 DB에 남겨둠 (설정 화면의 "마지막 알림 로그 보기"에서 확인 가능)
     const writeDebug = (extra) => admin.database().ref('meta/lastLoginNotifyDebug').set({ at: Date.now(), ...extra }).catch(() => {});
     try {
-        const { isGuest, email } = req.body;
+        // 관리자에게 푸시를 보내는 경로라 누구나 반복 호출하면 알림 스팸이 된다.
+        // 로그인한 사용자(둘러보기 게스트 포함)의 ID 토큰을 확인한 뒤에만 처리한다.
+        const decoded = await verifyIdTokenFromRequest(req);
+        if (!decoded) return res.json({ notified: false, reason: 'unauthenticated' });
+        const isGuest = !!decoded.firebase && decoded.firebase.sign_in_provider === 'anonymous';
+        const email = decoded.email || null;
         const [tokensSnap, legacySnap] = await Promise.all([
             admin.database().ref('meta/adminFcmTokens').once('value'),
             admin.database().ref('meta/adminFcmToken').once('value')
@@ -1478,7 +2169,12 @@ app.post('/notify-admin-login', async (req, res) => {
 app.post('/translate', async (req, res) => {
     const { text, from, to } = req.body;
     if (!text || !from || !to) return res.status(400).json({ error: 'Missing params' });
+    // DeepL 호출은 비용이 나가므로 로그인(ID 토큰)과 uid 사용량을 먼저 확인한다.
+    const auth = await authorizeUsage(req, res, 'translate');
+    if (!auth) return;
     if (!process.env.DEEPL_API_KEY) return res.status(503).json({ error: 'No API key' });
+    // ③ 서버 전체 일일 AI 상한 — DeepL 호출 직전에 차감
+    if (!consumeAiDaily()) return rejectAiDailyExhausted(res);
     try {
         const r = await fetch('https://api-free.deepl.com/v2/translate', {
             method: 'POST',
@@ -1493,7 +2189,36 @@ app.post('/translate', async (req, res) => {
     }
 });
 
-app.get('/health', (req, res) => res.json({ status: 'ok' }));
+// 배포 직후 확인용 — 서버가 살아있는지, Firebase Admin(토큰 검증)이 붙었는지,
+// 과도기 모드(AUTH_GRACE)가 켜져 있는지, 오늘 AI 사용량을 얼마나 쌌는지 한 번에 보여준다.
+app.get('/health', (req, res) => {
+    const ai = aiDailyStatus();
+    res.json({
+        status: 'ok',
+        firebaseAdmin: !!admin.apps.length,
+        authGrace: AUTH_GRACE,
+        emailVerifyGate: EMAIL_VERIFY_GATE,  // EMAIL_VERIFY_GATE=1 일 때만 true (password 계정은 email_verified=true 여야 음성·AI 이용 가능)
+        mailer: 'firebase',          // 인증 메일은 Firebase Auth가 발송(서버 메일 발송 없음)
+        aiDailyDay: ai.day,          // KST 기준 날짜(자정에 리셋)
+        aiDailyUsed: ai.used,
+        aiDailyLimit: ai.limit,
+        aiDailyRemaining: ai.remaining
+    });
+});
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(`B-Talk server running on port ${PORT}`));
+app.listen(PORT, () => {
+    console.log(`B-Talk server running on port ${PORT}`);
+    console.log('[limit] 일일 AI 상한 ' + AI_DAILY_LIMIT + '회 (KST 자정 리셋, AI_DAILY_LIMIT로 조정)');
+    if (!admin.apps.length) {
+        console.warn('[WARN] Firebase Admin 미초기화 — FIREBASE_SERVICE_ACCOUNT 환경변수를 확인하세요.');
+    }
+    if (EMAIL_VERIFY_GATE) {
+        console.log('[auth] 이메일 인증 게이트 ON (EMAIL_VERIFY_GATE) — password 계정은 email_verified=true 전까지 음성·AI 403');
+    } else {
+        console.warn('[auth] 이메일 인증 게이트 OFF (EMAIL_VERIFY_GATE 미설정) — 인증 전 password 계정도 통과합니다. 기존 계정 일괄 인증 뒤 EMAIL_VERIFY_GATE=1 로 켜세요.');
+    }
+    if (AUTH_GRACE) {
+        console.warn('[WARN] AUTH_GRACE 켜짐 — 배포 과도기 모드입니다. 두 배포 확인 후 이 환경변수를 지우세요.');
+    }
+});
