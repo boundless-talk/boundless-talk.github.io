@@ -2170,7 +2170,7 @@ html[data-cute-mode="cute"] #bookhome-screen { color: #241f1a; }
     align-items: center;
     justify-content: space-between;
     /* 우상단에는 앱 공용 설정(⋮)·언어·배터리가 고정으로 떠 있어 겹치지 않게 자리를 비워둔다 */
-    padding: 10px 76px 6px 16px;
+    padding: 10px 132px 6px 16px; /* 우상단 고정 배터리(0~100%)·설정(⋮) 폭까지 비워 돋보기 아이콘과 겹치지 않게 */
     position: sticky;
     top: 0;
     z-index: 30;
@@ -2183,7 +2183,7 @@ html[data-cute-mode="cute"] .bt-topbar { background: linear-gradient(to bottom, 
 .bt-brand-word { font-size: 14px; font-weight: 800; letter-spacing: 0.08em; }
 .bt-top-actions { display: flex; align-items: center; gap: 6px; }
 .bt-icon-btn {
-    width: 36px; height: 36px; border-radius: 50%;
+    flex: 0 0 auto; width: 36px; height: 36px; padding: 0; margin-bottom: 0; border-radius: 50%;
     display: inline-flex; align-items: center; justify-content: center;
     background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
     color: inherit; font-size: 15px; cursor: pointer;
@@ -2201,11 +2201,12 @@ html[data-cute-mode="cute"] .bt-icon-btn { background: rgba(0,0,0,0.04); border-
 }
 html[data-cute-mode="cute"] .bt-room-card { background: #fffdf8; border-color: rgba(0,0,0,0.08); }
 .bt-room-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
-.bt-room-name { font-size: 16.5px; font-weight: 800; letter-spacing: -0.01em; }
-.bt-nickname { font-size: 12px; color: rgba(255,255,255,0.45); margin-top: 2px; }
+.bt-room-card-head > div { flex: 1 1 auto; min-width: 0; }
+.bt-room-name { font-size: 16.5px; font-weight: 800; letter-spacing: -0.01em; word-break: keep-all; overflow-wrap: anywhere; }
+.bt-nickname { font-size: 12px; color: rgba(255,255,255,0.45); margin-top: 2px; overflow-wrap: anywhere; }
 html[data-cute-mode="cute"] .bt-nickname { color: rgba(36,31,26,0.45); }
 .bt-edit-btn {
-    flex: 0 0 auto; font-size: 11px; font-weight: 600; padding: 5px 9px;
+    flex: 0 0 auto; width: auto; white-space: nowrap; margin-bottom: 0; font-size: 11px; font-weight: 600; padding: 5px 9px;
     border-radius: 9px; border: 1px solid rgba(255,255,255,0.12);
     background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.7); cursor: pointer;
 }
@@ -2224,7 +2225,7 @@ html[data-cute-mode="cute"] .bt-reading-note { color: rgba(36,31,26,0.55); }
 }
 html[data-cute-mode="cute"] .bt-tabs { background: rgba(0,0,0,0.04); }
 .bt-tab {
-    flex: 1; padding: 8px 0; border-radius: 9px; border: none; background: transparent;
+    flex: 1; width: auto; margin-bottom: 0; padding: 8px 0; border-radius: 9px; border: none; background: transparent;
     color: rgba(255,255,255,0.5); font-size: 12.5px; font-weight: 700; cursor: pointer;
 }
 html[data-cute-mode="cute"] .bt-tab { color: rgba(36,31,26,0.5); }
@@ -2414,11 +2415,13 @@ html[data-cute-mode="cute"] .bt-lock-badge { color: rgba(36,31,26,0.35); }
 
 /* 책장 탭 */
 .bt-shelf-toolbar {
-    display: flex; align-items: center; justify-content: space-between;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
     margin: 0 16px 10px; font-size: 12px; color: rgba(255,255,255,0.5);
 }
+#bt-shelf-summary { flex: 0 0 auto; white-space: nowrap; }
 html[data-cute-mode="cute"] .bt-shelf-toolbar { color: rgba(36,31,26,0.5); }
 .bt-add-btn {
+    flex: 0 0 auto; width: auto; white-space: nowrap; margin-bottom: 0;
     padding: 7px 12px; border-radius: 10px; border: 1px solid rgba(var(--accent-rgb),0.4);
     background: rgba(var(--accent-rgb),0.12); color: var(--accent-color);
     font-size: 12px; font-weight: 700; cursor: pointer;
@@ -2436,6 +2439,7 @@ html[data-cute-mode="cute"] .bt-book-row { background: #fffdf8; border-color: rg
 html[data-cute-mode="cute"] .bt-book-author { color: rgba(36,31,26,0.45); }
 .bt-status-row { display: flex; gap: 5px; margin-top: 8px; flex-wrap: wrap; }
 .bt-status-btn {
+    flex: 0 0 auto; width: auto; white-space: nowrap; margin-bottom: 0;
     padding: 5px 9px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer;
     border: 1px solid rgba(255,255,255,0.12); background: transparent; color: rgba(255,255,255,0.55);
 }
@@ -2443,6 +2447,7 @@ html[data-cute-mode="cute"] .bt-status-btn { border-color: rgba(0,0,0,0.12); col
 .bt-status-btn.active { border-color: var(--accent-color); background: rgba(var(--accent-rgb),0.14); color: var(--accent-color); }
 .bt-row-actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; align-items: center; }
 .bt-mini-btn {
+    flex: 0 0 auto; width: auto; white-space: nowrap; margin-bottom: 0;
     padding: 6px 10px; border-radius: 9px; font-size: 11.5px; font-weight: 600; cursor: pointer;
     border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.05); color: inherit;
 }
@@ -2454,6 +2459,7 @@ html[data-cute-mode="cute"] .bt-mini-btn { border-color: rgba(0,0,0,0.12); backg
 }
 html[data-cute-mode="cute"] .bt-toggle { color: rgba(36,31,26,0.55); }
 .bt-toggle input { accent-color: var(--accent-color); }
+.bt-toggle input[type="checkbox"] { width: 15px; height: 15px; min-width: 15px; padding: 0; margin: 0; flex: 0 0 auto; border: 0; background: transparent; }
 .bt-review-preview {
     margin-top: 8px; padding: 8px 9px; border-radius: 9px; font-size: 11.5px; line-height: 1.55;
     background: rgba(255,255,255,0.03); color: rgba(255,255,255,0.55); word-break: keep-all;
@@ -2478,7 +2484,8 @@ html[data-cute-mode="cute"] .bt-bottom-bar { background: rgba(250,247,241,0.96);
     font-size: 10.5px; font-weight: 700; color: rgba(255,255,255,0.4);
 }
 html[data-cute-mode="cute"] .bt-bb { color: rgba(36,31,26,0.4); }
-.bt-bb span { font-size: 17px; line-height: 1; }
+.bt-bb .bt-bb-ico { font-size: 17px; line-height: 1; }
+.bt-bb-label { font-size: 10.5px; line-height: 1.2; }
 .bt-bb.active { color: var(--accent-color); }
 
 /* ── 모달(책방 정보 편집 / 책 담기 / 책 고르기) ── */
@@ -2507,10 +2514,10 @@ html[data-cute-mode="cute"] .bt-counter { color: rgba(36,31,26,0.35); }
 .bt-primary-btn { background: var(--accent-color); color: #041025; }
 .bt-ghost-btn { background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.7); }
 html[data-cute-mode="cute"] .bt-ghost-btn { background: rgba(0,0,0,0.05); color: rgba(36,31,26,0.7); }
-.bt-search-row { display: flex; gap: 7px; }
-.bt-search-row input { flex: 1 1 auto; }
+.bt-search-row { display: flex; gap: 7px; align-items: stretch; }
+.bt-search-row input { flex: 1 1 0%; min-width: 0; width: auto; }
 .bt-search-row button {
-    flex: 0 0 auto; padding: 0 14px; border-radius: 11px; border: none;
+    flex: 0 0 auto; width: auto; white-space: nowrap; margin-bottom: 0; padding: 0 14px; min-height: 42px; border-radius: 11px; border: none;
     background: var(--accent-color); color: #041025; font-size: 12.5px; font-weight: 800; cursor: pointer;
 }
 .bt-result-list { margin-top: 10px; max-height: 42vh; overflow-y: auto; }
@@ -2532,6 +2539,7 @@ html[data-cute-mode="cute"] .bt-result-note { color: rgba(36,31,26,0.5); }
 }
 .bt-star-picker { display: flex; gap: 3px; margin-top: 4px; }
 .bt-star-picker button {
+    flex: 0 0 auto; width: auto; margin-bottom: 0;
     background: none; border: none; padding: 2px; font-size: 21px; line-height: 1; cursor: pointer;
     color: rgba(255,255,255,0.18);
 }
@@ -2539,6 +2547,16 @@ html[data-cute-mode="cute"] .bt-star-picker button { color: rgba(0,0,0,0.15); }
 .bt-star-picker button.on { color: #ffd166; }
 .bt-rating-value { font-size: 12px; font-weight: 700; color: #ffd166; margin-left: 6px; }
 
+/* ── 전역 button 규칙(width:100% · margin-bottom:12px · padding:16px)이 Book Talk 버튼에 새지 않게 되돌린다 ──
+   로그인·통화 화면 버튼은 그대로 두고, 책방 화면·하단 탭·책방 모달 버튼에만 적용 */
+#bookhome-screen button,
+.bt-bottom-bar button,
+.bt-modal-box button {
+    width: auto;
+    margin-bottom: 0;
+}
+/* 아이콘 버튼(돋보기)은 위 width:auto 보다 우선해 36px 원형 유지 */
+#bookhome-screen .bt-icon-btn { width: 36px; height: 36px; }
 /* 책 검색/책 관리 모달은 방 만들기 모달 위에 떠야 한다(같은 z-index면 DOM 순서상 아래로 깔림) */
 #bt-search-modal, #bt-book-modal, #bt-profile-modal { z-index: 10100; }
 /* 하단 탭이 떠 있는 동안 방 목록이 마지막 카드에서 가려지지 않게 */
@@ -2813,7 +2831,7 @@ body.bt-bar-open #bt-bottom-bar { display: flex; }
                 <span class="bt-brand-word">B-TALK</span>
             </div>
             <div class="bt-top-actions">
-                <button class="bt-icon-btn" id="bt-search-btn" onclick="btOpenSearchForRoom()" title="책으로 방 찾기">🔍</button>
+                <button class="bt-icon-btn" id="bt-search-btn" onclick="btOpenSearchForRoom()" title="책으로 방 찾기" data-title-ko="책으로 방 찾기" data-title-en="Find a table by book">🔍</button>
             </div>
         </div>
 
@@ -2823,19 +2841,19 @@ body.bt-bar-open #bt-bottom-bar { display: flex; }
                     <div class="bt-room-name" id="bt-room-name">내 책방</div>
                     <div class="bt-nickname" id="bt-nickname">@</div>
                 </div>
-                <button class="bt-edit-btn" id="bt-edit-profile-btn" onclick="btOpenProfileEdit()">책방 정보</button>
+                <button class="bt-edit-btn" id="bt-edit-profile-btn" onclick="btOpenProfileEdit()" data-ko="책방 정보" data-en="Bookroom info">책방 정보</button>
             </div>
             <div class="bt-reading">
-                <span class="bt-reading-label">요즘 읽는 책</span>
+                <span class="bt-reading-label" data-ko="요즘 읽는 책" data-en="Currently reading">요즘 읽는 책</span>
                 <span class="bt-reading-title" id="bt-reading-title">아직 정하지 않았어요</span>
                 <div class="bt-reading-note" id="bt-reading-note"></div>
             </div>
         </div>
 
         <div class="bt-tabs">
-            <button class="bt-tab active" id="bt-tab-btn-home" onclick="btSwitchTab('home')">홈</button>
-            <button class="bt-tab" id="bt-tab-btn-shelf" onclick="btSwitchTab('shelf')">책장</button>
-            <button class="bt-tab" id="bt-tab-btn-reviews" onclick="btSwitchTab('reviews')">독후감</button>
+            <button class="bt-tab active" id="bt-tab-btn-home" onclick="btSwitchTab('home')" data-ko="홈" data-en="Home">홈</button>
+            <button class="bt-tab" id="bt-tab-btn-shelf" onclick="btSwitchTab('shelf')" data-ko="책장" data-en="Shelf">책장</button>
+            <button class="bt-tab" id="bt-tab-btn-reviews" onclick="btSwitchTab('reviews')" data-ko="독후감" data-en="Reviews">독후감</button>
         </div>
 
         <div id="bt-panel-home">
@@ -2866,13 +2884,13 @@ body.bt-bar-open #bt-bottom-bar { display: flex; }
             <div class="bt-count" id="bt-shelf-count">책장에 0권 · 올해 0권</div>
 
             <div class="bt-section-title">
-                <span>내 책장에 있는 책으로 열린 방</span>
+                <span data-ko="내 책장에 있는 책으로 열린 방" data-en="Tables open for your books">내 책장에 있는 책으로 열린 방</span>
             </div>
             <div id="bt-live-list"></div>
 
             <div class="bt-section-title">
-                <span>최근 독후감</span>
-                <span class="bt-section-more" onclick="btSwitchTab('reviews')">전체 보기</span>
+                <span data-ko="최근 독후감" data-en="Recent reviews">최근 독후감</span>
+                <span class="bt-section-more" onclick="btSwitchTab('reviews')" data-ko="전체 보기" data-en="See all">전체 보기</span>
             </div>
             <div id="bt-recent-reviews"></div>
         </div>
@@ -2880,7 +2898,7 @@ body.bt-bar-open #bt-bottom-bar { display: flex; }
         <div id="bt-panel-shelf" style="display:none;">
             <div class="bt-shelf-toolbar">
                 <span id="bt-shelf-summary">0권</span>
-                <button class="bt-add-btn" onclick="btOpenSearchForShelf()">＋ 책 담기</button>
+                <button class="bt-add-btn" onclick="btOpenSearchForShelf()" data-ko="＋ 책 담기" data-en="＋ Add a book">＋ 책 담기</button>
             </div>
             <div id="bt-shelf-list"></div>
         </div>
@@ -2892,30 +2910,30 @@ body.bt-bar-open #bt-bottom-bar { display: flex; }
     </div>
 
         <div class="bt-bottom-bar" id="bt-bottom-bar" style="display:none;">
-            <button class="bt-bb active" id="bt-bb-home" onclick="btBottomTab('home')"><span>🏠</span>내 책방</button>
-            <button class="bt-bb" id="bt-bb-talk" onclick="btBottomTab('talk')"><span>🎙</span>책톡방</button>
-            <button class="bt-bb" id="bt-bb-my" onclick="btBottomTab('my')"><span>👤</span>마이</button>
+            <button class="bt-bb active" id="bt-bb-home" onclick="btBottomTab('home')"><span class="bt-bb-ico">🏠</span><span class="bt-bb-label" data-ko="내 책방" data-en="My shelf">내 책방</span></button>
+            <button class="bt-bb" id="bt-bb-talk" onclick="btBottomTab('talk')"><span class="bt-bb-ico">🎙</span><span class="bt-bb-label" data-ko="책톡방" data-en="Tables">책톡방</span></button>
+            <button class="bt-bb" id="bt-bb-my" onclick="btBottomTab('my')"><span class="bt-bb-ico">👤</span><span class="bt-bb-label" data-ko="마이" data-en="My page">마이</span></button>
         </div>
     <!-- 책방 정보 편집 -->
     <div class="modal-overlay" id="bt-profile-modal" onclick="if(event.target===this) this.classList.remove('active')">
         <div class="bt-modal-box">
-            <div class="bt-modal-title">책방 정보</div>
-            <div class="bt-field-label">책방 이름</div>
-            <input type="text" class="bt-input" id="bt-profile-roomname" maxlength="20" placeholder="예: 재경의 서재">
-            <div class="bt-field-label">닉네임</div>
-            <input type="text" class="bt-input" id="bt-profile-nickname" maxlength="20" placeholder="예: 밤샘독서가">
-            <div class="bt-field-label">요즘 읽는 책</div>
-            <button class="bt-mini-btn" style="width:100%;" onclick="btPickReadingBook()">내 책장에서 고르기</button>
+            <div class="bt-modal-title" data-ko="책방 정보" data-en="Bookroom info">책방 정보</div>
+            <div class="bt-field-label" data-ko="책방 이름" data-en="Room name">책방 이름</div>
+            <input type="text" class="bt-input" id="bt-profile-roomname" maxlength="20" placeholder="예: 재경의 서재" data-ph-ko="예: 재경의 서재" data-ph-en="e.g. Joy's library">
+            <div class="bt-field-label" data-ko="닉네임" data-en="Nickname">닉네임</div>
+            <input type="text" class="bt-input" id="bt-profile-nickname" maxlength="20" placeholder="예: 밤샘독서가" data-ph-ko="예: 밤샘독서가" data-ph-en="e.g. NightReader">
+            <div class="bt-field-label" data-ko="요즘 읽는 책" data-en="Currently reading">요즘 읽는 책</div>
+            <button class="bt-mini-btn" style="width:100%;" onclick="btPickReadingBook()" data-ko="내 책장에서 고르기" data-en="Pick from my shelf">내 책장에서 고르기</button>
             <div class="bt-picked-book" id="bt-profile-reading-picked" style="display:none;">
                 <span id="bt-profile-reading-title"></span>
-                <span class="bt-section-more" onclick="btClearReadingBook()">지우기</span>
+                <span class="bt-section-more" onclick="btClearReadingBook()" data-ko="지우기" data-en="Clear">지우기</span>
             </div>
-            <div class="bt-field-label">한 줄 소개</div>
-            <input type="text" class="bt-input" id="bt-profile-note" maxlength="60" placeholder="예: 조용한 밤에 읽은 책을 나눕니다">
+            <div class="bt-field-label" data-ko="한 줄 소개" data-en="One-line intro">한 줄 소개</div>
+            <input type="text" class="bt-input" id="bt-profile-note" maxlength="60" placeholder="예: 조용한 밤에 읽은 책을 나눕니다" data-ph-ko="예: 조용한 밤에 읽은 책을 나눕니다" data-ph-en="e.g. Books I share from quiet nights">
             <div class="bt-counter"><span id="bt-profile-note-count">0</span>/60</div>
             <div class="bt-modal-actions">
-                <button class="bt-ghost-btn" onclick="document.getElementById('bt-profile-modal').classList.remove('active')">취소</button>
-                <button class="bt-primary-btn" onclick="btSaveProfile()">저장</button>
+                <button class="bt-ghost-btn" onclick="document.getElementById('bt-profile-modal').classList.remove('active')" data-ko="취소" data-en="Cancel">취소</button>
+                <button class="bt-primary-btn" onclick="btSaveProfile()" data-ko="저장" data-en="Save">저장</button>
             </div>
         </div>
     </div>
@@ -2925,8 +2943,8 @@ body.bt-bar-open #bt-bottom-bar { display: flex; }
         <div class="bt-modal-box">
             <div class="bt-modal-title" id="bt-search-title">책 찾기</div>
             <div class="bt-search-row">
-                <input type="text" class="bt-input" id="bt-search-input" placeholder="책 제목, 저자, 출판사로 검색" autocomplete="off">
-                <button id="bt-search-submit" onclick="btRunSearch()">검색</button>
+                <input type="text" class="bt-input" id="bt-search-input" placeholder="책 제목, 저자, 출판사로 검색" data-ph-ko="책 제목, 저자, 출판사로 검색" data-ph-en="Search by title, author, or publisher" autocomplete="off">
+                <button id="bt-search-submit" onclick="btRunSearch()" data-ko="검색" data-en="Search">검색</button>
             </div>
             <div class="bt-result-list" id="bt-search-results"></div>
         </div>
@@ -2938,28 +2956,28 @@ body.bt-bar-open #bt-bottom-bar { display: flex; }
             <div class="bt-modal-title" id="bt-book-modal-title">책</div>
             <div class="bt-book-author" id="bt-book-modal-author"></div>
 
-            <div class="bt-field-label">상태</div>
+            <div class="bt-field-label" data-ko="상태" data-en="Status">상태</div>
             <div class="bt-status-row" id="bt-book-status-row">
                 <button class="bt-status-btn" data-status="reading" onclick="btSetStatus('reading')">읽는 중</button>
                 <button class="bt-status-btn" data-status="done" onclick="btSetStatus('done')">다 읽음</button>
                 <button class="bt-status-btn" data-status="want" onclick="btSetStatus('want')">읽고 싶음</button>
             </div>
 
-            <div class="bt-field-label">별점 <span class="bt-rating-value" id="bt-book-rating-value">0</span></div>
+            <div class="bt-field-label"><span data-ko="별점" data-en="Rating">별점</span> <span class="bt-rating-value" id="bt-book-rating-value">0</span></div>
             <div class="bt-star-picker" id="bt-book-stars"></div>
 
-            <div class="bt-field-label">독후감</div>
-            <textarea class="bt-textarea" id="bt-book-review" maxlength="2000" placeholder="읽고 난 생각을 남겨보세요."></textarea>
+            <div class="bt-field-label" data-ko="독후감" data-en="Review">독후감</div>
+            <textarea class="bt-textarea" id="bt-book-review" maxlength="2000" placeholder="읽고 난 생각을 남겨보세요." data-ph-ko="읽고 난 생각을 남겨보세요." data-ph-en="Write down what you thought after reading."></textarea>
             <div class="bt-counter"><span id="bt-book-review-count">0</span>/2000</div>
 
             <div class="bt-row-actions" style="margin-top:10px;">
-                <label class="bt-toggle"><input type="checkbox" id="bt-book-public-shelf"> 책장 공개</label>
-                <label class="bt-toggle"><input type="checkbox" id="bt-book-public-review"> 독후감 공개</label>
+                <label class="bt-toggle"><input type="checkbox" id="bt-book-public-shelf"> <span data-ko="책장 공개" data-en="Public shelf">책장 공개</span></label>
+                <label class="bt-toggle"><input type="checkbox" id="bt-book-public-review"> <span data-ko="독후감 공개" data-en="Public review">독후감 공개</span></label>
             </div>
 
             <div class="bt-modal-actions">
-                <button class="bt-ghost-btn" onclick="btRemoveBook()" style="color:#ff8080;">책장에서 빼기</button>
-                <button class="bt-primary-btn" onclick="btSaveBook()">저장</button>
+                <button class="bt-ghost-btn" onclick="btRemoveBook()" style="color:#ff8080;" data-ko="책장에서 빼기" data-en="Remove from shelf">책장에서 빼기</button>
+                <button class="bt-primary-btn" onclick="btSaveBook()" data-ko="저장" data-en="Save">저장</button>
             </div>
         </div>
     </div>
@@ -3067,7 +3085,7 @@ body.bt-bar-open #bt-bottom-bar { display: flex; }
         <!-- ── 방 만들기 모달 ── -->
         <div class="modal-overlay" id="disco-create-modal" onclick="if(event.target===this) closeDiscoCreateModal()">
             <div class="disco-modal-box">
-                <div class="disco-modal-title" id="disco-create-title">책으로 방 열기</div>
+                <div class="disco-modal-title" id="disco-create-title">책톡방 열기</div>
 
                 <div class="disco-modal-label" id="disco-create-topic-label">책</div>
                 <!-- 기존 주제 입력은 숨기고(값 전달용으로만 유지) 책 검색으로 대체한다 -->
@@ -3075,15 +3093,15 @@ body.bt-bar-open #bt-bottom-bar { display: flex; }
                 <button class="bt-mini-btn" id="bt-create-book-btn" style="width:100%; padding:11px;" onclick="btOpenSearch('room')">책 검색해서 고르기</button>
                 <div class="bt-picked-book" id="bt-create-book-picked" style="display:none;">
                     <span id="bt-create-book-picked-title"></span>
-                    <span class="bt-section-more" onclick="btClearCreateBook()">다른 책</span>
+                    <span class="bt-section-more" onclick="btClearCreateBook()" data-ko="다른 책" data-en="Change book">다른 책</span>
                 </div>
-                <div class="disco-modal-label" id="disco-create-question-label">이야기할 질문 (선택)</div>
-                <input type="text" id="disco-create-question-input" maxlength="120" placeholder="예: 이 책에서 가장 오래 남은 문장은?">
+                <div class="disco-modal-label" id="disco-create-question-label">첫 질문 (선택)</div>
+                <input type="text" id="disco-create-question-input" maxlength="120" placeholder="예: 어떤 문장이 남았나요?">
                 <div style="margin-top:10px;">
                     <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
                         <div id="disco-create-when-toggle" class="disco-seg-toggle" onclick="toggleDiscoCreateWhen()">
-                            <div id="disco-create-when-live" class="disco-seg-opt active">실시간</div>
-                            <div id="disco-create-when-sched" class="disco-seg-opt">시간지정</div>
+                            <div id="disco-create-when-live" class="disco-seg-opt active">지금</div>
+                            <div id="disco-create-when-sched" class="disco-seg-opt">예약</div>
                         </div>
                         <div class="disco-when-selects" id="disco-create-when-custom" style="display:none;">
                             <select id="disco-when-hour" onchange="syncDiscoCreateCustomTime()"></select>
@@ -3092,15 +3110,15 @@ body.bt-bar-open #bt-bottom-bar { display: flex; }
                     <div id="disco-create-when-hint"></div>
                 </div>
 
-                <div class="disco-modal-label" id="disco-create-cat-label">카테고리</div>
+                <div class="disco-modal-label" id="disco-create-cat-label">분류</div>
                 <div class="disco-cat-grid" id="disco-create-cat-grid"></div>
 
                 <div class="disco-modal-label" id="disco-create-style-label">말투</div>
                 <div class="disco-pp-row">
                     <span class="disco-pp-row-label" id="disco-style-row-label">이 방의 말투</span>
                     <div id="disco-create-style-toggle" class="disco-seg-toggle" onclick="toggleDiscoCreateStyle()">
-                        <div id="disco-create-style-casual" class="disco-seg-opt active">친구처럼</div>
-                        <div id="disco-create-style-polite" class="disco-seg-opt">정중하게</div>
+                        <div id="disco-create-style-casual" class="disco-seg-opt active">편하게</div>
+                        <div id="disco-create-style-polite" class="disco-seg-opt">존댓말</div>
                     </div>
                 </div>
 
@@ -4258,8 +4276,18 @@ body.bt-bar-open #bt-bottom-bar { display: flex; }
         { id: 'books',     ko: '책소개',     en: 'Books',      kws: ['책','독서','소설','작가','서평','북토크','도서'] },
         { id: 'general',   ko: '기타',       en: 'General',    kws: [] }
     ];
+    // 책으로 여는 책톡방 전용 분류 — 방 만들기 모달에서 새로 여는 방에만 쓴다.
+    // 기존 방에 남아 있는 옛 잡담 카테고리 id(smalltalk·romance 등)는 DISCO_CATEGORIES에서 계속 해석한다.
+    const BOOK_CATEGORIES = [
+        { id: 'novel',      ko: '소설/에세이', en: 'Fiction & Essays' },
+        { id: 'humanities', ko: '인문/사회',   en: 'Humanities & Society' },
+        { id: 'selfhelp',   ko: '자기계발',    en: 'Self-help' },
+        { id: 'business',   ko: '경제/경영',   en: 'Business' },
+        { id: 'science',    ko: '과학/기술',   en: 'Science & Tech' },
+        { id: 'general',    ko: '자유',        en: 'Free' }
+    ];
     function discoCatLabel(id) {
-        const c = DISCO_CATEGORIES.find(c => c.id === id) || DISCO_CATEGORIES[DISCO_CATEGORIES.length - 1];
+        const c = BOOK_CATEGORIES.find(c => c.id === id) || DISCO_CATEGORIES.find(c => c.id === id) || DISCO_CATEGORIES[DISCO_CATEGORIES.length - 1];
         return currentLang === 'ko' ? c.ko : c.en;
     }
     function guessDiscoCategory(topic) {
@@ -4294,7 +4322,18 @@ body.bt-bar-open #bt-bottom-bar { display: flex; }
         allChip.textContent = currentLang === 'ko' ? '전체' : 'All';
         allChip.onclick = () => { discoActiveCategory = 'all'; renderDiscoChipRow(); renderDiscoGrid(); };
         row.appendChild(allChip);
-        DISCO_CATEGORIES.forEach(c => {
+        // 책 분류(새 책톡방)를 기본으로 보여주고, 옛 주제 방이 아직 남아 있으면 그 분류도 필터로 유지한다
+        const legacyCatIds = new Set();
+        const collectRoomCats = (list) => { if (Array.isArray(list)) list.forEach(r => { if (r && r.category) legacyCatIds.add(r.category); }); };
+        collectRoomCats(typeof discoRooms !== 'undefined' ? discoRooms : []);
+        collectRoomCats(typeof discoEmptyLiveRooms !== 'undefined' ? discoEmptyLiveRooms : []);
+        collectRoomCats(typeof discoScheduledRooms !== 'undefined' ? discoScheduledRooms : []);
+        const chipCats = BOOK_CATEGORIES.slice();
+        DISCO_CATEGORIES.forEach(c => { if (c.id !== 'general' && legacyCatIds.has(c.id)) chipCats.push(c); });
+        // 방이 모두 사라진 옛 분류가 선택돼 있으면 전체로 되돌린다
+        if (discoActiveCategory !== 'all' && !chipCats.some(c => c.id === discoActiveCategory)) discoActiveCategory = 'all';
+        allChip.className = 'disco-chip' + (discoActiveCategory === 'all' ? ' active' : '');
+        chipCats.forEach(c => {
             const chip = document.createElement('div');
             chip.className = 'disco-chip' + (discoActiveCategory === c.id ? ' active' : '');
             chip.textContent = currentLang === 'ko' ? c.ko : c.en;
@@ -4569,6 +4608,7 @@ body.bt-bar-open #bt-bottom-bar { display: flex; }
             discoEmptyLiveRooms = [];
         }
         discoRoomsListFirstLoadDone = true;
+        renderDiscoChipRow();
         renderDiscoGrid();
         if (typeof btRenderLive === 'function') btRenderLive();
     }
@@ -4877,7 +4917,7 @@ body.bt-bar-open #bt-bottom-bar { display: flex; }
         const grid = document.getElementById('disco-create-cat-grid');
         if (!grid) return;
         grid.innerHTML = '';
-        DISCO_CATEGORIES.forEach(c => {
+        BOOK_CATEGORIES.forEach(c => {
             const chip = document.createElement('div');
             chip.className = 'disco-chip' + (discoCreateSelectedCat === c.id ? ' active' : '');
             chip.textContent = currentLang === 'ko' ? c.ko : c.en;
@@ -4935,8 +4975,12 @@ body.bt-bar-open #bt-bottom-bar { display: flex; }
         const sched = document.getElementById('disco-create-when-sched');
         const custom = document.getElementById('disco-create-when-custom');
         if (!live || !sched || !custom) return;
-        live.textContent = isKo ? '실시간' : 'Now';
-        sched.textContent = isKo ? '시간지정' : 'Later';
+        live.textContent = isKo ? '지금' : 'Now';
+        sched.textContent = isKo ? '예약' : 'Later';
+        const submitBtn = document.getElementById('disco-create-submit-btn');
+        if (submitBtn) submitBtn.textContent = scheduled
+            ? (isKo ? '예약하기' : 'Schedule table')
+            : (isKo ? '방 열기' : 'Open table');
         live.classList.toggle('active', !scheduled);
         sched.classList.toggle('active', scheduled);
         if (scheduled) {
@@ -4952,13 +4996,8 @@ body.bt-bar-open #bt-bottom-bar { display: flex; }
     }
     function toggleDiscoCreateWhen() {
         discoCreateScheduled = !discoCreateScheduled;
+        // 버튼 문구(방 열기/예약하기)도 setDiscoCreateWhenUI 안에서 같이 바꾼다
         setDiscoCreateWhenUI(discoCreateScheduled);
-        // 시간지정 방은 지금 들어가는 게 아니므로 버튼 문구도 같이 바꿔준다
-        const isKo = currentLang === 'ko';
-        const submit = document.getElementById('disco-create-submit-btn');
-        if (submit) submit.textContent = discoCreateScheduled
-            ? (isKo ? '방 만들기' : 'Schedule table')
-            : '책으로 열기';
     }
     // 시간만 선택 — 이미 지난 시각은 자동으로 다음 날로 처리한다.
     function populateDiscoWhenSelects() {
@@ -5577,21 +5616,21 @@ body.bt-bar-open #bt-bottom-bar { display: flex; }
         if (searchInput) searchInput.placeholder = isKo ? '책 제목·저자 검색...' : 'Search a book title or author...';
         const setText = (id, ko, en) => { const el = document.getElementById(id); if (el) el.textContent = isKo ? ko : en; };
         const setPh = (id, ko, en) => { const el = document.getElementById(id); if (el) el.placeholder = isKo ? ko : en; };
-        setText('disco-create-title', '책으로 방 열기', 'Open a book table');
+        setText('disco-create-title', '책톡방 열기', 'Open a book table');
         setText('disco-create-topic-label', '책', 'Book');
-        setText('disco-create-question-label', '이야기할 질문 (선택)', 'Question to start with (optional)');
+        setText('disco-create-question-label', '첫 질문 (선택)', 'Question to start with (optional)');
         setText('bt-create-book-btn', '책 검색해서 고르기', 'Search a book');
-        setPh('disco-create-question-input', '예: 이 책에서 가장 오래 남은 문장은?', 'e.g. Which line stayed with you?');
+        setPh('disco-create-question-input', '예: 어떤 문장이 남았나요?', 'e.g. Which line stayed with you?');
         if (typeof btRefreshTexts === 'function') btRefreshTexts();
         setPh('disco-create-topic-input', '책 제목', 'Book title');
-        setText('disco-create-cat-label', '카테고리', 'Category');
+        setText('disco-create-cat-label', '분류', 'Category');
         setText('disco-create-style-label', '말투', 'Tone');
         setText('disco-style-row-label', '이 방의 말투', 'This table\'s tone');
-        setText('disco-create-style-casual', '친구처럼', 'Friendly');
-        setText('disco-create-style-polite', '정중하게', 'Polite');
+        setText('disco-create-style-casual', '편하게', 'Friendly');
+        setText('disco-create-style-polite', '존댓말', 'Polite');
         setText('disco-create-mode-label', '모드', 'Mode');
         setText('disco-pp-row-label', '핑퐁 모드 (순서대로 1분 30초씩 발언)', 'Ping Pong mode (take 90s turns speaking in order)');
-        setText('disco-create-submit-btn', discoCreateScheduled ? '시간 정해 열기' : '방 열기', discoCreateScheduled ? 'Schedule a table' : 'Open table');
+        setText('disco-create-submit-btn', discoCreateScheduled ? '예약하기' : '방 열기', discoCreateScheduled ? 'Schedule table' : 'Open table');
         setText('disco-filter-live-label', '실시간', 'Live');
         setText('disco-filter-sched-label', '시간지정', 'Scheduled');
         setDiscoCreateWhenUI(discoCreateScheduled);
@@ -6548,6 +6587,7 @@ database.ref('activeTopics').on('value', (snap) => {
     discoRooms = discoRoomsBuilt;
     // 책방(홈)의 "내 책장 책으로 열린 방" 카드도 실시간으로 갱신
     if (typeof btRenderLive === 'function') btRenderLive();
+    renderDiscoChipRow();
     renderDiscoGrid();
     // 방금까지 있던 채널이 이번엔 사라졌다면(=마지막 사람이 나가서 activeTopics에서 지워짐) 그 방을
     // 빈 방으로라도 Discover에 계속 보여주기 위해 /rooms/list 스냅샷을 바로 다시 불러온다 — 안 그러면
@@ -12716,10 +12756,10 @@ function btRenderCounts() {
     const year = new Date().getFullYear();
     const doneThisYear = books.filter(b => b.status === 'done' && b.finishedAt && new Date(b.finishedAt).getFullYear() === year).length;
     const label = btIsKo()
-        ? `책장에 ${books.length}권 · 올해 ${doneThisYear}권`
+        ? `책장 ${books.length}권 · 올해 ${doneThisYear}권`
         : `${books.length} on the shelf · ${doneThisYear} this year`;
     if (btEl('bt-shelf-count')) btEl('bt-shelf-count').textContent = label;
-    if (btEl('bt-shelf-summary')) btEl('bt-shelf-summary').textContent = btIsKo() ? `${books.length}권` : `${books.length} books`;
+    if (btEl('bt-shelf-summary')) btEl('bt-shelf-summary').textContent = btIsKo() ? `${books.length}권` : `${books.length} ${books.length === 1 ? 'book' : 'books'}`;
 }
 
 function btGetLiveRooms() {
@@ -12766,7 +12806,7 @@ function btRenderLive() {
         const empty = document.createElement('div');
         empty.className = 'bt-empty';
         empty.textContent = btIsKo()
-            ? '내 책장에 있는 책으로 열린 방이 아직 없어요. 책을 골라 첫 방을 열어보세요.'
+            ? '아직 내 책장에 있는 책으로 열린 방이 없어요. 책을 골라 첫 방을 열어 보세요.'
             : 'No room is open for a book on your shelf yet. Pick a book and open the first one.';
         box.appendChild(empty);
         return;
@@ -12840,7 +12880,7 @@ function btRenderRecentReviews() {
         const empty = document.createElement('div');
         empty.className = 'bt-empty';
         empty.textContent = btIsKo()
-            ? '아직 독후감이 없어요. 다 읽은 책에 별점과 한 줄 감상을 남겨보세요.'
+            ? '아직 독후감이 없어요. 다 읽은 책에 별점과 한줄평을 남겨 보세요.'
             : 'No reviews yet. Add a rating and a note to a book you finished.';
         box.appendChild(empty);
         return;
@@ -12879,7 +12919,7 @@ function btRenderShelfTab() {
         const empty = document.createElement('div');
         empty.className = 'bt-empty';
         empty.textContent = btIsKo()
-            ? '책장이 비어 있어요. [＋ 책 담기]로 첫 책을 담아보세요.'
+            ? '책장이 비어 있어요. ＋ 책 담기로 첫 책을 담아 보세요.'
             : 'Your shelf is empty. Tap [＋ Add a book] to start.';
         box.appendChild(empty);
         return;
@@ -12920,7 +12960,7 @@ function btRenderShelfTab() {
         actions.className = 'bt-row-actions';
         const editBtn = document.createElement('button');
         editBtn.className = 'bt-mini-btn';
-        editBtn.textContent = btIsKo() ? '별점·독후감' : 'Rating & review';
+        editBtn.textContent = btIsKo() ? '별점 · 독후감' : 'Rating & review';
         editBtn.onclick = (e) => { e.stopPropagation(); btOpenBookModal(book.isbn13); };
         actions.appendChild(editBtn);
         if (book.rating) {
@@ -13110,7 +13150,7 @@ function btOpenSearch(mode) {
     btSearchMode = mode;
     const titles = {
         shelf: btIsKo() ? '책 담기' : 'Add a book',
-        room: btIsKo() ? '어떤 책으로 이야기할까요?' : 'Which book?',
+        room: btIsKo() ? '어떤 책인가요?' : 'Which book?',
         reading: btIsKo() ? '요즘 읽는 책 고르기' : 'Pick a book you are reading'
     };
     if (btEl('bt-search-title')) btEl('bt-search-title').textContent = titles[mode] || titles.shelf;
@@ -13166,7 +13206,7 @@ function btRenderSearchResults(kind, message) {
     const list = kind === 'results' ? btSearchResults : btShelfBooks();
     if (kind !== 'results') {
         if (!list.length) {
-            box.innerHTML = '<div class="bt-result-note">' + (btIsKo() ? '책 제목을 검색해 첫 책을 담아보세요.' : 'Search a title to add your first book.') + '</div>';
+            box.innerHTML = '<div class="bt-result-note">' + (btIsKo() ? '책 제목을 검색해 첫 책을 담아 보세요.' : 'Search a title to add your first book.') + '</div>';
             return;
         }
         const head = document.createElement('div');
@@ -13273,8 +13313,32 @@ function btClearCreateBookSilent() {
     btRenderCreateBookPicked();
 }
 
+// 하드코딩된 한국어 라벨(탭·모달 등)을 표시 언어에 맞춰 바꾼다
+//   data-ko / data-en → 텍스트, data-ph-ko / data-ph-en → placeholder, data-title-ko / data-title-en → title
+function btApplyStaticLang() {
+    const isKo = btIsKo();
+    ['#bookhome-screen', '.bt-bottom-bar', '.bt-modal-box', '#disco-create-modal'].forEach(scope => {
+        document.querySelectorAll(scope + ' [data-ko]').forEach(el => {
+            const v = isKo ? el.getAttribute('data-ko') : el.getAttribute('data-en');
+            if (v != null) el.textContent = v;
+        });
+        document.querySelectorAll(scope + ' [data-ph-ko]').forEach(el => {
+            const v = isKo ? el.getAttribute('data-ph-ko') : el.getAttribute('data-ph-en');
+            if (v != null) el.placeholder = v;
+        });
+        document.querySelectorAll(scope + ' [data-title-ko]').forEach(el => {
+            const v = isKo ? el.getAttribute('data-title-ko') : el.getAttribute('data-title-en');
+            if (v != null) el.title = v;
+        });
+    });
+    document.querySelectorAll('#bt-book-status-row .bt-status-btn').forEach(btn => {
+        btn.textContent = btStatusLabel(btn.dataset.status);
+    });
+}
+
 // ── 언어 전환 등에서 호출 ──
 function btRefreshTexts() {
+    btApplyStaticLang();
     btRenderAll();
     btRenderCreateBookPicked();
 }
@@ -13302,6 +13366,7 @@ function btRefreshTexts() {
     // 책방 화면은 기본 숨김(로그인/둘러보기 판정 뒤 btOnMainRevealed가 연다)
     const home = btEl('bookhome-screen');
     if (home) home.style.display = 'none';
+    btApplyStaticLang();
 })();
 
 </script>
