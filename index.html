@@ -352,6 +352,8 @@
         .lang-pill.inactive { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.35); border: 1px solid rgba(255,255,255,0.1); }
         .settings-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
         #settings-time-card { grid-column: 1 / -1; }
+        /* 마이페이지: '오늘 받은 번개'·'대화 충전량' 카드는 숨김(JS가 계속 갱신하므로 DOM은 유지) — '오늘 남은 시간'만 노출 */
+        #settings-badge-card, #settings-rank-card, #settings-guest-locked-wrap { display: none !important; }
         /* 게스트일 때: 대화충전량+오늘 받은 배지를 하나로 묶어 블러 오버레이로 덮고, 오늘 남은 시간은 맨 아래로 */
         #settings-guest-locked-wrap { display: contents; }
         #settings-cards.guest-order #settings-guest-locked-wrap { display: flex; flex-direction: row; gap: 10px; position: relative; grid-column: 1 / -1; order: 1; }
@@ -2653,7 +2655,7 @@ html[data-cute-mode="cute"] .bt-bookmark-meta { color: rgba(36,31,26,0.45); }
 }
 html[data-cute-mode="cute"] .bt-bookmark-del { background: rgba(0,0,0,0.05); color: rgba(36,31,26,0.5); }
 
-/* 단골·내 단골 목록 행 */
+/* 단골손님·단골 책방 목록 행 */
 .bt-avatar {
     flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%;
     display: flex; align-items: center; justify-content: center;
@@ -3049,7 +3051,7 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
             </div>
             <div class="bt-chip-row">
                 <button class="bt-chip" onclick="btOpenListModal('regulars')"><span data-ko="단골손님" data-en="Regulars">단골손님</span> <span class="bt-chip-n" id="bt-chip-regulars-n">0</span></button>
-                <button class="bt-chip" onclick="btOpenListModal('myregulars')"><span data-ko="내 단골" data-en="My regulars">내 단골</span> <span class="bt-chip-n" id="bt-chip-myregulars-n">0</span></button>
+                <button class="bt-chip" onclick="btOpenListModal('myregulars')"><span data-ko="단골 책방" data-en="Favorites">단골 책방</span> <span class="bt-chip-n" id="bt-chip-myregulars-n">0</span></button>
                 <button class="bt-chip" onclick="btOpenListModal('bookmarks')"><span data-ko="책갈피" data-en="Bookmarks">책갈피</span> <span class="bt-chip-n" id="bt-chip-bookmarks-n">0</span></button>
             </div>
         </div>
@@ -3105,7 +3107,7 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
         </div>
         <div class="bt-visitor-bar">
             <button class="bt-back-btn" onclick="btCloseVisitor()" data-ko="← 돌아가기" data-en="← Back">← 돌아가기</button>
-            <button class="bt-regular-btn" id="bt-visitor-regular-btn" onclick="btToggleRegular()" aria-pressed="false">단골 되기</button>
+            <button class="bt-regular-btn" id="bt-visitor-regular-btn" onclick="btToggleRegular()" aria-pressed="false">단골 책방 추가</button>
         </div>
         <div class="bt-room-card">
             <div class="bt-room-name" id="bt-visitor-room-name"></div>
@@ -3213,7 +3215,7 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
         </div>
     </div>
 
-    <!-- 단골손님 / 내 단골 / 책갈피 목록 -->
+    <!-- 단골손님 / 단골 책방 / 책갈피 목록 -->
     <div class="modal-overlay" id="bt-social-modal" onclick="if(event.target===this) btCloseListModal()">
         <div class="bt-modal-box">
             <div class="bt-modal-title" id="bt-social-title"></div>
@@ -12720,7 +12722,7 @@ let btCreateBook = null;       // 방 만들기 모달에서 고른 책
 let pendingRoomQuestion = null; // 방 화면에 띄울 "이야기할 질문"
 let btSearchKind = 'books';    // room 검색 시 books | people
 let btSearchPeopleAllowed = false; // 🔍(내 책방)에서 연 room 검색에서만 사람 탭 노출
-let btSocial = { regulars: {}, myRegulars: {}, bookmarks: {} };  // 내 기준: 단골손님 / 내 단골 / 책갈피
+let btSocial = { regulars: {}, myRegulars: {}, bookmarks: {} };  // 내 기준: 단골손님 / 단골 책방 / 책갈피
 let btSocialRefs = [];
 let btPublicSynced = false;    // 이번 세션에서 publicBookrooms 자동 동기화를 했는지
 let btListModalType = null;    // regulars | myregulars | bookmarks | visitor-regulars
@@ -12794,7 +12796,7 @@ function btInit() {
             btSyncPublicBookroom(btProfile);
         }
     });
-    // 내 단골손님(regulars/me) · 내 단골(myRegulars/me) · 내 책방 책갈피(bookmarks/me) 실시간 구독
+    // 단골손님(regulars/me) · 단골 책방(myRegulars/me) · 내 책방 책갈피(bookmarks/me) 실시간 구독
     btSocialRefs = [
         database.ref('regulars/' + user.uid),
         database.ref('myRegulars/' + user.uid),
@@ -13690,7 +13692,7 @@ async function btRemoveBook() {
 //  단골손님 · 책갈피 · 방문 화면 · 책방 꾸미기
 //  · publicBookrooms/{uid}  공개 책방 사본(닉네임·책방 이름·요즘 읽는 책·한 줄 소개·꾸미기)
 //  · regulars/{targetUid}/{myUid}   그 사람의 단골손님 목록
-//  · myRegulars/{myUid}/{targetUid} 내가 단골인 책방 목록(본인만 읽기)
+//  · myRegulars/{myUid}/{targetUid} 단골 책방 목록(본인만 읽기)
 //  · bookmarks/{targetUid}/{pushId} 그 사람 책방에 남긴 한 줄 책갈피(작성자·주인만 삭제)
 // ══════════════════════════════════════════════════════════════════════
 
@@ -13888,7 +13890,7 @@ function btRenderVisitorRegularBtn() {
     if (!btn) return;
     const isReg = !!(btVisitor && btVisitor.regulars && btVisitor.regulars[btUid]);
     btn.classList.toggle('on', isReg);
-    btn.textContent = isReg ? (btIsKo() ? '단골 중 ✓' : 'Regular ✓') : (btIsKo() ? '단골 되기' : 'Become a regular');
+    btn.textContent = isReg ? (btIsKo() ? '단골 책방 ✓' : 'Favorite ✓') : (btIsKo() ? '단골 책방 추가' : 'Add favorite');
     btn.setAttribute('aria-pressed', isReg ? 'true' : 'false');
 }
 
@@ -13926,7 +13928,7 @@ async function btToggleRegular() {
     }
     try {
         await database.ref().update(updates);
-        btToast(isReg ? (btIsKo() ? '단골을 끊었어요.' : 'Removed from regulars.') : (btIsKo() ? '단골이 되었어요.' : 'You are now a regular.'));
+        btToast(isReg ? (btIsKo() ? '단골 책방에서 해제했어요.' : 'Removed from favorites.') : (btIsKo() ? '단골 책방에 추가했어요.' : 'Added to favorites.'));
     } catch (e) {
         console.error('btToggleRegular failed:', e.message);
         btToast(btIsKo() ? '저장하지 못했어요: ' + e.message : 'Could not save: ' + e.message);
@@ -13943,14 +13945,14 @@ async function btUnfollowRegular(targetUid) {
     updates['myRegulars/' + btUid + '/' + targetUid] = null;
     try {
         await database.ref().update(updates);
-        btToast(btIsKo() ? '단골을 끊었어요.' : 'Unfollowed.');
+        btToast(btIsKo() ? '단골 책방에서 해제했어요.' : 'Removed from favorites.');
     } catch (e) {
         console.error('btUnfollowRegular failed:', e.message);
         btToast(btIsKo() ? '저장하지 못했어요: ' + e.message : 'Could not save: ' + e.message);
     }
 }
 
-// ── 목록 모달(단골손님 · 내 단골 · 책갈피) ──
+// ── 목록 모달(단골손님 · 단골 책방 · 책갈피) ──
 function btOpenListModal(type) {
     btListModalType = type;
     btRenderListModal();
@@ -13992,7 +13994,7 @@ function btBuildPersonRow(uid, name, sub, action) {
     if (action === 'myregular') {
         const unfollowBtn = document.createElement('button');
         unfollowBtn.className = 'bt-mini-btn danger';
-        unfollowBtn.textContent = isKo ? '단골 끊기' : 'Unfollow';
+        unfollowBtn.textContent = isKo ? '해제' : 'Remove';
         unfollowBtn.onclick = async () => { await btUnfollowRegular(uid); btRenderListModal(); };
         row.appendChild(unfollowBtn);
     }
@@ -14007,7 +14009,7 @@ function btRenderListModal() {
     const isKo = btIsKo();
     const titles = {
         regulars: isKo ? '단골손님' : 'Regulars',
-        myregulars: isKo ? '내 단골' : 'My regulars',
+        myregulars: isKo ? '단골 책방' : 'Favorites',
         bookmarks: isKo ? '책갈피' : 'Bookmarks',
         'visitor-regulars': isKo ? '단골손님' : 'Regulars'
     };
@@ -14026,7 +14028,7 @@ function btRenderListModal() {
         const entries = Object.keys(btSocial.myRegulars || {}).map(uid => Object.assign({ uid }, btSocial.myRegulars[uid] || {}))
             .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
         if (!entries.length) {
-            list.innerHTML = '<div class="bt-result-note">' + (isKo ? '아직 단골로 둔 책방이 없어요. 🔍로 사람을 찾아 단골이 되어 보세요.' : 'You are not a regular anywhere yet. Use 🔍 to find people.') + '</div>';
+            list.innerHTML = '<div class="bt-result-note">' + (isKo ? '아직 단골 책방이 없어요. 🔍로 사람을 찾아 단골 책방에 추가해 보세요.' : 'No favorite bookrooms yet. Use 🔍 to find people and add them to favorites.') + '</div>';
             return;
         }
         entries.forEach(e => {
