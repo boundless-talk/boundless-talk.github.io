@@ -326,30 +326,44 @@
             background: rgba(0,0,0,0.75);
             backdrop-filter: blur(6px);
             -webkit-backdrop-filter: blur(6px);
+            display: flex; align-items: center; justify-content: center;
+            padding: 20px; box-sizing: border-box;
             opacity: 0; visibility: hidden;
             transition: opacity 0.25s ease, visibility 0.25s ease;
         }
         #settings-modal-overlay.open { opacity: 1; visibility: visible; }
         #settings-modal {
-            position: absolute; top: 64px; right: 20px;
-            width: 280px;
+            position: relative; top: auto; right: auto;
+            width: 100%; max-width: 340px;
+            max-height: calc(100vh - 40px); overflow-y: auto;
+            box-sizing: border-box;
             background: #141416;
             border: 1px solid rgba(255,255,255,0.09);
-            border-radius: 10px; padding: 16px 16px 20px;
+            border-radius: 18px; padding: 20px;
             box-shadow: 0 20px 60px rgba(0,0,0,0.5);
-            transform: scale(0.92) translateY(-8px);
+            transform: scale(0.92);
             opacity: 0;
             transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease;
         }
-        #settings-modal-overlay.open #settings-modal { transform: scale(1) translateY(0); opacity: 1; }
+        #settings-modal-overlay.open #settings-modal { transform: scale(1); opacity: 1; }
         .settings-handle { display: none; }
+        .settings-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+        #settings-title { font-size: 16px; font-weight: 700; color: rgba(255,255,255,0.9); }
+        .settings-close-btn {
+            flex: none; width: 30px; height: 30px; margin: 0; padding: 0; border: none; border-radius: 50%;
+            background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.65);
+            font-size: 17px; line-height: 1; cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center;
+            -webkit-tap-highlight-color: transparent;
+        }
         .settings-section-label { font-size: 10px; font-weight: 700; color: rgba(255,255,255,0.3); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 8px; margin-top: 16px; }
-        .settings-row { display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 12px 14px; }
-        .settings-row-left { display: flex; align-items: center; gap: 10px; font-size: 13px; color: rgba(255,255,255,0.7); }
-        .lang-pills { display: flex; gap: 6px; }
-        .lang-pill { padding: 5px 16px; border-radius: 20px; font-size: 12px; font-weight: 700; cursor: pointer; border: none; transition: all 0.2s; }
-        .lang-pill.active { background: var(--accent-color); color: #000; }
-        .lang-pill.inactive { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.35); border: 1px solid rgba(255,255,255,0.1); }
+        .settings-header + .settings-section-label { margin-top: 12px; }
+        .settings-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 46px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 10px 14px; }
+        .settings-row-left { display: flex; align-items: center; gap: 10px; font-size: 13px; color: rgba(255,255,255,0.7); line-height: 1.2; }
+        .lang-pills { display: inline-flex; align-items: center; gap: 2px; background: rgba(255,255,255,0.08); border-radius: 20px; padding: 3px; flex: none; }
+        .lang-pill { padding: 6px 11px; border-radius: 16px; font-size: 10.5px; font-weight: 700; line-height: 1.2; cursor: pointer; border: none; background: transparent; color: rgba(255,255,255,0.45); transition: all 0.15s ease; }
+        .lang-pill.active { background: var(--accent-color); color: #041025; }
+        .lang-pill.inactive { background: transparent; color: rgba(255,255,255,0.45); }
         .settings-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
         #settings-time-card { grid-column: 1 / -1; }
         /* 마이페이지: '오늘 받은 번개'·'대화 충전량' 카드는 숨김(JS가 계속 갱신하므로 DOM은 유지) — '오늘 남은 시간'만 노출 */
@@ -386,7 +400,11 @@
         html[data-cute-mode="cute"] .settings-row,
         html[data-cute-mode="cute"] .settings-card { background: rgba(0,0,0,0.03); border-color: rgba(0,0,0,0.08); }
         html[data-cute-mode="cute"] .settings-row-left { color: rgba(36,31,26,0.75); }
-        html[data-cute-mode="cute"] .lang-pill.inactive { background: rgba(0,0,0,0.05); color: rgba(36,31,26,0.4); border-color: rgba(0,0,0,0.1); }
+        html[data-cute-mode="cute"] #settings-modal-overlay { background: rgba(36,31,26,0.28); }
+        html[data-cute-mode="cute"] .lang-pills { background: rgba(36,31,26,0.06); }
+        html[data-cute-mode="cute"] .lang-pill { color: rgba(36,31,26,0.4); }
+        html[data-cute-mode="cute"] .lang-pill.active { background: #8a2f2a; color: #fff; }
+        html[data-cute-mode="cute"] .settings-close-btn { background: rgba(36,31,26,0.06); color: rgba(36,31,26,0.55); }
         html[data-cute-mode="cute"] .settings-card-label { color: rgba(36,31,26,0.45); }
         html[data-cute-mode="cute"] #settings-rank-name,
         html[data-cute-mode="cute"] #settings-badge-count { color: #8a2f2a !important; }
@@ -1675,7 +1693,7 @@ select { background: #0d0e12; color: rgba(255,255,255,0.5); border: 1px solid rg
         .disco-navbar-cta {
             /* #post-login-footer가 항상 화면 맨 아래(z-index:40)에 고정돼 있어서, 그 위에 겹치도록 띄움 */
             position: fixed; left: 50%; bottom: calc(58px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
-            width: calc(100% - 40px); max-width: 480px; margin: 0; background: var(--dr); color: #041025; font-size: 14px; font-weight: 700;
+            width: calc(100% - 40px); max-width: 480px; margin: 0; background: var(--dr); color: #fff; font-size: 14px; font-weight: 700;
             border: none; border-radius: 999px; padding: 15px; cursor: pointer; white-space: nowrap; z-index: 500;
             box-shadow: 0 10px 30px rgba(0,0,0,0.4);
         }
@@ -1894,12 +1912,12 @@ select { background: #0d0e12; color: rgba(255,255,255,0.5); border: 1px solid rg
         }
         #disco-create-when-hint { font-size: 11px; color: rgba(255,255,255,0.4); margin-top: 6px; }
         .disco-pp-row { display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,.09); border-radius: 8px; padding: 10px 12px; }
-        .disco-pp-row-label { font-size: 12.5px; color: rgba(255,255,255,0.7); }
+        .disco-pp-row-label { flex: 1 1 auto; min-width: 0; margin-right: 8px; font-size: 12.5px; line-height: 1.35; color: rgba(255,255,255,0.7); word-break: keep-all; }
         .disco-seg-toggle { display: inline-flex; align-items: center; gap: 2px; background: rgba(255,255,255,0.06); border-radius: 16px; padding: 3px; cursor: pointer; flex: none; }
         .disco-seg-opt { padding: 5px 10px; border-radius: 13px; font-size: 10.5px; font-weight: 700; color: rgba(255,255,255,0.35); }
         .disco-seg-opt.active { background: rgba(255,255,255,0.1); color: #fff; }
         .disco-seg-opt.disco-seg-opt-accent.active { background: var(--accent-color); color: #000; }
-        .disco-modal-submit { width: 100%; margin-top: 18px; padding: 12px; border-radius: 8px; background: var(--dr); color: #041025; font-weight: 700; font-size: 14px; border: none; cursor: pointer; }
+        .disco-modal-submit { width: 100%; margin-top: 18px; padding: 12px; border-radius: 8px; background: var(--dr); color: #fff; font-weight: 700; font-size: 14px; border: none; cursor: pointer; }
 
         /* ── 번역 자막 ── */
         .subtitle-section { width: 100%; max-width: 520px; padding: 0 4px; }
@@ -2555,7 +2573,8 @@ html[data-cute-mode="cute"] .bt-status-btn { border-color: rgba(0,0,0,0.12); col
     padding: 6px 10px; border-radius: 9px; font-size: 11.5px; font-weight: 600; cursor: pointer;
     border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.05); color: inherit;
 }
-html[data-cute-mode="cute"] .bt-mini-btn { border-color: rgba(0,0,0,0.12); background: rgba(0,0,0,0.03); }
+html[data-cute-mode="cute"] .bt-mini-btn { color: #241f1a; border-color: rgba(36,31,26,0.22); background: rgba(36,31,26,0.05); }
+html[data-cute-mode="cute"] .bt-mini-btn.danger { color: #b3261e; border-color: rgba(179,38,30,0.35); }
 .bt-mini-btn.danger { color: #ff8080; border-color: rgba(255,128,128,0.3); }
 .bt-toggle {
     display: inline-flex; align-items: center; gap: 5px; font-size: 11px;
@@ -2664,6 +2683,8 @@ html[data-cute-mode="cute"] .bt-reader-rating { color: #b47b00; }
     background: rgba(var(--accent-rgb),0.1); border: 1px solid rgba(var(--accent-rgb),0.35);
     font-size: 12.5px; font-weight: 700;
 }
+html[data-cute-mode="cute"] .bt-picked-book { color: #241f1a; border-color: rgba(138,47,42,0.45); background: rgba(138,47,42,0.08); }
+html[data-cute-mode="cute"] .bt-picked-book .bt-section-more { color: rgba(36,31,26,0.6); }
 .bt-star-picker { display: flex; gap: 3px; margin-top: 4px; }
 .bt-star-picker button {
     flex: 0 0 auto; width: auto; margin-bottom: 0;
@@ -3133,7 +3154,10 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
     <div id="settings-modal-overlay" onclick="if(event.target===this)closeSettingsModal()">
         <div id="settings-modal">
             <div class="settings-handle"></div>
-            <div style="font-size:15px;font-weight:700;color:rgba(255,255,255,0.9);margin-bottom:4px;" id="settings-title">Settings</div>
+            <div class="settings-header">
+                <div id="settings-title">Settings</div>
+                <button class="settings-close-btn" id="settings-close-btn" type="button" onclick="closeSettingsModal()" aria-label="Close">×</button>
+            </div>
 
             <div class="settings-section-label" id="settings-lang-label">Language</div>
             <div class="settings-row">
@@ -3153,7 +3177,7 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
                 </div>
             </div>
 
-            <div class="settings-section-label" id="settings-mypage-label">My page</div>
+            <div class="settings-section-label" id="settings-mypage-label">이용 시간</div>
             <div class="settings-cards" id="settings-cards">
                 <div id="settings-guest-locked-wrap">
                     <div class="settings-card" id="settings-badge-card">
@@ -3172,7 +3196,7 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
                     <div id="settings-guest-locked-cta" onclick="promptGuestLogin()" style="display:none; position:absolute; inset:0; align-items:center; justify-content:center; text-align:center; padding:6px; background:rgba(20,20,22,0.4); backdrop-filter:blur(1px); border-radius:12px; cursor:pointer; font-size:10.5px; font-weight:600; color:rgba(255,209,102,0.9); line-height:1.35; text-shadow:0 1px 3px rgba(0,0,0,0.6);"></div>
                 </div>
                 <div class="settings-card" id="settings-time-card">
-                    <div class="settings-card-label" id="settings-time-label">오늘 남은 시간</div>
+                    <div class="settings-card-label" id="settings-time-label">남은 북토크 시간</div>
                     <div class="settings-card-value" id="settings-time-value" style="color:var(--accent-color);">--:--:--</div>
                     <div class="settings-card-sub" id="settings-time-sub">구독 혜택</div>
                 </div>
@@ -3180,7 +3204,7 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
 
             <button id="admin-push-btn" onclick="registerAdminPushToken()" style="display:none; width:100%; margin-top:0; margin-bottom:8px; padding:11px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1); border-radius:12px; color:rgba(255,255,255,0.7); font-size:13px; font-weight:600; cursor:pointer;">🔔 이 기기로 로그인 알림 받기</button>
             <button id="admin-push-debug-btn" onclick="showLoginNotifyDebug()" style="display:none; width:100%; margin-top:0; margin-bottom:8px; padding:11px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1); border-radius:12px; color:rgba(255,255,255,0.7); font-size:13px; font-weight:600; cursor:pointer;">🔍 마지막 알림 로그 보기</button>
-            <div class="settings-section-label" id="settings-account-label">Account</div>
+            <div class="settings-section-label" id="settings-account-label">계정</div>
             <button id="logout-btn" style="display:none; width:100%; margin-top:0;">LOGOUT</button>
         </div>
     </div>
@@ -3667,7 +3691,7 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
 
                 <div class="disco-modal-label" id="disco-create-mode-label">모드</div>
                 <div class="disco-pp-row">
-                    <span class="disco-pp-row-label" id="disco-pp-row-label">핑퐁 모드 (순서대로 1분 30초씩 발언)</span>
+                    <span class="disco-pp-row-label" id="disco-pp-row-label">핑퐁 모드 (순서대로 90초)</span>
                     <div id="disco-create-pp-toggle" class="disco-seg-toggle" onclick="toggleDiscoCreatePP()">
                         <div id="disco-create-pp-off" class="disco-seg-opt active">OFF</div>
                         <div id="disco-create-pp-on" class="disco-seg-opt">ON</div>
@@ -3698,7 +3722,7 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
 
                 <div class="disco-modal-label" id="schedule-create-mode-label">모드</div>
                 <div class="disco-pp-row">
-                    <span class="disco-pp-row-label" id="schedule-pp-row-label">핑퐁 모드 (순서대로 1분 30초씩 발언)</span>
+                    <span class="disco-pp-row-label" id="schedule-pp-row-label">핑퐁 모드 (순서대로 90초)</span>
                     <div id="schedule-create-pp-toggle" class="disco-seg-toggle" onclick="toggleScheduleCreatePP()">
                         <div id="schedule-create-pp-off" class="disco-seg-opt active">OFF</div>
                         <div id="schedule-create-pp-on" class="disco-seg-opt">ON</div>
@@ -3902,9 +3926,9 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
             <div class="target-select-list" id="vote-target-container"></div>
 
             <div class="badge-select-grid">
-                <button class="badge-vote-btn btn-disabled" id="btn-send-bolt" onclick="executeSendBolt()">⚡ <span id="label-send-bolt">Send Lightning</span></button>
-                <button class="badge-vote-btn btn-disabled" id="btn-add-friend" onclick="executeAddFriend()" style="background: rgba(var(--accent-rgb), 0.05); border-color: rgba(var(--accent-rgb), 0.4);">
-        <span id="label-add-friend">Add Book Friend</span>
+                <button class="badge-vote-btn btn-disabled" id="btn-send-bolt" onclick="leaveBookmarkFromReport()">🔖 <span id="label-send-bolt">책갈피 남기기</span></button>
+                <button class="badge-vote-btn btn-disabled" id="btn-add-friend" onclick="addRegularFromReport()" style="background: rgba(var(--accent-rgb), 0.05); border-color: rgba(var(--accent-rgb), 0.4);">
+        <span id="label-add-friend">+ 단골 책방 추가</span>
     </button>
             </div>
         </div>
@@ -6172,7 +6196,7 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
         setText('disco-create-style-casual', '편하게', 'Friendly');
         setText('disco-create-style-polite', '존댓말', 'Polite');
         setText('disco-create-mode-label', '모드', 'Mode');
-        setText('disco-pp-row-label', '핑퐁 모드 (순서대로 1분 30초씩 발언)', 'Ping Pong mode (take 90s turns speaking in order)');
+        setText('disco-pp-row-label', '핑퐁 모드 (순서대로 90초)', 'Ping Pong (90s per turn)');
         setText('disco-create-submit-btn', discoCreateScheduled ? '예약하기' : '방 열기', discoCreateScheduled ? 'Schedule table' : 'Open table');
         setText('disco-filter-live-label', '실시간', 'Live');
         setText('disco-filter-sched-label', '시간지정', 'Scheduled');
@@ -6187,7 +6211,7 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
         setText('schedule-create-style-casual', '친구처럼', 'Friendly');
         setText('schedule-create-style-polite', '정중하게', 'Polite');
         setText('schedule-create-mode-label', '모드', 'Mode');
-        setText('schedule-pp-row-label', '핑퐁 모드 (순서대로 1분 30초씩 발언)', 'Ping Pong mode (take 90s turns speaking in order)');
+        setText('schedule-pp-row-label', '핑퐁 모드 (순서대로 90초)', 'Ping Pong (90s per turn)');
         setText('schedule-create-submit-btn', '예약하기', 'Schedule');
         renderScheduleCreateCatGrid();
         renderScheduledGrid();
@@ -6594,8 +6618,9 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
             repTitle: "TALK STATS",
             badgeManner: "NICE", badgeLogic: "LOGIC", badgeHumor: "FUN", badgeEmpathy: "WARM", badgePassion: "BOLD",
             mTitle: "Conversation Report",
-            mDesc: "Check out what AI noted, and send a peer a lightning bolt (+1% Talk Charge)!",
+            mDesc: "Leave a bookmark on a fellow reader's bookroom or add them to your Favorites!",
             sendBoltBtn: "Send Lightning", vSkip: "Skip & Close",
+            reportBookmarkBtn: "Leave a bookmark", reportFavoriteBtn: "+ Add to Favorites",
             aiLoading: "AI Chat Summary Loading...",
             aiHeadline: "Today's Dialogue Highlights",
             aiSample: "• No conversation data detected.<br>• Try having a longer conversation next time!",
@@ -6735,8 +6760,9 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
             repTitle: "대화스탯",
             badgeManner: "친절", badgeLogic: "논리", badgeHumor: "유머", badgeEmpathy: "공감", badgePassion: "열정",
             mTitle: "대화 분석 리포트",
-            mDesc: "AI가 요약한 대화 내용을 확인하고, 함께 대화한 상대방에게 번개(⚡)를 보내보세요! (+1% 대화충전량)",
+            mDesc: "함께 이야기한 상대방 책방에 책갈피를 남기거나 단골 책방으로 추가해 보세요!",
             sendBoltBtn: "번개 보내기", vSkip: "닫기 및 건너뛰기",
+            reportBookmarkBtn: "책갈피 남기기", reportFavoriteBtn: "+ 단골 책방 추가",
             aiLoading: "AI가 대화 요약본을 추출하는 중...",
             aiHeadline: "오늘의 대화 핵심 쟁점 분석 결과",
             aiSample: "• 분석할 대화 내용이 없습니다.<br>• 다음엔 더 긴 대화를 나눠보세요!",
@@ -7519,7 +7545,7 @@ function updateUI() {
         const s5 = document.getElementById('intro2-s5'); if (s5) s5.innerHTML = lang.intro2S5;
         const s6 = document.getElementById('intro2-s6'); if (s6) s6.innerHTML = lang.intro2S6;
         const s7 = document.getElementById('intro2-s7'); if (s7) s7.innerHTML = lang.intro2S7;
-        if(document.getElementById('label-add-friend')) document.getElementById('label-add-friend').innerText = lang.addFriendBtn;
+        if(document.getElementById('label-add-friend')) document.getElementById('label-add-friend').innerText = lang.reportFavoriteBtn || lang.addFriendBtn;
 
         // 북친 요청 배너 다국어
         const frbTitleEl = document.getElementById('frb-title'); if (frbTitleEl) frbTitleEl.textContent = lang.frbTitle;
@@ -7631,7 +7657,7 @@ function updateUI() {
         const repTitleEl = document.getElementById('rep-title'); if (repTitleEl) repTitleEl.innerText = lang.repTitle;
         document.getElementById('modal-title').innerText = lang.mTitle;
         document.getElementById('modal-desc').innerText = lang.mDesc;
-        document.getElementById('label-send-bolt').innerText = lang.sendBoltBtn;
+        document.getElementById('label-send-bolt').innerText = lang.reportBookmarkBtn || lang.sendBoltBtn;
 document.getElementById('part-title-label').innerText = lang.partLabel;
         document.getElementById('ban-title').innerText = lang.banTitle;
         document.getElementById('ban-desc').innerText = lang.banDesc;
@@ -11085,7 +11111,7 @@ database.ref('activeTopics/' + safeAgoraChannelId).on('value', snap => {
         if (isGuest) {
             if (addFriendBtn) addFriendBtn.style.display = 'none';
             voteBtns.forEach(b => { b.style.display = 'none'; });
-            container.innerHTML = `<div class="vote-target-empty-note" style="font-size:13px; padding:14px; line-height:1.6;">${currentLang === 'ko' ? "🔒 번개 보내기와 북친 추가는<br>로그인 후 이용할 수 있어요." : "🔒 Lightning & friend features<br>are available after sign-up."}</div>`;
+            container.innerHTML = `<div class="vote-target-empty-note" style="font-size:13px; padding:14px; line-height:1.6;">${currentLang === 'ko' ? "🔒 책갈피 남기기와 단골 책방 추가는<br>로그인 후 이용할 수 있어요." : "🔒 Sign in to leave bookmarks or add Favorites."}</div>`;
             return;
         } else {
             if (addFriendBtn) addFriendBtn.style.display = '';
@@ -11095,7 +11121,7 @@ database.ref('activeTopics/' + safeAgoraChannelId).on('value', snap => {
         toggleVoteBadgeButtons(false);
 
         if (sessionParticipants.length === 0) {
-            container.innerHTML = `<div class="vote-target-empty-note" style="font-size:12px; padding:10px; line-height:1.4;">${currentLang === 'ko' ? "• 대화 시간이 짧거나 피어 참여자 기록이 확보되지 않아 번개를 보낼 대상이 없습니다." : "• Call session was too brief or no peer connection logged."}</div>`;
+            container.innerHTML = `<div class="vote-target-empty-note" style="font-size:12px; padding:10px; line-height:1.4;">${currentLang === 'ko' ? "• 대화 시간이 짧거나 상대방 기록이 없어 책갈피를 남길 대상이 없어요." : "• No peer record available to leave a bookmark."}</div>`;
             return;
         }
 
@@ -11189,6 +11215,59 @@ database.ref('activeTopics/' + safeAgoraChannelId).on('value', snap => {
             console.error("Firebase transaction processing failure:", err);
             const reason = (err && err.code) ? ` (${err.code})` : '';
             showBadgeToast((currentLang === 'ko' ? '번개 전송에 실패했습니다.' : 'Failed to send lightning.') + reason);
+        }
+    }
+
+    // 대화 분석 리포트 → 🔖 책갈피 남기기: 리포트 모달을 닫고 상대방 책방으로 이동해 바로 책갈피를 남길 수 있게 한다
+    function leaveBookmarkFromReport() {
+        const isKo = currentLang === 'ko';
+        if (isGuest) {
+            showBadgeToast(isKo ? '게스트는 책갈피를 남길 수 없어요. 로그인 후 이용해 주세요.' : 'Guests cannot leave bookmarks. Please sign in.');
+            return;
+        }
+        if (!selectedVoteTarget) {
+            showBadgeToast(isKo ? '먼저 상대방 이름을 선택해 주세요.' : 'Please select a peer first.');
+            return;
+        }
+        const target = selectedVoteTarget;
+        closeModal();
+        if (typeof btCanUseShelf === 'function' && btCanUseShelf() && !btUid && typeof btInit === 'function') {
+            try { btInit(); } catch (e) {}
+        }
+        if (typeof btVisit === 'function') btVisit(target);
+    }
+
+    // 대화 분석 리포트 → + 단골 책방 추가: Book Talk myRegulars/regulars 에 추가(기존 헬퍼 재사용)
+    async function addRegularFromReport() {
+        const isKo = currentLang === 'ko';
+        if (isGuest) {
+            showBadgeToast(isKo ? '게스트는 단골 책방 추가를 이용할 수 없어요. 로그인 후 이용해 주세요.' : 'Guests cannot add favorites. Please sign in.');
+            return;
+        }
+        if (!selectedVoteTarget) {
+            showBadgeToast(isKo ? '먼저 상대방 이름을 선택해 주세요.' : 'Please select a peer first.');
+            return;
+        }
+        const target = selectedVoteTarget;
+        const myUid = auth.currentUser ? auth.currentUser.uid : null;
+        if (!myUid || target === myUid) return;
+        if (uidToIsGuest[target]) {
+            showBadgeToast(isKo ? '게스트 유저는 단골 책방으로 추가할 수 없습니다.' : 'Guest users cannot be added to favorites.');
+            return;
+        }
+        try {
+            const snap = await database.ref('myRegulars/' + myUid + '/' + target).once('value');
+            if (snap.exists()) {
+                showBadgeToast(isKo ? '이미 단골 책방에 추가한 책방이에요.' : 'Already in your favorites.');
+                return;
+            }
+            const targetName = uidToNickname[target] || '';
+            const ok = await btWriteRegular(target, targetName, true);
+            if (ok) showBadgeToast(isKo ? '⭐ 단골 책방에 추가했어요.' : '⭐ Added to your favorites.');
+        } catch (e) {
+            console.error('addRegularFromReport failed:', e);
+            const reason = (e && e.code) ? ` (${e.code})` : '';
+            showBadgeToast((isKo ? '단골 책방 추가에 실패했어요.' : 'Could not add to favorites.') + reason);
         }
     }
 
@@ -11634,8 +11713,9 @@ function updateSettingsModalLang() {
     document.getElementById('settings-lang-text').textContent = isKo ? '표시 언어' : 'Display language';
     document.getElementById('settings-theme-label').textContent = isKo ? '테마' : 'Theme';
     document.getElementById('settings-theme-text').innerHTML = isKo ? '테마 선택' : "What's<br>your type?";
-    document.getElementById('settings-mypage-label').textContent = isKo ? '마이페이지' : 'My page';
-    document.getElementById('settings-time-label').textContent = isKo ? '오늘 남은 시간' : 'Today\'s remaining time';
+    document.getElementById('settings-mypage-label').textContent = isKo ? '이용 시간' : 'Usage';
+    document.getElementById('settings-time-label').textContent = isKo ? '남은 북토크 시간' : 'Book Talk time left';
+    document.getElementById('settings-account-label').textContent = isKo ? '계정' : 'Account';
     document.getElementById('settings-time-sub').textContent = '';
     document.getElementById('settings-badge-label').textContent = isKo ? '오늘 받은 번개' : 'Lightning received today';
     document.getElementById('settings-rank-label').textContent = isKo ? '대화 충전량' : 'Talk Charge';
@@ -14755,6 +14835,26 @@ function btRenderVisitorBookmarks() {
     entries.forEach(e => box.appendChild(btBuildBookmarkEl(e, btVisitor.uid, false)));
 }
 
+// 단골 책방 추가/해제 공용 쓰기 — regulars/{대상}/{나} · myRegulars/{나}/{대상} 을 다중경로 한 번에 갱신
+async function btWriteRegular(targetUid, targetName, add) {
+    const myUid = btUid || (auth.currentUser ? auth.currentUser.uid : null);
+    if (!myUid || !targetUid || targetUid === myUid) return false;
+    const myNick = String((btProfile && btProfile.nickname) || btDefaultNickname()).slice(0, 20);
+    const name = String(targetName || (btIsKo() ? '책방' : 'Bookroom')).slice(0, 20);
+    const updates = {};
+    if (add) {
+        const now = Date.now();
+        // 두 경로를 다중경로 update 한 번으로 — 한쪽만 남아 어긋나지 않게
+        updates['regulars/' + targetUid + '/' + myUid] = { createdAt: now, fromName: myNick };
+        updates['myRegulars/' + myUid + '/' + targetUid] = { createdAt: now, targetName: name };
+    } else {
+        updates['regulars/' + targetUid + '/' + myUid] = null;
+        updates['myRegulars/' + myUid + '/' + targetUid] = null;
+    }
+    await database.ref().update(updates);
+    return true;
+}
+
 async function btToggleRegular() {
     if (!btVisitor || !btCanUseShelf() || !btUid) return;
     const target = btVisitor.uid;
@@ -14762,21 +14862,10 @@ async function btToggleRegular() {
     const btn = btEl('bt-visitor-regular-btn');
     if (btn) btn.disabled = true;
     const isReg = !!(btVisitor.regulars && btVisitor.regulars[btUid]);
-    const myNick = String(btProfile.nickname || btDefaultNickname()).slice(0, 20);
     const tp = btVisitor.profile || {};
     const targetName = String(tp.nickname || tp.roomName || (btIsKo() ? '책방' : 'Bookroom')).slice(0, 20);
-    const updates = {};
-    if (isReg) {
-        updates['regulars/' + target + '/' + btUid] = null;
-        updates['myRegulars/' + btUid + '/' + target] = null;
-    } else {
-        const now = Date.now();
-        // 두 경로를 다중경로 update 한 번으로 — 한쪽만 남아 어긋나지 않게
-        updates['regulars/' + target + '/' + btUid] = { createdAt: now, fromName: myNick };
-        updates['myRegulars/' + btUid + '/' + target] = { createdAt: now, targetName };
-    }
     try {
-        await database.ref().update(updates);
+        await btWriteRegular(target, targetName, !isReg);
         btToast(isReg ? (btIsKo() ? '단골 책방에서 해제했어요.' : 'Removed from favorites.') : (btIsKo() ? '단골 책방에 추가했어요.' : 'Added to favorites.'));
     } catch (e) {
         console.error('btToggleRegular failed:', e.message);
