@@ -376,8 +376,8 @@
         .settings-header + .settings-section-label { margin-top: 12px; }
         .settings-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 46px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 10px 14px; }
         .settings-row-left { display: flex; align-items: center; gap: 10px; font-size: 13px; color: rgba(255,255,255,0.7); line-height: 1.2; }
-        .lang-pills { display: inline-flex; align-items: center; gap: 2px; background: rgba(255,255,255,0.08); border-radius: 20px; padding: 3px; flex: none; }
-        .lang-pill { padding: 6px 11px; border-radius: 16px; font-size: 10.5px; font-weight: 700; line-height: 1.2; cursor: pointer; border: none; background: transparent; color: rgba(255,255,255,0.45); transition: all 0.15s ease; }
+        .lang-pills { display: inline-flex; align-items: center; justify-content: center; gap: 2px; background: rgba(255,255,255,0.08); border-radius: 20px; padding: 3px; flex: none; }
+        .lang-pill { display: inline-flex; align-items: center; justify-content: center; width: auto; height: auto; margin: 0; padding: 6px 11px; border-radius: 16px; font-family: inherit; font-size: 10.5px; font-weight: 700; line-height: 1; cursor: pointer; border: none; background: transparent; color: rgba(255,255,255,0.45); transition: all 0.15s ease; appearance: none; -webkit-appearance: none; }
         .lang-pill.active { background: var(--accent-color); color: var(--accent-ink); }
         .lang-pill.inactive { background: transparent; color: rgba(255,255,255,0.45); }
         .settings-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
@@ -2040,11 +2040,11 @@ color: #F0EAE2;
 
         /* ══════════════════ Dark / Cute 테마 전환 (인트로 + Discover 화면 한정) ══════════════════ */
         .cute-mode-toggle {
-            display: flex; align-items: center; gap: 2px;
+            display: flex; align-items: center; justify-content: center; gap: 2px;
             background: rgba(255,255,255,0.08); border-radius: 20px; padding: 3px; cursor: pointer;
             flex: none;
         }
-        .cute-mode-seg { padding: 6px 11px; border-radius: 16px; font-size: 10.5px; font-weight: 700; color: rgba(255,255,255,0.45); transition: all .15s ease; }
+        .cute-mode-seg { display: inline-flex; align-items: center; justify-content: center; padding: 6px 11px; border-radius: 16px; font-size: 10.5px; font-weight: 700; line-height: 1; color: rgba(255,255,255,0.45); transition: all .15s ease; }
         .cute-mode-seg.on[data-mode="dark"] { background: var(--accent-color); color: var(--accent-ink); }
         .cute-mode-seg.on[data-mode="cute"] { background: var(--accent-color); color: var(--accent-ink); }
         html[data-cute-mode="cute"] .cute-mode-toggle { background: rgba(43,36,32,0.06); }
