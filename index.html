@@ -2238,105 +2238,188 @@ html[data-cute-mode="cute"] .bt-tab { color: rgba(36,31,26,0.5); }
 .bt-tab.active { background: rgba(255,255,255,0.1); color: #fff; }
 html[data-cute-mode="cute"] .bt-tab.active { background: #fff; color: #241f1a; box-shadow: 0 1px 4px rgba(0,0,0,0.07); }
 
-/* ── 책장 일러스트: 정면에서 본 평면 방 ── */
+/* ── 책방 일러스트: 정면에서 본 코지 북룸(벽지·걸레받이·마룻바닥·햇살·창문·책장·소품) ── */
 .bt-room-wrap { margin: 0 16px 10px; }
 .bt-room {
+    --bt-wall-1: #f5ecdb; --bt-wall-2: #eadfc9;
+    --bt-wall-dot: rgba(150,120,80,0.15); --bt-wall-stripe: rgba(150,120,80,0.05);
+    --bt-baseboard: #fbf4e7; --bt-baseboard-hi: rgba(255,255,255,0.9);
+    --bt-baseboard-groove: rgba(140,105,65,0.25); --bt-baseboard-sh: rgba(80,50,25,0.20);
+    --bt-floor-1: #dcbf97; --bt-floor-2: #c09b6e;
+    --bt-plank-a: rgba(255,255,255,0.10); --bt-plank-b: rgba(90,55,25,0.07);
+    --bt-plank-seam: rgba(92,60,30,0.26);
+    --bt-shadow-ambient: rgba(70,45,20,0.26); --bt-shadow-contact: rgba(50,30,15,0.30);
+    --bt-rug: rgba(190,124,98,0.34); --bt-rug-ring: rgba(255,236,214,0.5);
+    --bt-beam-a: rgba(255,236,176,0.34); --bt-beam-b: rgba(255,224,150,0.16);
+    --bt-vignette: rgba(90,60,30,0.12);
     position: relative;
     border-radius: 16px;
     overflow: hidden;
     aspect-ratio: 4 / 3;
-    background:
-        linear-gradient(180deg, #efe6d6 0%, #e9dfcd 68%, #d9cbb4 68%, #cfc0a6 100%);
+    background: linear-gradient(180deg, var(--bt-wall-1) 0%, var(--bt-wall-2) 66%, var(--bt-baseboard) 66%, var(--bt-baseboard) 70.6%, var(--bt-floor-1) 70.6%, var(--bt-floor-2) 100%);
     border: 1px solid rgba(0,0,0,0.08);
-    box-shadow: inset 0 0 0 6px rgba(255,255,255,0.35);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.16);
 }
-/* 창문 (왼쪽 위) */
-.bt-win {
-    position: absolute; left: 7%; top: 9%; width: 26%; height: 26%;
-    background: linear-gradient(160deg, #cfe6f2 0%, #eaf3f6 55%, #bfd8e6 100%);
-    border: 3px solid #f6efe2; border-radius: 4px;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.12), inset 0 0 12px rgba(255,255,255,0.55);
+/* 벽지 — 은은한 세로 줄무늬와 작은 도트 패턴 (벽 높이까지만) */
+.bt-room-bg {
+    position: absolute; left: 0; right: 0; top: 0; height: 70.6%;
+    background-image:
+        repeating-linear-gradient(90deg, var(--bt-wall-stripe) 0 1px, transparent 1px 24px),
+        radial-gradient(circle, var(--bt-wall-dot) 1px, transparent 1.5px);
+    background-size: auto, 24px 24px;
+    background-position: 0 0, 6px 6px;
+    pointer-events: none; z-index: 0;
 }
-.bt-win::before, .bt-win::after {
-    content: ""; position: absolute; background: #f6efe2;
+/* 걸레받이·마룻바닥 널빤지·책장 그림자·창문 햇살 (인라인 SVG) */
+.bt-room-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+.bt-room-svg .bt-baseboard { fill: var(--bt-baseboard); }
+.bt-room-svg .bt-baseboard-hi { fill: var(--bt-baseboard-hi); }
+.bt-room-svg .bt-baseboard-sh { fill: var(--bt-baseboard-sh); }
+.bt-room-svg .bt-baseboard-groove { fill: none; stroke: var(--bt-baseboard-groove); stroke-width: 1.2; stroke-linecap: round; }
+.bt-room-svg .bt-plank-a { fill: var(--bt-plank-a); }
+.bt-room-svg .bt-plank-b { fill: var(--bt-plank-b); }
+.bt-room-svg .bt-plank-row { stroke: var(--bt-plank-seam); stroke-width: 1.3; opacity: 0.75; }
+.bt-room-svg .bt-plank-joint { stroke: var(--bt-plank-seam); stroke-width: 1.1; opacity: 0.6; }
+.bt-room-svg .bt-shelf-ambient { fill: var(--bt-shadow-ambient); filter: blur(3px); }
+.bt-room-svg .bt-shelf-contact { fill: var(--bt-shadow-contact); filter: blur(1.4px); }
+.bt-room-svg .bt-beams { filter: blur(1.4px); }
+.bt-room-svg .bt-beam-a { fill: var(--bt-beam-a); }
+.bt-room-svg .bt-beam-b { fill: var(--bt-beam-b); }
+/* 바닥 러그 (동그란 타원형, 은은한 링 패턴) */
+.bt-rug {
+    position: absolute; left: 8%; right: 8%; bottom: 2%; height: 15%; z-index: 1;
+    border-radius: 50%; pointer-events: none;
+    background:
+        radial-gradient(ellipse at 50% 50%, transparent 0 33%, var(--bt-rug-ring) 34% 36.5%, transparent 37.5% 48%, var(--bt-rug-ring) 49% 51%, transparent 52%),
+        radial-gradient(ellipse at 50% 50%, var(--bt-rug) 0 70%, transparent 72%);
 }
-.bt-win::before { left: 50%; top: 0; bottom: 0; width: 3px; transform: translateX(-1.5px); }
-.bt-win::after { top: 50%; left: 0; right: 0; height: 3px; transform: translateY(-1.5px); }
-/* 창문 커튼 */
-.bt-curtain {
-    position: absolute; top: 7%; height: 30%; width: 7%;
-    background: linear-gradient(90deg, rgba(214,169,141,0.85), rgba(232,196,171,0.6));
-    border-radius: 0 0 8px 8px;
-}
-.bt-curtain.l { left: 4.5%; }
-.bt-curtain.r { left: 27.5%; }
-/* 스탠드 (오른쪽 위) */
-.bt-lamp { position: absolute; right: 9%; top: 8%; width: 20%; height: 34%; }
-.bt-lamp-shade {
-    position: absolute; left: 22%; top: 0; width: 56%; height: 34%;
-    background: linear-gradient(180deg, #f0c98a, #e2ae63);
-    border-radius: 50% 50% 6px 6px / 70% 70% 6px 6px;
-    box-shadow: 0 0 22px rgba(240,201,138,0.75);
-}
-.bt-lamp-pole { position: absolute; left: 48%; top: 33%; width: 4%; height: 52%; background: #8b7355; border-radius: 2px; }
-.bt-lamp-base { position: absolute; left: 30%; bottom: 8%; width: 40%; height: 7%; background: #8b7355; border-radius: 50%; }
-.bt-lamp-glow {
-    position: absolute; left: -30%; top: 20%; width: 160%; height: 90%;
-    background: radial-gradient(ellipse at 50% 10%, rgba(255,225,160,0.55), rgba(255,225,160,0) 70%);
-    pointer-events: none;
-}
-/* 나무 책장 (가운데 아래) */
+/* 창문 — 나무 창틀·창살·창턱·커튼·창밖이 모두 인라인 SVG */
+.bt-win { position: absolute; left: 3%; top: 1.8%; width: 33%; height: 36%; z-index: 2; pointer-events: none; }
+.bt-win svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.bt-win-frame { fill: #a97c51; stroke: #7b5e4c; stroke-width: 1.6; }
+.bt-win-frame-hi { fill: #d2a678; opacity: 0.75; }
+.bt-win-bevel { fill: none; stroke: rgba(60,38,20,0.32); stroke-width: 1.6; }
+.bt-mullion { fill: #b5875a; }
+.bt-mullion-hi { fill: #d9b184; opacity: 0.7; }
+.bt-mullion-shadow { fill: rgba(50,30,15,0.22); }
+.bt-sill { fill: #c99a6e; stroke: #7b5e4c; stroke-width: 1.5; }
+.bt-sill-hi { fill: #e8c59c; opacity: 0.8; }
+.bt-sill-sh { fill: rgba(50,30,15,0.18); }
+.bt-rod { fill: #8b6a4c; }
+.bt-rod-finial { fill: #a47f5c; stroke: #7b5e4c; stroke-width: 1.2; }
+.bt-curtain-main { fill: #e6bca5; stroke: #a87c68; stroke-width: 1.4; stroke-linejoin: round; }
+.bt-curtain-topsh { fill: rgba(120,70,45,0.16); }
+.bt-curtain-pleat { fill: none; stroke: #c48f78; stroke-width: 1.15; stroke-linecap: round; opacity: 0.8; }
+.bt-tie { fill: #d9a65a; stroke: #a5773c; stroke-width: 1.1; }
+.bt-tie-hi { fill: rgba(255,255,255,0.4); }
+.bt-glass-topsh { fill: rgba(28,30,48,0.16); }
+.bt-glass-shine { fill: rgba(255,255,255,0.16); }
+/* 창밖 하늘 그라데이션 — 테마별 stop 색 */
+.bt-win[data-window="day"] .bt-sky-s1 { stop-color: #8ec6e6; }
+.bt-win[data-window="day"] .bt-sky-s2 { stop-color: #c9e5f2; }
+.bt-win[data-window="day"] .bt-sky-s3 { stop-color: #fdf2d5; }
+.bt-win[data-window="rain"] .bt-sky-s1 { stop-color: #7a8da2; }
+.bt-win[data-window="rain"] .bt-sky-s2 { stop-color: #9db0c2; }
+.bt-win[data-window="rain"] .bt-sky-s3 { stop-color: #bdcbd8; }
+.bt-win[data-window="sunset"] .bt-sky-s1 { stop-color: #e66a5a; }
+.bt-win[data-window="sunset"] .bt-sky-s2 { stop-color: #ffae6a; }
+.bt-win[data-window="sunset"] .bt-sky-s3 { stop-color: #ffe4a8; }
+.bt-win[data-window="night"] .bt-sky-s1 { stop-color: #121d3f; }
+.bt-win[data-window="night"] .bt-sky-s2 { stop-color: #26396a; }
+.bt-win[data-window="night"] .bt-sky-s3 { stop-color: #425a90; }
+/* 창밖 테마 디테일 (맑은 낮 구름·비·노을·밤하늘) */
+.bt-sun { fill: #fff7d2; }
+.bt-sun-halo { fill: rgba(255,240,178,0.38); }
+.bt-cloud ellipse { fill: rgba(255,255,255,0.9); }
+.bt-cloud-soft ellipse { fill: rgba(255,255,255,0.62); }
+.bt-bird { fill: none; stroke: #68809a; stroke-width: 1.25; stroke-linecap: round; opacity: 0.6; }
+.bt-rain-cloud ellipse { fill: #6a7d91; opacity: 0.95; }
+.bt-rain-line { stroke: rgba(236,246,255,0.68); stroke-width: 1.4; stroke-linecap: round; }
+.bt-sunset-halo { fill: rgba(255,214,120,0.30); }
+.bt-sunset-halo-in { fill: rgba(255,228,150,0.42); }
+.bt-sunset-sun { fill: #fff0b8; }
+.bt-cloud-streak { fill: none; stroke: rgba(255,235,200,0.55); stroke-width: 2.2; stroke-linecap: round; }
+.bt-hill-far { fill: #a45a58; opacity: 0.85; }
+.bt-hill-near { fill: #6f3f52; }
+.bt-hill-rain { fill: #6a7c8c; opacity: 0.75; }
+.bt-hill-night { fill: #1a2444; }
+.bt-moon { fill: #fbf2c8; }
+.bt-star { fill: #fff6cf; }
+.bt-star-dot { fill: #fff6cf; opacity: 0.85; }
+@keyframes btTwinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+.bt-star-s2 { animation: btTwinkle 2.8s ease-in-out infinite; }
+.bt-star-s3 { animation: btTwinkle 3.6s ease-in-out infinite 0.9s; }
+/* 나무 책장 — 크라운 몰딩·옆 프레임·두 칸 선반·받침대 */
 .bt-shelf {
-    position: absolute; left: 8%; right: 8%; bottom: 6%; height: 52%;
-    background: linear-gradient(180deg, #b98a5e 0%, #a97c51 100%);
-    border-radius: 6px 6px 3px 3px;
-    box-shadow: inset 0 0 0 2px rgba(120,80,45,0.35), 0 6px 14px rgba(90,60,35,0.22);
-    display: flex; flex-direction: column; justify-content: flex-end;
-    padding: 6px 6px 0;
-    box-sizing: border-box;
-    --bt-line: #8a5f3b; --bt-dash: rgba(120,80,45,0.35);
+    --bt-wood-hi: #d6a97b; --bt-wood: #bb8c5f; --bt-wood-mid: #a97c52;
+    --bt-wood-dark: #8a5f3b; --bt-wood-deep: #6f4a2b;
+    --bt-crown-hi: #e6bd93; --bt-crown-mid: #c39261;
+    --bt-bay: #7d5837; --bt-bay-hi: #946b45; --bt-wood-grain: rgba(255,255,255,0.07);
+    --bt-dash: rgba(255,236,205,0.35);
+    position: absolute; left: 13.5%; right: 13.5%; bottom: 13%; height: 51%; z-index: 3;
+    display: flex; flex-direction: column; gap: 6px;
+    padding: 10px 11px 12px; box-sizing: border-box;
+    border-radius: 4px 4px 2px 2px;
+    background:
+        repeating-linear-gradient(90deg, var(--bt-wood-grain) 0 1px, rgba(0,0,0,0) 1px 7px),
+        linear-gradient(90deg, var(--bt-wood-hi) 0%, var(--bt-wood) 12%, var(--bt-wood) 88%, var(--bt-wood-mid) 100%);
+    box-shadow:
+        inset 2px 0 0 rgba(255,255,255,0.18),
+        inset -2px 0 0 rgba(0,0,0,0.14),
+        inset 0 0 0 1px rgba(70,45,25,0.30),
+        0 7px 12px -4px var(--bt-shadow-contact);
+}
+.bt-shelf::before {
+    content: ""; position: absolute; left: -2.4%; right: -2.4%; top: -3.6%; height: 7.4%;
+    border-radius: 4px 3px 2px 2px;
+    background: linear-gradient(180deg, var(--bt-crown-hi) 0%, var(--bt-crown-mid) 48%, var(--bt-wood-dark) 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -1.5px 0 rgba(0,0,0,0.18), 0 2px 3px rgba(50,30,15,0.30);
+}
+.bt-shelf::after {
+    content: ""; position: absolute; left: 3%; right: 3%; bottom: -5.2%; height: 6.8%;
+    border-radius: 0 0 4px 4px;
+    background: linear-gradient(180deg, var(--bt-wood-dark) 0%, var(--bt-wood-deep) 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), 0 2px 3px rgba(40,25,10,0.32);
 }
 .bt-shelf-tier {
     position: relative;
     flex: 1 1 0;
     display: flex; align-items: flex-end; gap: 3px;
-    padding: 0 5px 5px;
+    padding: 0 8px 4px;
     min-height: 0;
+    border-radius: 2px;
+    background:
+        linear-gradient(180deg, rgba(30,18,8,0.42) 0%, rgba(30,18,8,0.16) 18%, rgba(30,18,8,0.04) 42%, rgba(30,18,8,0) 100%),
+        linear-gradient(180deg, var(--bt-bay-hi) 0%, var(--bt-bay) 100%);
+    box-shadow:
+        inset 0 8px 9px -5px rgba(25,14,6,0.55),
+        inset 6px 0 7px -5px rgba(25,14,6,0.5),
+        inset -6px 0 7px -5px rgba(25,14,6,0.5),
+        inset 0 -2px 0 var(--bt-wood-dark),
+        inset 0 1px 0 rgba(255,255,255,0.10);
 }
-.bt-shelf-tier + .bt-shelf-tier { border-top: 3px solid var(--bt-line); }
-/* 화분 (오른쪽 아래) */
-.bt-plant { position: absolute; right: 3%; bottom: 6%; width: 16%; height: 22%; }
-.bt-plant-pot {
-    position: absolute; left: 22%; bottom: 0; width: 56%; height: 42%;
-    background: linear-gradient(180deg, #c9795a, #a85c40);
-    border-radius: 3px 3px 8px 8px;
-}
-.bt-plant-leaf {
-    position: absolute; left: 50%; bottom: 38%; width: 8px; height: 62%;
-    background: #5f8f5f; border-radius: 50% 50% 4px 4px;
-    transform-origin: bottom center;
-}
-.bt-plant-leaf.a { transform: translateX(-50%) rotate(-18deg); }
-.bt-plant-leaf.b { transform: translateX(-50%) rotate(0deg); height: 70%; }
-.bt-plant-leaf.c { transform: translateX(-50%) rotate(18deg); }
-/* 바닥 러그 */
-.bt-rug {
-    position: absolute; left: 12%; right: 12%; bottom: 0; height: 8%;
-    background: radial-gradient(ellipse at 50% 100%, rgba(120,90,60,0.22), rgba(120,90,60,0) 70%);
-}
-
+.bt-shelf-sparse { justify-content: center; gap: 10px; }
+.bt-shelf-empty { justify-content: center; gap: 8px; }
 /* 책등 — 표지 이미지 없이 제목 해시로 색을 정한다 */
 .bt-spine {
     flex: 0 0 auto;
     width: 13px;
     min-height: 22px;
-    border-radius: 2px 2px 1px 1px;
-    box-shadow: inset -2px 0 0 rgba(0,0,0,0.18), inset 1px 0 0 rgba(255,255,255,0.22);
+    border-radius: 2.5px 2.5px 1px 1px;
+    box-shadow: inset -2px 0 0 rgba(0,0,0,0.20), inset 1px 0 0 rgba(255,255,255,0.26), 0 1px 1px rgba(20,12,5,0.25);
     position: relative;
     overflow: hidden;
     cursor: default;
     transition: transform 0.15s ease;
 }
+/* 책등 위·아래 금박 장식 띠 */
+.bt-spine::before, .bt-spine::after {
+    content: ""; position: absolute; left: 1px; right: 1px; height: 2px; border-radius: 1px;
+    background: linear-gradient(90deg, rgba(255,240,200,0.8), rgba(255,240,200,0.38));
+    pointer-events: none;
+}
+.bt-spine::before { top: 7%; }
+.bt-spine::after { bottom: 7%; }
 .bt-spine.clickable { cursor: pointer; }
 .bt-spine.clickable:hover { transform: translateY(-3px); }
 .bt-spine-more {
@@ -2351,17 +2434,22 @@ html[data-cute-mode="cute"] .bt-tab.active { background: #fff; color: #241f1a; b
     writing-mode: vertical-rl;
     text-orientation: mixed;
     font-size: 8px; font-weight: 700; letter-spacing: 0.02em;
-    color: rgba(255,255,255,0.92);
-    text-shadow: 0 1px 1px rgba(0,0,0,0.35);
-    padding: 4px 0;
+    color: rgba(255,255,255,0.94);
+    text-shadow: 0 1px 1px rgba(0,0,0,0.38);
+    padding: 7px 0;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 .bt-spine-empty {
     flex: 0 0 auto; width: 12px; height: 68%; min-height: 22px;
-    border: 1px dashed var(--bt-dash, rgba(120,80,45,0.35)); border-radius: 2px;
+    border: 1px dashed var(--bt-dash, rgba(255,236,205,0.35)); border-radius: 2.5px 2.5px 1px 1px;
+    background: rgba(255,255,255,0.04);
     opacity: 0.7;
+}
+.bt-room-shade {
+    position: absolute; inset: 0; z-index: 5; pointer-events: none; border-radius: inherit;
+    box-shadow: inset 0 0 30px var(--bt-vignette);
 }
 .bt-shelf-hint {
     position: relative; z-index: 2; margin: 0 16px 4px;
@@ -2640,40 +2728,148 @@ html[data-cute-mode="cute"] .bt-back-btn { border-color: rgba(0,0,0,0.12); backg
 .bt-regular-btn.on { background: rgba(var(--accent-rgb),0.22); }
 .bt-regular-btn:disabled { opacity: 0.6; }
 
+/* 방문 화면 — 공개된 책·독후감 목록 */
+#bt-visitor-book-list { margin: 0 0 16px; }
+.bt-vbook {
+    margin: 0 16px 9px; padding: 11px 12px; border-radius: 13px;
+    background: #1a1c21; border: 1px solid rgba(255,255,255,0.07);
+}
+html[data-cute-mode="cute"] .bt-vbook { background: #fffdf8; border-color: rgba(0,0,0,0.07); }
+.bt-vbook-top { display: flex; gap: 10px; align-items: flex-start; }
+.bt-vbook-meta { flex: 1 1 auto; min-width: 0; }
+.bt-vbook-title { font-size: 13px; font-weight: 800; line-height: 1.35; word-break: keep-all; overflow-wrap: anywhere; }
+.bt-vbook-author { margin-top: 2px; font-size: 11px; color: rgba(255,255,255,0.42); }
+html[data-cute-mode="cute"] .bt-vbook-author { color: rgba(36,31,26,0.45); }
+.bt-vbook-tags { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.bt-vbook-badge {
+    display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 999px;
+    font-size: 10.5px; font-weight: 700; line-height: 1.25;
+    border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.65);
+}
+html[data-cute-mode="cute"] .bt-vbook-badge { border-color: rgba(0,0,0,0.12); background: rgba(0,0,0,0.03); color: rgba(36,31,26,0.6); }
+.bt-vbook[data-status="done"] .bt-vbook-badge { border-color: rgba(var(--accent-rgb),0.45); background: rgba(var(--accent-rgb),0.12); color: var(--accent-color); }
+.bt-vbook-rating { font-size: 11.5px; font-weight: 700; color: #ffd166; letter-spacing: 0.01em; }
+.bt-vbook-review {
+    margin-top: 8px; padding: 8px 10px; border-radius: 10px;
+    border-left: 3px solid rgba(var(--accent-rgb),0.55);
+    background: rgba(255,255,255,0.04);
+    font-size: 12px; line-height: 1.6; color: rgba(255,255,255,0.68);
+    white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word;
+}
+html[data-cute-mode="cute"] .bt-vbook-review { background: rgba(0,0,0,0.025); color: rgba(36,31,26,0.66); }
+
 /* 꾸미기 — 분위기(벽지) 4종 */
-.bt-room[data-mood="cream"] { background: linear-gradient(180deg, #efe6d6 0%, #e9dfcd 68%, #d9cbb4 68%, #cfc0a6 100%); }
-.bt-room[data-mood="forest"] { background: linear-gradient(180deg, #dce8d5 0%, #c9dcc2 68%, #bcae90 68%, #a89877 100%); }
-.bt-room[data-mood="rainy"] { background: linear-gradient(180deg, #d3dae2 0%, #bdc8d3 68%, #b2a797 68%, #9c9181 100%); }
-.bt-room[data-mood="dawn"] { background: linear-gradient(180deg, #2c3556 0%, #3b456c 68%, #232a44 68%, #1a2036 100%); box-shadow: inset 0 0 0 6px rgba(255,255,255,0.08); }
-/* 꾸미기 — 창밖 4종 */
-.bt-win[data-window="day"] { background: linear-gradient(160deg, #cfe6f2 0%, #eaf3f6 55%, #bfd8e6 100%); }
-.bt-win[data-window="sunset"] { background: linear-gradient(160deg, #ffb37b 0%, #ffd9a8 52%, #e58a6a 100%); }
-.bt-win[data-window="night"] {
-    background: radial-gradient(circle at 70% 28%, #fdf6d8 0 11%, rgba(253,246,216,0) 12%),
-                linear-gradient(160deg, #1c2a4e 0%, #2d3e6b 60%, #16203c 100%);
-    box-shadow: 0 2px 6px rgba(0,0,0,0.25), inset 0 0 12px rgba(120,150,220,0.35);
+.bt-room[data-mood="cream"] {
+    --bt-wall-1: #f5ecdb; --bt-wall-2: #eadfc9;
+    --bt-wall-dot: rgba(150,120,80,0.15); --bt-wall-stripe: rgba(150,120,80,0.05);
+    --bt-baseboard: #fbf4e7; --bt-baseboard-hi: rgba(255,255,255,0.9);
+    --bt-baseboard-groove: rgba(140,105,65,0.25); --bt-baseboard-sh: rgba(80,50,25,0.20);
+    --bt-floor-1: #dcbf97; --bt-floor-2: #c09b6e;
+    --bt-plank-a: rgba(255,255,255,0.10); --bt-plank-b: rgba(90,55,25,0.07);
+    --bt-plank-seam: rgba(92,60,30,0.26);
+    --bt-shadow-ambient: rgba(70,45,20,0.26); --bt-shadow-contact: rgba(50,30,15,0.30);
+    --bt-rug: rgba(190,124,98,0.34); --bt-rug-ring: rgba(255,236,214,0.5);
+    --bt-vignette: rgba(90,60,30,0.12);
 }
-.bt-win[data-window="rain"] {
-    background: repeating-linear-gradient(112deg, rgba(255,255,255,0.45) 0 1px, rgba(255,255,255,0) 1px 8px),
-                linear-gradient(160deg, #9fb0c0 0%, #c3ced8 55%, #8799aa 100%);
+.bt-room[data-mood="forest"] {
+    --bt-wall-1: #e0ecd8; --bt-wall-2: #c9dcc2;
+    --bt-wall-dot: rgba(70,110,70,0.14); --bt-wall-stripe: rgba(70,110,70,0.06);
+    --bt-baseboard: #f2f5e8; --bt-baseboard-groove: rgba(90,110,75,0.25); --bt-baseboard-sh: rgba(60,70,45,0.22);
+    --bt-floor-1: #cdb28b; --bt-floor-2: #ad8f67;
+    --bt-plank-a: rgba(255,255,255,0.10); --bt-plank-b: rgba(70,45,20,0.07);
+    --bt-plank-seam: rgba(80,60,30,0.26);
+    --bt-shadow-ambient: rgba(60,55,30,0.26); --bt-shadow-contact: rgba(45,35,20,0.30);
+    --bt-rug: rgba(110,140,105,0.38); --bt-rug-ring: rgba(240,246,230,0.5);
+    --bt-vignette: rgba(45,65,40,0.14);
 }
+.bt-room[data-mood="rainy"] {
+    --bt-wall-1: #d6dee6; --bt-wall-2: #bdc8d4;
+    --bt-wall-dot: rgba(70,90,110,0.14); --bt-wall-stripe: rgba(70,90,110,0.06);
+    --bt-baseboard: #eff2f5; --bt-baseboard-groove: rgba(90,105,120,0.25); --bt-baseboard-sh: rgba(50,60,75,0.22);
+    --bt-floor-1: #bcae9a; --bt-floor-2: #9c8d78;
+    --bt-plank-a: rgba(255,255,255,0.09); --bt-plank-b: rgba(45,35,25,0.08);
+    --bt-plank-seam: rgba(70,55,40,0.28);
+    --bt-shadow-ambient: rgba(50,55,70,0.26); --bt-shadow-contact: rgba(35,35,45,0.30);
+    --bt-rug: rgba(120,135,155,0.38); --bt-rug-ring: rgba(235,240,248,0.5);
+    --bt-vignette: rgba(40,55,80,0.16);
+}
+.bt-room[data-mood="dawn"] {
+    --bt-wall-1: #2f3a60; --bt-wall-2: #3b4670;
+    --bt-wall-dot: rgba(200,215,255,0.12); --bt-wall-stripe: rgba(200,215,255,0.05);
+    --bt-baseboard: #4f5a82; --bt-baseboard-hi: rgba(210,220,255,0.35); --bt-baseboard-groove: rgba(20,25,50,0.45); --bt-baseboard-sh: rgba(8,10,25,0.5);
+    --bt-floor-1: #2c2f4a; --bt-floor-2: #1e2138;
+    --bt-plank-a: rgba(190,205,255,0.06); --bt-plank-b: rgba(0,0,0,0.16);
+    --bt-plank-seam: rgba(8,10,25,0.5);
+    --bt-shadow-ambient: rgba(5,8,20,0.5); --bt-shadow-contact: rgba(0,0,0,0.5);
+    --bt-rug: rgba(95,110,160,0.35); --bt-rug-ring: rgba(190,205,255,0.25);
+    --bt-vignette: rgba(4,6,18,0.5);
+}
+/* 꾸미기 — 창밖 4종: 방 안으로 드는 빛줄기 색 */
+.bt-room[data-window="day"] { --bt-beam-a: rgba(255,236,176,0.34); --bt-beam-b: rgba(255,224,150,0.16); }
+.bt-room[data-window="sunset"] { --bt-beam-a: rgba(255,160,90,0.34); --bt-beam-b: rgba(255,124,86,0.16); }
+.bt-room[data-window="rain"] { --bt-beam-a: rgba(206,226,246,0.18); --bt-beam-b: rgba(188,212,238,0.09); }
+.bt-room[data-window="night"] { --bt-beam-a: rgba(176,200,255,0.17); --bt-beam-b: rgba(140,168,240,0.09); }
 /* 꾸미기 — 책장 나무색 3종 */
-.bt-shelf[data-wood="oak"] { background: linear-gradient(180deg, #b98a5e 0%, #a97c51 100%); box-shadow: inset 0 0 0 2px rgba(120,80,45,0.35), 0 6px 14px rgba(90,60,35,0.22); }
-.bt-shelf[data-wood="walnut"] { --bt-line: #4a3019; --bt-dash: rgba(40,25,10,0.35); background: linear-gradient(180deg, #7c593b 0%, #654528 100%); box-shadow: inset 0 0 0 2px rgba(50,30,15,0.4), 0 6px 14px rgba(50,30,15,0.28); }
-.bt-shelf[data-wood="white"] { --bt-line: #cfc6b6; --bt-dash: rgba(120,110,95,0.35); background: linear-gradient(180deg, #f4f0e8 0%, #e4ded2 100%); box-shadow: inset 0 0 0 2px rgba(150,140,120,0.3), 0 6px 14px rgba(90,60,35,0.14); }
-/* 꾸미기 — 소품 5종 (최대 2개) */
-.bt-props { position: absolute; inset: 0; pointer-events: none; }
+.bt-shelf[data-wood="oak"] {
+    --bt-wood-hi: #d6a97b; --bt-wood: #bb8c5f; --bt-wood-mid: #a97c52;
+    --bt-wood-dark: #8a5f3b; --bt-wood-deep: #6f4a2b;
+    --bt-crown-hi: #e6bd93; --bt-crown-mid: #c39261;
+    --bt-bay: #7d5837; --bt-bay-hi: #946b45; --bt-dash: rgba(255,236,205,0.35);
+}
+.bt-shelf[data-wood="walnut"] {
+    --bt-wood-hi: #8d6747; --bt-wood: #745233; --bt-wood-mid: #63452a;
+    --bt-wood-dark: #4a3019; --bt-wood-deep: #35200e;
+    --bt-crown-hi: #9c7553; --bt-crown-mid: #7b5839;
+    --bt-bay: #523820; --bt-bay-hi: #644628; --bt-dash: rgba(255,225,190,0.30);
+}
+.bt-shelf[data-wood="white"] {
+    --bt-wood-hi: #fbf8f1; --bt-wood: #f1ece2; --bt-wood-mid: #e3dcd0;
+    --bt-wood-dark: #c9bfae; --bt-wood-deep: #b0a592;
+    --bt-crown-hi: #ffffff; --bt-crown-mid: #efe9dd;
+    --bt-bay: #ded7c9; --bt-bay-hi: #ebe5d9; --bt-dash: rgba(120,105,85,0.35);
+}
+/* 꾸미기 — 소품 5종 (최대 2개) 인라인 SVG 일러스트 */
+.bt-props { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
 .bt-prop { position: absolute; pointer-events: none; }
-/* 고양이 — 책장 왼쪽 바닥에 나란히 앉은 인라인 SVG(칩 이모지 🐈는 그대로) */
-.bt-cat { left: 0.4%; bottom: 6%; width: 8.4%; height: 16.5%; }
-.bt-cat svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.bt-mug { right: 15%; bottom: 57%; width: 8%; height: 9%; }
-.bt-mug-body { position: absolute; inset: 0; background: linear-gradient(180deg, #f4efe6, #d9d0c2); border-radius: 3px 3px 5px 5px; box-shadow: inset -2px 0 0 rgba(0,0,0,0.08); }
-.bt-mug-handle { position: absolute; right: -42%; top: 18%; width: 44%; height: 54%; border: 2px solid #d9d0c2; border-left: none; border-radius: 0 50% 50% 0; box-sizing: border-box; }
-.bt-candle { left: 15%; bottom: 57%; width: 6%; height: 14%; }
-.bt-candle-body { position: absolute; left: 18%; bottom: 0; width: 64%; height: 68%; background: linear-gradient(180deg, #fbf3dd, #ecd9b0); border-radius: 2px 2px 4px 4px; }
-.bt-candle-flame { position: absolute; left: 36%; bottom: 64%; width: 28%; height: 34%; background: radial-gradient(circle at 50% 70%, #fff3b0 0 30%, #ffb347 70%, rgba(255,150,60,0) 100%); border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; }
-.bt-candle-glow { position: absolute; left: -130%; bottom: 40%; width: 360%; height: 260%; background: radial-gradient(ellipse at 50% 50%, rgba(255,210,120,0.28), rgba(255,210,120,0) 70%); }
+.bt-prop, .bt-prop * { box-sizing: border-box; }
+.bt-prop-svg, .bt-cat-svg { display: block; width: 100%; height: 100%; overflow: visible; }
+/* 스탠드 — 은은한 불빛 아우라 */
+.bt-prop.bt-lamp::before {
+    content: ""; position: absolute; left: 50%; top: -4%; width: 300%; height: 66%;
+    transform: translateX(-50%); pointer-events: none;
+    background: radial-gradient(ellipse at 50% 30%, rgba(255,224,146,0.46) 0%, rgba(255,224,146,0.16) 46%, rgba(255,224,146,0) 72%);
+}
+/* 촛불 — 작은 온기 */
+.bt-prop.bt-candle::before {
+    content: ""; position: absolute; left: 50%; top: -10%; width: 320%; height: 62%;
+    transform: translateX(-50%); pointer-events: none;
+    background: radial-gradient(ellipse at 50% 34%, rgba(255,206,120,0.46) 0%, rgba(255,206,120,0.14) 48%, rgba(255,206,120,0) 72%);
+}
+.bt-steam { animation: btSteam 3.4s ease-in-out infinite; }
+.bt-steam-2 { animation-delay: 1.1s; }
+.bt-steam-3 { animation-delay: 2s; }
+@keyframes btSteam { 0%, 100% { opacity: 0.32; } 50% { opacity: 0.9; } }
+@media (prefers-reduced-motion: reduce) {
+    .bt-star-s2, .bt-star-s3, .bt-steam { animation: none; }
+}
+/* 꾸미기 모드 — 소품을 끌어서 위치 옮기기 (포인터 이벤트·터치 스크롤 막기는 이때만) */
+#bookhome-screen.bt-decor-open #bt-room-illustration .bt-prop {
+    pointer-events: auto;
+    touch-action: none;
+    cursor: grab;
+    outline: 1.5px dashed rgba(var(--accent-rgb),0.6);
+    outline-offset: 3px;
+    border-radius: 8px;
+    transition: transform 0.12s ease, filter 0.12s ease;
+}
+#bookhome-screen.bt-decor-open #bt-room-illustration .bt-prop.dragging {
+    cursor: grabbing;
+    outline-style: solid;
+    outline-color: var(--accent-color);
+    transform: scale(1.06);
+    filter: drop-shadow(0 6px 8px rgba(60,35,15,0.30));
+    z-index: 2;
+}
 
 /* 책갈피 */
 .bt-bookmark-form { margin: 0 16px 10px; }
@@ -2731,6 +2927,17 @@ html[data-cute-mode="cute"] .bt-decor-chip { border-color: rgba(0,0,0,0.12); bac
 .bt-decor-ico { font-size: 13px; line-height: 1; }
 .bt-decor-count { font-size: 10.5px; font-weight: 600; color: rgba(255,255,255,0.4); }
 html[data-cute-mode="cute"] .bt-decor-count { color: rgba(36,31,26,0.45); }
+.bt-decor-props-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.bt-decor-props-tools { display: inline-flex; align-items: center; gap: 6px; }
+.bt-decor-reset-btn {
+    flex: 0 0 auto; width: auto; padding: 3px 8px; border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.05);
+    color: rgba(255,255,255,0.65); font-size: 10px; font-weight: 600; line-height: 1.3; cursor: pointer;
+}
+.bt-decor-reset-btn:active { transform: scale(0.96); }
+html[data-cute-mode="cute"] .bt-decor-reset-btn { border-color: rgba(0,0,0,0.12); background: rgba(0,0,0,0.03); color: rgba(36,31,26,0.6); }
+.bt-decor-drag-hint { margin-top: 6px; font-size: 10px; line-height: 1.4; color: rgba(255,255,255,0.38); }
+html[data-cute-mode="cute"] .bt-decor-drag-hint { color: rgba(36,31,26,0.45); }
 
 /* 책방 꾸미기 — 하단 시트: 배경은 투명하게 두어 책장이 시트 위에서 실시간으로 보인다 */
 #bookhome-screen .bt-room-wrap { scroll-margin-top: calc(max(20px, env(safe-area-inset-top, 0px)) + 62px); }
@@ -2740,6 +2947,8 @@ html[data-cute-mode="cute"] .bt-decor-count { color: rgba(36,31,26,0.45); }
     justify-content: center;
     padding: 0;
     background: transparent;
+    /* 방 위쪽은 그대로 드래그할 수 있게 오버레이 클릭을 통과시킨다(시트만 클릭을 받는다) */
+    pointer-events: none;
 }
 #bt-decor-modal .bt-modal-box {
     width: 100%;
@@ -3175,6 +3384,10 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
                 <div class="bt-room" id="bt-visitor-room"></div>
             </div>
             <div class="bt-count" id="bt-visitor-shelf-count"></div>
+            <div class="bt-section-title">
+                <span data-ko="공개된 책" data-en="Public books">공개된 책</span>
+            </div>
+            <div id="bt-visitor-book-list"></div>
         </div>
         <div id="bt-visitor-panel-bookmarks" style="display:none;">
             <div class="bt-bookmark-form">
@@ -3255,8 +3468,15 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
                 <div class="bt-decor-chips" id="bt-decor-window"></div>
             </div>
             <div class="bt-decor-group">
-                <div class="bt-field-label" style="display:flex; align-items:center; justify-content:space-between;"><span data-ko="소품 (최대 2개)" data-en="Items (up to 2)">소품 (최대 2개)</span> <span class="bt-decor-count" id="bt-decor-props-count">0/2</span></div>
+                <div class="bt-field-label bt-decor-props-head">
+                    <span data-ko="소품 (최대 2개)" data-en="Items (up to 2)">소품 (최대 2개)</span>
+                    <span class="bt-decor-props-tools">
+                        <button type="button" class="bt-decor-reset-btn" id="bt-decor-reset-pos-btn" onclick="btResetPropPositions()" data-ko="위치 초기화" data-en="Reset positions">위치 초기화</button>
+                        <span class="bt-decor-count" id="bt-decor-props-count">0/2</span>
+                    </span>
+                </div>
                 <div class="bt-decor-chips" id="bt-decor-props"></div>
+                <div class="bt-decor-drag-hint" data-ko="방 안의 소품을 끌어서 원하는 자리에 놓아 보세요." data-en="Drag items in the room to place them where you like.">방 안의 소품을 끌어서 원하는 자리에 놓아 보세요.</div>
             </div>
             <div class="bt-modal-actions">
                 <button class="bt-ghost-btn" onclick="btCancelDecor()" data-ko="취소" data-en="Cancel">취소</button>
@@ -12728,6 +12948,14 @@ const BT_DECOR_PROPS = [
     { id: 'candle', ico: '🕯', ko: '캔들', en: 'Candle' }
 ];
 const BT_DECOR_DEFAULT = { mood: 'cream', wood: 'oak', window: 'day', props: 'lamp,plant' };
+// 소품마다 방 안에서 차지하는 상자 크기(w,h %)와 기본 자리(dx,dy %) — 드래그 위치는 decor.propPos[id] = { x, y }(%)
+const BT_PROP_BOX = {
+    lamp:   { w: 14, h: 55, dx: 84, dy: 33 },
+    plant:  { w: 15, h: 24, dx: 2,  dy: 68 },
+    cat:    { w: 9,  h: 18, dx: 2,  dy: 74 },
+    mug:    { w: 10, h: 11, dx: 68, dy: 23 },
+    candle: { w: 7,  h: 13, dx: 22, dy: 21 }
+};
 // 책장 옆에 앉은 고양이 — 소품 칩 이모지(🐈)와 별개로 방 일러스트에 그리는 인라인 SVG
 const BT_CAT_SVG = '<svg class="bt-cat-svg" viewBox="0 0 64 96" width="100%" height="100%" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">' +
     '<ellipse cx="32" cy="91.5" rx="25" ry="4" fill="rgba(60,40,25,0.18)"/>' +
@@ -13153,7 +13381,11 @@ function btNormalizeDecor(d) {
     const wood = BT_DECOR_WOODS.some(x => x.id === src.wood) ? src.wood : BT_DECOR_DEFAULT.wood;
     const win = BT_DECOR_WINDOWS.some(x => x.id === src.window) ? src.window : BT_DECOR_DEFAULT.window;
     const props = (src.props === undefined || src.props === null) ? BT_DECOR_DEFAULT.props : btNormalizeProps(src.props);
-    return { mood, wood, window: win, props };
+    const out = { mood, wood, window: win, props };
+    // 소품 위치(decor.propPos) — 놓인 소품만, 정수 % 좌표로 압축해 둔다(없으면 키 자체를 넣지 않는다)
+    const propPos = btNormalizePropPos(src.propPos, props ? props.split(',') : []);
+    if (propPos) out.propPos = propPos;
+    return out;
 }
 
 function btDecorPropsList(d) {
@@ -13166,59 +13398,374 @@ function btCurrentDecor() {
     return btNormalizeDecor(btProfile && btProfile.decor);
 }
 
-// 방 일러스트의 기본 골격(창문·커튼·책장·소품·러그) — 내 책방·방문 화면이 같은 마크업을 쓴다
+// 방 일러스트의 기본 골격(벽지·걸레받이·마룻바닥·햇살·창문·책장·러그·소품) — 내 책방과 방문 화면이 같은 마크업을 쓴다
+let btRoomSeq = 0;
+function btRoomBackdropSvg() {
+    let s = '';
+    // 걸레받이(baseboard molding)
+    s += '<rect class="bt-baseboard-sh" x="0" y="212" width="400" height="4.5"/>';
+    s += '<rect class="bt-baseboard" x="0" y="202.4" width="400" height="10.6"/>';
+    s += '<rect class="bt-baseboard-hi" x="0" y="202.4" width="400" height="1.8"/>';
+    s += '<line class="bt-baseboard-groove" x1="0" y1="207.6" x2="400" y2="207.6"/>';
+    // 마룻바닥 — 널빤지(plank) 행과 어긋난 이음매
+    const rows = [
+        { y: 214, h: 20, xs: [0, 128, 258, 400] },
+        { y: 234, h: 21, xs: [0, 84, 210, 326, 400] },
+        { y: 255, h: 22, xs: [0, 164, 286, 400] },
+        { y: 277, h: 23, xs: [0, 104, 232, 356, 400] }
+    ];
+    rows.forEach((r, ri) => {
+        for (let i = 0; i < r.xs.length - 1; i++) {
+            const tone = ((ri + i) % 2 === 0) ? 'bt-plank-a' : 'bt-plank-b';
+            s += '<rect class="bt-plank ' + tone + '" x="' + r.xs[i] + '" y="' + r.y + '" width="' + (r.xs[i + 1] - r.xs[i]) + '" height="' + r.h + '"/>';
+        }
+        s += '<line class="bt-plank-row" x1="0" y1="' + r.y + '" x2="400" y2="' + r.y + '"/>';
+        for (let i = 1; i < r.xs.length - 1; i++) {
+            s += '<line class="bt-plank-joint" x1="' + r.xs[i] + '" y1="' + r.y + '" x2="' + r.xs[i] + '" y2="' + (r.y + r.h) + '"/>';
+        }
+    });
+    // 책장 뒤·아래 부드러운 그림자
+    s += '<ellipse class="bt-shelf-ambient" cx="200" cy="238" rx="172" ry="44"/>';
+    s += '<ellipse class="bt-shelf-contact" cx="200" cy="266" rx="150" ry="9"/>';
+    // 창문에서 비스듬히 들어오는 빛줄기 — 창밖 테마(data-window)에 따라 색이 바뀐다
+    s += '<g class="bt-beams">' +
+        '<polygon class="bt-beam bt-beam-a" points="48,28 112,28 330,300 148,300"/>' +
+        '<polygon class="bt-beam bt-beam-b" points="98,26 116,26 372,300 320,300"/>' +
+        '<polygon class="bt-beam bt-beam-b" points="46,80 74,92 208,300 128,300"/>' +
+        '</g>';
+    return s;
+}
 function btRoomMarkup() {
-    return '<div class="bt-win"></div>' +
-        '<div class="bt-curtain l"></div><div class="bt-curtain r"></div>' +
+    return '<div class="bt-room-bg" aria-hidden="true"></div>' +
+        '<svg class="bt-room-svg" viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">' + btRoomBackdropSvg() + '</svg>' +
+        '<div class="bt-win"></div>' +
         '<div class="bt-shelf"></div>' +
+        '<div class="bt-rug" aria-hidden="true"></div>' +
         '<div class="bt-props"></div>' +
-        '<div class="bt-rug"></div>';
+        '<div class="bt-room-shade" aria-hidden="true"></div>';
 }
 function btSetupRoom(el) {
     if (!el) return;
+    el._btRid = el._btRid || ('btroom' + (++btRoomSeq));
     el.innerHTML = btRoomMarkup();
 }
 
-function btBuildPropEl(kind) {
-    const el = document.createElement('div');
+// 창문 일러스트(인라인 SVG) — 나무 창틀·창살·창턱·양쪽 커튼(타이백) + 창밖 테마 4종
+// 그라데이션 id가 두 방(내 책방·방문 화면)에서 겹치지 않게 방마다 다른 rid를 붙인다.
+function btWindowSvg(theme, rid) {
+    const w = (theme === 'sunset' || theme === 'night' || theme === 'rain') ? theme : 'day';
+    const sid = 'btSky-' + String(rid || 'room').replace(/[^a-zA-Z0-9_-]/g, '');
+    let details = '';
+    if (w === 'day') {
+        details += '<circle class="bt-sun-halo" cx="118" cy="47" r="22"/>' +
+            '<circle class="bt-sun" cx="118" cy="47" r="13"/>' +
+            '<g class="bt-cloud"><ellipse cx="56" cy="45" rx="15" ry="6.5"/><ellipse cx="68" cy="39" rx="12" ry="7.5"/><ellipse cx="80" cy="45" rx="13" ry="6"/></g>' +
+            '<g class="bt-cloud bt-cloud-soft"><ellipse cx="54" cy="86" rx="13" ry="5.5"/><ellipse cx="65" cy="82" rx="10" ry="6.5"/><ellipse cx="76" cy="86" rx="11" ry="5"/></g>' +
+            '<path class="bt-bird" d="M98 76 q3.6 -3.6 7.2 0 q3.6 -3.6 7.2 0"/>' +
+            '<path class="bt-bird" d="M112 86 q3 -3 6 0 q3 -3 6 0"/>';
+    } else if (w === 'rain') {
+        details += '<g class="bt-rain-cloud"><ellipse cx="62" cy="40" rx="24" ry="12"/><ellipse cx="84" cy="33" rx="21" ry="13"/><ellipse cx="108" cy="37" rx="24" ry="12"/><ellipse cx="127" cy="44" rx="14" ry="9"/></g>';
+        for (let i = 0; i < 5; i++) {
+            for (let j = 0; j < 5; j++) {
+                const x = 48 + i * 20 + (j % 2) * 7;
+                const y = 58 + j * 13;
+                if (x > 138) continue;
+                details += '<line class="bt-rain-line" x1="' + x + '" y1="' + y + '" x2="' + (x - 4) + '" y2="' + (y + 9) + '"/>';
+            }
+        }
+        details += '<path class="bt-hill bt-hill-rain" d="M36 112 Q 66 102 96 110 Q 122 102 144 110 L 144 120 L 36 120 Z"/>';
+    } else if (w === 'sunset') {
+        details += '<circle class="bt-sunset-halo" cx="94" cy="100" r="30"/>' +
+            '<circle class="bt-sunset-halo-in" cx="94" cy="100" r="21"/>' +
+            '<circle class="bt-sunset-sun" cx="94" cy="100" r="14"/>' +
+            '<path class="bt-cloud-streak" d="M42 46 q14 -5 28 -1 q12 3 24 0"/>' +
+            '<path class="bt-cloud-streak" d="M62 62 q12 -4 24 -1 q9 2 18 0"/>' +
+            '<path class="bt-bird" d="M108 58 q3.4 -3.4 6.8 0 q3.4 -3.4 6.8 0"/>' +
+            '<path class="bt-bird" d="M118 70 q2.8 -2.8 5.6 0 q2.8 -2.8 5.6 0"/>' +
+            '<path class="bt-hill bt-hill-far" d="M36 108 Q 60 95 86 104 Q 110 96 144 107 L 144 120 L 36 120 Z"/>' +
+            '<path class="bt-hill bt-hill-near" d="M36 115 Q 72 105 106 113 Q 128 108 144 114 L 144 120 L 36 120 Z"/>';
+    } else {
+        details += '<path class="bt-moon" d="M112 35 A 13 13 0 1 0 124 57 A 10 10 0 0 1 112 35 Z"/>' +
+            '<path class="bt-star" d="M52 30 l1.4 2.9 2.9 1.4 -2.9 1.4 -1.4 2.9 -1.4 -2.9 -2.9 -1.4 2.9 -1.4 z"/>' +
+            '<path class="bt-star bt-star-s2" d="M72 24 l1.2 2.5 2.5 1.2 -2.5 1.2 -1.2 2.5 -1.2 -2.5 -2.5 -1.2 2.5 -1.2 z"/>' +
+            '<path class="bt-star bt-star-s3" d="M90 44 l1.3 2.7 2.7 1.3 -2.7 1.3 -1.3 2.7 -1.3 -2.7 -2.7 -1.3 2.7 -1.3 z"/>' +
+            '<path class="bt-star bt-star-s2" d="M132 30 l1.1 2.3 2.3 1.1 -2.3 1.1 -1.1 2.3 -1.1 -2.3 -2.3 -1.1 2.3 -1.1 z"/>' +
+            '<circle class="bt-star-dot" cx="58" cy="64" r="1.2"/><circle class="bt-star-dot" cx="78" cy="56" r="1"/><circle class="bt-star-dot" cx="134" cy="68" r="1.3"/><circle class="bt-star-dot" cx="46" cy="82" r="1"/><circle class="bt-star-dot" cx="128" cy="84" r="1"/>' +
+            '<path class="bt-hill bt-hill-night" d="M36 114 Q 76 104 112 112 Q 130 108 144 113 L 144 120 L 36 120 Z"/>';
+    }
+    // 왼쪽 커튼(오른쪽은 좌우 반전으로 같은 모양)
+    const curtain =
+        '<g class="bt-curtain-g">' +
+            '<path class="bt-curtain-main" d="M12 9 L44 9 C42 27 38 45 35 58 C33 66 31 72 30 77 L30 82 C33 92 37 106 39 132 L11 132 C13 112 14 98 14 86 C14 78 13 68 12 56 C11 42 10 26 12 9 Z"/>' +
+            '<path class="bt-curtain-topsh" d="M12 9 L44 9 L43 15 L12.5 15 Z"/>' +
+            '<path class="bt-curtain-pleat" d="M20 13 C20 32 19 50 17 72"/>' +
+            '<path class="bt-curtain-pleat" d="M28 13 C27 32 25 52 21 72"/>' +
+            '<path class="bt-curtain-pleat" d="M36 13 C35 32 32 50 26 72"/>' +
+            '<path class="bt-curtain-pleat" d="M19 86 C20 100 22 116 24 130"/>' +
+            '<path class="bt-curtain-pleat" d="M28 86 C29 100 31 114 33 128"/>' +
+            '<rect class="bt-tie" x="11.5" y="74" width="22" height="9" rx="4.5"/>' +
+            '<rect class="bt-tie-hi" x="14" y="75.6" width="17" height="2.2" rx="1.1"/>' +
+        '</g>';
+    return '<svg class="bt-win-svg" viewBox="0 0 180 154" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">' +
+        '<defs><linearGradient id="' + sid + '" x1="0" y1="0" x2="0" y2="1">' +
+            '<stop class="bt-sky-s1" offset="0"/><stop class="bt-sky-s2" offset="0.55"/><stop class="bt-sky-s3" offset="1"/>' +
+        '</linearGradient></defs>' +
+        // 창틀(바깥 나무 프레임)
+        '<rect class="bt-win-frame" x="28" y="12" width="124" height="114" rx="4"/>' +
+        '<rect class="bt-win-frame-hi" x="30.5" y="14.2" width="119" height="2.4" rx="1.2"/>' +
+        // 하늘 + 테마 디테일
+        '<rect class="bt-sky" x="36" y="20" width="108" height="100" rx="2" fill="url(#' + sid + ')"/>' +
+        details +
+        '<rect class="bt-glass-topsh" x="36" y="20" width="108" height="9"/>' +
+        '<path class="bt-glass-shine" d="M44 20 L60 20 L45 120 L36 120 L36 98 Z"/>' +
+        // 창살(mullion)
+        '<rect class="bt-mullion-shadow" x="92.5" y="20" width="2" height="100"/>' +
+        '<rect class="bt-mullion-shadow" x="36" y="72.5" width="108" height="2"/>' +
+        '<rect class="bt-mullion" x="87" y="20" width="5.5" height="100"/>' +
+        '<rect class="bt-mullion" x="36" y="67" width="108" height="5.5"/>' +
+        '<rect class="bt-mullion-hi" x="88" y="20" width="1.2" height="100"/>' +
+        '<rect class="bt-mullion-hi" x="36" y="68" width="108" height="1.2"/>' +
+        '<rect class="bt-win-bevel" x="36" y="20" width="108" height="100" rx="2"/>' +
+        // 창턱(window sill)
+        '<rect class="bt-sill-sh" x="23" y="128.5" width="134" height="4.5" rx="2.2"/>' +
+        '<rect class="bt-sill" x="21" y="121.5" width="138" height="9.5" rx="3.5"/>' +
+        '<rect class="bt-sill-hi" x="25" y="123" width="130" height="2.2" rx="1.1"/>' +
+        // 커튼 막대 + 양쪽 커튼
+        '<rect class="bt-rod" x="6" y="5.6" width="168" height="4" rx="2"/>' +
+        '<circle class="bt-rod-finial" cx="6" cy="7.6" r="4.2"/>' +
+        '<circle class="bt-rod-finial" cx="174" cy="7.6" r="4.2"/>' +
+        curtain +
+        '<g transform="translate(180 0) scale(-1 1)">' + curtain + '</g>' +
+    '</svg>';
+}
+
+// 소품 인라인 SVG — 고양이는 기존 BT_CAT_SVG 그대로, 나머지는 같은 플랫 에디토리얼 톤(#7b5e4c 외곽선·부드러운 그림자)
+function btPropSvg(kind) {
+    const head = (vb) => '<svg class="bt-prop-svg" viewBox="' + vb + '" width="100%" height="100%" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">';
     if (kind === 'lamp') {
-        el.className = 'bt-prop bt-lamp';
-        el.innerHTML = '<div class="bt-lamp-glow"></div><div class="bt-lamp-pole"></div><div class="bt-lamp-shade"></div><div class="bt-lamp-base"></div>';
-    } else if (kind === 'plant') {
-        el.className = 'bt-prop bt-plant';
-        el.innerHTML = '<div class="bt-plant-leaf a"></div><div class="bt-plant-leaf b"></div><div class="bt-plant-leaf c"></div><div class="bt-plant-pot"></div>';
-    } else if (kind === 'cat') {
-        el.className = 'bt-prop bt-cat';
+        return head('0 0 64 176') +
+            '<ellipse cx="32" cy="168.5" rx="18" ry="5" fill="rgba(60,40,25,0.20)"/>' +
+            '<ellipse cx="32" cy="163" rx="15" ry="5" fill="#8a6644" stroke="#7b5e4c" stroke-width="1.5"/>' +
+            '<ellipse cx="32" cy="161" rx="15" ry="5" fill="#bb8c5f" stroke="#7b5e4c" stroke-width="1.5"/>' +
+            '<ellipse cx="32" cy="160.6" rx="8" ry="2.2" fill="rgba(255,255,255,0.28)"/>' +
+            '<rect x="30.4" y="62" width="3.2" height="100" rx="1.6" fill="#b58c5a" stroke="#7b5e4c" stroke-width="1.2"/>' +
+            '<line x1="31.4" y1="65" x2="31.4" y2="158" stroke="rgba(255,255,255,0.38)" stroke-width="0.9"/>' +
+            '<rect x="28.8" y="108" width="6.4" height="4.6" rx="2.3" fill="#d9b078" stroke="#7b5e4c" stroke-width="1.1"/>' +
+            '<rect x="27" y="10" width="10" height="6" rx="2.6" fill="#b58c5a" stroke="#7b5e4c" stroke-width="1.3"/>' +
+            '<path d="M32 15 C 23 15 17.5 21 15 31 L 8.5 55 Q 32 64 55.5 55 L 49 31 C 46.5 21 41 15 32 15 Z" fill="#f6e1b4" stroke="#7b5e4c" stroke-width="1.6" stroke-linejoin="round"/>' +
+            '<path d="M9.5 54.5 Q 32 62.5 54.5 54.5" fill="none" stroke="#ffe9a8" stroke-width="2.2" stroke-linecap="round" opacity="0.85"/>' +
+            '<path d="M26.5 16.5 C 24 30 20 44 16 55" fill="none" stroke="#d6ae6f" stroke-width="1.1" stroke-linecap="round" opacity="0.8"/>' +
+            '<path d="M32 15.5 L 32 59" fill="none" stroke="#d6ae6f" stroke-width="1.1" stroke-linecap="round" opacity="0.8"/>' +
+            '<path d="M37.5 16.5 C 40 30 44 44 48 55" fill="none" stroke="#d6ae6f" stroke-width="1.1" stroke-linecap="round" opacity="0.8"/>' +
+            '<path d="M21.5 19.5 C 18.5 32 14 45 12 52" fill="none" stroke="#e0bd84" stroke-width="0.9" stroke-linecap="round" opacity="0.7"/>' +
+            '<path d="M42.5 19.5 C 45.5 32 50 45 52 52" fill="none" stroke="#e0bd84" stroke-width="0.9" stroke-linecap="round" opacity="0.7"/>' +
+            '<line x1="47.5" y1="58.5" x2="47.5" y2="66.5" stroke="#a17b52" stroke-width="1.1"/>' +
+            '<circle cx="47.5" cy="68.4" r="2.1" fill="#e8c57a" stroke="#7b5e4c" stroke-width="0.9"/>' +
+            '</svg>';
+    }
+    if (kind === 'plant') {
+        return head('0 0 80 96') +
+            '<ellipse cx="40" cy="91" rx="25" ry="4.5" fill="rgba(60,40,25,0.17)"/>' +
+            '<path d="M40 55 C 38 46 33 40 26 34" fill="none" stroke="#5d7f54" stroke-width="2.2" stroke-linecap="round"/>' +
+            '<path d="M40 55 C 42 46 47 39 54 32" fill="none" stroke="#5d7f54" stroke-width="2.2" stroke-linecap="round"/>' +
+            '<path d="M40 55 L 40 28" fill="none" stroke="#5d7f54" stroke-width="2.2" stroke-linecap="round"/>' +
+            '<path d="M40 55 C 36 48 28 44 18 41" fill="none" stroke="#5d7f54" stroke-width="2" stroke-linecap="round"/>' +
+            '<path d="M40 55 C 44 48 52 44 62 41" fill="none" stroke="#5d7f54" stroke-width="2" stroke-linecap="round"/>' +
+            '<path d="M27 51 C 17 53 7 49 3.5 40 C 9.5 34.5 21.5 36.5 27 43.5 C 29 46.5 29 49 27 51 Z" fill="#6e9c63" stroke="#4f7248" stroke-width="1.3" stroke-linejoin="round"/>' +
+            '<path d="M26.5 50 C 19 46 12 42 5.5 40" fill="none" stroke="#4f7248" stroke-width="1" opacity="0.6" stroke-linecap="round"/>' +
+            '<path d="M53 51 C 63 53 73 49 76.5 40 C 70.5 34.5 58.5 36.5 53 43.5 C 51 46.5 51 49 53 51 Z" fill="#7fae6f" stroke="#4f7248" stroke-width="1.3" stroke-linejoin="round"/>' +
+            '<path d="M53.5 50 C 61 46 68 42 74.5 40" fill="none" stroke="#4f7248" stroke-width="1" opacity="0.6" stroke-linecap="round"/>' +
+            '<path d="M26 40 C 16 41 8 33 7 21.5 C 14 17 25 22.5 29 31.5 C 30 35.5 29 38 26 40 Z" fill="#7fae6f" stroke="#4f7248" stroke-width="1.3" stroke-linejoin="round"/>' +
+            '<path d="M25.5 39 C 20 34 14 28 9.5 23" fill="none" stroke="#4f7248" stroke-width="1" opacity="0.6" stroke-linecap="round"/>' +
+            '<path d="M54 40 C 64 41 72 33 73 21.5 C 66 17 55 22.5 51 31.5 C 50 35.5 51 38 54 40 Z" fill="#5f8f5f" stroke="#4f7248" stroke-width="1.3" stroke-linejoin="round"/>' +
+            '<path d="M54.5 39 C 60 34 66 28 70.5 23" fill="none" stroke="#4f7248" stroke-width="1" opacity="0.6" stroke-linecap="round"/>' +
+            '<path d="M40 30 C 32 28 27 20 28 11 C 34 6 46 6 52 11 C 53 20 48 28 40 30 Z" fill="#6fa066" stroke="#4f7248" stroke-width="1.3" stroke-linejoin="round"/>' +
+            '<path d="M40 28 L 40 11 M40 22 L 34.5 17 M40 19 L 45.5 15" fill="none" stroke="#4f7248" stroke-width="1.1" opacity="0.65" stroke-linecap="round"/>' +
+            '<path d="M22 61 L58 61 L52.5 86.5 Q51.6 90 47.5 90 L32.5 90 Q28.4 90 27.5 86.5 Z" fill="#c9795a" stroke="#7b5e4c" stroke-width="1.6" stroke-linejoin="round"/>' +
+            '<path d="M28.5 65 L32.5 86" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="2.4" stroke-linecap="round"/>' +
+            '<path d="M52.2 64 L48.8 85.5" fill="none" stroke="rgba(90,40,25,0.2)" stroke-width="2.4" stroke-linecap="round"/>' +
+            '<rect x="18" y="53" width="44" height="10" rx="4" fill="#d78d6e" stroke="#7b5e4c" stroke-width="1.6"/>' +
+            '<path d="M22 56 H58" stroke="rgba(255,255,255,0.35)" stroke-width="1.6" stroke-linecap="round"/>' +
+            '<ellipse cx="40" cy="54.6" rx="17.5" ry="2.8" fill="#6b4a36"/>' +
+            '</svg>';
+    }
+    if (kind === 'mug') {
+        return head('0 0 72 60') +
+            '<ellipse cx="35" cy="55.5" rx="23" ry="3.4" fill="rgba(60,40,25,0.16)"/>' +
+            '<ellipse cx="35" cy="50.5" rx="22" ry="5.4" fill="#a97c51" stroke="#7b5e4c" stroke-width="1.4"/>' +
+            '<ellipse cx="35" cy="48.8" rx="22" ry="5" fill="#cfa274" stroke="#7b5e4c" stroke-width="1.2"/>' +
+            '<path d="M22 48.5 q 13 -3.6 26 0" fill="none" stroke="rgba(90,55,25,0.25)" stroke-width="1"/>' +
+            '<path d="M49.5 30 C 60 30 60 43 48.5 43" fill="none" stroke="#7b5e4c" stroke-width="5.8" stroke-linecap="round"/>' +
+            '<path d="M49.5 30 C 60 30 60 43 48.5 43" fill="none" stroke="#f6efe4" stroke-width="3.4" stroke-linecap="round"/>' +
+            '<path d="M20 27 Q 20 24 23 24 L 47 24 Q 50 24 50 27 L 49 45 Q 48.5 49 44.5 49 L 25.5 49 Q 21.5 49 21 45 Z" fill="#f6efe4" stroke="#7b5e4c" stroke-width="1.6" stroke-linejoin="round"/>' +
+            '<ellipse cx="35" cy="25.2" rx="13.2" ry="3.2" fill="#8c5f4a" stroke="#7b5e4c" stroke-width="1.3"/>' +
+            '<ellipse cx="35" cy="25.4" rx="9" ry="1.8" fill="#a9775d" opacity="0.8"/>' +
+            '<path d="M20.9 36.2 Q 35 39.8 49.1 36.2 L 48.9 39.8 Q 35 43.4 21.1 39.8 Z" fill="#7fa6a0"/>' +
+            '<path d="M35 34.4 C 30.5 31.6 31 28.2 33.6 29.1 C 34.5 29.4 35 30.1 35 30.1 C 35 30.1 35.5 29.4 36.4 29.1 C 39 28.2 39.5 31.6 35 34.4 Z" fill="#d98977"/>' +
+            '<path d="M22.5 46.4 Q 35 49.6 47.5 46.4" fill="none" stroke="rgba(90,60,40,0.18)" stroke-width="1.6"/>' +
+            '<path class="bt-steam" d="M27 20 C 24 16.5 29 14 27 9.5" fill="none" stroke="#c4b3a2" stroke-width="1.8" stroke-linecap="round" opacity="0.8"/>' +
+            '<path class="bt-steam bt-steam-2" d="M35 19 C 32 15 38 12.5 35 7" fill="none" stroke="#c4b3a2" stroke-width="1.8" stroke-linecap="round" opacity="0.8"/>' +
+            '<path class="bt-steam bt-steam-3" d="M43 20 C 40 16.5 45 14 43 10" fill="none" stroke="#c4b3a2" stroke-width="1.8" stroke-linecap="round" opacity="0.8"/>' +
+            '</svg>';
+    }
+    if (kind === 'candle') {
+        return head('0 0 56 78') +
+            '<ellipse cx="28" cy="73.5" rx="17" ry="3.6" fill="rgba(60,40,25,0.16)"/>' +
+            '<rect x="16" y="39" width="24" height="33" rx="5" fill="#f4e3bd" stroke="#7b5e4c" stroke-width="1.6"/>' +
+            '<path d="M18 66 Q 28 71 38 66 L 37 68.5 Q 28 73.5 19 68.5 Z" fill="rgba(196,128,66,0.28)"/>' +
+            '<line x1="19.6" y1="45" x2="19.6" y2="65" stroke="rgba(255,255,255,0.5)" stroke-width="1.8" stroke-linecap="round"/>' +
+            '<ellipse cx="28" cy="39.5" rx="12" ry="3.5" fill="#fff7e2" stroke="#7b5e4c" stroke-width="1.4"/>' +
+            '<ellipse cx="28" cy="40" rx="8.5" ry="2.1" fill="#f1d9a6"/>' +
+            '<line x1="28" y1="39" x2="28" y2="32.5" stroke="#5b4a3f" stroke-width="1.6" stroke-linecap="round"/>' +
+            '<path d="M28 17.5 C 32.5 23.5 34.5 28 31.4 32.6 C 30.2 34.5 25.8 34.5 24.6 32.6 C 21.5 28 23.5 23.5 28 17.5 Z" fill="#ffb347" stroke="#e08a2e" stroke-width="1.1" stroke-linejoin="round"/>' +
+            '<ellipse cx="28" cy="29.8" rx="2.4" ry="3.4" fill="#fff3b0"/>' +
+            '</svg>';
+    }
+    return '';
+}
+
+function btBuildPropEl(kind) {
+    if (!BT_DECOR_PROPS.some(p => p.id === kind)) return null;
+    const el = document.createElement('div');
+    el.className = 'bt-prop bt-' + kind;
+    el.setAttribute('data-prop', kind);
+    if (kind === 'cat') {
         el.innerHTML = BT_CAT_SVG;
-    } else if (kind === 'mug') {
-        el.className = 'bt-prop bt-mug';
-        el.innerHTML = '<div class="bt-mug-body"></div><div class="bt-mug-handle"></div>';
-    } else if (kind === 'candle') {
-        el.className = 'bt-prop bt-candle';
-        el.innerHTML = '<div class="bt-candle-glow"></div><div class="bt-candle-body"></div><div class="bt-candle-flame"></div>';
-    } else return null;
+    } else {
+        el.innerHTML = btPropSvg(kind);
+    }
     return el;
 }
 
-// 방 일러스트에 분위기·창밖·소품을 적용한다(책장 나무색은 renderBookshelf가 책장에 직접 설정).
+// ── 소품 위치(decor.propPos) — 방 안 % 좌표, 방 밖으로 나가지 않게 가둔다 ──
+function btClampPropPos(id, x, y) {
+    const box = BT_PROP_BOX[id] || { w: 10, h: 10 };
+    const minX = 2, minY = 2;
+    const maxX = Math.max(minX, 100 - box.w - 2);
+    const maxY = Math.max(minY, 100 - box.h - 2);
+    let nx = Number(x), ny = Number(y);
+    if (!isFinite(nx)) nx = minX;
+    if (!isFinite(ny)) ny = minY;
+    nx = Math.round(Math.max(minX, Math.min(maxX, nx)));
+    ny = Math.round(Math.max(minY, Math.min(maxY, ny)));
+    return { x: nx, y: ny };
+}
+function btDefaultPropPos(id) {
+    const box = BT_PROP_BOX[id] || { dx: 2, dy: 2 };
+    return { x: box.dx, y: box.dy };
+}
+function btNormalizePropPos(v, activeProps) {
+    if (!v || typeof v !== 'object') return null;
+    const active = Array.isArray(activeProps) ? activeProps : [];
+    const out = {};
+    Object.keys(v).forEach(id => {
+        if (active.indexOf(id) < 0) return;
+        const p = v[id];
+        if (!p || typeof p !== 'object') return;
+        const x = Number(p.x), y = Number(p.y);
+        if (!isFinite(x) || !isFinite(y)) return;
+        out[id] = btClampPropPos(id, x, y);
+    });
+    return Object.keys(out).length ? out : null;
+}
+function btPlaceProp(el, id, pos) {
+    const box = BT_PROP_BOX[id] || { w: 10, h: 10 };
+    const p = (pos && typeof pos.x === 'number' && typeof pos.y === 'number')
+        ? btClampPropPos(id, pos.x, pos.y)
+        : btDefaultPropPos(id);
+    el.style.width = box.w + '%';
+    el.style.height = box.h + '%';
+    el.style.left = p.x + '%';
+    el.style.top = p.y + '%';
+    el.style.right = 'auto';
+    el.style.bottom = 'auto';
+}
+// 꾸미기 모달이 열려 있을 때만 소품을 포인터(터치·마우스)로 끌어 옮긴다
+function btWirePropDrag(el, propId) {
+    if (!el || typeof el.addEventListener !== 'function') return;
+    el.classList.add('bt-prop-draggable');
+    el.addEventListener('pointerdown', (ev) => {
+        if (!btDecorEditing) return;
+        if (ev.button !== undefined && ev.button !== null && ev.button !== 0) return;
+        const roomEl = btEl('bt-room-illustration');
+        if (!roomEl || typeof roomEl.getBoundingClientRect !== 'function') return;
+        const rect = roomEl.getBoundingClientRect();
+        if (!rect || !rect.width || !rect.height) return;
+        if (typeof ev.preventDefault === 'function') ev.preventDefault();
+        if (typeof ev.stopPropagation === 'function') ev.stopPropagation();
+        const cur = (btDecorDraft && btDecorDraft.propPos && btDecorDraft.propPos[propId])
+            ? btClampPropPos(propId, btDecorDraft.propPos[propId].x, btDecorDraft.propPos[propId].y)
+            : btDefaultPropPos(propId);
+        const offX = (Number(ev.clientX) - rect.left) - (cur.x / 100 * rect.width);
+        const offY = (Number(ev.clientY) - rect.top) - (cur.y / 100 * rect.height);
+        const pid = ev.pointerId;
+        try { if (typeof el.setPointerCapture === 'function' && pid != null) el.setPointerCapture(pid); } catch (e) {}
+        el.classList.add('dragging');
+        const move = (e) => {
+            if (!btDecorEditing) return;
+            const nx = ((Number(e.clientX) - rect.left - offX) / rect.width) * 100;
+            const ny = ((Number(e.clientY) - rect.top - offY) / rect.height) * 100;
+            const c = btClampPropPos(propId, nx, ny);
+            el.style.left = c.x + '%';
+            el.style.top = c.y + '%';
+            el.style.right = 'auto';
+            el.style.bottom = 'auto';
+            if (btDecorDraft) {
+                btDecorDraft.propPos = Object.assign({}, btDecorDraft.propPos || {});
+                btDecorDraft.propPos[propId] = { x: c.x, y: c.y };
+            }
+            if (typeof e.preventDefault === 'function') e.preventDefault();
+        };
+        const end = () => {
+            el.classList.remove('dragging');
+            try { if (typeof el.releasePointerCapture === 'function' && pid != null) el.releasePointerCapture(pid); } catch (err) {}
+            if (typeof el.removeEventListener === 'function') {
+                el.removeEventListener('pointermove', move);
+                el.removeEventListener('pointerup', end);
+                el.removeEventListener('pointercancel', end);
+            }
+        };
+        el.addEventListener('pointermove', move);
+        el.addEventListener('pointerup', end);
+        el.addEventListener('pointercancel', end);
+    });
+}
+
+// 방 일러스트에 분위기·창밖·소품(위치 포함)을 적용한다(책장 나무색은 renderBookshelf가 책장에 직접 설정).
 function btApplyDecor(roomEl, decor) {
     if (!roomEl) return;
     const d = btNormalizeDecor(decor);
     roomEl.setAttribute('data-mood', d.mood);
+    roomEl.setAttribute('data-window', d.window);
+    const rid = roomEl._btRid || roomEl.id || 'btroom';
     const win = roomEl.querySelector('.bt-win');
-    if (win) win.setAttribute('data-window', d.window);
+    if (win) {
+        win.setAttribute('data-window', d.window);
+        const wsig = rid + ':' + d.window;
+        if (typeof win.getAttribute !== 'function' || win.getAttribute('data-win-sig') !== wsig) {
+            if (typeof win.setAttribute === 'function') win.setAttribute('data-win-sig', wsig);
+            win.innerHTML = btWindowSvg(d.window, rid);
+        }
+    }
     const shelf = roomEl.querySelector('.bt-shelf');
     if (shelf) shelf.setAttribute('data-wood', d.wood);
     const propsBox = roomEl.querySelector('.bt-props');
     if (propsBox) {
-        propsBox.innerHTML = '';
-        btDecorPropsList(d).forEach(p => {
-            const el = btBuildPropEl(p);
-            if (el) propsBox.appendChild(el);
-        });
+        const canDrag = btDecorEditing && roomEl.id === 'bt-room-illustration';
+        const psig = JSON.stringify([btDecorPropsList(d), d.propPos || null, canDrag]);
+        if (typeof propsBox.getAttribute !== 'function' || propsBox.getAttribute('data-prop-sig') !== psig) {
+            if (typeof propsBox.setAttribute === 'function') propsBox.setAttribute('data-prop-sig', psig);
+            propsBox.innerHTML = '';
+            btDecorPropsList(d).forEach(p => {
+                const el = btBuildPropEl(p);
+                if (!el) return;
+                btPlaceProp(el, p, d.propPos ? d.propPos[p] : null);
+                if (canDrag) btWirePropDrag(el, p);
+                propsBox.appendChild(el);
+            });
+        }
     }
 }
-
 function btApplyHomeDecor() {
     const roomEl = btEl('bt-room-illustration');
     if (roomEl) btApplyDecor(roomEl, btCurrentDecor());
@@ -13229,13 +13776,18 @@ function btApplyHomeDecor() {
 function btBuildShelfSpine(book, opts) {
     const el = document.createElement('div');
     const clickable = !!(opts && opts.onSelect);
+    const sparse = !!(opts && opts.sparse);
     el.className = 'bt-spine' + (clickable ? ' clickable' : '');
     const seed = String(book.title || book.isbn13 || '');
     const h = btHash32(seed);
     const color = BT_SPINE_PALETTE[btHash32(seed) % BT_SPINE_PALETTE.length];
-    const heightPct = 64 + (h % 29);        // 64–92% (제목마다 결정적)
-    const widthPx = 10 + ((h >>> 6) % 4);   // 10–13px
-    el.style.background = 'linear-gradient(90deg, rgba(255,255,255,0.16) 0, rgba(255,255,255,0.02) 3px, rgba(0,0,0,0.16) 100%), ' + color;
+    // 1~2권뿐일 때는 조금 더 크게·가운데에 꽂아 휑해 보이지 않게 한다
+    const heightPct = sparse ? (78 + (h % 17)) : (64 + (h % 29));
+    const widthPx = sparse ? (12 + ((h >>> 6) % 3)) : (10 + ((h >>> 6) % 4));
+    el.style.background =
+        'linear-gradient(90deg, rgba(255,255,255,0.26) 0, rgba(255,255,255,0.05) 2px, rgba(0,0,0,0.05) 45%, rgba(0,0,0,0.24) 100%), ' +
+        'linear-gradient(180deg, rgba(255,255,255,0.16) 0, rgba(255,255,255,0) 12%, rgba(0,0,0,0) 86%, rgba(0,0,0,0.18) 100%), ' +
+        color;
     el.style.height = heightPct + '%';
     el.style.width = widthPx + 'px';
     el.title = book.title || '';
@@ -13263,7 +13815,8 @@ function renderBookshelf(container, finishedBooks, decor, opts) {
     const books = (finishedBooks || []).filter(b => b && b.title);
     const perTier = 14;
     if (!books.length) {
-        // 다 읽은 책이 없으면 점선 자리만 살짝
+        // 다 읽은 책이 없으면 점선 자리만 살짝 (가운데 정렬)
+        lower.classList.add('bt-shelf-empty');
         for (let i = 0; i < 5; i++) {
             const ph = document.createElement('div');
             ph.className = 'bt-spine-empty';
@@ -13271,15 +13824,18 @@ function renderBookshelf(container, finishedBooks, decor, opts) {
         }
         return;
     }
+    const sparse = books.length <= 2;
+    const spineOpts = sparse ? Object.assign({}, opts || {}, { sparse: true }) : opts;
     if (books.length <= perTier) {
-        books.forEach(b => lower.appendChild(btBuildShelfSpine(b, opts)));
+        if (sparse) lower.classList.add('bt-shelf-sparse');
+        books.forEach(b => lower.appendChild(btBuildShelfSpine(b, spineOpts)));
         return;
     }
     const overflow = books.length > perTier * 2;
     const capacity = overflow ? perTier * 2 - 1 : perTier * 2;
     const visible = books.slice(0, capacity);
-    visible.slice(0, perTier).forEach(b => lower.appendChild(btBuildShelfSpine(b, opts)));
-    visible.slice(perTier).forEach(b => upper.appendChild(btBuildShelfSpine(b, opts)));
+    visible.slice(0, perTier).forEach(b => lower.appendChild(btBuildShelfSpine(b, spineOpts)));
+    visible.slice(perTier).forEach(b => upper.appendChild(btBuildShelfSpine(b, spineOpts)));
     if (overflow) {
         const more = document.createElement('div');
         more.className = 'bt-spine-more';
@@ -13991,7 +14547,7 @@ function btVisit(uid) {
     const socialModal = btEl('bt-social-modal'); if (socialModal) socialModal.classList.remove('active');
     const createModal = btEl('disco-create-modal'); if (createModal) createModal.classList.remove('active');
     if (btEl('bt-decor-modal')) btEl('bt-decor-modal').classList.remove('active');
-    const v = { uid, profile: null, shelf: {}, regulars: {}, bookmarks: {}, refs: [] };
+    const v = { uid, profile: null, shelf: {}, regulars: {}, bookmarks: {}, refs: [], reviews: {}, reviewPending: {} };
     btVisitor = v;
     const home = btEl('bookhome-screen'); if (home) { home.classList.remove('bt-decor-open'); home.style.display = 'none'; }
     const discover = btEl('discover-screen'); if (discover) discover.style.display = 'none';
@@ -14070,22 +14626,106 @@ function btRenderVisitor() {
     btRenderVisitorBookmarks();
 }
 
+// 방문한 책방의 공개 책(publicShelves) 전체 — 읽는 중·읽고 싶음 포함, 최신 updatedAt 순
+function btVisitorBookList(v) {
+    if (!v || !v.shelf) return [];
+    return Object.keys(v.shelf)
+        .map(isbn => Object.assign({ isbn13: isbn }, v.shelf[isbn]))
+        .filter(b => b && b.title)
+        .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+}
+
+// publicReviews/{isbn13}/{uid}에 저장된 독후감 본문 (btPersistBook은 review에 저장, 예전 값 호환으로 content/text도 허용)
+function btVisitorReviewText(rv) {
+    if (typeof rv === 'string') return rv;
+    if (!rv || typeof rv !== 'object') return '';
+    if (typeof rv.review === 'string' && rv.review.trim()) return rv.review;
+    if (typeof rv.content === 'string' && rv.content.trim()) return rv.content;
+    if (typeof rv.text === 'string' && rv.text.trim()) return rv.text;
+    return '';
+}
+
+// 책마다 공개 독후감(publicReviews/{isbn13}/{uid})을 한 번씩 병렬로 읽는다 — 비공개 shelves/는 읽지 않는다.
+// 응답이 늦게 와도 다른 책방으로 옮겼으면(btVisitor !== v) 버리고, 실패해도 책 카드는 그대로 그린다.
+function btEnsureVisitorReviews(v) {
+    if (!v) return;
+    if (!v.reviews) v.reviews = {};
+    if (!v.reviewPending) v.reviewPending = {};
+    btVisitorBookList(v).forEach(b => {
+        const isbn = b.isbn13;
+        if (!isbn || Object.prototype.hasOwnProperty.call(v.reviews, isbn) || v.reviewPending[isbn]) return;
+        v.reviewPending[isbn] = true;
+        database.ref('publicReviews/' + isbn + '/' + v.uid).once('value')
+            .then(snap => {
+                if (btVisitor !== v) return;
+                v.reviews[isbn] = snap && typeof snap.val === 'function' ? (snap.val() || null) : null;
+                delete v.reviewPending[isbn];
+                btRenderVisitorBookList(v);
+            })
+            .catch(e => {
+                if (btVisitor !== v) return;
+                v.reviews[isbn] = null;
+                delete v.reviewPending[isbn];
+                console.warn('btVisit publicReviews error (' + isbn + '):', e && e.message);
+                btRenderVisitorBookList(v);
+            });
+    });
+}
+
+function btRenderVisitorBookList(v) {
+    const box = btEl('bt-visitor-book-list');
+    if (!box || !v) return;
+    box.innerHTML = '';
+    const books = btVisitorBookList(v);
+    if (!books.length) {
+        const empty = document.createElement('div');
+        empty.className = 'bt-empty';
+        empty.textContent = btIsKo() ? '아직 공개된 책이 없어요.' : 'No public books yet.';
+        box.appendChild(empty);
+        return;
+    }
+    books.forEach(b => {
+        const rv = (v.reviews && v.reviews[b.isbn13]) ? v.reviews[b.isbn13] : null;
+        const reviewText = btVisitorReviewText(rv);
+        const rating = Number(b.rating) || 0;
+        const author = String(b.author || '').trim();
+        const card = document.createElement('div');
+        card.className = 'bt-vbook';
+        card.setAttribute('data-status', b.status || 'want');
+        card.innerHTML =
+            '<div class="bt-vbook-top">' +
+                '<div class="bt-mini-spine" style="background:' + btSpineColor(b.title) + '"></div>' +
+                '<div class="bt-vbook-meta">' +
+                    '<div class="bt-vbook-title">' + btEscape(b.title) + '</div>' +
+                    (author ? '<div class="bt-vbook-author">' + btEscape(author) + '</div>' : '') +
+                    '<div class="bt-vbook-tags">' +
+                        '<span class="bt-vbook-badge">' + btEscape(btStatusLabel(b.status)) + '</span>' +
+                        (rating > 0 ? '<span class="bt-vbook-rating">★ ' + btEscape(btRatingText(rating)) + '</span>' : '') +
+                    '</div>' +
+                '</div>' +
+            '</div>' +
+            (reviewText ? '<div class="bt-vbook-review">' + btEscape(reviewText) + '</div>' : '');
+        box.appendChild(card);
+    });
+}
+
 function btRenderVisitorShelf() {
     if (!btVisitor) return;
+    const v = btVisitor;
     const roomEl = btEl('bt-visitor-room');
     if (!roomEl) return;
     const shelfEl = roomEl.querySelector('.bt-shelf');
-    const finished = Object.keys(btVisitor.shelf || {})
-        .map(isbn => Object.assign({ isbn13: isbn }, btVisitor.shelf[isbn]))
-        .filter(b => b && b.title && b.status === 'done')
-        .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-    renderBookshelf(shelfEl, finished, btVisitor.profile && btVisitor.profile.decor, null);
+    const books = btVisitorBookList(v);
+    const finished = books.filter(b => b.status === 'done');
+    renderBookshelf(shelfEl, finished, v.profile && v.profile.decor, null);
     const cnt = btEl('bt-visitor-shelf-count');
     if (cnt) {
         cnt.textContent = finished.length
             ? (btIsKo() ? `다 읽음 ${finished.length}권` : `${finished.length} finished`)
             : (btIsKo() ? '아직 공개된 다 읽은 책이 없어요.' : 'No public finished books yet.');
     }
+    btEnsureVisitorReviews(v);
+    btRenderVisitorBookList(v);
 }
 
 function btRenderVisitorCounts() {
@@ -14318,6 +14958,12 @@ function btPickDecor(kind, id) {
             list.push(id);
         }
         btDecorDraft.props = list.join(',');
+        // 선택에서 빠진 소품의 저장된 위치는 같이 지운다(decor.propPos에는 놓인 소품만)
+        if (btDecorDraft.propPos) {
+            const kept = {};
+            list.forEach(id => { if (btDecorDraft.propPos[id]) kept[id] = btDecorDraft.propPos[id]; });
+            btDecorDraft.propPos = Object.keys(kept).length ? kept : null;
+        }
     } else {
         btDecorDraft[kind] = id;
     }
@@ -14331,6 +14977,14 @@ function btCancelDecor() {
     const m = btEl('bt-decor-modal'); if (m) m.classList.remove('active');
     const home = btEl('bookhome-screen'); if (home) home.classList.remove('bt-decor-open');
     btApplyHomeDecor();
+}
+
+// 꾸미기 시트의 '위치 초기화' — 끌어 옮긴 소품 위치(propPos)를 지워 기본 자리로 되돌린다
+function btResetPropPositions() {
+    if (!btDecorEditing || !btDecorDraft) return;
+    btDecorDraft.propPos = null;
+    btApplyHomeDecor();
+    btRenderDecorModal();
 }
 
 async function btSaveDecor() {
