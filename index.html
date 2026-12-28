@@ -68,6 +68,7 @@
             --cta-text: #1E1A22;
             --danger-color: #ff3b30;
             --danger-glow: rgba(255, 59, 48, 0.2);
+            --danger-text: #ff8080;
             --card-bg: rgba(255, 255, 255, 0.03);
             --card-border: #3A3242;
         }
@@ -2078,6 +2079,7 @@ color: #EDE8E2;
             --cta-bg: #2B2420;
             --cta-bg-hover: #3B322D;
             --cta-text: #FAF8F4;
+            --danger-text: #B3261E;
         }
 
         /* ── 페이지 배경 + 메인/로그인 타이틀 영역: 큐트 모드 (Discover 카드 밖, body 배경 위에 바로 얹혀 있음) ── */
@@ -2605,7 +2607,7 @@ html[data-cute-mode="cute"] .bt-status-btn { border-color: rgba(0,0,0,0.12); col
 }
 html[data-cute-mode="cute"] .bt-mini-btn { color: #2B2420; border-color: rgba(43,36,32,0.22); background: rgba(43,36,32,0.05); }
 html[data-cute-mode="cute"] .bt-mini-btn.danger { color: #b3261e; border-color: rgba(179,38,30,0.35); }
-.bt-mini-btn.danger { color: #ff8080; border-color: rgba(255,128,128,0.3); }
+.bt-mini-btn.danger { color: var(--danger-text); border-color: rgba(255,128,128,0.3); }
 .bt-toggle {
     display: inline-flex; align-items: center; gap: 5px; font-size: 11px;
     color: rgba(255,255,255,0.5); cursor: pointer; user-select: none;
@@ -3320,6 +3322,10 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
         html[data-cute-mode="cute"] .bt-seat-dot { background: #E8E3DC; }
         html[data-cute-mode="cute"] .bt-seat-dot.on { background: var(--accent-ink); box-shadow: none; }
         html[data-cute-mode="cute"] .bt-stars .off { color: #E8E3DC; }
+        html[data-cute-mode="cute"] .bt-stars,
+        html[data-cute-mode="cute"] .bt-star-picker button.on,
+        html[data-cute-mode="cute"] .bt-rating-value,
+        html[data-cute-mode="cute"] .bt-vbook-rating { color: #B47B00; }
 
     </style>
 </head>
@@ -3833,7 +3839,7 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
             </div>
 
             <div class="bt-modal-actions">
-                <button class="bt-ghost-btn" onclick="btRemoveBook()" style="color:#ff8080;" data-ko="책장에서 빼기" data-en="Remove from shelf">책장에서 빼기</button>
+                <button class="bt-ghost-btn" onclick="btRemoveBook()" style="color:var(--danger-text);" data-ko="책장에서 빼기" data-en="Remove from shelf">책장에서 빼기</button>
                 <button class="bt-primary-btn" onclick="btSaveBook()" data-ko="저장" data-en="Save">저장</button>
             </div>
         </div>
@@ -8490,16 +8496,18 @@ document.getElementById('part-title-label').innerText = lang.partLabel;
 
         const pwStrong = /^(?=.*[a-zA-Z])(?=.*[0-9])(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]).{8,}$/.test(pw);
         if (!pw2) { hint.innerText = ""; btn.disabled = true; return; }
+        const hintDanger = document.documentElement.getAttribute('data-cute-mode') === 'cute' ? '#B3261E' : '#ff6b6b';
+        const hintOk = document.documentElement.getAttribute('data-cute-mode') === 'cute' ? '#1E7B3C' : '#34c759';
         if (!pwStrong) {
-            hint.style.color = "#ff6b6b";
+            hint.style.color = hintDanger;
             hint.innerText = lang.pwHintMin;
             btn.disabled = true;
         } else if (pw !== pw2) {
-            hint.style.color = "#ff6b6b";
+            hint.style.color = hintDanger;
             hint.innerText = lang.pwHintMismatch;
             btn.disabled = true;
         } else {
-            hint.style.color = "#34c759";
+            hint.style.color = hintOk;
             hint.innerText = lang.pwHintMatch;
             btn.disabled = false;
         }
