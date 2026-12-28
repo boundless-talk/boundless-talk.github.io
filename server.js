@@ -248,7 +248,68 @@ function checkIpRateLimit(name, ip) {
     return checkRateLimit(name, ipRateKey(ip), conf);
 }
 
-// 인증 + 사용량 제한(인증 메일 확인 → uid → IP → 일일 AI 상한)을 한 번에 처리한다.
+// ── 보안 1순위: 제재(영구 차단·일시 정지) 계정의 서버 측 차단 ──
+// 클라이언트의 차단 오버레이는 개발자도구로 우회할 수 있으므로, 음성 토큰(/token)과
+// AI 엔드포인트가 모두 거치는 authorizeUsage()에서 DB의 제재 상태를 직접 확인한다.
+//  · AI·음성은 분당 수십 회 호출되므로 uid별 60초 캐시(_sanctionCache)로 DB 읽기를 줄인다.
+//  · 차단·해제는 최대 60초 안에 반영된다(관리자 화면은 클라이언트에서 DB에 직접 쓰기 때문).
+//  · 신고 누적 자동 제재는 서버가 직접 쓰므로 쓰기 직후 캐시를 지워 즉시 반영한다.
+const SANCTION_TTL_MS = 60 * 1000;
+const _sanctionCache = new Map(); // uid -> { at, banned, suspendedUntil, suspendReason, unknown }
+
+async function readSanction(uid) {
+    const now = Date.now();
+    const hit = _sanctionCache.get(uid);
+    if (hit && now - hit.at < SANCTION_TTL_MS) return hit;
+    // 오래된 캐시 항목이 쌓이지 않게 가끔 정리한다(60초가 지난 항목은 다시 읽어도 되는 항목).
+    if (_sanctionCache.size > 500) {
+        for (const [k, v] of _sanctionCache) {
+            if (now - v.at >= SANCTION_TTL_MS) _sanctionCache.delete(k);
+        }
+    }
+    try {
+        // users/{uid} 전체(batteryLog 등 큰 데이터 포함)가 아니라 제재 3필드만 병렬로 읽는다.
+        const base = admin.database().ref('users/' + uid);
+        const [banSnap, untilSnap, reasonSnap] = await Promise.all([
+            base.child('banned').once('value'),
+            base.child('suspendedUntil').once('value'),
+            base.child('suspendReason').once('value')
+        ]);
+        const rec = {
+            at: now,
+            banned: banSnap.val() === true,
+            suspendedUntil: typeof untilSnap.val() === 'number' ? untilSnap.val() : null,
+            suspendReason: reasonSnap.val() || null,
+            unknown: false
+        };
+        _sanctionCache.set(uid, rec);
+        return rec;
+    } catch (e) {
+        // DB 일시 장애로 전체 서비스가 멈추면 안 되므로 fail-open(통과)한다.
+        // 실패 결과는 캐시하지 않아 DB가 복구되면 다음 요청부터 바로 정상 판정한다.
+        console.error('[sanction] read failed: uid=' + uid + ' error=' + (e && e.message));
+        return { at: now, banned: false, suspendedUntil: null, suspendReason: null, unknown: true };
+    }
+}
+
+function rejectSanctioned(res, s) {
+    if (s.banned === true) {
+        return res.status(403).json({
+            error: 'account_banned',
+            message: '이용이 정지된 계정이에요. 이의신청은 앱의 [이의신청]에서 할 수 있어요.'
+        });
+    }
+    const now = Date.now();
+    return res.status(403).json({
+        error: 'account_suspended',
+        message: '이용이 일시 정지된 계정이에요.',
+        suspendedUntil: s.suspendedUntil,
+        suspendReason: s.suspendReason || null,
+        retryAfter: Math.max(1, Math.ceil((s.suspendedUntil - now) / 1000))
+    });
+}
+
+// 인증 + 사용량 제한(인증 메일 확인 → 제재 확인 → uid → IP → 일일 AI 상한)을 한 번에 처리한다.
 // 통과: { uid, decoded, anonymous, grace, ip } — 같은 객체를 req.auth에도 넣는다.
 // 거부: 응답을 이미 보냈으니 null (호출부는 return).
 // multipart 업로드처럼 본문을 파싱해야 토큰을 알 수 있는 경우를 위해 extraToken을 받는다.
@@ -264,6 +325,12 @@ async function authorizeUsage(req, res, name, extraToken) {
         //    익명(anonymous)·구글(google.com)은 sign_in_provider가 달라서 영향받지 않는다.
         //    EMAIL_VERIFY_GATE 가 꺼져 있으면(기본) 이 검사를 건너뛴다 — 배포 직후 일괄 인증 전까지의 안전장치.
         if (EMAIL_VERIFY_GATE && isPasswordEmailUnverified(decoded)) { rejectEmailNotVerified(res); return null; }
+        // ⓪-2 제재(영구 차단·일시 정지) 계정은 한도·비용을 쓰기 전에 거부한다 (보안 1순위)
+        const sanction = await readSanction(decoded.uid);
+        if (sanction.banned || (sanction.suspendedUntil && sanction.suspendedUntil > Date.now())) {
+            rejectSanctioned(res, sanction);
+            return null;
+        }
         // ① uid 한도 (익명은 더 낮게)
         const uidLimit = checkRateLimit(name, (anonymous ? 'anon_' : 'user_') + decoded.uid, limitConfFor(name, anonymous));
         if (!uidLimit.ok) { rejectRateLimited(res, name, uidLimit.retryAfter); return null; }
@@ -1928,8 +1995,10 @@ app.post('/reportUser', (req, res) => {
                     await userRef.update({ reportCount: distinctReporterCount, warnedAt: now, lastReportReason: escalationReason });
                 } else if (distinctReporterCount === 2) {
                     await userRef.update({ reportCount: distinctReporterCount, suspendedUntil: now + 86400000, suspendReason: escalationReason, lastReportReason: escalationReason });
+                    _sanctionCache.delete(reportedUid); // 자동 제재 즉시 반영(60초 캐시 무효화)
                 } else if (distinctReporterCount >= 3) {
                     await userRef.update({ reportCount: distinctReporterCount, banned: true, bannedAt: now, banReason: escalationReason });
+                    _sanctionCache.delete(reportedUid); // 자동 제재 즉시 반영(60초 캐시 무효화)
                 }
             }
 
