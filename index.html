@@ -2624,13 +2624,9 @@ html[data-cute-mode="cute"] .bt-back-btn { border-color: rgba(0,0,0,0.12); backg
 /* 꾸미기 — 소품 5종 (최대 2개) */
 .bt-props { position: absolute; inset: 0; pointer-events: none; }
 .bt-prop { position: absolute; pointer-events: none; }
-.bt-cat { left: 2%; bottom: 6%; width: 13%; height: 17%; }
-.bt-cat-tail { position: absolute; left: 68%; bottom: 4%; width: 30%; height: 9%; background: #5b4a3f; border-radius: 6px; transform: rotate(-28deg); transform-origin: left center; }
-.bt-cat-body { position: absolute; left: 16%; bottom: 0; width: 62%; height: 62%; background: #5b4a3f; border-radius: 50% 50% 42% 42% / 62% 62% 38% 38%; }
-.bt-cat-head { position: absolute; left: 22%; bottom: 50%; width: 46%; height: 36%; background: #5b4a3f; border-radius: 50%; }
-.bt-cat-ear { position: absolute; bottom: 78%; width: 15%; height: 20%; background: #5b4a3f; border-radius: 3px 3px 0 0; }
-.bt-cat-ear.l { left: 22%; transform: rotate(-16deg); }
-.bt-cat-ear.r { left: 54%; transform: rotate(16deg); }
+/* 고양이 — 책장 왼쪽 바닥에 나란히 앉은 인라인 SVG(칩 이모지 🐈는 그대로) */
+.bt-cat { left: 0.4%; bottom: 6%; width: 8.4%; height: 16.5%; }
+.bt-cat svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .bt-mug { right: 15%; bottom: 57%; width: 8%; height: 9%; }
 .bt-mug-body { position: absolute; inset: 0; background: linear-gradient(180deg, #f4efe6, #d9d0c2); border-radius: 3px 3px 5px 5px; box-shadow: inset -2px 0 0 rgba(0,0,0,0.08); }
 .bt-mug-handle { position: absolute; right: -42%; top: 18%; width: 44%; height: 54%; border: 2px solid #d9d0c2; border-left: none; border-radius: 0 50% 50% 0; box-sizing: border-box; }
@@ -2695,6 +2691,59 @@ html[data-cute-mode="cute"] .bt-decor-chip { border-color: rgba(0,0,0,0.12); bac
 .bt-decor-ico { font-size: 13px; line-height: 1; }
 .bt-decor-count { font-size: 10.5px; font-weight: 600; color: rgba(255,255,255,0.4); }
 html[data-cute-mode="cute"] .bt-decor-count { color: rgba(36,31,26,0.45); }
+
+/* 책방 꾸미기 — 하단 시트: 배경은 투명하게 두어 책장이 시트 위에서 실시간으로 보인다 */
+#bookhome-screen .bt-room-wrap { scroll-margin-top: calc(max(20px, env(safe-area-inset-top, 0px)) + 62px); }
+#bookhome-screen.bt-decor-open { padding-bottom: calc(46vh + 24px + env(safe-area-inset-bottom, 0px)); }
+#bt-decor-modal {
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0;
+    background: transparent;
+}
+#bt-decor-modal .bt-modal-box {
+    width: 100%;
+    max-width: 480px;
+    max-height: 44vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    border: none;
+    border-radius: 20px 20px 0 0;
+    padding: 12px 16px 0;
+    box-shadow: 0 -8px 28px rgba(0,0,0,0.16);
+    pointer-events: auto;
+    transform: translateY(18px);
+    transition: transform 0.24s ease;
+}
+#bt-decor-modal.active .bt-modal-box { transform: translateY(0); }
+#bt-decor-modal .bt-modal-box::before {
+    content: "";
+    display: block;
+    width: 36px; height: 4px; margin: -4px auto 8px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.18);
+}
+html[data-cute-mode="cute"] #bt-decor-modal .bt-modal-box::before { background: rgba(36,31,26,0.16); }
+#bt-decor-modal .bt-modal-title { font-size: 14px; margin-bottom: 6px; }
+#bt-decor-modal .bt-decor-group { margin-bottom: 8px; }
+#bt-decor-modal .bt-field-label { margin: 0 0 4px; font-size: 10.5px; }
+#bt-decor-modal .bt-decor-chips { gap: 5px; }
+#bt-decor-modal .bt-decor-chip { padding: 5px 9px; border-radius: 9px; font-size: 11px; }
+#bt-decor-modal .bt-modal-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    margin: 8px -16px 0;
+    padding: 8px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+    background: #17181c;
+    border-top: 1px solid rgba(255,255,255,0.07);
+}
+html[data-cute-mode="cute"] #bt-decor-modal .bt-modal-actions {
+    background: #fffdf8;
+    border-top-color: rgba(0,0,0,0.07);
+}
+#bt-decor-modal .bt-modal-actions button { padding: 10px; border-radius: 12px; font-size: 13px; }
 
 /* ── 전역 button 규칙(width:100% · margin-bottom:12px · padding:16px)이 Book Talk 버튼에 새지 않게 되돌린다 ──
    로그인·통화 화면 버튼은 그대로 두고, 책방 화면·하단 탭·책방 모달 버튼에만 적용 */
@@ -12627,6 +12676,33 @@ const BT_DECOR_PROPS = [
     { id: 'candle', ico: '🕯', ko: '캔들', en: 'Candle' }
 ];
 const BT_DECOR_DEFAULT = { mood: 'cream', wood: 'oak', window: 'day', props: 'lamp,plant' };
+// 책장 옆에 앉은 고양이 — 소품 칩 이모지(🐈)와 별개로 방 일러스트에 그리는 인라인 SVG
+const BT_CAT_SVG = '<svg class="bt-cat-svg" viewBox="0 0 64 96" width="100%" height="100%" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">' +
+    '<ellipse cx="32" cy="91.5" rx="25" ry="4" fill="rgba(60,40,25,0.18)"/>' +
+    '<path d="M14 88 C 11 70 16 50 32 48 C 48 50 53 70 50 88 C 44 92 20 92 14 88 Z" fill="#c89f7c" stroke="#7b5e4c" stroke-width="1.6" stroke-linejoin="round"/>' +
+    '<ellipse cx="32" cy="71" rx="11.5" ry="15" fill="#f5ece0"/>' +
+    '<ellipse cx="24.5" cy="87.5" rx="6" ry="4" fill="#f5ece0" stroke="#7b5e4c" stroke-width="1.3"/>' +
+    '<ellipse cx="39.5" cy="87.5" rx="6" ry="4" fill="#f5ece0" stroke="#7b5e4c" stroke-width="1.3"/>' +
+    '<path d="M23 88.5 v2.4 M26 88.5 v2.4 M38 88.5 v2.4 M41 88.5 v2.4" fill="none" stroke="#7b5e4c" stroke-width="1" stroke-linecap="round" opacity="0.6"/>' +
+    '<path d="M44 82 C 55 86 54 93 38 92 C 24 91.5 11 90.5 10 84 C 9.5 80 12 77 16 78" fill="none" stroke="#7b5e4c" stroke-width="9" stroke-linecap="round"/>' +
+    '<path d="M44 82 C 55 86 54 93 38 92 C 24 91.5 11 90.5 10 84 C 9.5 80 12 77 16 78" fill="none" stroke="#c89f7c" stroke-width="6.4" stroke-linecap="round"/>' +
+    '<circle cx="16" cy="78" r="3.1" fill="#f5ece0"/>' +
+    '<path d="M15.5 27 L13.5 9.5 Q13.2 6.2 16.5 7.6 L28 14.5 Z" fill="#c89f7c" stroke="#7b5e4c" stroke-width="1.6" stroke-linejoin="round"/>' +
+    '<path d="M48.5 27 L50.5 9.5 Q50.8 6.2 47.5 7.6 L36 14.5 Z" fill="#c89f7c" stroke="#7b5e4c" stroke-width="1.6" stroke-linejoin="round"/>' +
+    '<path d="M17 23 L16 12.5 L24.5 17 Z" fill="#e5b5ad"/>' +
+    '<path d="M47 23 L48 12.5 L39.5 17 Z" fill="#e5b5ad"/>' +
+    '<ellipse cx="32" cy="34" rx="19.5" ry="18" fill="#c89f7c" stroke="#7b5e4c" stroke-width="1.6"/>' +
+    '<path d="M27.5 19.5 v6 M32 18.5 v7 M36.5 19.5 v6" fill="none" stroke="#a97c51" stroke-width="2.2" stroke-linecap="round" opacity="0.85"/>' +
+    '<ellipse cx="32" cy="41" rx="8.5" ry="6.5" fill="#f5ece0" opacity="0.92"/>' +
+    '<path d="M21.5 34.5 Q25 30.5 28.5 34.5" fill="none" stroke="#5b4a3f" stroke-width="2.1" stroke-linecap="round"/>' +
+    '<path d="M35.5 34.5 Q39 30.5 42.5 34.5" fill="none" stroke="#5b4a3f" stroke-width="2.1" stroke-linecap="round"/>' +
+    '<ellipse cx="19.5" cy="40.5" rx="3.2" ry="2" fill="#e5b5ad" opacity="0.75"/>' +
+    '<ellipse cx="44.5" cy="40.5" rx="3.2" ry="2" fill="#e5b5ad" opacity="0.75"/>' +
+    '<path d="M30.3 38.6 h3.4 l-1.7 2.2 z" fill="#e59a94"/>' +
+    '<path d="M32 40.8 q-2 2.4 -4 0.2 M32 40.8 q2 2.4 4 0.2" fill="none" stroke="#5b4a3f" stroke-width="1.3" stroke-linecap="round"/>' +
+    '<path d="M15 39.5 L6.5 37.5 M15 42.5 L6.5 44" fill="none" stroke="#7b5e4c" stroke-width="1.2" stroke-linecap="round" opacity="0.6"/>' +
+    '<path d="M49 39.5 L57.5 37.5 M49 42.5 L57.5 44" fill="none" stroke="#7b5e4c" stroke-width="1.2" stroke-linecap="round" opacity="0.6"/>' +
+    '</svg>';
 
 let btShelf = {};              // isbn13 → 책장 항목
 let btProfile = {};            // users/{uid}/bookroom
@@ -12769,7 +12845,7 @@ function btShowHome() {
 function btHideHome() {
     if (btVisitor) btCloseVisitor(true);
     const home = btEl('bookhome-screen');
-    if (home) home.style.display = 'none';
+    if (home) { home.classList.remove('bt-decor-open'); home.style.display = 'none'; }
     if (btEl('discover-screen')) btEl('discover-screen').style.display = 'block';
     const bar = btEl('bt-bottom-bar');
     if (bar) bar.style.display = 'none';
@@ -13037,7 +13113,7 @@ function btBuildPropEl(kind) {
         el.innerHTML = '<div class="bt-plant-leaf a"></div><div class="bt-plant-leaf b"></div><div class="bt-plant-leaf c"></div><div class="bt-plant-pot"></div>';
     } else if (kind === 'cat') {
         el.className = 'bt-prop bt-cat';
-        el.innerHTML = '<div class="bt-cat-tail"></div><div class="bt-cat-body"></div><div class="bt-cat-head"></div><div class="bt-cat-ear l"></div><div class="bt-cat-ear r"></div>';
+        el.innerHTML = BT_CAT_SVG;
     } else if (kind === 'mug') {
         el.className = 'bt-prop bt-mug';
         el.innerHTML = '<div class="bt-mug-body"></div><div class="bt-mug-handle"></div>';
@@ -13706,7 +13782,7 @@ function btVisit(uid) {
     if (btEl('bt-decor-modal')) btEl('bt-decor-modal').classList.remove('active');
     const v = { uid, profile: null, shelf: {}, regulars: {}, bookmarks: {}, refs: [] };
     btVisitor = v;
-    const home = btEl('bookhome-screen'); if (home) home.style.display = 'none';
+    const home = btEl('bookhome-screen'); if (home) { home.classList.remove('bt-decor-open'); home.style.display = 'none'; }
     const discover = btEl('discover-screen'); if (discover) discover.style.display = 'none';
     const vs = btEl('bt-visitor-screen'); if (vs) vs.style.display = 'block';
     const bar = btEl('bt-bottom-bar'); if (bar) bar.style.display = 'flex';
@@ -13982,6 +14058,15 @@ function btOpenDecorModal() {
     btApplyHomeDecor();
     const m = btEl('bt-decor-modal');
     if (m) m.classList.add('active');
+    const home = btEl('bookhome-screen');
+    if (home) home.classList.add('bt-decor-open');
+    // 하단 시트 위쪽에 책장이 보이도록 방 일러스트를 화면 위쪽으로 부드럽게 스크롤한다
+    requestAnimationFrame(() => {
+        const wrap = document.querySelector('#bt-panel-home .bt-room-wrap');
+        if (wrap && typeof wrap.scrollIntoView === 'function') {
+            wrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    });
 }
 
 function btRenderDecorModal() {
@@ -14033,6 +14118,7 @@ function btCancelDecor() {
     btDecorEditing = false;
     btDecorDraft = null;
     const m = btEl('bt-decor-modal'); if (m) m.classList.remove('active');
+    const home = btEl('bookhome-screen'); if (home) home.classList.remove('bt-decor-open');
     btApplyHomeDecor();
 }
 
@@ -14053,6 +14139,7 @@ async function btSaveDecor() {
         btDecorEditing = false;
         btDecorDraft = null;
         const m = btEl('bt-decor-modal'); if (m) m.classList.remove('active');
+        const home = btEl('bookhome-screen'); if (home) home.classList.remove('bt-decor-open');
         btApplyHomeDecor();
         btToast(btIsKo() ? '책방을 꾸몄어요.' : 'Bookroom decorated.');
     } catch (e) {
