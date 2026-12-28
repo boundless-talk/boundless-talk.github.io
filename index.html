@@ -14624,6 +14624,7 @@ function btRenderShelfTab() {
         ['reading', 'done', 'want'].forEach(st => {
             const b = document.createElement('button');
             b.className = 'bt-status-btn' + (book.status === st ? ' active' : '');
+            b.dataset.status = st;
             b.textContent = btStatusLabel(st);
             b.onclick = (e) => { e.stopPropagation(); btQuickSetStatus(book.isbn13, st); };
             statusRow.appendChild(b);
