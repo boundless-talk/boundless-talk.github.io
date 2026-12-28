@@ -1341,6 +1341,58 @@ app.post('/delete-account', async (req, res) => {
             console.error('[delete-account] publicReviews cleanup failed:', e.message);
         }
 
+        // 단골·책갈피·공개 책방 사본 정리 (2026-12-28)
+        // publicBookrooms/{uid}   내 책방 공개 사본
+        // regulars/{uid}          나를 단골로 둔 사람 목록(내 단골손님)
+        // myRegulars/{uid}        내가 단골인 책방 목록
+        // bookmarks/{uid}         내 책방에 남겨진 책갈피
+        for (const node of ['publicBookrooms', 'regulars', 'myRegulars', 'bookmarks']) {
+            await db.ref(node + '/' + uid).remove().catch(e => console.error(`[delete-account] ${node} remove failed:`, e.message));
+        }
+        // 다른 사람 노드에 남은 내 흔적을 찾아 제거한다(기존 publicReviews 스캔과 같은 방식):
+        //   regulars/{상대}/uid      그 사람의 단골손님 자리에 남은 내 항목
+        //   myRegulars/{상대}/uid    그 사람이 단골로 둔 내 책방 항목
+        //   bookmarks/{상대}/항목    내가 남긴 책갈피(fromUid === uid)
+        try {
+            const regSnap = await db.ref('regulars').once('value');
+            const regUpdates = {};
+            const regAll = regSnap.val() || {};
+            Object.keys(regAll).forEach(targetUid => {
+                if (targetUid !== uid && regAll[targetUid] && regAll[targetUid][uid]) regUpdates[`${targetUid}/${uid}`] = null;
+            });
+            if (Object.keys(regUpdates).length) await db.ref('regulars').update(regUpdates);
+        } catch (e) {
+            console.error('[delete-account] regulars reverse cleanup failed:', e.message);
+        }
+        try {
+            const myRegSnap = await db.ref('myRegulars').once('value');
+            const myRegUpdates = {};
+            const myRegAll = myRegSnap.val() || {};
+            Object.keys(myRegAll).forEach(followerUid => {
+                if (followerUid === uid) return;
+                if (myRegAll[followerUid] && myRegAll[followerUid][uid]) myRegUpdates[`${followerUid}/${uid}`] = null;
+            });
+            if (Object.keys(myRegUpdates).length) await db.ref('myRegulars').update(myRegUpdates);
+        } catch (e) {
+            console.error('[delete-account] myRegulars reverse cleanup failed:', e.message);
+        }
+        try {
+            const bmSnap = await db.ref('bookmarks').once('value');
+            const bmUpdates = {};
+            const bmAll = bmSnap.val() || {};
+            Object.keys(bmAll).forEach(targetUid => {
+                if (targetUid === uid) return;
+                const entries = bmAll[targetUid] || {};
+                Object.keys(entries).forEach(entryId => {
+                    const entry = entries[entryId];
+                    if (entry && entry.fromUid === uid) bmUpdates[`${targetUid}/${entryId}`] = null;
+                });
+            });
+            if (Object.keys(bmUpdates).length) await db.ref('bookmarks').update(bmUpdates);
+        } catch (e) {
+            console.error('[delete-account] bookmarks reverse cleanup failed:', e.message);
+        }
+
         await admin.auth().deleteUser(uid);
         console.log(`[delete-account] account deleted: uid=${uid}`);
         res.json({ success: true });

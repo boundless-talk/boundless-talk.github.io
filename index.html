@@ -2292,6 +2292,7 @@ html[data-cute-mode="cute"] .bt-tab.active { background: #fff; color: #241f1a; b
     display: flex; flex-direction: column; justify-content: flex-end;
     padding: 6px 6px 0;
     box-sizing: border-box;
+    --bt-line: #8a5f3b; --bt-dash: rgba(120,80,45,0.35);
 }
 .bt-shelf-tier {
     position: relative;
@@ -2300,7 +2301,7 @@ html[data-cute-mode="cute"] .bt-tab.active { background: #fff; color: #241f1a; b
     padding: 0 5px 5px;
     min-height: 0;
 }
-.bt-shelf-tier + .bt-shelf-tier { border-top: 3px solid #8a5f3b; }
+.bt-shelf-tier + .bt-shelf-tier { border-top: 3px solid var(--bt-line); }
 /* 화분 (오른쪽 아래) */
 .bt-plant { position: absolute; right: 3%; bottom: 6%; width: 16%; height: 22%; }
 .bt-plant-pot {
@@ -2326,14 +2327,22 @@ html[data-cute-mode="cute"] .bt-tab.active { background: #fff; color: #241f1a; b
 .bt-spine {
     flex: 0 0 auto;
     width: 13px;
+    min-height: 22px;
     border-radius: 2px 2px 1px 1px;
     box-shadow: inset -2px 0 0 rgba(0,0,0,0.18), inset 1px 0 0 rgba(255,255,255,0.22);
     position: relative;
     overflow: hidden;
-    cursor: pointer;
+    cursor: default;
     transition: transform 0.15s ease;
 }
-.bt-spine:hover { transform: translateY(-3px); }
+.bt-spine.clickable { cursor: pointer; }
+.bt-spine.clickable:hover { transform: translateY(-3px); }
+.bt-spine-more {
+    flex: 0 0 auto; align-self: flex-end; height: 28%; margin-left: 2px;
+    display: flex; align-items: center; justify-content: center;
+    padding: 0 4px; border-radius: 3px; font-size: 8px; font-weight: 800;
+    color: #fff; background: rgba(0,0,0,0.38);
+}
 .bt-spine-title {
     position: absolute; inset: 0;
     display: flex; align-items: center; justify-content: center;
@@ -2348,8 +2357,9 @@ html[data-cute-mode="cute"] .bt-tab.active { background: #fff; color: #241f1a; b
     text-overflow: ellipsis;
 }
 .bt-spine-empty {
-    flex: 0 0 auto; width: 13px; height: 100%;
-    border: 1px dashed rgba(120,80,45,0.35); border-radius: 2px;
+    flex: 0 0 auto; width: 12px; height: 68%; min-height: 22px;
+    border: 1px dashed var(--bt-dash, rgba(120,80,45,0.35)); border-radius: 2px;
+    opacity: 0.7;
 }
 .bt-shelf-hint {
     position: relative; z-index: 2; margin: 0 16px 4px;
@@ -2551,9 +2561,145 @@ html[data-cute-mode="cute"] .bt-star-picker button { color: rgba(0,0,0,0.15); }
 .bt-star-picker button.on { color: #ffd166; }
 .bt-rating-value { font-size: 12px; font-weight: 700; color: #ffd166; margin-left: 6px; }
 
+/* ══════════════════════════════════════════════════════════════════════
+   Book Talk 2단계 — 단골손님 · 책갈피 · 책방 꾸미기 · 방문 화면
+   ══════════════════════════════════════════════════════════════════════ */
+#bt-visitor-screen {
+    display: none; width: 100%; max-width: 480px; margin: 0 auto;
+    padding: 0 0 92px; box-sizing: border-box; color: #f5f4f2;
+}
+html[data-cute-mode="cute"] #bt-visitor-screen { color: #241f1a; }
+.bt-room-tools { display: flex; justify-content: flex-end; margin-bottom: 6px; }
+#bookhome-screen .bt-room-tools button,
+#bt-visitor-screen .bt-room-tools button { padding: 5px 10px; font-size: 11px; }
+
+/* 통계 칩 */
+.bt-chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 11px; }
+.bt-chip {
+    flex: 0 0 auto; width: auto; margin: 0; padding: 5px 10px; border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.05);
+    color: rgba(255,255,255,0.7); font-size: 11px; font-weight: 700; line-height: 1.2; cursor: pointer;
+}
+html[data-cute-mode="cute"] .bt-chip { border-color: rgba(0,0,0,0.1); background: rgba(0,0,0,0.03); color: rgba(36,31,26,0.65); }
+.bt-chip:active { transform: scale(0.96); }
+.bt-chip-n { color: var(--accent-color); }
+
+/* 방문 화면 상단 바 · 단골 버튼 */
+.bt-visitor-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 16px 4px; }
+.bt-back-btn {
+    flex: 0 0 auto; width: auto; margin: 0; padding: 6px 10px; border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.05);
+    color: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+}
+html[data-cute-mode="cute"] .bt-back-btn { border-color: rgba(0,0,0,0.12); background: rgba(0,0,0,0.03); }
+.bt-regular-btn {
+    flex: 0 0 auto; width: auto; margin: 0; padding: 7px 12px; border-radius: 10px;
+    border: 1px solid rgba(var(--accent-rgb),0.5); background: rgba(var(--accent-rgb),0.1);
+    color: var(--accent-color); font-size: 12px; font-weight: 800; cursor: pointer;
+}
+.bt-regular-btn.on { background: rgba(var(--accent-rgb),0.22); }
+.bt-regular-btn:disabled { opacity: 0.6; }
+
+/* 꾸미기 — 분위기(벽지) 4종 */
+.bt-room[data-mood="cream"] { background: linear-gradient(180deg, #efe6d6 0%, #e9dfcd 68%, #d9cbb4 68%, #cfc0a6 100%); }
+.bt-room[data-mood="forest"] { background: linear-gradient(180deg, #dce8d5 0%, #c9dcc2 68%, #bcae90 68%, #a89877 100%); }
+.bt-room[data-mood="rainy"] { background: linear-gradient(180deg, #d3dae2 0%, #bdc8d3 68%, #b2a797 68%, #9c9181 100%); }
+.bt-room[data-mood="dawn"] { background: linear-gradient(180deg, #2c3556 0%, #3b456c 68%, #232a44 68%, #1a2036 100%); box-shadow: inset 0 0 0 6px rgba(255,255,255,0.08); }
+/* 꾸미기 — 창밖 4종 */
+.bt-win[data-window="day"] { background: linear-gradient(160deg, #cfe6f2 0%, #eaf3f6 55%, #bfd8e6 100%); }
+.bt-win[data-window="sunset"] { background: linear-gradient(160deg, #ffb37b 0%, #ffd9a8 52%, #e58a6a 100%); }
+.bt-win[data-window="night"] {
+    background: radial-gradient(circle at 70% 28%, #fdf6d8 0 11%, rgba(253,246,216,0) 12%),
+                linear-gradient(160deg, #1c2a4e 0%, #2d3e6b 60%, #16203c 100%);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.25), inset 0 0 12px rgba(120,150,220,0.35);
+}
+.bt-win[data-window="rain"] {
+    background: repeating-linear-gradient(112deg, rgba(255,255,255,0.45) 0 1px, rgba(255,255,255,0) 1px 8px),
+                linear-gradient(160deg, #9fb0c0 0%, #c3ced8 55%, #8799aa 100%);
+}
+/* 꾸미기 — 책장 나무색 3종 */
+.bt-shelf[data-wood="oak"] { background: linear-gradient(180deg, #b98a5e 0%, #a97c51 100%); box-shadow: inset 0 0 0 2px rgba(120,80,45,0.35), 0 6px 14px rgba(90,60,35,0.22); }
+.bt-shelf[data-wood="walnut"] { --bt-line: #4a3019; --bt-dash: rgba(40,25,10,0.35); background: linear-gradient(180deg, #7c593b 0%, #654528 100%); box-shadow: inset 0 0 0 2px rgba(50,30,15,0.4), 0 6px 14px rgba(50,30,15,0.28); }
+.bt-shelf[data-wood="white"] { --bt-line: #cfc6b6; --bt-dash: rgba(120,110,95,0.35); background: linear-gradient(180deg, #f4f0e8 0%, #e4ded2 100%); box-shadow: inset 0 0 0 2px rgba(150,140,120,0.3), 0 6px 14px rgba(90,60,35,0.14); }
+/* 꾸미기 — 소품 5종 (최대 2개) */
+.bt-props { position: absolute; inset: 0; pointer-events: none; }
+.bt-prop { position: absolute; pointer-events: none; }
+.bt-cat { left: 2%; bottom: 6%; width: 13%; height: 17%; }
+.bt-cat-tail { position: absolute; left: 68%; bottom: 4%; width: 30%; height: 9%; background: #5b4a3f; border-radius: 6px; transform: rotate(-28deg); transform-origin: left center; }
+.bt-cat-body { position: absolute; left: 16%; bottom: 0; width: 62%; height: 62%; background: #5b4a3f; border-radius: 50% 50% 42% 42% / 62% 62% 38% 38%; }
+.bt-cat-head { position: absolute; left: 22%; bottom: 50%; width: 46%; height: 36%; background: #5b4a3f; border-radius: 50%; }
+.bt-cat-ear { position: absolute; bottom: 78%; width: 15%; height: 20%; background: #5b4a3f; border-radius: 3px 3px 0 0; }
+.bt-cat-ear.l { left: 22%; transform: rotate(-16deg); }
+.bt-cat-ear.r { left: 54%; transform: rotate(16deg); }
+.bt-mug { right: 15%; bottom: 57%; width: 8%; height: 9%; }
+.bt-mug-body { position: absolute; inset: 0; background: linear-gradient(180deg, #f4efe6, #d9d0c2); border-radius: 3px 3px 5px 5px; box-shadow: inset -2px 0 0 rgba(0,0,0,0.08); }
+.bt-mug-handle { position: absolute; right: -42%; top: 18%; width: 44%; height: 54%; border: 2px solid #d9d0c2; border-left: none; border-radius: 0 50% 50% 0; box-sizing: border-box; }
+.bt-candle { left: 15%; bottom: 57%; width: 6%; height: 14%; }
+.bt-candle-body { position: absolute; left: 18%; bottom: 0; width: 64%; height: 68%; background: linear-gradient(180deg, #fbf3dd, #ecd9b0); border-radius: 2px 2px 4px 4px; }
+.bt-candle-flame { position: absolute; left: 36%; bottom: 64%; width: 28%; height: 34%; background: radial-gradient(circle at 50% 70%, #fff3b0 0 30%, #ffb347 70%, rgba(255,150,60,0) 100%); border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; }
+.bt-candle-glow { position: absolute; left: -130%; bottom: 40%; width: 360%; height: 260%; background: radial-gradient(ellipse at 50% 50%, rgba(255,210,120,0.28), rgba(255,210,120,0) 70%); }
+
+/* 책갈피 */
+.bt-bookmark-form { margin: 0 16px 10px; }
+.bt-bookmark-item {
+    position: relative; margin: 0 16px 8px; padding: 10px 12px; border-radius: 12px;
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07);
+}
+.bt-bookmark-item.has-del { padding-right: 38px; }
+html[data-cute-mode="cute"] .bt-bookmark-item { background: #fffdf8; border-color: rgba(0,0,0,0.07); }
+.bt-bookmark-text { font-size: 12.5px; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
+.bt-bookmark-meta { margin-top: 4px; font-size: 10.5px; color: rgba(255,255,255,0.4); }
+html[data-cute-mode="cute"] .bt-bookmark-meta { color: rgba(36,31,26,0.45); }
+.bt-bookmark-del {
+    position: absolute; right: 7px; top: 50%; transform: translateY(-50%);
+    width: 24px; height: 24px; padding: 0; margin: 0; border: none; border-radius: 50%;
+    background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.5); font-size: 14px; line-height: 1; cursor: pointer;
+}
+html[data-cute-mode="cute"] .bt-bookmark-del { background: rgba(0,0,0,0.05); color: rgba(36,31,26,0.5); }
+
+/* 단골·내 단골 목록 행 */
+.bt-avatar {
+    flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(var(--accent-rgb),0.18); color: var(--accent-color);
+    font-size: 12px; font-weight: 800;
+}
+.bt-person-row { display: flex; align-items: center; gap: 9px; padding: 8px 2px; }
+.bt-person-meta { flex: 1 1 auto; min-width: 0; }
+.bt-person-name { font-size: 12.5px; font-weight: 700; overflow-wrap: anywhere; }
+.bt-person-sub { font-size: 11px; color: rgba(255,255,255,0.42); margin-top: 1px; overflow-wrap: anywhere; }
+html[data-cute-mode="cute"] .bt-person-sub { color: rgba(36,31,26,0.45); }
+
+/* 검색 모달 세그먼트(책으로 찾기 / 사람으로 찾기) */
+.bt-seg { display: flex; gap: 4px; padding: 3px; margin-bottom: 10px; border-radius: 11px; background: rgba(255,255,255,0.05); }
+html[data-cute-mode="cute"] .bt-seg { background: rgba(0,0,0,0.04); }
+.bt-seg-btn {
+    flex: 1; width: auto; margin: 0; padding: 7px 0; border: none; border-radius: 8px;
+    background: transparent; color: rgba(255,255,255,0.5); font-size: 12px; font-weight: 700; cursor: pointer;
+}
+html[data-cute-mode="cute"] .bt-seg-btn { color: rgba(36,31,26,0.5); }
+.bt-seg-btn.active { background: rgba(255,255,255,0.1); color: #fff; }
+html[data-cute-mode="cute"] .bt-seg-btn.active { background: #fff; color: #241f1a; box-shadow: 0 1px 4px rgba(0,0,0,0.07); }
+
+/* 책방 꾸미기 모달 */
+.bt-decor-group { margin-bottom: 12px; }
+.bt-decor-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.bt-decor-chip {
+    flex: 0 0 auto; width: auto; margin: 0; display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.12);
+    background: rgba(255,255,255,0.04); color: rgba(255,255,255,0.65); font-size: 11.5px; font-weight: 600; cursor: pointer;
+}
+html[data-cute-mode="cute"] .bt-decor-chip { border-color: rgba(0,0,0,0.12); background: rgba(0,0,0,0.03); color: rgba(36,31,26,0.65); }
+.bt-decor-chip.active { border-color: var(--accent-color); background: rgba(var(--accent-rgb),0.14); color: var(--accent-color); }
+.bt-decor-sw { width: 14px; height: 14px; border-radius: 4px; border: 1px solid rgba(0,0,0,0.15); flex: 0 0 auto; }
+.bt-decor-ico { font-size: 13px; line-height: 1; }
+.bt-decor-count { font-size: 10.5px; font-weight: 600; color: rgba(255,255,255,0.4); }
+html[data-cute-mode="cute"] .bt-decor-count { color: rgba(36,31,26,0.45); }
+
 /* ── 전역 button 규칙(width:100% · margin-bottom:12px · padding:16px)이 Book Talk 버튼에 새지 않게 되돌린다 ──
    로그인·통화 화면 버튼은 그대로 두고, 책방 화면·하단 탭·책방 모달 버튼에만 적용 */
 #bookhome-screen button,
+#bt-visitor-screen button,
 .bt-bottom-bar button,
 .bt-modal-box button {
     width: auto;
@@ -2852,6 +2998,11 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
                 <span class="bt-reading-title" id="bt-reading-title">아직 정하지 않았어요</span>
                 <div class="bt-reading-note" id="bt-reading-note"></div>
             </div>
+            <div class="bt-chip-row">
+                <button class="bt-chip" onclick="btOpenListModal('regulars')"><span data-ko="단골손님" data-en="Regulars">단골손님</span> <span class="bt-chip-n" id="bt-chip-regulars-n">0</span></button>
+                <button class="bt-chip" onclick="btOpenListModal('myregulars')"><span data-ko="내 단골" data-en="My regulars">내 단골</span> <span class="bt-chip-n" id="bt-chip-myregulars-n">0</span></button>
+                <button class="bt-chip" onclick="btOpenListModal('bookmarks')"><span data-ko="책갈피" data-en="Bookmarks">책갈피</span> <span class="bt-chip-n" id="bt-chip-bookmarks-n">0</span></button>
+            </div>
         </div>
 
         <div class="bt-tabs">
@@ -2862,28 +3013,10 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
 
         <div id="bt-panel-home">
             <div class="bt-room-wrap">
-                <div class="bt-room" id="bt-room-illustration">
-                    <div class="bt-win"></div>
-                    <div class="bt-curtain l"></div>
-                    <div class="bt-curtain r"></div>
-                    <div class="bt-lamp">
-                        <div class="bt-lamp-glow"></div>
-                        <div class="bt-lamp-pole"></div>
-                        <div class="bt-lamp-shade"></div>
-                        <div class="bt-lamp-base"></div>
-                    </div>
-                    <div class="bt-shelf" id="bt-shelf-tiers">
-                        <div class="bt-shelf-tier" id="bt-tier-2"></div>
-                        <div class="bt-shelf-tier" id="bt-tier-1"></div>
-                    </div>
-                    <div class="bt-plant">
-                        <div class="bt-plant-leaf a"></div>
-                        <div class="bt-plant-leaf b"></div>
-                        <div class="bt-plant-leaf c"></div>
-                        <div class="bt-plant-pot"></div>
-                    </div>
-                    <div class="bt-rug"></div>
+                <div class="bt-room-tools">
+                    <button class="bt-mini-btn" onclick="btOpenDecorModal()" data-ko="책방 꾸미기" data-en="Decorate">책방 꾸미기</button>
                 </div>
+                <div class="bt-room" id="bt-room-illustration"></div>
             </div>
             <div class="bt-count" id="bt-shelf-count">책장에 0권 · 올해 0권</div>
 
@@ -2911,6 +3044,53 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
             <div id="bt-review-list"></div>
         </div>
 
+    </div>
+
+    <!-- 방문 화면 — 다른 사람 책방(읽기 전용 · 단골/책갈피) -->
+    <div id="bt-visitor-screen">
+        <div class="bt-topbar">
+            <div class="bt-brand">
+                <span class="bt-brand-logo">∞</span>
+                <span class="bt-brand-word">B-TALK</span>
+            </div>
+        </div>
+        <div class="bt-visitor-bar">
+            <button class="bt-back-btn" onclick="btCloseVisitor()" data-ko="← 돌아가기" data-en="← Back">← 돌아가기</button>
+            <button class="bt-regular-btn" id="bt-visitor-regular-btn" onclick="btToggleRegular()" aria-pressed="false">단골 되기</button>
+        </div>
+        <div class="bt-room-card">
+            <div class="bt-room-name" id="bt-visitor-room-name"></div>
+            <div class="bt-nickname" id="bt-visitor-nickname"></div>
+            <div class="bt-reading">
+                <span class="bt-reading-label" data-ko="요즘 읽는 책" data-en="Currently reading">요즘 읽는 책</span>
+                <span class="bt-reading-title" id="bt-visitor-reading-title"></span>
+                <div class="bt-reading-note" id="bt-visitor-note"></div>
+            </div>
+            <div class="bt-chip-row">
+                <button class="bt-chip" onclick="btOpenVisitorRegulars()"><span data-ko="단골손님" data-en="Regulars">단골손님</span> <span class="bt-chip-n" id="bt-visitor-chip-regulars-n">0</span></button>
+                <button class="bt-chip" onclick="btVisitorTab('bookmarks')"><span data-ko="책갈피" data-en="Bookmarks">책갈피</span> <span class="bt-chip-n" id="bt-visitor-chip-bookmarks-n">0</span></button>
+            </div>
+        </div>
+        <div class="bt-tabs">
+            <button class="bt-tab active" id="bt-visitor-tab-btn-shelf" onclick="btVisitorTab('shelf')" data-ko="책장" data-en="Shelf">책장</button>
+            <button class="bt-tab" id="bt-visitor-tab-btn-bookmarks" onclick="btVisitorTab('bookmarks')" data-ko="책갈피" data-en="Bookmarks">책갈피</button>
+        </div>
+        <div id="bt-visitor-panel-shelf">
+            <div class="bt-room-wrap">
+                <div class="bt-room" id="bt-visitor-room"></div>
+            </div>
+            <div class="bt-count" id="bt-visitor-shelf-count"></div>
+        </div>
+        <div id="bt-visitor-panel-bookmarks" style="display:none;">
+            <div class="bt-bookmark-form">
+                <div class="bt-search-row">
+                    <input type="text" class="bt-input" id="bt-bookmark-input" maxlength="80" placeholder="이 책방에 책갈피 한 장 남기기…" data-ph-ko="이 책방에 책갈피 한 장 남기기…" data-ph-en="Leave a one-line bookmark here…" autocomplete="off">
+                    <button id="bt-bookmark-submit" onclick="btAddBookmark()" data-ko="남기기" data-en="Leave">남기기</button>
+                </div>
+                <div class="bt-counter"><span id="bt-bookmark-count">0</span>/80</div>
+            </div>
+            <div id="bt-bookmark-list"></div>
+        </div>
     </div>
 
         <div class="bt-bottom-bar" id="bt-bottom-bar" style="display:none;">
@@ -2945,11 +3125,50 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
     <div class="modal-overlay" id="bt-search-modal" onclick="if(event.target===this) this.classList.remove('active')">
         <div class="bt-modal-box">
             <div class="bt-modal-title" id="bt-search-title">책 찾기</div>
+            <div class="bt-seg" id="bt-search-seg" style="display:none;">
+                <button class="bt-seg-btn" id="bt-seg-books" onclick="btSetSearchKind('books')" data-ko="책으로 찾기" data-en="By book">책으로 찾기</button>
+                <button class="bt-seg-btn" id="bt-seg-people" onclick="btSetSearchKind('people')" data-ko="사람으로 찾기" data-en="By person">사람으로 찾기</button>
+            </div>
             <div class="bt-search-row">
                 <input type="text" class="bt-input" id="bt-search-input" placeholder="책 제목, 저자, 출판사로 검색" data-ph-ko="책 제목, 저자, 출판사로 검색" data-ph-en="Search by title, author, or publisher" autocomplete="off">
                 <button id="bt-search-submit" onclick="btRunSearch()" data-ko="검색" data-en="Search">검색</button>
             </div>
             <div class="bt-result-list" id="bt-search-results"></div>
+        </div>
+    </div>
+
+    <!-- 책방 꾸미기(분위기·책장·창밖·소품) -->
+    <div class="modal-overlay" id="bt-decor-modal" onclick="if(event.target===this) btCancelDecor()">
+        <div class="bt-modal-box">
+            <div class="bt-modal-title" data-ko="책방 꾸미기" data-en="Decorate your bookroom">책방 꾸미기</div>
+            <div class="bt-decor-group">
+                <div class="bt-field-label" data-ko="분위기" data-en="Mood">분위기</div>
+                <div class="bt-decor-chips" id="bt-decor-mood"></div>
+            </div>
+            <div class="bt-decor-group">
+                <div class="bt-field-label" data-ko="책장 나무색" data-en="Shelf wood">책장 나무색</div>
+                <div class="bt-decor-chips" id="bt-decor-wood"></div>
+            </div>
+            <div class="bt-decor-group">
+                <div class="bt-field-label" data-ko="창밖" data-en="Window">창밖</div>
+                <div class="bt-decor-chips" id="bt-decor-window"></div>
+            </div>
+            <div class="bt-decor-group">
+                <div class="bt-field-label" style="display:flex; align-items:center; justify-content:space-between;"><span data-ko="소품 (최대 2개)" data-en="Items (up to 2)">소품 (최대 2개)</span> <span class="bt-decor-count" id="bt-decor-props-count">0/2</span></div>
+                <div class="bt-decor-chips" id="bt-decor-props"></div>
+            </div>
+            <div class="bt-modal-actions">
+                <button class="bt-ghost-btn" onclick="btCancelDecor()" data-ko="취소" data-en="Cancel">취소</button>
+                <button class="bt-primary-btn" id="bt-decor-save-btn" onclick="btSaveDecor()" data-ko="저장" data-en="Save">저장</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 단골손님 / 내 단골 / 책갈피 목록 -->
+    <div class="modal-overlay" id="bt-social-modal" onclick="if(event.target===this) btCloseListModal()">
+        <div class="bt-modal-box">
+            <div class="bt-modal-title" id="bt-social-title"></div>
+            <div class="bt-result-list" id="bt-social-list"></div>
         </div>
     </div>
 
@@ -12381,6 +12600,34 @@ const BT_SPINE_PALETTE = [
     '#4d5d6c', '#6f5548', '#5f7263', '#75566a', '#43566b'
 ];
 
+// 책방 꾸미기 4요소 — 분위기(벽지)·책장 나무색·창밖·소품(최대 2개)
+// 저장 위치: users/{uid}/bookroom/decor + publicBookrooms/{uid}/decor
+const BT_DECOR_MOODS = [
+    { id: 'cream', sw: '#efe6d6', ko: '따뜻한 크림', en: 'Warm cream' },
+    { id: 'forest', sw: '#c9dcc2', ko: '숲속 그린', en: 'Forest green' },
+    { id: 'rainy', sw: '#bdc8d3', ko: '비 오는 저녁', en: 'Rainy evening' },
+    { id: 'dawn', sw: '#3b456c', ko: '새벽 네이비', en: 'Dawn navy' }
+];
+const BT_DECOR_WOODS = [
+    { id: 'oak', sw: '#b98a5e', ko: '오크', en: 'Oak' },
+    { id: 'walnut', sw: '#7c593b', ko: '월넛', en: 'Walnut' },
+    { id: 'white', sw: '#f4f0e8', ko: '화이트', en: 'White' }
+];
+const BT_DECOR_WINDOWS = [
+    { id: 'day', sw: '#cfe6f2', ko: '햇살 낮', en: 'Sunny day' },
+    { id: 'sunset', sw: '#ffb37b', ko: '노을', en: 'Sunset' },
+    { id: 'night', sw: '#26365c', ko: '밤하늘', en: 'Night sky' },
+    { id: 'rain', sw: '#a9b8c6', ko: '비', en: 'Rain' }
+];
+const BT_DECOR_PROPS = [
+    { id: 'lamp', ico: '💡', ko: '스탠드', en: 'Lamp' },
+    { id: 'plant', ico: '🪴', ko: '화분', en: 'Plant' },
+    { id: 'cat', ico: '🐈', ko: '고양이', en: 'Cat' },
+    { id: 'mug', ico: '☕', ko: '머그컵', en: 'Mug' },
+    { id: 'candle', ico: '🕯', ko: '캔들', en: 'Candle' }
+];
+const BT_DECOR_DEFAULT = { mood: 'cream', wood: 'oak', window: 'day', props: 'lamp,plant' };
+
 let btShelf = {};              // isbn13 → 책장 항목
 let btProfile = {};            // users/{uid}/bookroom
 let btUid = null;
@@ -12395,6 +12642,16 @@ let btSearchResults = [];
 let btSearchToken = 0;
 let btCreateBook = null;       // 방 만들기 모달에서 고른 책
 let pendingRoomQuestion = null; // 방 화면에 띄울 "이야기할 질문"
+let btSearchKind = 'books';    // room 검색 시 books | people
+let btSearchPeopleAllowed = false; // 🔍(내 책방)에서 연 room 검색에서만 사람 탭 노출
+let btSocial = { regulars: {}, myRegulars: {}, bookmarks: {} };  // 내 기준: 단골손님 / 내 단골 / 책갈피
+let btSocialRefs = [];
+let btPublicSynced = false;    // 이번 세션에서 publicBookrooms 자동 동기화를 했는지
+let btListModalType = null;    // regulars | myregulars | bookmarks | visitor-regulars
+let btVisitor = null;          // 방문 중인 책방 상태 { uid, profile, shelf, regulars, bookmarks, refs }
+let btVisitorTabName = 'shelf';
+let btDecorEditing = false;    // 꾸미기 모달에서 미리보기 중인지
+let btDecorDraft = null;
 
 function btIsKo() { return typeof currentLang !== 'undefined' && currentLang === 'ko'; }
 function btEl(id) { return document.getElementById(id); }
@@ -12455,13 +12712,41 @@ function btInit() {
         btRenderProfile();
         btRenderAll();
         btEnsureNickname();   // 저장된 닉네임이 없으면(또는 예전 이메일 기본값이면) 랜덤 이름으로 한 번 저장
+        // 공개 사본(publicBookrooms)이 비어 있을 때를 대비해 이번 세션에 한 번 동기화해 둔다(검색·방문에 바로 노출)
+        if (!btPublicSynced && String(btProfile.nickname || '').trim()) {
+            btPublicSynced = true;
+            btSyncPublicBookroom(btProfile);
+        }
+    });
+    // 내 단골손님(regulars/me) · 내 단골(myRegulars/me) · 내 책방 책갈피(bookmarks/me) 실시간 구독
+    btSocialRefs = [
+        database.ref('regulars/' + user.uid),
+        database.ref('myRegulars/' + user.uid),
+        database.ref('bookmarks/' + user.uid)
+    ];
+    const socialKeys = ['regulars', 'myRegulars', 'bookmarks'];
+    btSocialRefs.forEach((ref, i) => {
+        const key = socialKeys[i];
+        ref.on('value', snap => {
+            btSocial[key] = snap.val() || {};
+            btRenderSocial();
+        }, err => console.warn('btSocial listener error (' + key + '):', err.message));
     });
     btReady = true;
     btRenderProfile();
     btRenderAll();
+    btRenderSocial();
 }
 
 function btReset() {
+    if (btVisitor) btCloseVisitor(true);
+    if (btSocialRefs && btSocialRefs.length) {
+        btSocialRefs.forEach(r => { try { r.off(); } catch (e) {} });
+    }
+    btSocialRefs = [];
+    btSocial = { regulars: {}, myRegulars: {}, bookmarks: {} };
+    btPublicSynced = false;
+    btDecorEditing = false; btDecorDraft = null;
     if (btShelfRef) { try { btShelfRef.off(); } catch (e) {} btShelfRef = null; }
     if (btProfileRef) { try { btProfileRef.off(); } catch (e) {} btProfileRef = null; }
     btUid = null; btShelf = {}; btProfile = {}; btReady = false;
@@ -12469,6 +12754,7 @@ function btReset() {
 
 // ── 화면 전환 ──
 function btShowHome() {
+    if (btVisitor) btCloseVisitor(true);
     const home = btEl('bookhome-screen');
     const discover = btEl('discover-screen');
     if (home) home.style.display = 'block';
@@ -12481,6 +12767,7 @@ function btShowHome() {
 }
 
 function btHideHome() {
+    if (btVisitor) btCloseVisitor(true);
     const home = btEl('bookhome-screen');
     if (home) home.style.display = 'none';
     if (btEl('discover-screen')) btEl('discover-screen').style.display = 'block';
@@ -12502,6 +12789,7 @@ function btBottomTab(which) {
         btShowHome();
         btSwitchTab(btActiveTab || 'home');
     } else if (which === 'talk') {
+        if (btVisitor) btCloseVisitor(true);
         const home = btEl('bookhome-screen');
         if (home) home.style.display = 'none';
         if (btEl('discover-screen')) btEl('discover-screen').style.display = 'block';
@@ -12592,9 +12880,15 @@ async function btEnsureNickname() {
                 pub['publicReviews/' + isbn + '/' + btUid + '/nickname'] = nick;
             }
         });
+        // 공개 책방 사본도 새 닉네임으로 맞춘다(규칙이 아직 없으면 조용히 건너뜀 — 닉네임 저장 자체는 유지)
+        const roomPayload = btPublicBookroomPayload(Object.assign({}, btProfile, updates));
         if (Object.keys(pub).length) {
             try { await database.ref().update(pub); }
             catch (e) { console.warn('publicReviews nickname fix failed:', e.message); }
+        }
+        if (roomPayload) {
+            try { await database.ref('publicBookrooms/' + btUid).set(roomPayload); }
+            catch (e) { console.warn('publicBookrooms sync after nickname failed:', e.message); }
         }
         btRenderProfile();
     } catch (e) {
@@ -12614,6 +12908,7 @@ function btRenderProfile() {
     const noteEl = btEl('bt-reading-note');
     if (titleEl) titleEl.textContent = btProfile.readingTitle || (btIsKo() ? '아직 정하지 않았어요' : 'Not set yet');
     if (noteEl) noteEl.textContent = btProfile.note || '';
+    btApplyHomeDecor();
 }
 
 function btOpenProfileEdit() {
@@ -12663,16 +12958,22 @@ async function btSaveProfile() {
     const nick = (btEl('bt-profile-nickname').value || '').trim().slice(0, 20);
     const roomName = (btEl('bt-profile-roomname').value || '').trim().slice(0, 20);
     const note = (btEl('bt-profile-note').value || '').trim().slice(0, 60);
+    const finalNick = nick || btDefaultNickname();
     const data = {
-        nickname: nick || btDefaultNickname(),
-        roomName: roomName || ((nick || btDefaultNickname()) + (btIsKo() ? '의 책방' : "'s bookroom")),
+        nickname: finalNick,
+        roomName: roomName || (finalNick + (btIsKo() ? '의 책방' : "'s bookroom")),
         note,
         readingIsbn: btEditingRefBook ? btEditingRefBook.isbn13 : null,
         readingTitle: btEditingRefBook ? btEditingRefBook.title : null,
         updatedAt: Date.now()
     };
+    // 비공개 원본(users/{uid}/bookroom)과 공개 사본(publicBookrooms/{uid})을 다중경로 update 한 번으로 맞춘다
+    const updates = {};
+    Object.keys(data).forEach(k => { updates['users/' + btUid + '/bookroom/' + k] = data[k]; });
+    const payload = btPublicBookroomPayload(Object.assign({}, btProfile, data));
+    if (payload) updates['publicBookrooms/' + btUid] = payload;
     try {
-        await database.ref('users/' + btUid + '/bookroom').update(data);
+        await database.ref().update(updates);
         btEl('bt-profile-modal').classList.remove('active');
         btToast(btIsKo() ? '책방 정보를 저장했어요.' : 'Saved.');
     } catch (e) {
@@ -12681,41 +12982,203 @@ async function btSaveProfile() {
     }
 }
 
-// ── 책등 렌더 ──
-function btBuildSpineEl(book) {
+// ── 책방 꾸미기(분위기·책장·창밖·소품) ──
+function btNormalizeProps(v) {
+    let arr;
+    if (Array.isArray(v)) arr = v;
+    else if (typeof v === 'string') arr = v.split(',');
+    else arr = [];
+    const out = [];
+    arr.map(x => String(x || '').trim()).forEach(x => {
+        if (x && BT_DECOR_PROPS.some(p => p.id === x) && !out.includes(x) && out.length < 2) out.push(x);
+    });
+    return out.join(',');
+}
+
+function btNormalizeDecor(d) {
+    const src = (d && typeof d === 'object') ? d : {};
+    const mood = BT_DECOR_MOODS.some(x => x.id === src.mood) ? src.mood : BT_DECOR_DEFAULT.mood;
+    const wood = BT_DECOR_WOODS.some(x => x.id === src.wood) ? src.wood : BT_DECOR_DEFAULT.wood;
+    const win = BT_DECOR_WINDOWS.some(x => x.id === src.window) ? src.window : BT_DECOR_DEFAULT.window;
+    const props = (src.props === undefined || src.props === null) ? BT_DECOR_DEFAULT.props : btNormalizeProps(src.props);
+    return { mood, wood, window: win, props };
+}
+
+function btDecorPropsList(d) {
+    const p = btNormalizeProps((d || {}).props);
+    return p ? p.split(',') : [];
+}
+
+function btCurrentDecor() {
+    if (btDecorEditing && btDecorDraft) return btNormalizeDecor(btDecorDraft);
+    return btNormalizeDecor(btProfile && btProfile.decor);
+}
+
+// 방 일러스트의 기본 골격(창문·커튼·책장·소품·러그) — 내 책방·방문 화면이 같은 마크업을 쓴다
+function btRoomMarkup() {
+    return '<div class="bt-win"></div>' +
+        '<div class="bt-curtain l"></div><div class="bt-curtain r"></div>' +
+        '<div class="bt-shelf"></div>' +
+        '<div class="bt-props"></div>' +
+        '<div class="bt-rug"></div>';
+}
+function btSetupRoom(el) {
+    if (!el) return;
+    el.innerHTML = btRoomMarkup();
+}
+
+function btBuildPropEl(kind) {
     const el = document.createElement('div');
-    el.className = 'bt-spine';
-    el.style.background = btSpineColor(book.title || book.isbn13);
+    if (kind === 'lamp') {
+        el.className = 'bt-prop bt-lamp';
+        el.innerHTML = '<div class="bt-lamp-glow"></div><div class="bt-lamp-pole"></div><div class="bt-lamp-shade"></div><div class="bt-lamp-base"></div>';
+    } else if (kind === 'plant') {
+        el.className = 'bt-prop bt-plant';
+        el.innerHTML = '<div class="bt-plant-leaf a"></div><div class="bt-plant-leaf b"></div><div class="bt-plant-leaf c"></div><div class="bt-plant-pot"></div>';
+    } else if (kind === 'cat') {
+        el.className = 'bt-prop bt-cat';
+        el.innerHTML = '<div class="bt-cat-tail"></div><div class="bt-cat-body"></div><div class="bt-cat-head"></div><div class="bt-cat-ear l"></div><div class="bt-cat-ear r"></div>';
+    } else if (kind === 'mug') {
+        el.className = 'bt-prop bt-mug';
+        el.innerHTML = '<div class="bt-mug-body"></div><div class="bt-mug-handle"></div>';
+    } else if (kind === 'candle') {
+        el.className = 'bt-prop bt-candle';
+        el.innerHTML = '<div class="bt-candle-glow"></div><div class="bt-candle-body"></div><div class="bt-candle-flame"></div>';
+    } else return null;
+    return el;
+}
+
+// 방 일러스트에 분위기·창밖·소품을 적용한다(책장 나무색은 renderBookshelf가 책장에 직접 설정).
+function btApplyDecor(roomEl, decor) {
+    if (!roomEl) return;
+    const d = btNormalizeDecor(decor);
+    roomEl.setAttribute('data-mood', d.mood);
+    const win = roomEl.querySelector('.bt-win');
+    if (win) win.setAttribute('data-window', d.window);
+    const shelf = roomEl.querySelector('.bt-shelf');
+    if (shelf) shelf.setAttribute('data-wood', d.wood);
+    const propsBox = roomEl.querySelector('.bt-props');
+    if (propsBox) {
+        propsBox.innerHTML = '';
+        btDecorPropsList(d).forEach(p => {
+            const el = btBuildPropEl(p);
+            if (el) propsBox.appendChild(el);
+        });
+    }
+}
+
+function btApplyHomeDecor() {
+    const roomEl = btEl('bt-room-illustration');
+    if (roomEl) btApplyDecor(roomEl, btCurrentDecor());
+}
+
+// ── 책등 렌더 — 다 읽음(done) 책만 나무 선반에 꽂는다 ──
+// 책등 모양(색·높이·폭)은 제목 해시로만 결정한다(표지 이미지 없음).
+function btBuildShelfSpine(book, opts) {
+    const el = document.createElement('div');
+    const clickable = !!(opts && opts.onSelect);
+    el.className = 'bt-spine' + (clickable ? ' clickable' : '');
+    const seed = String(book.title || book.isbn13 || '');
+    const h = btHash32(seed);
+    const color = BT_SPINE_PALETTE[btHash32(seed) % BT_SPINE_PALETTE.length];
+    const heightPct = 64 + (h % 29);        // 64–92% (제목마다 결정적)
+    const widthPx = 10 + ((h >>> 6) % 4);   // 10–13px
+    el.style.background = 'linear-gradient(90deg, rgba(255,255,255,0.16) 0, rgba(255,255,255,0.02) 3px, rgba(0,0,0,0.16) 100%), ' + color;
+    el.style.height = heightPct + '%';
+    el.style.width = widthPx + 'px';
     el.title = book.title || '';
     const label = document.createElement('span');
     label.className = 'bt-spine-title';
     label.textContent = book.title || '';
     el.appendChild(label);
-    el.onclick = () => btOpenBookModal(book.isbn13);
+    if (clickable) el.onclick = () => opts.onSelect(book);
     return el;
 }
 
-function btRenderShelfIllustration() {
-    const tier1 = btEl('bt-tier-1');
-    const tier2 = btEl('bt-tier-2');
-    if (!tier1 || !tier2) return;
-    tier1.innerHTML = '';
-    tier2.innerHTML = '';
-    const books = btShelfBooks();
-    const perTier = 13;
-    const shown = books.slice(0, perTier * 2);
-    const lower = shown.slice(0, perTier);
-    const upper = shown.slice(perTier, perTier * 2);
-    lower.forEach(b => tier1.appendChild(btBuildSpineEl(b)));
-    upper.forEach(b => tier2.appendChild(btBuildSpineEl(b)));
-    // 최소한의 빈 책장 느낌: 책이 없으면 점선 자리만
+// 내 책방·방문 화면 공용 책장 렌더러. container = .bt-shelf 요소
+// finishedBooks: 다 읽음 책 배열, decor: 꾸미기 설정(책장 나무색), opts: { onSelect(book) } 선택
+function renderBookshelf(container, finishedBooks, decor, opts) {
+    if (!container) return;
+    const d = btNormalizeDecor(decor);
+    container.setAttribute('data-wood', d.wood);
+    container.innerHTML = '';
+    const upper = document.createElement('div');
+    upper.className = 'bt-shelf-tier';
+    const lower = document.createElement('div');
+    lower.className = 'bt-shelf-tier';
+    container.appendChild(upper);
+    container.appendChild(lower);
+    const books = (finishedBooks || []).filter(b => b && b.title);
+    const perTier = 14;
     if (!books.length) {
-        for (let i = 0; i < 7; i++) {
+        // 다 읽은 책이 없으면 점선 자리만 살짝
+        for (let i = 0; i < 5; i++) {
             const ph = document.createElement('div');
             ph.className = 'bt-spine-empty';
-            tier1.appendChild(ph);
+            lower.appendChild(ph);
         }
+        return;
     }
+    if (books.length <= perTier) {
+        books.forEach(b => lower.appendChild(btBuildShelfSpine(b, opts)));
+        return;
+    }
+    const overflow = books.length > perTier * 2;
+    const capacity = overflow ? perTier * 2 - 1 : perTier * 2;
+    const visible = books.slice(0, capacity);
+    visible.slice(0, perTier).forEach(b => lower.appendChild(btBuildShelfSpine(b, opts)));
+    visible.slice(perTier).forEach(b => upper.appendChild(btBuildShelfSpine(b, opts)));
+    if (overflow) {
+        const more = document.createElement('div');
+        more.className = 'bt-spine-more';
+        more.textContent = '+' + (books.length - capacity);
+        more.title = btIsKo() ? `다 읽은 책 ${books.length}권` : `${books.length} finished books`;
+        upper.appendChild(more);
+    }
+}
+
+function btRenderShelfIllustration() {
+    const roomEl = btEl('bt-room-illustration');
+    if (!roomEl) return;
+    const shelf = roomEl.querySelector('.bt-shelf');
+    if (!shelf) return;
+    const finished = btShelfBooks().filter(b => b.status === 'done');
+    renderBookshelf(shelf, finished, btCurrentDecor(), { onSelect: (b) => btOpenBookModal(b.isbn13) });
+}
+
+// ── 공개 책방 사본(publicBookrooms) ──
+function btPublicBookroomPayload(p) {
+    const nick = String((p && p.nickname) || '').trim().slice(0, 20);
+    if (!nick) return null;
+    const out = {
+        nickname: nick,
+        nicknameLower: nick.toLowerCase().slice(0, 20),
+        roomName: String((p && p.roomName) || (nick + (btIsKo() ? '의 책방' : "'s bookroom"))).slice(0, 20),
+        decor: btNormalizeDecor(p && p.decor),
+        updatedAt: Date.now()
+    };
+    const title = String((p && p.readingTitle) || '').trim();
+    const note = String((p && p.note) || '').trim();
+    if (title) out.readingTitle = title.slice(0, 200);
+    if (note) out.note = note.slice(0, 60);
+    return out;
+}
+
+async function btSyncPublicBookroom(profile) {
+    if (!btCanUseShelf() || !btUid) return;
+    const payload = btPublicBookroomPayload(profile || btProfile);
+    if (!payload) return;
+    try {
+        await database.ref('publicBookrooms/' + btUid).set(payload);
+    } catch (e) {
+        console.warn('btSyncPublicBookroom failed:', e.message);
+    }
+}
+
+function btFetchPublicRoom(uid) {
+    return database.ref('publicBookrooms/' + uid).once('value')
+        .then(s => s.val() || null)
+        .catch(() => null);
 }
 
 function btShelfBooks() {
@@ -13147,16 +13610,466 @@ async function btRemoveBook() {
     }
 }
 
+// ══════════════════════════════════════════════════════════════════════
+//  단골손님 · 책갈피 · 방문 화면 · 책방 꾸미기
+//  · publicBookrooms/{uid}  공개 책방 사본(닉네임·책방 이름·요즘 읽는 책·한 줄 소개·꾸미기)
+//  · regulars/{targetUid}/{myUid}   그 사람의 단골손님 목록
+//  · myRegulars/{myUid}/{targetUid} 내가 단골인 책방 목록(본인만 읽기)
+//  · bookmarks/{targetUid}/{pushId} 그 사람 책방에 남긴 한 줄 책갈피(작성자·주인만 삭제)
+// ══════════════════════════════════════════════════════════════════════
+
+function btSocialCount(obj) { return Object.keys(obj || {}).length; }
+
+function btRenderSocial() {
+    const setN = (id, n) => { const el = btEl(id); if (el) el.textContent = String(n); };
+    setN('bt-chip-regulars-n', btSocialCount(btSocial.regulars));
+    setN('bt-chip-myregulars-n', btSocialCount(btSocial.myRegulars));
+    setN('bt-chip-bookmarks-n', btSocialCount(btSocial.bookmarks));
+    const m = btEl('bt-social-modal');
+    if (m && m.classList.contains('active') && btListModalType && btListModalType !== 'visitor-regulars') btRenderListModal();
+}
+
+function btBookmarkEntries(obj) {
+    return Object.keys(obj || {}).map(id => Object.assign({ id }, obj[id] || {}))
+        .filter(e => e && typeof e.text === 'string' && e.text.length > 0)
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+}
+
+function btFormatDate(ms) {
+    if (!ms) return '';
+    const d = new Date(ms);
+    if (isNaN(d.getTime())) return '';
+    return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function btBuildBookmarkEl(e, targetUid, ownerView) {
+    const item = document.createElement('div');
+    const canDelete = ownerView || (e.fromUid && e.fromUid === btUid);
+    item.className = 'bt-bookmark-item' + (canDelete ? ' has-del' : '');
+    const dateText = btFormatDate(e.createdAt);
+    item.innerHTML =
+        '<div class="bt-bookmark-text">' + btEscape(e.text || '') + '</div>' +
+        '<div class="bt-bookmark-meta">@' + btEscape(e.fromName || (btIsKo() ? '독자' : 'Reader')) + (dateText ? ' · ' + dateText : '') + '</div>' +
+        (canDelete ? '<button class="bt-bookmark-del" type="button" aria-label="delete">×</button>' : '');
+    const del = item.querySelector('.bt-bookmark-del');
+    if (del) del.onclick = (ev) => { ev.stopPropagation(); btDeleteBookmark(targetUid, e.id); };
+    return item;
+}
+
+async function btDeleteBookmark(targetUid, entryId) {
+    if (!btCanUseShelf() || !btUid || !targetUid || !entryId) return;
+    const ok = window.confirm(btIsKo() ? '이 책갈피를 지울까요?' : 'Delete this bookmark?');
+    if (!ok) return;
+    try {
+        await database.ref('bookmarks/' + targetUid + '/' + entryId).remove();
+        btToast(btIsKo() ? '책갈피를 지웠어요.' : 'Bookmark deleted.');
+    } catch (e) {
+        console.error('btDeleteBookmark failed:', e.message);
+        btToast(btIsKo() ? '지우지 못했어요: ' + e.message : 'Could not delete: ' + e.message);
+    }
+}
+
+async function btAddBookmark() {
+    if (!btVisitor || !btCanUseShelf() || !btUid) return;
+    const input = btEl('bt-bookmark-input');
+    const text = (input ? input.value : '').trim().slice(0, 80);
+    if (!text) { btToast(btIsKo() ? '한 줄 내용을 적어 주세요.' : 'Write a short note first.'); return; }
+    const btn = btEl('bt-bookmark-submit');
+    if (btn) btn.disabled = true;
+    try {
+        await database.ref('bookmarks/' + btVisitor.uid).push({
+            fromUid: btUid,
+            fromName: String(btProfile.nickname || btDefaultNickname()).slice(0, 20),
+            text,
+            createdAt: Date.now()
+        });
+        if (input) input.value = '';
+        if (btEl('bt-bookmark-count')) btEl('bt-bookmark-count').textContent = '0';
+        btToast(btIsKo() ? '책갈피를 남겼어요.' : 'Bookmark left.');
+    } catch (e) {
+        console.error('btAddBookmark failed:', e.message);
+        btToast(btIsKo() ? '남기지 못했어요: ' + e.message : 'Could not leave: ' + e.message);
+    } finally {
+        if (btn) btn.disabled = false;
+    }
+}
+
+// ── 방문 화면 ──
+function btVisit(uid) {
+    if (!btCanUseShelf() || !btUid) { if (typeof promptGuestLogin === 'function') promptGuestLogin(); return; }
+    if (!uid) return;
+    if (uid === btUid) { btShowHome(); return; }
+    if (btVisitor) btCloseVisitor(true);
+    const searchModal = btEl('bt-search-modal'); if (searchModal) searchModal.classList.remove('active');
+    const socialModal = btEl('bt-social-modal'); if (socialModal) socialModal.classList.remove('active');
+    const createModal = btEl('disco-create-modal'); if (createModal) createModal.classList.remove('active');
+    if (btEl('bt-decor-modal')) btEl('bt-decor-modal').classList.remove('active');
+    const v = { uid, profile: null, shelf: {}, regulars: {}, bookmarks: {}, refs: [] };
+    btVisitor = v;
+    const home = btEl('bookhome-screen'); if (home) home.style.display = 'none';
+    const discover = btEl('discover-screen'); if (discover) discover.style.display = 'none';
+    const vs = btEl('bt-visitor-screen'); if (vs) vs.style.display = 'block';
+    const bar = btEl('bt-bottom-bar'); if (bar) bar.style.display = 'flex';
+    document.body.classList.add('bt-bar-open', 'bt-home-open');
+    btSetBottom('home');
+    if (btEl('bt-bookmark-input')) btEl('bt-bookmark-input').value = '';
+    if (btEl('bt-bookmark-count')) btEl('bt-bookmark-count').textContent = '0';
+    btVisitorTab('shelf');
+    const addRef = (path, cb) => {
+        const ref = database.ref(path);
+        ref.on('value', cb, err => console.warn('btVisit listener error (' + path + '):', err.message));
+        v.refs.push(ref);
+    };
+    addRef('publicBookrooms/' + uid, snap => {
+        if (btVisitor !== v) return;
+        v.profile = snap.val() || null;
+        btRenderVisitor();
+    });
+    addRef('publicShelves/' + uid, snap => {
+        if (btVisitor !== v) return;
+        v.shelf = snap.val() || {};
+        btRenderVisitorShelf();
+    });
+    addRef('regulars/' + uid, snap => {
+        if (btVisitor !== v) return;
+        v.regulars = snap.val() || {};
+        btRenderVisitorCounts();
+        btRenderVisitorRegularBtn();
+        if (btListModalType === 'visitor-regulars') btRenderListModal();
+    });
+    addRef('bookmarks/' + uid, snap => {
+        if (btVisitor !== v) return;
+        v.bookmarks = snap.val() || {};
+        btRenderVisitorCounts();
+        btRenderVisitorBookmarks();
+    });
+    btRenderVisitor();
+    window.scrollTo(0, 0);
+}
+
+function btCloseVisitor(silent) {
+    if (btVisitor && btVisitor.refs) {
+        btVisitor.refs.forEach(r => { try { r.off(); } catch (e) {} });
+    }
+    btVisitor = null;
+    const vs = btEl('bt-visitor-screen'); if (vs) vs.style.display = 'none';
+    if (btListModalType === 'visitor-regulars') btCloseListModal();
+    if (!silent) btShowHome();
+}
+
+function btVisitorTab(tab) {
+    btVisitorTabName = tab;
+    ['shelf', 'bookmarks'].forEach(k => {
+        const panel = btEl('bt-visitor-panel-' + k);
+        if (panel) panel.style.display = (k === tab) ? 'block' : 'none';
+        const btn = btEl('bt-visitor-tab-btn-' + k);
+        if (btn) btn.classList.toggle('active', k === tab);
+    });
+}
+
+function btRenderVisitor() {
+    if (!btVisitor) return;
+    const p = btVisitor.profile || {};
+    const nick = String(p.nickname || (btIsKo() ? '독자' : 'Reader'));
+    const roomName = String(p.roomName || (nick + (btIsKo() ? '의 책방' : "'s bookroom")));
+    if (btEl('bt-visitor-room-name')) btEl('bt-visitor-room-name').textContent = roomName;
+    if (btEl('bt-visitor-nickname')) btEl('bt-visitor-nickname').textContent = '@' + nick;
+    if (btEl('bt-visitor-reading-title')) btEl('bt-visitor-reading-title').textContent = p.readingTitle || (btIsKo() ? '아직 정하지 않았어요' : 'Not set yet');
+    if (btEl('bt-visitor-note')) btEl('bt-visitor-note').textContent = p.note || '';
+    btApplyDecor(btEl('bt-visitor-room'), p.decor);
+    btRenderVisitorShelf();
+    btRenderVisitorCounts();
+    btRenderVisitorRegularBtn();
+    btRenderVisitorBookmarks();
+}
+
+function btRenderVisitorShelf() {
+    if (!btVisitor) return;
+    const roomEl = btEl('bt-visitor-room');
+    if (!roomEl) return;
+    const shelfEl = roomEl.querySelector('.bt-shelf');
+    const finished = Object.keys(btVisitor.shelf || {})
+        .map(isbn => Object.assign({ isbn13: isbn }, btVisitor.shelf[isbn]))
+        .filter(b => b && b.title && b.status === 'done')
+        .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+    renderBookshelf(shelfEl, finished, btVisitor.profile && btVisitor.profile.decor, null);
+    const cnt = btEl('bt-visitor-shelf-count');
+    if (cnt) {
+        cnt.textContent = finished.length
+            ? (btIsKo() ? `다 읽음 ${finished.length}권` : `${finished.length} finished`)
+            : (btIsKo() ? '아직 공개된 다 읽은 책이 없어요.' : 'No public finished books yet.');
+    }
+}
+
+function btRenderVisitorCounts() {
+    if (!btVisitor) return;
+    if (btEl('bt-visitor-chip-regulars-n')) btEl('bt-visitor-chip-regulars-n').textContent = String(btSocialCount(btVisitor.regulars));
+    if (btEl('bt-visitor-chip-bookmarks-n')) btEl('bt-visitor-chip-bookmarks-n').textContent = String(btSocialCount(btVisitor.bookmarks));
+}
+
+function btRenderVisitorRegularBtn() {
+    const btn = btEl('bt-visitor-regular-btn');
+    if (!btn) return;
+    const isReg = !!(btVisitor && btVisitor.regulars && btVisitor.regulars[btUid]);
+    btn.classList.toggle('on', isReg);
+    btn.textContent = isReg ? (btIsKo() ? '단골 중 ✓' : 'Regular ✓') : (btIsKo() ? '단골 되기' : 'Become a regular');
+    btn.setAttribute('aria-pressed', isReg ? 'true' : 'false');
+}
+
+function btRenderVisitorBookmarks() {
+    const box = btEl('bt-bookmark-list');
+    if (!box || !btVisitor) return;
+    const entries = btBookmarkEntries(btVisitor.bookmarks);
+    box.innerHTML = '';
+    if (!entries.length) {
+        box.innerHTML = '<div class="bt-empty">' + (btIsKo() ? '아직 책갈피가 없어요. 첫 책갈피를 남겨 보세요.' : 'No bookmarks yet. Leave the first one.') + '</div>';
+        return;
+    }
+    entries.forEach(e => box.appendChild(btBuildBookmarkEl(e, btVisitor.uid, false)));
+}
+
+async function btToggleRegular() {
+    if (!btVisitor || !btCanUseShelf() || !btUid) return;
+    const target = btVisitor.uid;
+    if (target === btUid) return;
+    const btn = btEl('bt-visitor-regular-btn');
+    if (btn) btn.disabled = true;
+    const isReg = !!(btVisitor.regulars && btVisitor.regulars[btUid]);
+    const myNick = String(btProfile.nickname || btDefaultNickname()).slice(0, 20);
+    const tp = btVisitor.profile || {};
+    const targetName = String(tp.nickname || tp.roomName || (btIsKo() ? '책방' : 'Bookroom')).slice(0, 20);
+    const updates = {};
+    if (isReg) {
+        updates['regulars/' + target + '/' + btUid] = null;
+        updates['myRegulars/' + btUid + '/' + target] = null;
+    } else {
+        const now = Date.now();
+        // 두 경로를 다중경로 update 한 번으로 — 한쪽만 남아 어긋나지 않게
+        updates['regulars/' + target + '/' + btUid] = { createdAt: now, fromName: myNick };
+        updates['myRegulars/' + btUid + '/' + target] = { createdAt: now, targetName };
+    }
+    try {
+        await database.ref().update(updates);
+        btToast(isReg ? (btIsKo() ? '단골을 끊었어요.' : 'Removed from regulars.') : (btIsKo() ? '단골이 되었어요.' : 'You are now a regular.'));
+    } catch (e) {
+        console.error('btToggleRegular failed:', e.message);
+        btToast(btIsKo() ? '저장하지 못했어요: ' + e.message : 'Could not save: ' + e.message);
+    } finally {
+        if (btn) btn.disabled = false;
+        btRenderVisitorRegularBtn();
+    }
+}
+
+async function btUnfollowRegular(targetUid) {
+    if (!btCanUseShelf() || !btUid || !targetUid) return;
+    const updates = {};
+    updates['regulars/' + targetUid + '/' + btUid] = null;
+    updates['myRegulars/' + btUid + '/' + targetUid] = null;
+    try {
+        await database.ref().update(updates);
+        btToast(btIsKo() ? '단골을 끊었어요.' : 'Unfollowed.');
+    } catch (e) {
+        console.error('btUnfollowRegular failed:', e.message);
+        btToast(btIsKo() ? '저장하지 못했어요: ' + e.message : 'Could not save: ' + e.message);
+    }
+}
+
+// ── 목록 모달(단골손님 · 내 단골 · 책갈피) ──
+function btOpenListModal(type) {
+    btListModalType = type;
+    btRenderListModal();
+    const m = btEl('bt-social-modal');
+    if (m) m.classList.add('active');
+}
+
+function btOpenVisitorRegulars() {
+    if (!btVisitor) return;
+    btOpenListModal('visitor-regulars');
+}
+
+function btCloseListModal() {
+    const m = btEl('bt-social-modal');
+    if (m) m.classList.remove('active');
+    btListModalType = null;
+}
+
+function btBuildPersonRow(uid, name, sub, action) {
+    const isKo = btIsKo();
+    const row = document.createElement('div');
+    row.className = 'bt-person-row';
+    const av = document.createElement('div');
+    av.className = 'bt-avatar';
+    av.textContent = String(name || '?').slice(0, 1).toUpperCase();
+    const meta = document.createElement('div');
+    meta.className = 'bt-person-meta';
+    meta.innerHTML = '<div class="bt-person-name">@' + btEscape(name || (isKo ? '독자' : 'Reader')) + '</div>' +
+        '<div class="bt-person-sub">' + btEscape(sub || '') + '</div>';
+    row.appendChild(av);
+    row.appendChild(meta);
+    if (action === 'visit' || action === 'myregular') {
+        const visitBtn = document.createElement('button');
+        visitBtn.className = 'bt-mini-btn';
+        visitBtn.textContent = isKo ? '책방 가기' : 'Visit';
+        visitBtn.onclick = () => { btCloseListModal(); btVisit(uid); };
+        row.appendChild(visitBtn);
+    }
+    if (action === 'myregular') {
+        const unfollowBtn = document.createElement('button');
+        unfollowBtn.className = 'bt-mini-btn danger';
+        unfollowBtn.textContent = isKo ? '단골 끊기' : 'Unfollow';
+        unfollowBtn.onclick = async () => { await btUnfollowRegular(uid); btRenderListModal(); };
+        row.appendChild(unfollowBtn);
+    }
+    return row;
+}
+
+function btRenderListModal() {
+    const list = btEl('bt-social-list');
+    const title = btEl('bt-social-title');
+    if (!list) return;
+    const type = btListModalType;
+    const isKo = btIsKo();
+    const titles = {
+        regulars: isKo ? '단골손님' : 'Regulars',
+        myregulars: isKo ? '내 단골' : 'My regulars',
+        bookmarks: isKo ? '책갈피' : 'Bookmarks',
+        'visitor-regulars': isKo ? '단골손님' : 'Regulars'
+    };
+    if (title) title.textContent = titles[type] || '';
+    list.innerHTML = '';
+    if (type === 'regulars' || type === 'visitor-regulars') {
+        const src = type === 'regulars' ? btSocial.regulars : (btVisitor && btVisitor.regulars);
+        const entries = Object.keys(src || {}).map(uid => Object.assign({ uid }, src[uid] || {}))
+            .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        if (!entries.length) {
+            list.innerHTML = '<div class="bt-result-note">' + (isKo ? '아직 단골손님이 없어요.' : 'No regulars yet.') + '</div>';
+            return;
+        }
+        entries.forEach(e => list.appendChild(btBuildPersonRow(e.uid, e.fromName, '', 'visit')));
+    } else if (type === 'myregulars') {
+        const entries = Object.keys(btSocial.myRegulars || {}).map(uid => Object.assign({ uid }, btSocial.myRegulars[uid] || {}))
+            .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        if (!entries.length) {
+            list.innerHTML = '<div class="bt-result-note">' + (isKo ? '아직 단골로 둔 책방이 없어요. 🔍로 사람을 찾아 단골이 되어 보세요.' : 'You are not a regular anywhere yet. Use 🔍 to find people.') + '</div>';
+            return;
+        }
+        entries.forEach(e => {
+            const row = btBuildPersonRow(e.uid, e.targetName, '', 'myregular');
+            list.appendChild(row);
+            // 책방 이름은 공개 사본에서 한 번만 읽어 보강한다(없으면 닉네임만)
+            btFetchPublicRoom(e.uid).then(p => {
+                if (!p) return;
+                const sub = row.querySelector('.bt-person-sub');
+                if (sub) sub.textContent = p.roomName || p.note || '';
+            });
+        });
+    } else if (type === 'bookmarks') {
+        const entries = btBookmarkEntries(btSocial.bookmarks);
+        if (!entries.length) {
+            list.innerHTML = '<div class="bt-result-note">' + (isKo ? '아직 남겨진 책갈피가 없어요.' : 'No bookmarks yet.') + '</div>';
+            return;
+        }
+        entries.forEach(e => list.appendChild(btBuildBookmarkEl(e, btUid, true)));
+    }
+}
+
+// ── 책방 꾸미기 모달 ──
+function btOpenDecorModal() {
+    if (!btCanUseShelf()) { if (typeof promptGuestLogin === 'function') promptGuestLogin(); return; }
+    btDecorDraft = Object.assign({}, btNormalizeDecor(btProfile && btProfile.decor));
+    btDecorEditing = true;
+    btRenderDecorModal();
+    btApplyHomeDecor();
+    const m = btEl('bt-decor-modal');
+    if (m) m.classList.add('active');
+}
+
+function btRenderDecorModal() {
+    const d = btNormalizeDecor(btDecorDraft || btCurrentDecor());
+    const isKo = btIsKo();
+    const selectedProps = btDecorPropsList(d);
+    const fill = (boxId, items, isActive, kind) => {
+        const box = btEl(boxId);
+        if (!box) return;
+        box.innerHTML = '';
+        items.forEach(it => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'bt-decor-chip' + (isActive(it) ? ' active' : '');
+            btn.innerHTML = (it.sw ? '<span class="bt-decor-sw" style="background:' + it.sw + '"></span>' : '<span class="bt-decor-ico">' + it.ico + '</span>') +
+                '<span>' + btEscape(isKo ? it.ko : it.en) + '</span>';
+            btn.onclick = () => btPickDecor(kind, it.id);
+            box.appendChild(btn);
+        });
+    };
+    fill('bt-decor-mood', BT_DECOR_MOODS, it => d.mood === it.id, 'mood');
+    fill('bt-decor-wood', BT_DECOR_WOODS, it => d.wood === it.id, 'wood');
+    fill('bt-decor-window', BT_DECOR_WINDOWS, it => d.window === it.id, 'window');
+    fill('bt-decor-props', BT_DECOR_PROPS, it => selectedProps.includes(it.id), 'props');
+    if (btEl('bt-decor-props-count')) btEl('bt-decor-props-count').textContent = selectedProps.length + '/2';
+}
+
+function btPickDecor(kind, id) {
+    if (!btDecorDraft) btDecorDraft = Object.assign({}, BT_DECOR_DEFAULT);
+    if (kind === 'props') {
+        let list = btDecorPropsList(btDecorDraft);
+        if (list.includes(id)) list = list.filter(x => x !== id);
+        else {
+            if (list.length >= 2) {
+                btToast(btIsKo() ? '소품은 두 개까지 놓을 수 있어요.' : 'You can place up to two items.');
+                return;
+            }
+            list.push(id);
+        }
+        btDecorDraft.props = list.join(',');
+    } else {
+        btDecorDraft[kind] = id;
+    }
+    btRenderDecorModal();
+    btApplyHomeDecor();
+}
+
+function btCancelDecor() {
+    btDecorEditing = false;
+    btDecorDraft = null;
+    const m = btEl('bt-decor-modal'); if (m) m.classList.remove('active');
+    btApplyHomeDecor();
+}
+
+async function btSaveDecor() {
+    if (!btCanUseShelf() || !btUid) return;
+    const decor = btNormalizeDecor(btDecorDraft);
+    const now = Date.now();
+    const merged = Object.assign({}, btProfile, { decor, updatedAt: now });
+    const payload = btPublicBookroomPayload(merged);
+    const updates = {};
+    updates['users/' + btUid + '/bookroom/decor'] = decor;
+    updates['users/' + btUid + '/bookroom/updatedAt'] = now;
+    if (payload) updates['publicBookrooms/' + btUid] = payload;
+    const btn = btEl('bt-decor-save-btn');
+    if (btn) btn.disabled = true;
+    try {
+        await database.ref().update(updates);
+        btDecorEditing = false;
+        btDecorDraft = null;
+        const m = btEl('bt-decor-modal'); if (m) m.classList.remove('active');
+        btApplyHomeDecor();
+        btToast(btIsKo() ? '책방을 꾸몄어요.' : 'Bookroom decorated.');
+    } catch (e) {
+        console.error('btSaveDecor failed:', e.message);
+        btToast(btIsKo() ? '저장하지 못했어요: ' + e.message : 'Could not save: ' + e.message);
+    } finally {
+        if (btn) btn.disabled = false;
+    }
+}
+
 // ── 책 검색 ──
-function btOpenSearch(mode) {
+function btOpenSearch(mode, allowPeople) {
     if (!btCanUseShelf()) { if (typeof promptGuestLogin === 'function') promptGuestLogin(); return; }
     btSearchMode = mode;
-    const titles = {
-        shelf: btIsKo() ? '책 담기' : 'Add a book',
-        room: btIsKo() ? '어떤 책인가요?' : 'Which book?',
-        reading: btIsKo() ? '요즘 읽는 책 고르기' : 'Pick a book you are reading'
-    };
-    if (btEl('bt-search-title')) btEl('bt-search-title').textContent = titles[mode] || titles.shelf;
+    btSearchKind = 'books';
+    btSearchPeopleAllowed = !!(mode === 'room' && allowPeople);
+    btUpdateSearchChrome();
     if (btEl('bt-search-input')) btEl('bt-search-input').value = '';
     btSearchResults = [];
     btRenderSearchResults(null);
@@ -13165,11 +14078,51 @@ function btOpenSearch(mode) {
     setTimeout(() => { const i = btEl('bt-search-input'); if (i) i.focus(); }, 120);
 }
 
+// 검색 모달의 제목·세그먼트·placeholder를 현재 모드(책/사람)에 맞춘다
+function btUpdateSearchChrome() {
+    const isKo = btIsKo();
+    const isRoom = btSearchMode === 'room';
+    const people = isRoom && btSearchKind === 'people';
+    const seg = btEl('bt-search-seg');
+    if (seg) seg.style.display = (isRoom && btSearchPeopleAllowed) ? 'flex' : 'none';
+    if (isRoom) {
+        const booksBtn = btEl('bt-seg-books');
+        const peopleBtn = btEl('bt-seg-people');
+        if (booksBtn) booksBtn.classList.toggle('active', !people);
+        if (peopleBtn) peopleBtn.classList.toggle('active', people);
+    }
+    let title;
+    if (btSearchMode === 'shelf') title = isKo ? '책 담기' : 'Add a book';
+    else if (btSearchMode === 'reading') title = isKo ? '요즘 읽는 책 고르기' : 'Pick a book you are reading';
+    else title = people ? (isKo ? '사람으로 찾기' : 'Find by person') : (isKo ? '어떤 책인가요?' : 'Which book?');
+    if (btEl('bt-search-title')) btEl('bt-search-title').textContent = title;
+    const input = btEl('bt-search-input');
+    if (input) {
+        const phKo = people ? '닉네임으로 찾기 (예: 책벌레)' : '책 제목, 저자, 출판사로 검색';
+        const phEn = people ? 'Search by nickname' : 'Search by title, author, or publisher';
+        input.setAttribute('data-ph-ko', phKo);
+        input.setAttribute('data-ph-en', phEn);
+        input.placeholder = isKo ? phKo : phEn;
+    }
+}
+
+function btSetSearchKind(kind) {
+    if (btSearchKind === kind) return;
+    btSearchKind = kind;
+    btSearchToken++;
+    btSearchResults = [];
+    if (btEl('bt-search-input')) btEl('bt-search-input').value = '';
+    btUpdateSearchChrome();
+    btRenderSearchResults(null);
+    setTimeout(() => { const i = btEl('bt-search-input'); if (i) i.focus(); }, 60);
+}
+
 function btOpenSearchForShelf() { btOpenSearch('shelf'); }
-function btOpenSearchForRoom() { btOpenSearch('room'); }
+function btOpenSearchForRoom() { btOpenSearch('room', true); }
 
 async function btRunSearch() {
     const q = (btEl('bt-search-input').value || '').trim();
+    if (btSearchMode === 'room' && btSearchKind === 'people' && btSearchPeopleAllowed) { return btRunPeopleSearch(q); }
     if (!q) { btRenderSearchResults([]); return; }
     const token = ++btSearchToken;
     btRenderSearchResults('loading');
@@ -13189,10 +14142,71 @@ async function btRunSearch() {
     }
 }
 
+// 사람으로 찾기 — publicBookrooms에서 nicknameLower 접두 검색(최대 20명)
+async function btRunPeopleSearch(qRaw) {
+    const q = String(qRaw || '').replace(/^@+/, '').trim().toLowerCase();
+    if (!q) { btRenderPeopleResults('hint'); return; }
+    const token = ++btSearchToken;
+    btRenderSearchResults('loading');
+    try {
+        const snap = await database.ref('publicBookrooms')
+            .orderByChild('nicknameLower')
+            .startAt(q).endAt(q + '\uf8ff')
+            .limitToFirst(20)
+            .once('value');
+        if (token !== btSearchToken) return;
+        const val = snap.val() || {};
+        const list = Object.keys(val)
+            .filter(uid => uid !== btUid)
+            .map(uid => Object.assign({ uid }, val[uid] || {}))
+            .filter(p => p && p.nickname);
+        btSearchResults = list;
+        btRenderPeopleResults(list.length ? 'results' : 'empty', list);
+    } catch (e) {
+        if (token !== btSearchToken) return;
+        console.error('btRunPeopleSearch failed:', e.message);
+        btRenderSearchResults('error', btIsKo() ? '사람을 찾지 못했어요. 잠시 후 다시 시도해 주세요.' : 'Search failed. Please try again.');
+    }
+}
+
+function btRenderPeopleResults(kind, list) {
+    const box = btEl('bt-search-results');
+    if (!box) return;
+    box.innerHTML = '';
+    if (kind === 'hint') {
+        box.innerHTML = '<div class="bt-result-note">' + (btIsKo() ? '닉네임을 입력해 다른 책방을 찾아보세요.' : 'Type a nickname to find another bookroom.') + '</div>';
+        return;
+    }
+    if (kind === 'empty') {
+        box.innerHTML = '<div class="bt-result-note">' + (btIsKo() ? '공개된 책방이 없어요. 다른 닉네임으로 찾아보세요.' : 'No public bookrooms found. Try another nickname.') + '</div>';
+        return;
+    }
+    (list || []).forEach(p => {
+        const row = document.createElement('div');
+        row.className = 'bt-result-row';
+        const av = document.createElement('div');
+        av.className = 'bt-avatar';
+        av.textContent = String(p.nickname || '?').slice(0, 1).toUpperCase();
+        const meta = document.createElement('div');
+        meta.style.flex = '1 1 auto';
+        meta.style.minWidth = '0';
+        meta.innerHTML = '<div class="bt-result-title">@' + btEscape(p.nickname) + (p.roomName ? ' · ' + btEscape(p.roomName) : '') + '</div>' +
+            '<div class="bt-result-sub">' + btEscape(p.note || p.readingTitle || (btIsKo() ? '한 줄 소개가 없어요.' : 'No one-line intro yet.')) + '</div>';
+        row.appendChild(av);
+        row.appendChild(meta);
+        row.onclick = () => btVisit(p.uid);
+        box.appendChild(row);
+    });
+}
+
 function btRenderSearchResults(kind, message) {
     const box = btEl('bt-search-results');
     if (!box) return;
     box.innerHTML = '';
+    if (btSearchMode === 'room' && btSearchKind === 'people' && btSearchPeopleAllowed && kind == null) {
+        btRenderPeopleResults('hint');
+        return;
+    }
     if (kind === 'loading') {
         box.innerHTML = '<div class="bt-result-note">' + (btIsKo() ? '찾는 중…' : 'Searching…') + '</div>';
         return;
@@ -13320,7 +14334,7 @@ function btClearCreateBookSilent() {
 //   data-ko / data-en → 텍스트, data-ph-ko / data-ph-en → placeholder, data-title-ko / data-title-en → title
 function btApplyStaticLang() {
     const isKo = btIsKo();
-    ['#bookhome-screen', '.bt-bottom-bar', '.bt-modal-box', '#disco-create-modal'].forEach(scope => {
+    ['#bookhome-screen', '#bt-visitor-screen', '.bt-bottom-bar', '.bt-modal-box', '#disco-create-modal'].forEach(scope => {
         document.querySelectorAll(scope + ' [data-ko]').forEach(el => {
             const v = isKo ? el.getAttribute('data-ko') : el.getAttribute('data-en');
             if (v != null) el.textContent = v;
@@ -13342,8 +14356,14 @@ function btApplyStaticLang() {
 // ── 언어 전환 등에서 호출 ──
 function btRefreshTexts() {
     btApplyStaticLang();
+    btUpdateSearchChrome();
     btRenderAll();
     btRenderCreateBookPicked();
+    if (btVisitor) btRenderVisitor();
+    const dm = btEl('bt-decor-modal');
+    if (dm && dm.classList.contains('active')) btRenderDecorModal();
+    const sm = btEl('bt-social-modal');
+    if (sm && sm.classList.contains('active') && btListModalType) btRenderListModal();
 }
 
 
@@ -13369,6 +14389,18 @@ function btRefreshTexts() {
     // 책방 화면은 기본 숨김(로그인/둘러보기 판정 뒤 btOnMainRevealed가 연다)
     const home = btEl('bookhome-screen');
     if (home) home.style.display = 'none';
+    // 내 책방·방문 화면의 방 일러스트 골격을 만든다(같은 마크업)
+    btSetupRoom(btEl('bt-room-illustration'));
+    btSetupRoom(btEl('bt-visitor-room'));
+    const bmInput = btEl('bt-bookmark-input');
+    if (bmInput) {
+        bmInput.addEventListener('input', () => {
+            if (btEl('bt-bookmark-count')) btEl('bt-bookmark-count').textContent = String((bmInput.value || '').length);
+        });
+        bmInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') { e.preventDefault(); btAddBookmark(); }
+        });
+    }
     btApplyStaticLang();
 })();
 
