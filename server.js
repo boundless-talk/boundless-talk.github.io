@@ -1340,6 +1340,18 @@ app.post('/delete-account', async (req, res) => {
         } catch (e) {
             console.error('[delete-account] publicReviews cleanup failed:', e.message);
         }
+        // 공개 책장 역인덱스 bookReaders/{isbn13}/{uid} 도 책별로 흘어져 있어 같은 방식으로 내 항목만 지운다
+        try {
+            const readersSnap = await db.ref('bookReaders').once('value');
+            const readersUpdates = {};
+            const readersAll = readersSnap.val() || {};
+            Object.keys(readersAll).forEach(isbn => {
+                if (readersAll[isbn] && readersAll[isbn][uid]) readersUpdates[`${isbn}/${uid}`] = null;
+            });
+            if (Object.keys(readersUpdates).length) await db.ref('bookReaders').update(readersUpdates);
+        } catch (e) {
+            console.error('[delete-account] bookReaders cleanup failed:', e.message);
+        }
 
         // 단골·책갈피·공개 책방 사본 정리 (2026-12-28)
         // publicBookrooms/{uid}   내 책방 공개 사본
