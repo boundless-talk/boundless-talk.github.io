@@ -2609,6 +2609,21 @@ html[data-cute-mode="cute"] .bt-chip { border-color: rgba(0,0,0,0.1); background
 .bt-chip:active { transform: scale(0.96); }
 .bt-chip-n { color: var(--accent-color); }
 
+/* 책장 상태 필터 칩 (전체 · 다 읽음 · 읽는 중 · 읽고 싶음) */
+.bt-shelf-filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 16px 10px; }
+.bt-filter-chip {
+    flex: 0 0 auto; width: auto; margin: 0; padding: 6px 11px; border-radius: 999px;
+    display: inline-flex; align-items: center; gap: 4px;
+    border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.04);
+    color: rgba(255,255,255,0.6); font-size: 11.5px; font-weight: 700; line-height: 1.2; cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.bt-filter-chip:active { transform: scale(0.96); }
+.bt-filter-chip.active { border-color: var(--accent-color); background: rgba(var(--accent-rgb),0.16); color: var(--accent-color); }
+.bt-filter-chip .bt-chip-n { opacity: 0.85; }
+html[data-cute-mode="cute"] .bt-filter-chip { border-color: rgba(0,0,0,0.12); background: rgba(0,0,0,0.03); color: rgba(36,31,26,0.6); }
+html[data-cute-mode="cute"] .bt-filter-chip.active { border-color: var(--accent-color); background: rgba(var(--accent-rgb),0.12); color: var(--accent-color); }
+
 /* 방문 화면 상단 바 · 단골 버튼 */
 .bt-visitor-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 16px 4px; }
 .bt-back-btn {
@@ -3111,6 +3126,12 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
                 <span id="bt-shelf-summary">0권</span>
                 <button class="bt-add-btn" onclick="btOpenSearchForShelf()" data-ko="＋ 책 담기" data-en="＋ Add a book">＋ 책 담기</button>
             </div>
+            <div class="bt-shelf-filters" id="bt-shelf-filter-row" role="group" aria-label="책장 상태 필터">
+                <button type="button" class="bt-chip bt-filter-chip active" data-filter="all" onclick="btSetShelfFilter('all')" aria-pressed="true"><span data-ko="전체" data-en="All">전체</span> <span class="bt-chip-n" id="bt-filter-count-all">0</span></button>
+                <button type="button" class="bt-chip bt-filter-chip" data-filter="done" onclick="btSetShelfFilter('done')" aria-pressed="false"><span data-ko="다 읽음" data-en="Finished">다 읽음</span> <span class="bt-chip-n" id="bt-filter-count-done">0</span></button>
+                <button type="button" class="bt-chip bt-filter-chip" data-filter="reading" onclick="btSetShelfFilter('reading')" aria-pressed="false"><span data-ko="읽는 중" data-en="Reading">읽는 중</span> <span class="bt-chip-n" id="bt-filter-count-reading">0</span></button>
+                <button type="button" class="bt-chip bt-filter-chip" data-filter="want" onclick="btSetShelfFilter('want')" aria-pressed="false"><span data-ko="읽고 싶음" data-en="Want to read">읽고 싶음</span> <span class="bt-chip-n" id="bt-filter-count-want">0</span></button>
+            </div>
             <div id="bt-shelf-list"></div>
         </div>
 
@@ -3273,8 +3294,8 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
             <div class="bt-counter"><span id="bt-book-review-count">0</span>/2000</div>
 
             <div class="bt-row-actions" style="margin-top:10px;">
-                <label class="bt-toggle"><input type="checkbox" id="bt-book-public-shelf"> <span data-ko="책장 공개" data-en="Public shelf">책장 공개</span></label>
-                <label class="bt-toggle"><input type="checkbox" id="bt-book-public-review"> <span data-ko="독후감 공개" data-en="Public review">독후감 공개</span></label>
+                <label class="bt-toggle"><input type="checkbox" id="bt-book-public-shelf"> <span data-ko="책장 비공개" data-en="Private shelf">책장 비공개</span></label>
+                <label class="bt-toggle"><input type="checkbox" id="bt-book-public-review"> <span data-ko="독후감 비공개" data-en="Private review">독후감 비공개</span></label>
             </div>
 
             <div class="bt-modal-actions">
@@ -11678,7 +11699,7 @@ By using B-TALK (Book Talk), you agree to these Terms of Service.
 B-TALK (also called Book Talk) is a voice book-talk service. You keep a shelf of the books you read (status, rating, and a written review), and you can open a voice room for a book where up to four people talk together. You must be 18 years of age or older to use this service. During sign-up (or on your first login), you will be asked to provide your date of birth. If you do not meet this age requirement, you will not be permitted to create an account or use the service. By accessing B-TALK, you confirm that you meet this requirement and that the information you provide is accurate.
 
 ─── Bookroom, Shelf & Public Ranges ───
-Your bookroom shows a nickname, a bookroom name, the book you are currently reading with a one-line introduction, and your shelf. You choose the public range yourself: each book's shelf entry and each review can be set to public or private. Items you leave private are visible only to you; items you make public are shown to other users on your public shelf and public reviews. You can change or withdraw this setting at any time by toggling it off, which removes the public copy of that item.
+Your bookroom shows a nickname, a bookroom name, the book you are currently reading with a one-line introduction, and your shelf. Books you add to your shelf and their reviews are public by default. You can make any book's shelf entry or review private by checking "Private shelf" or "Private review"; private items are visible only to you, and only public items are shown to other users on your public shelf and public reviews. You can change the setting at any time, and making an item private removes the public copy of that item.
 
 Book metadata (title, author, publisher, publication date, ISBN) is provided by the Daum/Kakao book search service.
 
@@ -11749,7 +11770,7 @@ B-TALK(Book Talk)을 이용함으로써 본 이용약관에 동의하는 것으�
 B-TALK(Book Talk)은 책으로 이야기하는 음성 서비스입니다. 읽은 책을 책장에 기록하고(상태·별점·독후감), 책 한 권으로 최대 4명이 함께하는 음성 방을 열 수 있습니다. 만 18세 이상만 이용 가능합니다. 회원가입 또는 첫 로그인 시 생년월일 입력을 요청합니다. 해당 조건을 충족하지 않는 경우 계정 생성 및 서비스 이용이 불가합니다. 서비스 접속 시 해당 조건을 충족하며 제공한 정보가 정확함을 확인하는 것으로 간주됩니다.
 
 ─── 책방, 책장 및 공개 범위 ───
-책방에는 닉네임, 책방 이름, 요즘 읽는 책과 한 줄 소개, 책장이 표시됩니다. 공개 범위는 이용자가 직접 정합니다. 책장의 각 책과 각 독후감은 공개 또는 비공개로 설정할 수 있으며, 비공개로 둔 항목은 본인만 볼 수 있고 공개한 항목만 다른 이용자에게 공개 책장·공개 독후감으로 표시됩니다. 설정은 언제든 바꿀 수 있고, 공개를 끄면 해당 항목의 공개 사본이 삭제됩니다.
+책방에는 닉네임, 책방 이름, 요즘 읽는 책과 한 줄 소개, 책장이 표시됩니다. 책장에 담은 책과 독후감은 기본으로 공개되며, 각 책의 '책장 비공개' 또는 '독후감 비공개'를 체크해 비공개로 설정할 수 있습니다. 비공개로 둔 항목은 본인만 볼 수 있고 공개한 항목만 다른 이용자에게 공개 책장·공개 독후감으로 표시됩니다. 설정은 언제든지 바꿀 수 있고, 비공개로 바꾸면 해당 항목의 공개 사본이 삭제됩니다.
 
 도서 정보(제목·저자·출판사·출간일·ISBN)는 다음(Daum)/카카오 책 검색 서비스를 통해 제공됩니다.
 
@@ -11826,8 +11847,8 @@ B-TALK is committed to protecting your privacy.
 • IP address — collected automatically by our server infrastructure
 • Inquiry messages — stored in Firebase when you contact us
 • Usage data — session timestamps, channel activity, report and moderation history
-• Bookroom and shelf data — nickname, bookroom name, one-line introduction, the book you are currently reading, and for each shelved book: ISBN, reading status, rating (0.5 steps), your written review (up to 2,000 characters), and its public/private setting
-• Public copies — only for items you mark public: the public shelf entry and the public review attached to your nickname. Turning the setting off deletes that public copy.
+• Bookroom and shelf data — nickname, bookroom name, one-line introduction, the book you are currently reading, and for each shelved book: ISBN, reading status, rating (0.5 steps), your written review (up to 2,000 characters), and its public/private setting (public by default)
+• Public copies — books added to your shelf and their reviews are public by default: the public shelf entry and the public review attached to your nickname are stored unless you check "Private shelf" or "Private review". Making an item private deletes that public copy.
 
 ─── How We Use Your Information ───
 • To provide and operate the B-TALK service
@@ -11869,8 +11890,8 @@ B-TALK은 이용자의 개인정보 보호를 중요하게 생각합니다.
 • IP 주소 — 서버 인프라에 의해 자동 수집
 • 문의 메시지 — 문의 시 Firebase에 저장
 • 이용 데이터 — 세션 시간, 채널 활동, 신고 및 제재 이력
-• 책방 및 책장 데이터 — 닉네임, 책방 이름, 한 줄 소개, 요즘 읽는 책, 그리고 책장에 담은 책마다 ISBN·읽기 상태·별점(0.5 단위)·독후감(최대 2,000자)·공개/비공개 설정
-• 공개 사본 — 공개로 설정한 항목에 한해 공개 책장 항목과 닉네임이 붙은 공개 독후감이 저장됩니다. 공개를 끄면 해당 공개 사본은 삭제됩니다.
+• 책방 및 책장 데이터 — 닉네임, 책방 이름, 한 줄 소개, 요즘 읽는 책, 그리고 책장에 담은 책마다 ISBN·읽기 상태·별점(0.5 단위)·독후감(최대 2,000자)·공개/비공개 설정(기본 공개)
+• 공개 사본 — 책장에 담은 책과 작성한 독후감은 기본으로 공개되며, '책장 비공개'·'독후감 비공개'를 체크하지 않은 항목에 한해 공개 책장 항목과 닉네임이 붙은 공개 독후감이 저장됩니다. 비공개로 바꾸면 해당 공개 사본은 삭제됩니다.
 
 ─── 정보 이용 목적 ───
 • B-TALK 서비스 제공 및 운영
@@ -11971,7 +11992,7 @@ Users are responsible for their own conversations and behavior.` },
 • If you believe a report against you was unjustified, you can appeal via the Contact form; justified appeals result in the report being removed from your record.
 
 ─── Protecting Your Privacy ───
-• Your bookroom shows the nickname, bookroom name and the shelf items you chose to make public. Items you leave private are visible only to you — check the public/private toggle on each book before sharing your bookroom.
+• Your bookroom shows the nickname, bookroom name and your shelf items. Books added to your shelf and their reviews are public by default — check "Private shelf" or "Private review" on any book you want to keep private. Private items are visible only to you.
 • Do not reveal your identity unless you choose to.
 • Be aware that others may attempt to identify you through indirect clues in conversation.
 
@@ -11996,7 +12017,7 @@ B-TALK only provides a platform for connecting users. Users are solely responsib
 • 신고가 부당하다고 판단되는 경우, 문의하기를 통해 이의신청을 제출할 수 있습니다. 이의신청이 인정되면 해당 신고 기록이 삭제됩니다.
 
 ─── 개인정보 보호 ───
-• 책방에는 닉네임·책방 이름과 공개로 설정한 책장 항목이 표시됩니다. 비공개로 둔 항목은 본인만 볼 수 있으니, 책을 공개하기 전에 각 책의 공개/비공개 설정을 확인해 주세요.
+• 책방에는 닉네임·책방 이름과 책장 항목이 표시됩니다. 책장에 담은 책과 독후감은 기본으로 공개되며, 비공개로 두고 싶은 책은 책 관리 화면에서 '책장 비공개'·'독후감 비공개'를 체크해 주세요. 비공개로 둔 항목은 본인만 볼 수 있습니다.
 • 본인이 원하지 않는 한 신원을 밝히지 않아도 됩니다.
 • 대화 중 간접적인 단서를 통해 신원을 파악하려는 시도에 주의하세요.
 
@@ -12742,6 +12763,7 @@ let btReady = false;
 let btShelfRef = null;
 let btProfileRef = null;
 let btActiveTab = 'home';
+let btShelfFilter = 'all';     // 책장 탭 상태 필터: all | done | reading | want
 let btEditingIsbn = null;      // 책 관리 모달에서 편집 중인 책
 let btEditingDraft = null;     // 모달 안에서 만지고 있는 임시 값
 let btSearchMode = 'shelf';    // shelf | room | reading
@@ -12875,6 +12897,7 @@ function btReset() {
     if (btShelfRef) { try { btShelfRef.off(); } catch (e) {} btShelfRef = null; }
     if (btProfileRef) { try { btProfileRef.off(); } catch (e) {} btProfileRef = null; }
     btUid = null; btShelf = {}; btProfile = {}; btReady = false;
+    btShelfFilter = 'all';
 }
 
 // ── 화면 전환 ──
@@ -13591,17 +13614,60 @@ function btStatusLabel(status) {
     return btIsKo() ? '읽고 싶음' : 'Want to read';
 }
 
+function btShelfFilterMatches(book, filter) {
+    if (!filter || filter === 'all') return true;
+    const st = (book && (book.status === 'reading' || book.status === 'done' || book.status === 'want')) ? book.status : 'want';
+    return st === filter;
+}
+
+function btShelfFilterEmptyText(filter) {
+    if (filter === 'done') return btIsKo() ? '다 읽은 책이 아직 없어요.' : 'No finished books yet.';
+    if (filter === 'reading') return btIsKo() ? '읽는 중인 책이 없어요.' : 'No books in progress.';
+    if (filter === 'want') return btIsKo() ? '읽고 싶은 책이 아직 없어요.' : 'No want-to-read books yet.';
+    return btIsKo() ? '책장이 비어 있어요. ＋ 책 담기로 첫 책을 담아 보세요.' : 'Your shelf is empty. Tap [＋ Add a book] to start.';
+}
+
+function btSetShelfFilter(filter) {
+    if (['all', 'reading', 'done', 'want'].indexOf(filter) < 0) filter = 'all';
+    btShelfFilter = filter;
+    btRenderShelfTab();
+}
+
+function btRenderShelfFilterChips(allBooks) {
+    const counts = { all: allBooks.length, reading: 0, done: 0, want: 0 };
+    allBooks.forEach(b => {
+        const st = (b.status === 'reading' || b.status === 'done') ? b.status : 'want';
+        counts[st]++;
+    });
+    ['all', 'reading', 'done', 'want'].forEach(k => {
+        const n = btEl('bt-filter-count-' + k);
+        if (n) n.textContent = String(counts[k]);
+    });
+    document.querySelectorAll('#bt-shelf-filter-row .bt-filter-chip').forEach(btn => {
+        const on = btn.dataset.filter === btShelfFilter;
+        btn.classList.toggle('active', on);
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+}
+
 function btRenderShelfTab() {
     const box = btEl('bt-shelf-list');
     if (!box) return;
     box.innerHTML = '';
-    const books = btShelfBooks();
+    const allBooks = btShelfBooks();
+    btRenderShelfFilterChips(allBooks);
+    if (!allBooks.length) {
+        const empty = document.createElement('div');
+        empty.className = 'bt-empty';
+        empty.textContent = btShelfFilterEmptyText('all');
+        box.appendChild(empty);
+        return;
+    }
+    const books = allBooks.filter(b => btShelfFilterMatches(b, btShelfFilter));
     if (!books.length) {
         const empty = document.createElement('div');
         empty.className = 'bt-empty';
-        empty.textContent = btIsKo()
-            ? '책장이 비어 있어요. ＋ 책 담기로 첫 책을 담아 보세요.'
-            : 'Your shelf is empty. Tap [＋ Add a book] to start.';
+        empty.textContent = btShelfFilterEmptyText(btShelfFilter);
         box.appendChild(empty);
         return;
     }
@@ -13678,8 +13744,9 @@ function btOpenBookModal(isbn) {
     if (btEl('bt-book-modal-title')) btEl('bt-book-modal-title').textContent = book.title || '';
     if (btEl('bt-book-modal-author')) btEl('bt-book-modal-author').textContent = [book.author, book.publisher].filter(Boolean).join(' · ');
     if (btEl('bt-book-review')) btEl('bt-book-review').value = btEditingDraft.review;
-    if (btEl('bt-book-public-shelf')) btEl('bt-book-public-shelf').checked = btEditingDraft.publicShelf;
-    if (btEl('bt-book-public-review')) btEl('bt-book-public-review').checked = btEditingDraft.publicReview;
+    // 체크박스는 '비공개'를 뜻한다: 공개(true)일 때 체크 해제, 비공개(false)일 때 체크
+    if (btEl('bt-book-public-shelf')) btEl('bt-book-public-shelf').checked = !btEditingDraft.publicShelf;
+    if (btEl('bt-book-public-review')) btEl('bt-book-public-review').checked = !btEditingDraft.publicReview;
     btRenderBookModalState();
     const modal = btEl('bt-book-modal');
     if (modal) modal.classList.add('active');
@@ -13740,8 +13807,8 @@ async function btSaveBook() {
     if (reviewEl) btEditingDraft.review = reviewEl.value.slice(0, 2000);
     const shelfEl = btEl('bt-book-public-shelf');
     const reviewPubEl = btEl('bt-book-public-review');
-    if (shelfEl) btEditingDraft.publicShelf = shelfEl.checked;
-    if (reviewPubEl) btEditingDraft.publicReview = reviewPubEl.checked;
+    if (shelfEl) btEditingDraft.publicShelf = !shelfEl.checked;
+    if (reviewPubEl) btEditingDraft.publicReview = !reviewPubEl.checked;
     const ok = await btPersistBook(true);
     if (ok) {
         const modal = btEl('bt-book-modal');
@@ -14643,19 +14710,30 @@ async function btSelectSearchedBook(book) {
         status: 'want',
         rating: 0,
         review: '',
-        publicShelf: false,
-        publicReview: false,
+        // 새 책은 기본 공개(책장·독후감) — 개별 책에서 '비공개'를 체크해야 비공개가 된다
+        publicShelf: true,
+        publicReview: true,
         createdAt: now,
         updatedAt: now,
         finishedAt: null
     };
     const updates = {};
     updates['shelves/' + btUid + '/' + book.isbn13] = entry;
-    updates['publicShelves/' + btUid + '/' + book.isbn13] = null;
+    updates['publicShelves/' + btUid + '/' + book.isbn13] = {
+        title: entry.title,
+        author: entry.author,
+        status: entry.status,
+        rating: entry.rating,
+        updatedAt: now
+    };
     try {
         await database.ref().update(updates);
+        // 공개 책장 역인덱스(bookReaders)에도 바로 올려 [이 책 담은 사람]에 즉시 노출한다(별도 best-effort)
+        await btSyncBookReaderEntry(book.isbn13, entry);
         if (modal) modal.classList.remove('active');
         btToast(btIsKo() ? `"${book.title}"을(를) 책장에 담았어요.` : `Added "${book.title}".`);
+        // 방금 담은 책(읽고 싶음)이 필터에 가려 안 보이지 않도록 전체로 돌려서 보여준다
+        btShelfFilter = 'all';
         btSwitchTab('shelf');
     } catch (e) {
         console.error('btAddShelfBook failed:', e.message);
@@ -14747,6 +14825,19 @@ function btRefreshTexts() {
                 btEditingDraft.review = review.value.slice(0, 2000);
                 if (btEl('bt-book-review-count')) btEl('bt-book-review-count').textContent = String(btEditingDraft.review.length);
             }
+        });
+    }
+    // 공개 범위 체크박스(비공개 체크) → 드래프트 동기화
+    const shelfPrivate = btEl('bt-book-public-shelf');
+    if (shelfPrivate) {
+        shelfPrivate.addEventListener('change', () => {
+            if (btEditingDraft) btEditingDraft.publicShelf = !shelfPrivate.checked;
+        });
+    }
+    const reviewPrivate = btEl('bt-book-public-review');
+    if (reviewPrivate) {
+        reviewPrivate.addEventListener('change', () => {
+            if (btEditingDraft) btEditingDraft.publicReview = !reviewPrivate.checked;
         });
     }
     // 책방 화면은 기본 숨김(로그인/둘러보기 판정 뒤 btOnMainRevealed가 연다)
