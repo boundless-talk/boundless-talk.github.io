@@ -3,16 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>B-TALK · Book Talk — One Book. Four Seats.</title>
-    <meta name="description" content="B-TALK · Book Talk — 읽은 책을 책장에 기록하고, 책 한 권으로 최대 4명이 음성으로 이야기하세요. 실시간 번역 자막, 앱 설치 불필요. Read a book, record it, and talk about it with up to four people. One Book. Four Seats.">
+    <title>B-TALK · Book Talk — One Book. Four Steps.</title>
+    <meta name="description" content="B-TALK · Book Talk — 읽은 책을 책장에 기록하고, 책 한 권으로 최대 4명이 음성으로 이야기하세요. 실시간 번역 자막, 앱 설치 불필요. Read a book, record it, and talk about it with up to four people. One Book. Four Steps.">
     <meta name="keywords" content="독서, 책, 독후감, 책장, 북클럽, 독서모임, 음성대화, 실시간번역, 언어교환, books, reading, book club, book talk, voice chat, language exchange">
-    <meta property="og:title" content="B-TALK · Book Talk — One Book. Four Seats.">
+    <meta property="og:title" content="B-TALK · Book Talk — One Book. Four Steps.">
     <meta property="og:description" content="읽은 책을 책장에 기록하고, 책 한 권으로 최대 4명이 음성으로 이야기하세요. 실시간 번역 자막. Read a book, record it, and talk about it with up to four people.">
     <meta property="og:url" content="https://boundless-talk.github.io/">
     <meta property="og:type" content="website">
     <meta property="og:image" content="https://boundless-talk.github.io/logoboundlesstalk.png">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="B-TALK · Book Talk — One Book. Four Seats.">
+    <meta name="twitter:title" content="B-TALK · Book Talk — One Book. Four Steps.">
     <meta name="twitter:description" content="읽은 책을 책장에 기록하고, 책 한 권으로 최대 4명이 음성으로 이야기하세요. Read a book, record it, and talk about it with up to four people.">
     <meta name="twitter:image" content="https://boundless-talk.github.io/logoboundlesstalk.png">
     <link rel="canonical" href="https://boundless-talk.github.io/">
@@ -1819,6 +1819,51 @@ color: #F0EAE2;
             50% { box-shadow: 0 0 8px rgba(var(--accent-rgb),0.9); }
         }
         .disco-ring .ring-n.empty { background: transparent; border: 1px solid rgba(255,255,255,0.25); }
+        /* ── 책산책 방 카드: S자 오솔길(A안) + 산책 시간 배지 ── */
+        .disco-walk-trail { flex: none; width: 104px; height: 86px; display: flex; align-items: center; justify-content: center; }
+        .disco-walk-svg { display: block; width: 104px; height: 86px; overflow: visible; }
+        .walk-track { stroke: #4C5C68; }
+        .walk-node.active .walk-halo { fill: rgba(227,215,200,0.20); transform-box: fill-box; transform-origin: center; }
+        .walk-node.active .walk-dot { fill: #E3D7C8; }
+        .walk-node.active[data-i="1"] .walk-dot { fill: #D6A3A8; }
+        .walk-node.active[data-i="1"] .walk-halo { fill: rgba(214,163,168,0.22); }
+        .walk-node.active[data-i="3"] .walk-dot { fill: #D6A3A8; }
+        .walk-node.active[data-i="3"] .walk-halo { fill: rgba(214,163,168,0.22); }
+        .walk-node.active .walk-head,
+        .walk-node.active .walk-shoulders { fill: #1B2228; }
+        .walk-node .walk-dot-empty { fill: none; stroke: #4C5C68; stroke-width: 1.5; }
+        .walk-start-label { fill: rgba(255,255,255,0.36); font-size: 8px; font-weight: 600; letter-spacing: 0.02em; }
+        .disco-walk-svg.is-walking .walk-node.active .walk-bob { animation: walkBob 2.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+        .disco-walk-svg.is-walking .walk-node.active .walk-halo { animation: walkHalo 2.8s ease-in-out infinite; }
+        .disco-walk-svg.is-walking .walk-node.active[data-i="1"] .walk-bob,
+        .disco-walk-svg.is-walking .walk-node.active[data-i="1"] .walk-halo { animation-delay: 0.3s; }
+        .disco-walk-svg.is-walking .walk-node.active[data-i="2"] .walk-bob,
+        .disco-walk-svg.is-walking .walk-node.active[data-i="2"] .walk-halo { animation-delay: 0.6s; }
+        .disco-walk-svg.is-walking .walk-node.active[data-i="3"] .walk-bob,
+        .disco-walk-svg.is-walking .walk-node.active[data-i="3"] .walk-halo { animation-delay: 0.9s; }
+        @keyframes walkBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+        @keyframes walkHalo { 0%, 100% { transform: scale(1); opacity: 0.6; } 50% { transform: scale(1.16); opacity: 1; } }
+        @media (prefers-reduced-motion: reduce) {
+            .disco-walk-svg.is-walking .walk-node.active .walk-bob,
+            .disco-walk-svg.is-walking .walk-node.active .walk-halo { animation: none; }
+        }
+        .disco-walk-pill { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 700; letter-spacing: 0.02em; padding: 3px 8px; border-radius: 999px; white-space: nowrap; flex: none; }
+        .disco-walk-pill.waiting { color: rgba(255,255,255,0.48); background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); }
+        .disco-walk-pill.active { color: #A9CBB4; background: rgba(157,184,165,0.14); border: 1px solid rgba(157,184,165,0.38); }
+        html[data-cute-mode="cute"] .walk-track { stroke: #C9BFB4; }
+        html[data-cute-mode="cute"] .walk-node.active .walk-dot { fill: #233647; }
+        html[data-cute-mode="cute"] .walk-node.active[data-i="1"] .walk-dot { fill: #6F99BC; }
+        html[data-cute-mode="cute"] .walk-node.active[data-i="2"] .walk-dot { fill: #C9A84C; }
+        html[data-cute-mode="cute"] .walk-node.active[data-i="3"] .walk-dot { fill: #233647; }
+        html[data-cute-mode="cute"] .walk-node.active .walk-halo,
+        html[data-cute-mode="cute"] .walk-node.active[data-i="1"] .walk-halo,
+        html[data-cute-mode="cute"] .walk-node.active[data-i="3"] .walk-halo { fill: #EFF4F8; }
+        html[data-cute-mode="cute"] .walk-node.active .walk-head,
+        html[data-cute-mode="cute"] .walk-node.active .walk-shoulders { fill: #FFFFFF; }
+        html[data-cute-mode="cute"] .walk-node .walk-dot-empty { fill: #FFFFFF; stroke: #C9BFB4; }
+        html[data-cute-mode="cute"] .walk-start-label { fill: rgba(43,36,32,0.45); }
+        html[data-cute-mode="cute"] .disco-walk-pill.waiting { color: rgba(43,36,32,0.5); background: rgba(0,0,0,0.03); border-color: rgba(0,0,0,0.1); }
+        html[data-cute-mode="cute"] .disco-walk-pill.active { color: #3F6B52; background: rgba(63,107,82,0.08); border-color: rgba(63,107,82,0.28); }
         .disco-card-title-wrap { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; min-width: 0; }
         .disco-card-title { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.3; color: #F0EAE2; }
         .disco-card-bottom { display: flex; align-items: center; justify-content: space-between; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06); }
@@ -3572,10 +3617,10 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
     <div id="intro-screen-2" class="modal-overlay" onclick="if(event.target===this) closeIntro2()">
         <div class="modal-content" style="max-width:400px; max-height:94vh; overflow-y:auto; padding:24px 26px;">
             <div class="intro-title" style="font-size:17px; line-height:1.35; letter-spacing:3px; margin-bottom:4px; text-align:center;" id="intro2-title">WELCOME TO<br>BOOK TALK</div>
-            <div class="intro2-subheader" id="intro2-subheader">ONE BOOK. FOUR SEATS.</div>
+            <div class="intro2-subheader" id="intro2-subheader">ONE BOOK. FOUR STEPS.</div>
             <div id="intro2-steps" style="text-align:left; margin-bottom:12px; display:flex; flex-direction:column; gap:14px;">
                 <div class="intro2-step"><span class="intro2-num">01</span><p id="intro2-s1"><strong>Pick a Book</strong><br><span style="font-size:13px; color:rgba(255,255,255,0.5);">Search a book and add it to your shelf, or pick one you already read.</span></p></div>
-                <div class="intro2-step"><span class="intro2-num">02</span><p id="intro2-s2"><strong>Open a Table</strong><br><span style="font-size:13px; color:rgba(255,255,255,0.5);">One book, four seats. Open a voice room with your book and room for four.</span></p></div>
+                <div class="intro2-step"><span class="intro2-num">02</span><p id="intro2-s2"><strong>Open a Table</strong><br><span style="font-size:13px; color:rgba(255,255,255,0.5);">One book, four steps. Open a voice room with your book and room for four.</span></p></div>
                 <div class="intro2-step"><span class="intro2-num">03</span><p id="intro2-s3"><strong>Talk &amp; Charge</strong><br><span style="font-size:13px; color:rgba(255,255,255,0.5);">Enjoy 10 free minutes every session, save speakers you liked as book friends, and send them a ⚡ Talk Charge.</span></p></div>
                 <div class="intro2-step"><span class="intro2-num">04</span><p id="intro2-s4"><strong>Keep it Chill</strong><br><span style="font-size:13px; color:rgba(255,255,255,0.5);">Be respectful. Anyone ruining the vibe will be reported and banned immediately.</span><span class="intro2-warn-bar"><span class="intro2-warn-step">Warning</span><span class="intro2-warn-arrow">→</span><span class="intro2-warn-step">24h Ban</span><span class="intro2-warn-arrow">→</span><span class="intro2-warn-step intro2-warn-final">Permanent Ban</span></span></p></div>
             </div>
@@ -4028,7 +4073,7 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
             </div>
 
             <div id="discover-tab-discover">
-                <div class="disco-eyebrow" id="disco-eyebrow">One Book. Four Seats.</div>
+                <div class="disco-eyebrow" id="disco-eyebrow">One Book. Four Steps.</div>
                 <div class="disco-head">
                     <h2 class="disco-title" id="disco-title">책산책</h2>
                     <span class="disco-live-count" id="disco-live-count-text">0개 방 진행 중</span>
@@ -5317,6 +5362,8 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
     }
 
     let discoRooms = [];              // activeTopics 리스너가 채움
+    let discoRoomCreatedAtByChannel = {}; // /rooms/list 스냅샷의 createdAt(기존 필드) — 실시간 방 카드 산책 시각 보조
+    let discoRoomCreatedAtById = {};      // roomId 기준 같은 값
     let _prevLiveChannelIds = new Set(); // 직전 activeTopics 스냅샷의 채널 집합 — 방이 막 사라졌는지 감지용
     let discoActiveCategory = 'all';
     let discoSearchQuery = '';
@@ -5380,6 +5427,98 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
         return wrap;
     }
 
+    // ── S자 오솔길 방 카드(A안) — 인라인 SVG 점선 트레일 + 4개의 산책 노드 + 산책 시간 ──
+    // 곡선 M16 62 C56 62 56 14 96 14 위 t=0, 1/3, 2/3, 1 지점. viewBox 0 0 112 92.
+    const WALK_TRAIL_VIEWBOX = '0 0 112 92';
+    const WALK_TRAIL_PATH = 'M16 62 C56 62 56 14 96 14';
+    const WALK_TRAIL_NODES = [
+        { x: 16, y: 62 },
+        { x: 45.63, y: 49.56 },
+        { x: 66.37, y: 26.44 },
+        { x: 96, y: 14 }
+    ];
+    // 산책 시작 시각은 새로 쓰지 않고 기존 필드만 읽는다: 지금 들어와 있는 사람 중 가장 먼저 들어온
+    // joinedAt(activeTopics) → 없으면 /rooms/list 스냅샷의 createdAt → startedAt/openAt.
+    function resolveDiscoWalkStartTs(room) {
+        if (!room) return 0;
+        const cands = [room.joinedAt, room.createdAt, room.startedAt, room.openAt];
+        for (let i = 0; i < cands.length; i++) {
+            const t = Number(cands[i]);
+            if (Number.isFinite(t) && t > 0) return t;
+        }
+        return 0;
+    }
+
+    function formatDiscoWalkTime(minutes, isKo) {
+        const m = Math.max(1, Math.floor(Number(minutes) || 0));
+        if (m < 60) return isKo ? (m + '분') : (m + ' min');
+        const h = Math.floor(m / 60);
+        const rem = m % 60;
+        if (isKo) return rem ? (h + '시간 ' + rem + '분') : (h + '시간');
+        return rem ? (h + 'h ' + rem + 'm') : (h + 'h');
+    }
+
+    function getDiscoWalkInfo(room, now) {
+        const isKo = currentLang === 'ko';
+        const rawCount = room ? (room.occupancy != null ? room.occupancy : room.participantCount) : 0;
+        const count = Math.max(0, Number(rawCount) || 0);
+        const maxPeople = Math.max(1, Math.min(Number(room && room.maxPeople) || 4, 4));
+        const full = count >= maxPeople;
+        const ts = resolveDiscoWalkStartTs(room);
+        const nowMs = now == null ? Date.now() : now;
+        const hasValidTs = ts > 0 && ts <= nowMs + 60000; // 시계 오차 1분까지 허용
+        const active = count > 0 && hasValidTs;
+        const minutes = active ? Math.max(1, Math.floor((nowMs - ts) / 60000)) : 0;
+        const timeLabel = active ? formatDiscoWalkTime(minutes, isKo) : '';
+        const pillLabel = active
+            ? (isKo ? ('● 산책 ' + timeLabel) : ('● Walking ' + timeLabel))
+            : (isKo ? '대기 중' : 'Waiting');
+        const statusLabel = active
+            ? (isKo
+                ? (count + '/' + maxPeople + ' · 산책 중 ' + timeLabel + '째')
+                : (count + '/' + maxPeople + ' · Walking ' + timeLabel))
+            : (count + '/' + maxPeople + ' · ' + (isKo ? '산책 시작하기' : 'Start a walk'));
+        const btnLabel = full
+            ? (isKo ? '자리 없음' : 'Full')
+            : (count === 0
+                ? (isKo ? '산책 시작하기' : 'Start a walk')
+                : (isKo ? '함께 걷기' : 'Join the walk'));
+        return { count: count, maxPeople: maxPeople, full: full, active: active, minutes: minutes, timeLabel: timeLabel, pillLabel: pillLabel, statusLabel: statusLabel, btnLabel: btnLabel };
+    }
+
+    function buildWalkTrailEl(count, maxPeople) {
+        const isKo = currentLang === 'ko';
+        const n = Math.max(1, Math.min(Number(maxPeople) || 4, 4));
+        const activeCount = Math.max(0, Math.min(Number(count) || 0, n));
+        const wrap = document.createElement('div');
+        wrap.className = 'disco-walk-trail';
+        const parts = [];
+        parts.push('<svg class="disco-walk-svg' + (activeCount > 0 ? ' is-walking' : '') + '" viewBox="' + WALK_TRAIL_VIEWBOX + '" width="112" height="92" aria-hidden="true" focusable="false">');
+        parts.push('<path class="walk-track" d="' + WALK_TRAIL_PATH + '" fill="none" stroke-width="2" stroke-linecap="round" stroke-dasharray="0.5 6.5"/>');
+        for (let i = 0; i < n; i++) {
+            const p = WALK_TRAIL_NODES[i];
+            const on = i < activeCount;
+            if (on) {
+                parts.push('<g class="walk-node active" data-i="' + i + '" transform="translate(' + p.x + ' ' + p.y + ')">' +
+                    '<circle class="walk-halo" r="13"/>' +
+                    '<g class="walk-bob">' +
+                        '<circle class="walk-dot" r="9"/>' +
+                        '<circle class="walk-head" cx="0" cy="-2.2" r="2.4"/>' +
+                        '<path class="walk-shoulders" d="M-4.7 4.6 C-4.7 1.5 -2.6 0.2 0 0.2 C2.6 0.2 4.7 1.5 4.7 4.6 Z"/>' +
+                    '</g>' +
+                '</g>');
+            } else {
+                parts.push('<g class="walk-node" data-i="' + i + '" transform="translate(' + p.x + ' ' + p.y + ')">' +
+                    '<circle class="walk-dot walk-dot-empty" r="6.8"/>' +
+                '</g>');
+            }
+        }
+        parts.push('<text class="walk-start-label" x="16" y="86" text-anchor="middle">' + (isKo ? '출발' : 'START') + '</text>');
+        parts.push('</svg>');
+        wrap.innerHTML = parts.join('');
+        return wrap;
+    }
+
     function buildDiscoWaveEl(seed) {
         const wave = document.createElement('div');
         wave.className = 'disco-wave';
@@ -5422,31 +5561,36 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
             pp.textContent = '🏓 PP';
             badges.appendChild(pp);
         }
-        const live = document.createElement('span');
-        if (room.occupancy > 0) {
-            live.className = 'disco-live-badge';
-            live.innerHTML = '<span class="dot"></span>';
-            live.appendChild(document.createTextNode('LIVE NOW'));
-        } else if (room.joined) {
-            // 알림을 받기로 한 사람(방을 만든 사람은 자동으로 여기 해당) — 눌러서 끌 수 있음
-            live.className = 'disco-live-badge disco-live-badge-empty disco-live-badge-clickable';
-            live.textContent = isKo ? '🔔 알림받는중' : '🔔 Notifying';
-            live.onclick = (e) => { e.stopPropagation(); toggleRoomNotify(room, live, false); };
-        } else if (getDeclinedNotifyRoomIds().has(room.roomId)) {
-            // 이 방에 들어갔다 나가면서(또는 배지를 눌러서) 명시적으로 "안받기"를 고른 적 있는 사람 —
-            // 눌러서 다시 켤 수 있음
-            live.className = 'disco-live-badge disco-live-badge-empty disco-live-badge-clickable';
-            live.textContent = isKo ? '🔔 알림 안받는중' : '🔔 Not notifying';
-            live.onclick = (e) => { e.stopPropagation(); toggleRoomNotify(room, live, true); };
+        // 방이 비어 있을 때만 알림 배지(기존 알림 켜기/끄기 동작 그대로 유지) — 산책 중이면 아래 산책 배지가 상태를 보여줌
+        if (room.occupancy === 0) {
+            const live = document.createElement('span');
+            if (room.joined) {
+                // 알림을 받기로 한 사람(방을 만든 사람은 자동으로 여기 해당) — 눌러서 끌 수 있음
+                live.className = 'disco-live-badge disco-live-badge-empty disco-live-badge-clickable';
+                live.textContent = isKo ? '🔔 알림받는중' : '🔔 Notifying';
+                live.onclick = (e) => { e.stopPropagation(); toggleRoomNotify(room, live, false); };
+            } else if (getDeclinedNotifyRoomIds().has(room.roomId)) {
+                // 이 방에 들어갔다 나가면서(또는 배지를 눌러서) 명시적으로 "안받기"를 고른 적 있는 사람 —
+                // 눌러서 다시 켤 수 있음
+                live.className = 'disco-live-badge disco-live-badge-empty disco-live-badge-clickable';
+                live.textContent = isKo ? '🔔 알림 안받는중' : '🔔 Not notifying';
+                live.onclick = (e) => { e.stopPropagation(); toggleRoomNotify(room, live, true); };
+            }
+            // 이 방에 대해 알림 여부를 한 번도 정한 적 없는 제3자에게는 배지를 아예 안 보여준다
+            if (live.className) badges.appendChild(live);
         }
-        // 이 방에 대해 알림 여부를 한 번도 정한 적 없는 제3자에게는 배지를 아예 안 보여준다
-        if (live.className) badges.appendChild(live);
+        // 상단 오른쪽 산책 상태 배지 — ● 산책 12분 / 대기 중
+        const walk = getDiscoWalkInfo(room);
+        const walkPill = document.createElement('span');
+        walkPill.className = 'disco-walk-pill ' + (walk.active ? 'active' : 'waiting');
+        walkPill.textContent = walk.pillLabel;
+        badges.appendChild(walkPill);
         top.appendChild(badges);
         card.appendChild(top);
 
         const mid = document.createElement('div');
         mid.className = 'disco-card-mid';
-        mid.appendChild(buildDiscoRingEl(room.occupancy, room.maxPeople));
+        mid.appendChild(buildWalkTrailEl(room.occupancy, room.maxPeople));
         const titleWrap = document.createElement('div');
         titleWrap.className = 'disco-card-title-wrap';
         const title = document.createElement('h3');
@@ -5460,13 +5604,7 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
         bottom.className = 'disco-card-bottom';
         const occ = document.createElement('span');
         occ.className = 'disco-occupancy';
-        const full = room.occupancy >= room.maxPeople;
-        const occLabel = full
-            ? (isKo ? ' · 가득참' : ' · full')
-            : room.occupancy > 0
-                ? (isKo ? ' 참여중' : ' joining')
-                : (isKo ? ' · 대화 시작하기' : ' · be the first');
-        occ.textContent = room.occupancy + '/' + room.maxPeople + occLabel;
+        occ.textContent = walk.statusLabel;
         // 실제로 아바타를 고르고 들어와 있는 참여자가 있으면 인원 표시 옆에 그 아바타를 작게 보여준다
         // (기본값 '👋'는 아바타를 아직 고르지 않은 경우라 표시하지 않음)
         if (room.avatarEmoji && room.avatarEmoji !== '👋') {
@@ -5485,8 +5623,8 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
         const joinBtn = document.createElement('button');
         joinBtn.type = 'button';
         joinBtn.className = 'disco-sched-btn';
-        joinBtn.textContent = full ? (isKo ? '자리 없음' : 'Full') : (isKo ? '참여하기' : 'Join');
-        joinBtn.disabled = full;
+        joinBtn.textContent = walk.btnLabel;
+        joinBtn.disabled = walk.full;
         joinBtn.onclick = (e) => { e.stopPropagation(); joinDiscoRoom(room); };
 
         // 방이 비어있고(=아직 아무도 안 들어와 있고) 내가 만든 방이면, 참여하기 옆에 작은
@@ -5615,6 +5753,14 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
             });
             const data = await res.json();
             const rooms = data.rooms || [];
+            // 방 생성 시각(createdAt) — 새 DB 쓰기 없이 /rooms/list 응답의 기존 필드만 보관해 산책 시간 계산에 쓴다
+            discoRoomCreatedAtByChannel = {};
+            discoRoomCreatedAtById = {};
+            rooms.forEach(r => {
+                if (!r || !r.createdAt) return;
+                if (r.channelId) discoRoomCreatedAtByChannel[r.channelId] = r.createdAt;
+                if (r.id) discoRoomCreatedAtById[r.id] = r.createdAt;
+            });
             // 시각이 잡힌 방은 그대로 Scheduled 카드로
             discoScheduledRooms = rooms.filter(r => r.startAt);
             // 실시간 방인데 지금은 아무도 없는 방 — channelId가 있어야(과거에 만들어져 값이
@@ -5624,6 +5770,8 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
             console.warn('fetchScheduledRoomsV2 failed:', e.message);
             discoScheduledRooms = [];
             discoEmptyLiveRooms = [];
+            discoRoomCreatedAtByChannel = {};
+            discoRoomCreatedAtById = {};
         }
         discoRoomsListFirstLoadDone = true;
         renderDiscoChipRow();
@@ -5737,6 +5885,35 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
         }
     }
 
+    // ── 산책 시간 60초 갱신 타이머 — 방 목록(책산책 Discover 탭)이 보이고 산책 중 카드가 있을 때만 돈다 ──
+    let discoWalkTimer = null;
+    function isDiscoWalkListVisible() {
+        if (document.visibilityState === 'hidden') return false;
+        const screen = document.getElementById('discover-screen');
+        if (screen && screen.style.display === 'none') return false;
+        const tab = document.getElementById('discover-tab-discover');
+        if (tab && tab.style.display === 'none') return false;
+        return true;
+    }
+    function discoStopWalkTimer() {
+        if (discoWalkTimer) { clearInterval(discoWalkTimer); discoWalkTimer = null; }
+    }
+    function discoStartWalkTimer() {
+        if (discoWalkTimer) return;
+        discoWalkTimer = setInterval(() => {
+            if (!isDiscoWalkListVisible()) { discoStopWalkTimer(); return; }
+            renderDiscoGrid();
+        }, 60000);
+    }
+    function discoRefreshWalkTimer() {
+        if (!isDiscoWalkListVisible()) { discoStopWalkTimer(); return; }
+        if (typeof renderDiscoGrid === 'function') renderDiscoGrid();
+    }
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') discoStopWalkTimer();
+        else discoRefreshWalkTimer();
+    });
+
     function renderDiscoGrid() {
         const grid = document.getElementById('disco-grid');
         const empty = document.getElementById('disco-empty');
@@ -5776,7 +5953,9 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
                     avatarEmoji: null,
                     avatarColor: null,
                     joined: !!r.joined,
-                    isHost: !!r.isHost
+                    isHost: !!r.isHost,
+                    joinedAt: 0,
+                    createdAt: r.createdAt || 0
                 }
             })));
         }
@@ -5831,6 +6010,7 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
                         : (currentLang === 'ko' ? '조건에 맞는 방이 없어요.' : 'No tables match your filters.');
                 }
             }
+            discoStopWalkTimer();
             return;
         }
         stopDiscoCountdown();
@@ -5838,6 +6018,10 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
         items.forEach(it => grid.appendChild(
             it.kind === 'live' ? createDiscoCardEl(it.room) : createTimedRoomCardEl(it.room)
         ));
+        // 산책 중인 카드가 보일 때만 60초 갱신 타이머를 돌린다(목록이 숨겨지면 정리)
+        const hasActiveWalkCard = items.some(it => it.kind === 'live' && getDiscoWalkInfo(it.room).active);
+        if (hasActiveWalkCard && isDiscoWalkListVisible()) discoStartWalkTimer();
+        else discoStopWalkTimer();
     }
 
     function joinDiscoRoom(room) {
@@ -6746,7 +6930,7 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
             if (link) link.classList.toggle('active', t === tab);
             if (panel) panel.style.display = (t === tab) ? 'flex' : 'none';
         });
-        if (tab !== 'discover') stopDiscoCountdown();
+        if (tab !== 'discover') { stopDiscoCountdown(); discoStopWalkTimer(); }
         if (tab === 'discover') { renderDiscoGrid(); fetchScheduledRoomsV2(); }
         if (tab === 'trending') renderTrendingTab();
         if (tab === 'scheduled') renderScheduledTab();
@@ -7132,7 +7316,7 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
         introHowBtn: "How it works",
         intro2Btn: "Shall We Pick a Book?",
         intro2Title: "WELCOME TO<br>BOOK TALK",
-        intro2Subheader: "ONE BOOK. FOUR SEATS.",
+        intro2Subheader: "ONE BOOK. FOUR STEPS.",
         payModalTitle: "✦ Uninterrupted.",
         payModalSub: "",
         payModalClose: "Not now",
@@ -7152,7 +7336,7 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
         payRefundNoteMain: "Up to 2 hours a day, for a comfortable experience.<br>Full refund within 14 days, cancel anytime.",
         payCountdown: "Call ends in",
         intro2S1: `<strong>Pick a Book</strong><br><span style="font-size:13px;color:rgba(255,255,255,0.5);">Search a book, add it to your shelf, or pick one you already read.</span>`,
-        intro2S2: `<strong>Open a Table</strong><br><span style="font-size:13px;color:rgba(255,255,255,0.5);">One book, four seats. Open a voice room for your book.</span>`,
+        intro2S2: `<strong>Open a Table</strong><br><span style="font-size:13px;color:rgba(255,255,255,0.5);">One book, four steps. Open a voice room for your book.</span>`,
         intro2S3: `<strong>Talk &amp; Charge</strong><br><span style="font-size:13px;color:rgba(255,255,255,0.5);">Save speakers you liked as book friends, and send them a ⚡ to top up their Talk Charge.</span>`,
         intro2S4: `<strong>Keep it Chill</strong><br><span style="font-size:13px;color:rgba(255,255,255,0.5);">Be respectful. Anyone ruining the vibe will be reported and banned immediately.</span><span class="intro2-warn-bar"><span class="intro2-warn-step">Warning</span><span class="intro2-warn-arrow">→</span><span class="intro2-warn-step">24h Ban</span><span class="intro2-warn-arrow">→</span><span class="intro2-warn-step intro2-warn-final">Permanent Ban</span></span>`,
         intro2S5: ``,
@@ -7605,7 +7789,18 @@ database.ref('activeTopics').on('value', (snap) => {
                 style: entry[1].style || null,
                 roomId: entry[1].roomId || null,
                 avatarEmoji: avatarUser ? avatarUser[1].avatarEmoji : null,
-                avatarColor: avatarUser ? avatarUser[1].avatarColor : null
+                avatarColor: avatarUser ? avatarUser[1].avatarColor : null,
+                // 산책 시작 시각 후보(기존 필드만 읽음): 지금 들어와 있는 사람 중 가장 먼저 들어온 joinedAt,
+                // 없으면 /rooms/list 스냅샷의 createdAt
+                joinedAt: (() => {
+                    let earliest = 0;
+                    liveUsers.forEach(([, u]) => {
+                        const t = Number(u && u.joinedAt) || 0;
+                        if (t > 0 && (!earliest || t < earliest)) earliest = t;
+                    });
+                    return earliest;
+                })(),
+                createdAt: (entry[1].roomId && discoRoomCreatedAtById[entry[1].roomId]) || discoRoomCreatedAtByChannel[channelId] || 0
             });
         }
     });
@@ -12848,7 +13043,7 @@ B-TALK은 이용자 간 연결을 위한 플랫폼만을 제공합니다. 대화
         },
         product: {
             en: { title: '📚 About Book Talk', content:
-`B-TALK (Book Talk) is a voice service for books: One Book. Four Seats. Keep a shelf of what you read, then talk about one book with up to four people in real time.
+`B-TALK (Book Talk) is a voice service for books: One Book. Four Steps. Keep a shelf of what you read, then talk about one book with up to four people in real time.
 
 ─── What You Can Do ───
 • Search a book and put it on your shelf with a reading status (reading / finished / want to read), a star rating and a written review
@@ -12871,7 +13066,7 @@ Only users aged 18+ can sign up. Reported behavior triggers an automatic short r
 ─── How It's Priced ───
 Every session starts with 10 free minutes. To keep talking longer, you can subscribe for up to 2 hours of calls per day. See the Pricing page for exact plans.` },
             ko: { title: '🎙️ 서비스 소개', content:
-`B-TALK(Book Talk)은 책으로 이야기하는 음성 서비스입니다. One Book. Four Seats. 읽은 책을 책장에 남기고, 책 한 권으로 최대 네 명이 실시간으로 이야기해요.
+`B-TALK(Book Talk)은 책으로 이야기하는 음성 서비스입니다. One Book. Four Steps. 읽은 책을 책장에 남기고, 책 한 권으로 최대 네 명이 실시간으로 이야기해요.
 
 ─── 무엇을 할 수 있나요 ───
 • 책을 검색해 책장에 담고, 읽기 상태(읽는 중/다 읽음/읽고 싶음)·별점·독후감 남기기
@@ -13753,6 +13948,7 @@ function btShowHome() {
     const discover = btEl('discover-screen');
     if (home) home.style.display = 'block';
     if (discover) discover.style.display = 'none';
+    if (typeof discoStopWalkTimer === 'function') discoStopWalkTimer();
     const bar = btEl('bt-bottom-bar');
     if (bar) bar.style.display = 'flex';
     document.body.classList.add('bt-bar-open');
@@ -13765,6 +13961,7 @@ function btHideHome() {
     const home = btEl('bookhome-screen');
     if (home) { home.classList.remove('bt-decor-open'); home.style.display = 'none'; }
     if (btEl('discover-screen')) btEl('discover-screen').style.display = 'block';
+    if (typeof discoRefreshWalkTimer === 'function') discoRefreshWalkTimer();
     const bar = btEl('bt-bottom-bar');
     if (bar) bar.style.display = 'none';
     document.body.classList.remove('bt-bar-open');
