@@ -3805,12 +3805,12 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
             </div>
             <div class="bt-chip-row">
                 <button class="bt-chip" onclick="btOpenVisitorRegulars()"><span data-ko="단골손님" data-en="Regulars">단골손님</span> <span class="bt-chip-n" id="bt-visitor-chip-regulars-n">0</span></button>
-                <button class="bt-chip" onclick="btVisitorTab('bookmarks')"><span data-ko="책갈피" data-en="Bookmarks">책갈피</span> <span class="bt-chip-n" id="bt-visitor-chip-bookmarks-n">0</span></button>
+                <button class="bt-chip" onclick="btOpenVisitorMyRegulars()"><span data-ko="단골 책방" data-en="Favorites">단골 책방</span> <span class="bt-chip-n" id="bt-visitor-chip-myregulars-n">0</span></button>
             </div>
         </div>
         <div class="bt-tabs">
             <button class="bt-tab active" id="bt-visitor-tab-btn-shelf" onclick="btVisitorTab('shelf')" data-ko="책장" data-en="Shelf">책장</button>
-            <button class="bt-tab" id="bt-visitor-tab-btn-bookmarks" onclick="btVisitorTab('bookmarks')" data-ko="책갈피" data-en="Bookmarks">책갈피</button>
+            <button class="bt-tab" id="bt-visitor-tab-btn-bookmarks" onclick="btVisitorTab('bookmarks')"><span data-ko="책갈피" data-en="Bookmarks">책갈피</span><span class="bt-tab-n" id="bt-visitor-tab-bookmarks-n"></span></button>
         </div>
         <div id="bt-visitor-panel-shelf">
             <div class="bt-room-wrap">
@@ -13514,8 +13514,8 @@ let btSearchPeopleAllowed = false; // 🔍(내 책방)에서 연 room 검색에�
 let btSocial = { regulars: {}, myRegulars: {}, bookmarks: {} };  // 내 기준: 단골손님 / 단골 책방 / 책갈피
 let btSocialRefs = [];
 let btPublicSynced = false;    // 이번 세션에서 publicBookrooms 자동 동기화를 했는지
-let btListModalType = null;    // regulars | myregulars | bookmarks | visitor-regulars
-let btVisitor = null;          // 방문 중인 책방 상태 { uid, profile, shelf, regulars, bookmarks, refs }
+let btListModalType = null;    // regulars | myregulars | bookmarks | visitor-regulars | visitor-myregulars
+let btVisitor = null;          // 방문 중인 책방 상태 { uid, profile, shelf, regulars, myRegulars, bookmarks, refs }
 let btVisitorTabName = 'shelf';
 let btDecorEditing = false;    // 꾸미기 모달에서 미리보기 중인지
 let btDecorDraft = null;
@@ -15140,7 +15140,7 @@ async function btRemoveBook() {
 //  단골손님 · 책갈피 · 방문 화면 · 책방 꾸미기
 //  · publicBookrooms/{uid}  공개 책방 사본(닉네임·책방 이름·요즘 읽는 책·한 줄 소개·꾸미기)
 //  · regulars/{targetUid}/{myUid}   그 사람의 단골손님 목록
-//  · myRegulars/{myUid}/{targetUid} 단골 책방 목록(본인만 읽기)
+//  · myRegulars/{myUid}/{targetUid} 단골 책방 목록(로그인 회원 공개 · 방문 화면 단골 책방 칩)
 //  · bookmarks/{targetUid}/{pushId} 그 사람 책방에 남긴 한 줄 책갈피(작성자·주인만 삭제)
 // ══════════════════════════════════════════════════════════════════════
 
@@ -15152,7 +15152,7 @@ function btRenderSocial() {
     setN('bt-chip-myregulars-n', btSocialCount(btSocial.myRegulars));
     btRenderMyBookmarks();
     const m = btEl('bt-social-modal');
-    if (m && m.classList.contains('active') && btListModalType && btListModalType !== 'visitor-regulars') btRenderListModal();
+    if (m && m.classList.contains('active') && btListModalType && btListModalType !== 'visitor-regulars' && btListModalType !== 'visitor-myregulars') btRenderListModal();
 }
 
 function btBookmarkEntries(obj) {
@@ -15462,7 +15462,7 @@ function btVisit(uid) {
     const socialModal = btEl('bt-social-modal'); if (socialModal) socialModal.classList.remove('active');
     const createModal = btEl('disco-create-modal'); if (createModal) createModal.classList.remove('active');
     if (btEl('bt-decor-modal')) btEl('bt-decor-modal').classList.remove('active');
-    const v = { uid, profile: null, shelf: {}, regulars: {}, bookmarks: {}, refs: [], reviews: {}, reviewPending: {} };
+    const v = { uid, profile: null, shelf: {}, regulars: {}, myRegulars: {}, bookmarks: {}, refs: [], reviews: {}, reviewPending: {} };
     btVisitor = v;
     const home = btEl('bookhome-screen'); if (home) { home.classList.remove('bt-decor-open'); home.style.display = 'none'; }
     const discover = btEl('discover-screen'); if (discover) discover.style.display = 'none';
@@ -15473,9 +15473,9 @@ function btVisit(uid) {
     if (btEl('bt-bookmark-input')) btEl('bt-bookmark-input').value = '';
     if (btEl('bt-bookmark-count')) btEl('bt-bookmark-count').textContent = '0';
     btVisitorTab('shelf');
-    const addRef = (path, cb) => {
+    const addRef = (path, cb, onErr) => {
         const ref = database.ref(path);
-        ref.on('value', cb, err => console.warn('btVisit listener error (' + path + '):', err.message));
+        ref.on('value', cb, onErr || (err => console.warn('btVisit listener error (' + path + '):', err.message)));
         v.refs.push(ref);
     };
     addRef('publicBookrooms/' + uid, snap => {
@@ -15501,6 +15501,19 @@ function btVisit(uid) {
         btRenderVisitorCounts();
         btRenderVisitorBookmarks();
     });
+    // 남의 단골 책방(myRegulars/{uid}) — 로그인 회원 공개 규칙(auth != null). 실패·권한 오류는 조용히 0으로
+    const onMyRegularsFail = () => {
+        if (btVisitor !== v) return;
+        v.myRegulars = {};
+        btRenderVisitorCounts();
+        if (btListModalType === 'visitor-myregulars') btRenderListModal();
+    };
+    addRef('myRegulars/' + uid, snap => {
+        if (btVisitor !== v) return;
+        v.myRegulars = snap.val() || {};
+        btRenderVisitorCounts();
+        if (btListModalType === 'visitor-myregulars') btRenderListModal();
+    }, onMyRegularsFail);
     btRenderVisitor();
     window.scrollTo(0, 0);
 }
@@ -15511,7 +15524,7 @@ function btCloseVisitor(silent) {
     }
     btVisitor = null;
     const vs = btEl('bt-visitor-screen'); if (vs) vs.style.display = 'none';
-    if (btListModalType === 'visitor-regulars') btCloseListModal();
+    if (btListModalType === 'visitor-regulars' || btListModalType === 'visitor-myregulars') btCloseListModal();
     if (!silent) btShowHome();
 }
 
@@ -15646,7 +15659,10 @@ function btRenderVisitorShelf() {
 function btRenderVisitorCounts() {
     if (!btVisitor) return;
     if (btEl('bt-visitor-chip-regulars-n')) btEl('bt-visitor-chip-regulars-n').textContent = String(btSocialCount(btVisitor.regulars));
-    if (btEl('bt-visitor-chip-bookmarks-n')) btEl('bt-visitor-chip-bookmarks-n').textContent = String(btSocialCount(btVisitor.bookmarks));
+    if (btEl('bt-visitor-chip-myregulars-n')) btEl('bt-visitor-chip-myregulars-n').textContent = String(btSocialCount(btVisitor.myRegulars));
+    // 책갈피 개수는 위 칩 대신 '책갈피' 탭 개수 배지로 (0개면 :empty로 숨김)
+    const bn = btEl('bt-visitor-tab-bookmarks-n');
+    if (bn) { const n = btSocialCount(btVisitor.bookmarks); bn.textContent = n ? String(n) : ''; }
 }
 
 function btRenderVisitorRegularBtn() {
@@ -15755,6 +15771,11 @@ function btOpenVisitorRegulars() {
     btOpenListModal('visitor-regulars');
 }
 
+function btOpenVisitorMyRegulars() {
+    if (!btVisitor) return;
+    btOpenListModal('visitor-myregulars');
+}
+
 function btCloseListModal() {
     const m = btEl('bt-social-modal');
     if (m) m.classList.remove('active');
@@ -15801,7 +15822,8 @@ function btRenderListModal() {
         regulars: isKo ? '단골손님' : 'Regulars',
         myregulars: isKo ? '단골 책방' : 'Favorites',
         bookmarks: isKo ? '책갈피' : 'Bookmarks',
-        'visitor-regulars': isKo ? '단골손님' : 'Regulars'
+        'visitor-regulars': isKo ? '단골손님' : 'Regulars',
+        'visitor-myregulars': isKo ? '단골 책방' : 'Favorites'
     };
     if (title) title.textContent = titles[type] || '';
     btBookmarkOpenSwipe = null;
@@ -15826,6 +15848,24 @@ function btRenderListModal() {
             const row = btBuildPersonRow(e.uid, e.targetName, '', 'myregular');
             list.appendChild(row);
             // 책방 이름은 공개 사본에서 한 번만 읽어 보강한다(없으면 닉네임만)
+            btFetchPublicRoom(e.uid).then(p => {
+                if (!p) return;
+                const sub = row.querySelector('.bt-person-sub');
+                if (sub) sub.textContent = p.roomName || p.note || '';
+            });
+        });
+    } else if (type === 'visitor-myregulars') {
+        // 남의 단골 책방 — 보기 전용(해제 버튼 없음), [책방 가기]를 누르면 그 책방으로 이동
+        const src = (btVisitor && btVisitor.myRegulars) || {};
+        const entries = Object.keys(src).map(uid => Object.assign({ uid }, src[uid] || {}))
+            .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        if (!entries.length) {
+            list.innerHTML = '<div class="bt-result-note">' + (isKo ? '아직 단골 책방이 없어요.' : 'No favorite bookrooms yet.') + '</div>';
+            return;
+        }
+        entries.forEach(e => {
+            const row = btBuildPersonRow(e.uid, e.targetName || (isKo ? '독자' : 'Reader'), '', 'visit');
+            list.appendChild(row);
             btFetchPublicRoom(e.uid).then(p => {
                 if (!p) return;
                 const sub = row.querySelector('.bt-person-sub');
