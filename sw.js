@@ -53,7 +53,7 @@ messaging.onBackgroundMessage(payload => {
     const { title, body } = payload.notification || {};
     // 포그라운드 핸들러(index.html)와 같은 tag를 써서, 혹시 둘 다 발생해도 중복이 아니라 하나로 합쳐지게 함
     const tag = payload.messageId || payload.fcmMessageId || (payload.data && payload.data.id) || 'btalk-notify';
-    self.registration.showNotification(title || '📚 책톡방에 새 소식이 있어요', {
+    self.registration.showNotification(title || '📚 책산책에 새 소식이 있어요', {
         body: body || '',
         icon: '/icon192.png',
         badge: '/icon192.png',
