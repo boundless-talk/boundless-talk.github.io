@@ -2881,7 +2881,7 @@ html[data-cute-mode="cute"] .bt-vbook-review { background: rgba(0,0,0,0.025); co
     --bt-crown-hi: #ffffff; --bt-crown-mid: #efe9dd;
     --bt-bay: #ded7c9; --bt-bay-hi: #ebe5d9; --bt-dash: rgba(120,105,85,0.35);
 }
-/* 꾸미기 — 소품 5종 (최대 2개) 인라인 SVG 일러스트 */
+/* 꾸미기 — 소품 14종 인라인 SVG 일러스트 */
 .bt-props { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
 .bt-prop { position: absolute; pointer-events: none; }
 .bt-prop, .bt-prop * { box-sizing: border-box; }
@@ -3807,10 +3807,10 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
             </div>
             <div class="bt-decor-group">
                 <div class="bt-field-label bt-decor-props-head">
-                    <span data-ko="소품 (최대 2개)" data-en="Items (up to 2)">소품 (최대 2개)</span>
+                    <span data-ko="소품" data-en="Items">소품</span>
                     <span class="bt-decor-props-tools">
                         <button type="button" class="bt-decor-reset-btn" id="bt-decor-reset-pos-btn" onclick="btResetPropPositions()" data-ko="위치 초기화" data-en="Reset positions">위치 초기화</button>
-                        <span class="bt-decor-count" id="bt-decor-props-count">0/2</span>
+                        <span class="bt-decor-count" id="bt-decor-props-count">0개 선택</span>
                     </span>
                 </div>
                 <div class="bt-decor-chips" id="bt-decor-props"></div>
@@ -13317,7 +13317,7 @@ const BT_SPINE_PALETTE = [
     '#4d5d6c', '#6f5548', '#5f7263', '#75566a', '#43566b'
 ];
 
-// 책방 꾸미기 4요소 — 분위기(벽지)·책장 나무색·창밖·소품(최대 2개)
+// 책방 꾸미기 4요소 — 분위기(벽지)·책장 나무색·창밖·소품(14종, 개수 제한 없음)
 // 저장 위치: users/{uid}/bookroom/decor + publicBookrooms/{uid}/decor
 const BT_DECOR_MOODS = [
     { id: 'cream', sw: '#efe6d6', ko: '따뜻한 크림', en: 'Warm cream' },
@@ -13341,16 +13341,35 @@ const BT_DECOR_PROPS = [
     { id: 'plant', ico: '🪴', ko: '화분', en: 'Plant' },
     { id: 'cat', ico: '🐈', ko: '고양이', en: 'Cat' },
     { id: 'mug', ico: '☕', ko: '머그컵', en: 'Mug' },
-    { id: 'candle', ico: '🕯', ko: '캔들', en: 'Candle' }
+    { id: 'candle', ico: '🕯', ko: '캔들', en: 'Candle' },
+    { id: 'books', ico: '📚', ko: '쌓인 책', en: 'Stacked books' },
+    { id: 'teapot', ico: '🫖', ko: '찻주전자', en: 'Teapot' },
+    { id: 'vase', ico: '💐', ko: '꽃병', en: 'Flower vase' },
+    { id: 'clock', ico: '🕰️', ko: '벽시계', en: 'Wall clock' },
+    { id: 'frame', ico: '🖼️', ko: '액자', en: 'Framed art' },
+    { id: 'vinyl', ico: '📻', ko: '레코드/턴테이블', en: 'Turntable' },
+    { id: 'globe', ico: '🌍', ko: '지구본', en: 'Globe' },
+    { id: 'teddy', ico: '🧸', ko: '곰인형', en: 'Teddy bear' },
+    { id: 'cushion', ico: '🛋️', ko: '스툴/쿠션', en: 'Stool & cushion' }
 ];
 const BT_DECOR_DEFAULT = { mood: 'cream', wood: 'oak', window: 'day', props: 'lamp,plant' };
 // 소품마다 방 안에서 차지하는 상자 크기(w,h %)와 기본 자리(dx,dy %) — 드래그 위치는 decor.propPos[id] = { x, y }(%)
 const BT_PROP_BOX = {
-    lamp:   { w: 14, h: 55, dx: 84, dy: 33 },
-    plant:  { w: 15, h: 24, dx: 2,  dy: 68 },
-    cat:    { w: 9,  h: 18, dx: 2,  dy: 74 },
-    mug:    { w: 10, h: 11, dx: 68, dy: 23 },
-    candle: { w: 7,  h: 13, dx: 22, dy: 21 }
+    lamp:    { w: 14, h: 55, dx: 84, dy: 33 },
+    plant:   { w: 15, h: 24, dx: 2,  dy: 68 },
+    cat:     { w: 9,  h: 18, dx: 2,  dy: 74 },
+    mug:     { w: 10, h: 11, dx: 68, dy: 23 },
+    candle:  { w: 7,  h: 13, dx: 22, dy: 21 },
+    // 신규 9종 — 벽(시계·액자) / 책장 위 선반(쌓인 책·찻주전자·턴테이블) / 바닥(꽃병·곰인형·스툴·지구본)
+    books:   { w: 15, h: 10, dx: 31, dy: 24 },
+    teapot:  { w: 11, h: 10, dx: 47, dy: 24 },
+    vase:    { w: 8,  h: 21, dx: 18, dy: 71 },
+    clock:   { w: 12, h: 16, dx: 44, dy: 4 },
+    frame:   { w: 15, h: 15, dx: 61, dy: 5 },
+    vinyl:   { w: 9,  h: 10, dx: 59, dy: 24 },
+    globe:   { w: 12, h: 18, dx: 66, dy: 74 },
+    teddy:   { w: 10, h: 16, dx: 28, dy: 77 },
+    cushion: { w: 18, h: 14, dx: 43, dy: 80 }
 };
 // 책장 옆에 앉은 고양이 — 소품 칩 이모지(🐈)와 별개로 방 일러스트에 그리는 인라인 SVG
 const BT_CAT_SVG = '<svg class="bt-cat-svg" viewBox="0 0 64 96" width="100%" height="100%" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">' +
@@ -13766,7 +13785,7 @@ function btNormalizeProps(v) {
     else arr = [];
     const out = [];
     arr.map(x => String(x || '').trim()).forEach(x => {
-        if (x && BT_DECOR_PROPS.some(p => p.id === x) && !out.includes(x) && out.length < 2) out.push(x);
+        if (x && BT_DECOR_PROPS.some(p => p.id === x) && !out.includes(x)) out.push(x);
     });
     return out.join(',');
 }
@@ -13935,7 +13954,7 @@ function btWindowSvg(theme, rid) {
     '</svg>';
 }
 
-// 소품 인라인 SVG — 고양이는 기존 BT_CAT_SVG 그대로, 나머지는 같은 플랫 에디토리얼 톤(#7b5e4c 외곽선·부드러운 그림자)
+// 소품 14종 인라인 SVG — 고양이는 기존 BT_CAT_SVG 그대로, 나머지는 같은 플랫 에디토리얼 톤(#7b5e4c 외곽선·부드러운 그림자)
 function btPropSvg(kind) {
     const head = (vb) => '<svg class="bt-prop-svg" viewBox="' + vb + '" width="100%" height="100%" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">';
     if (kind === 'lamp') {
@@ -14015,6 +14034,194 @@ function btPropSvg(kind) {
             '<line x1="28" y1="39" x2="28" y2="32.5" stroke="#5b4a3f" stroke-width="1.6" stroke-linecap="round"/>' +
             '<path d="M28 17.5 C 32.5 23.5 34.5 28 31.4 32.6 C 30.2 34.5 25.8 34.5 24.6 32.6 C 21.5 28 23.5 23.5 28 17.5 Z" fill="#ffb347" stroke="#e08a2e" stroke-width="1.1" stroke-linejoin="round"/>' +
             '<ellipse cx="28" cy="29.8" rx="2.4" ry="3.4" fill="#fff3b0"/>' +
+            '</svg>';
+    }
+    if (kind === 'books') {
+        return head('0 0 96 48') +
+            '<ellipse cx="48" cy="45.2" rx="41" ry="3.2" fill="rgba(60,40,25,0.18)"/>' +
+            '<rect x="8" y="32" width="80" height="11" rx="2.6" fill="#7fa6a0" stroke="#7b5e4c" stroke-width="1.5"/>' +
+            '<path d="M18 32 v11 M24 32 v11" fill="none" stroke="#4f6d6a" stroke-width="1.1" opacity="0.7"/>' +
+            '<rect x="68" y="34.2" width="17" height="6.6" rx="1.4" fill="#f6efe4" stroke="#7b5e4c" stroke-width="1"/>' +
+            '<path d="M70.5 36.6 h11 M70.5 38.8 h8" fill="none" stroke="#cbbfa9" stroke-width="0.9" stroke-linecap="round"/>' +
+            '<rect x="14" y="20" width="68" height="11" rx="2.6" fill="#d78d6e" stroke="#7b5e4c" stroke-width="1.5"/>' +
+            '<path d="M22 20 v11 M28 20 v11" fill="none" stroke="#a85f45" stroke-width="1.1" opacity="0.7"/>' +
+            '<rect x="64" y="22.2" width="15" height="6.6" rx="1.4" fill="#f6efe4" stroke="#7b5e4c" stroke-width="1"/>' +
+            '<path d="M66.5 24.6 h9 M66.5 26.8 h6.5" fill="none" stroke="#cbbfa9" stroke-width="0.9" stroke-linecap="round"/>' +
+            '<rect x="10" y="8" width="64" height="11" rx="2.6" fill="#e8c57a" stroke="#7b5e4c" stroke-width="1.5"/>' +
+            '<path d="M18 8 v11 M24 8 v11" fill="none" stroke="#b58c3a" stroke-width="1.1" opacity="0.7"/>' +
+            '<rect x="56" y="10.2" width="15" height="6.6" rx="1.4" fill="#f6efe4" stroke="#7b5e4c" stroke-width="1"/>' +
+            '<path d="M58.5 12.6 h9 M58.5 14.8 h6.5" fill="none" stroke="#cbbfa9" stroke-width="0.9" stroke-linecap="round"/>' +
+            '<path d="M16 10.2 h 34" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.4" stroke-linecap="round"/>' +
+            '<path d="M34 8 v17 l2.6 -2.4 l2.6 2.4 v-17 z" fill="#c9795a" stroke="#7b5e4c" stroke-width="1" stroke-linejoin="round"/>' +
+            '</svg>';
+    }
+    if (kind === 'teapot') {
+        return head('0 0 88 60') +
+            '<ellipse cx="42" cy="55.6" rx="30" ry="3.4" fill="rgba(60,40,25,0.18)"/>' +
+            '<path d="M24 34 C 16 32 11 25 9 17 L 15 15 C 17 21 20 24 26 26 Z" fill="#f6efe4" stroke="#7b5e4c" stroke-width="1.5" stroke-linejoin="round"/>' +
+            '<path d="M60 24 C 75 23 76 45 60 44" fill="none" stroke="#7b5e4c" stroke-width="5.4" stroke-linecap="round"/>' +
+            '<path d="M60 24 C 75 23 76 45 60 44" fill="none" stroke="#f6efe4" stroke-width="2.8" stroke-linecap="round"/>' +
+            '<path d="M24 46 C 20 34 28 22 44 22 C 60 22 68 34 64 46 Q 44 52 24 46 Z" fill="#f6efe4" stroke="#7b5e4c" stroke-width="1.6" stroke-linejoin="round"/>' +
+            '<path d="M25.5 38 Q 44 43.5 62.5 38" fill="none" stroke="#7fa6a0" stroke-width="2.6" stroke-linecap="round" opacity="0.9"/>' +
+            '<circle cx="40" cy="40.6" r="1.5" fill="#d98977"/>' +
+            '<circle cx="48" cy="40.6" r="1.5" fill="#d98977"/>' +
+            '<circle cx="44" cy="41.6" r="1.2" fill="#e8c57a"/>' +
+            '<path d="M30 29 C 28 33 27.6 37 28 41" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="1.6" stroke-linecap="round"/>' +
+            '<path d="M32 22.5 C 34 15 54 15 56 22.5 Z" fill="#f6efe4" stroke="#7b5e4c" stroke-width="1.4" stroke-linejoin="round"/>' +
+            '<ellipse cx="44" cy="22.5" rx="13" ry="3.2" fill="#f6efe4" stroke="#7b5e4c" stroke-width="1.3"/>' +
+            '<circle cx="44" cy="11.6" r="3.2" fill="#e8c57a" stroke="#7b5e4c" stroke-width="1.2"/>' +
+            '</svg>';
+    }
+    if (kind === 'vase') {
+        return head('0 0 56 110') +
+            '<ellipse cx="28" cy="105" rx="17" ry="3.4" fill="rgba(60,40,25,0.18)"/>' +
+            '<path d="M28 62 C 26 48 22 36 18 26" fill="none" stroke="#5d7f54" stroke-width="2" stroke-linecap="round"/>' +
+            '<path d="M28 62 C 29 46 34 36 39 21" fill="none" stroke="#5d7f54" stroke-width="2" stroke-linecap="round"/>' +
+            '<path d="M28 62 C 28 50 30 42 31 34" fill="none" stroke="#5d7f54" stroke-width="2" stroke-linecap="round"/>' +
+            '<path d="M28 62 C 24 52 16 44 12 38" fill="none" stroke="#5d7f54" stroke-width="1.8" stroke-linecap="round"/>' +
+            '<path d="M24 46 C 16 44 10 38 8 31 C 15 28 22 32 24 40 Z" fill="#7fae6f" stroke="#4f7248" stroke-width="1.1" stroke-linejoin="round"/>' +
+            '<path d="M32 44 C 40 42 46 36 48 29 C 41 26 34 30 32 38 Z" fill="#6e9c63" stroke="#4f7248" stroke-width="1.1" stroke-linejoin="round"/>' +
+            '<circle cx="18" cy="15.5" r="4.4" fill="#e5b5ad" stroke="#a87c68" stroke-width="1"/>' +
+            '<circle cx="23.5" cy="20" r="4.4" fill="#e5b5ad" stroke="#a87c68" stroke-width="1"/>' +
+            '<circle cx="21" cy="27" r="4.4" fill="#e5b5ad" stroke="#a87c68" stroke-width="1"/>' +
+            '<circle cx="15" cy="27" r="4.4" fill="#e5b5ad" stroke="#a87c68" stroke-width="1"/>' +
+            '<circle cx="12.5" cy="20" r="4.4" fill="#e5b5ad" stroke="#a87c68" stroke-width="1"/>' +
+            '<circle cx="18" cy="22" r="3.4" fill="#e8c57a" stroke="#c9a15c" stroke-width="0.9"/>' +
+            '<circle cx="39" cy="11.5" r="3.6" fill="#f6e1b4" stroke="#c9a15c" stroke-width="0.9"/>' +
+            '<circle cx="44" cy="15.5" r="3.6" fill="#f6e1b4" stroke="#c9a15c" stroke-width="0.9"/>' +
+            '<circle cx="42" cy="21.5" r="3.6" fill="#f6e1b4" stroke="#c9a15c" stroke-width="0.9"/>' +
+            '<circle cx="36" cy="21.5" r="3.6" fill="#f6e1b4" stroke="#c9a15c" stroke-width="0.9"/>' +
+            '<circle cx="34" cy="15.5" r="3.6" fill="#f6e1b4" stroke="#c9a15c" stroke-width="0.9"/>' +
+            '<circle cx="39" cy="17" r="2.7" fill="#d98977" stroke="#a85f45" stroke-width="0.8"/>' +
+            '<circle cx="29" cy="31.5" r="2.6" fill="#a9c4d6" stroke="#6288a0" stroke-width="0.8"/>' +
+            '<circle cx="33.5" cy="33" r="2.6" fill="#a9c4d6" stroke="#6288a0" stroke-width="0.8"/>' +
+            '<circle cx="31.5" cy="36.5" r="2.6" fill="#a9c4d6" stroke="#6288a0" stroke-width="0.8"/>' +
+            '<circle cx="27.5" cy="35.5" r="2.6" fill="#a9c4d6" stroke="#6288a0" stroke-width="0.8"/>' +
+            '<circle cx="31" cy="33.6" r="2" fill="#f6d27a"/>' +
+            '<circle cx="12" cy="37.5" r="2.6" fill="#d98977" stroke="#a85f45" stroke-width="0.8"/>' +
+            '<path d="M20 60 Q 28 64 36 60 L 34 69 H 22 Z" fill="#c9795a" stroke="#7b5e4c" stroke-width="1.5" stroke-linejoin="round"/>' +
+            '<ellipse cx="28" cy="60" rx="9" ry="2.4" fill="#d78d6e" stroke="#7b5e4c" stroke-width="1.3"/>' +
+            '<path d="M22 68 C 12 76 11 92 18 100 Q 28 105 38 100 C 45 92 44 76 34 68 Z" fill="#c9795a" stroke="#7b5e4c" stroke-width="1.6" stroke-linejoin="round"/>' +
+            '<path d="M15 85 Q 28 90 41 85" fill="none" stroke="#f6e1b4" stroke-width="3" stroke-linecap="round" opacity="0.9"/>' +
+            '<circle cx="24" cy="88.4" r="1.3" fill="#f6e1b4"/>' +
+            '<circle cx="32" cy="88.4" r="1.3" fill="#f6e1b4"/>' +
+            '<path d="M19.5 77 C 16 83 15.5 90 17.5 96" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="2" stroke-linecap="round"/>' +
+            '</svg>';
+    }
+    if (kind === 'clock') {
+        return head('0 0 64 64') +
+            '<circle cx="34" cy="34.5" r="27.5" fill="rgba(60,40,25,0.16)"/>' +
+            '<circle cx="32" cy="4.4" r="2.6" fill="#b58c5a" stroke="#7b5e4c" stroke-width="1.2"/>' +
+            '<circle cx="32" cy="32" r="27" fill="#b58c5a" stroke="#7b5e4c" stroke-width="1.6"/>' +
+            '<circle cx="32" cy="32" r="24" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.2"/>' +
+            '<circle cx="32" cy="32" r="21.5" fill="#f6efe4" stroke="#7b5e4c" stroke-width="1.2"/>' +
+            '<path d="M32 12 v3.6 M32 48.4 v3.6 M12 32 h3.6 M48.4 32 h3.6" fill="none" stroke="#7b5e4c" stroke-width="1.7" stroke-linecap="round"/>' +
+            '<path d="M42 14.7 L40.5 17.3 M49.3 22 L46.7 23.5 M49.3 42 L46.7 40.5 M42 49.3 L40.5 46.7 M22 49.3 L23.5 46.7 M14.7 42 L17.3 40.5 M14.7 22 L17.3 23.5 M22 14.7 L23.5 17.3" fill="none" stroke="#7b5e4c" stroke-width="1.1" stroke-linecap="round" opacity="0.75"/>' +
+            '<path d="M32 32 L 23.2 24.4" fill="none" stroke="#5b4a3f" stroke-width="2.6" stroke-linecap="round"/>' +
+            '<path d="M32 32 L 43.6 22.4" fill="none" stroke="#5b4a3f" stroke-width="2" stroke-linecap="round"/>' +
+            '<circle cx="32" cy="32" r="2.6" fill="#c9795a" stroke="#7b5e4c" stroke-width="1"/>' +
+            '<circle cx="32" cy="60" r="1.7" fill="#8a6644"/>' +
+            '</svg>';
+    }
+    if (kind === 'frame') {
+        return head('0 0 80 60') +
+            '<rect x="5" y="6.5" width="73" height="51" rx="2.5" fill="rgba(60,40,25,0.16)"/>' +
+            '<rect x="2.5" y="2.5" width="73" height="53" rx="3" fill="#b58c5a" stroke="#7b5e4c" stroke-width="1.6"/>' +
+            '<path d="M5.5 5.5 h 12" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="1.3" stroke-linecap="round"/>' +
+            '<rect x="6.5" y="6.5" width="65" height="45" rx="1.5" fill="#8a6644" stroke="#7b5e4c" stroke-width="1"/>' +
+            '<rect x="10" y="10" width="58" height="38" fill="#f6efe4" stroke="#7b5e4c" stroke-width="1"/>' +
+            '<rect x="14.5" y="14.5" width="49" height="29" fill="#cfe3ee" stroke="#7b5e4c" stroke-width="1"/>' +
+            '<circle cx="52" cy="22" r="5" fill="#f6d27a" stroke="#d9a94e" stroke-width="0.9"/>' +
+            '<path d="M14.5 36 Q 26 26 37 33 Q 42 36.5 44 34.5 L 44 43.5 H 14.5 Z" fill="#a8c48a"/>' +
+            '<path d="M33 43.5 C 40 33.5 51 32 63.5 38.5 V 43.5 Z" fill="#6e9c63"/>' +
+            '<path d="M25 43 v-5" fill="none" stroke="#5b4a3f" stroke-width="1.4" stroke-linecap="round"/>' +
+            '<circle cx="25" cy="36" r="3" fill="#4f7248"/>' +
+            '<path d="M15.5 15.5 h 6 M15.5 15.5 v 6" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="1.4" stroke-linecap="round"/>' +
+            '</svg>';
+    }
+    if (kind === 'vinyl') {
+        return head('0 0 72 60') +
+            '<ellipse cx="36" cy="56" rx="30" ry="3" fill="rgba(60,40,25,0.18)"/>' +
+            '<path d="M12 19 V 9 l 5 -1.2 V 16" fill="none" stroke="#7b5e4c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+            '<circle cx="10.4" cy="19" r="1.9" fill="#7b5e4c"/>' +
+            '<circle cx="15.4" cy="16.2" r="1.9" fill="#7b5e4c"/>' +
+            '<rect x="5" y="30" width="62" height="24" rx="4" fill="#b58c5a" stroke="#7b5e4c" stroke-width="1.6"/>' +
+            '<path d="M10 33.4 H 44" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1.3" stroke-linecap="round"/>' +
+            '<path d="M50 38 v 11 M54 38 v 11 M58 38 v 11 M62 38 v 11" fill="none" stroke="#7b5e4c" stroke-width="1.1" stroke-linecap="round" opacity="0.55"/>' +
+            '<circle cx="15" cy="43.5" r="2.6" fill="#f6efe4" stroke="#7b5e4c" stroke-width="1"/>' +
+            '<circle cx="23" cy="43.5" r="2.6" fill="#f6efe4" stroke="#7b5e4c" stroke-width="1"/>' +
+            '<line x1="15" y1="43.5" x2="16.6" y2="42.2" stroke="#7b5e4c" stroke-width="0.9" stroke-linecap="round"/>' +
+            '<ellipse cx="30" cy="28.6" rx="19" ry="6.4" fill="#4a403a" stroke="#7b5e4c" stroke-width="1.3"/>' +
+            '<ellipse cx="30" cy="28.6" rx="15" ry="4.8" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="0.9"/>' +
+            '<ellipse cx="30" cy="28.6" rx="11" ry="3.4" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="0.9"/>' +
+            '<ellipse cx="30" cy="28.6" rx="5.6" ry="2" fill="#d98977" stroke="#7b5e4c" stroke-width="0.9"/>' +
+            '<ellipse cx="30" cy="28.4" rx="1.1" ry="0.7" fill="#f6efe4"/>' +
+            '<path d="M56 21 L 45 25.6 L 40.5 27.2" fill="none" stroke="#7b5e4c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+            '<circle cx="56" cy="21" r="2.8" fill="#e8c57a" stroke="#7b5e4c" stroke-width="1.1"/>' +
+            '<circle cx="40.5" cy="27.2" r="1.5" fill="#7b5e4c"/>' +
+            '</svg>';
+    }
+    if (kind === 'globe') {
+        return head('0 0 64 72') +
+            '<ellipse cx="32" cy="68.5" rx="21" ry="3.2" fill="rgba(60,40,25,0.18)"/>' +
+            '<path d="M17 60 Q 32 55 47 60 L 45 66 Q 32 69.5 19 66 Z" fill="#b58c5a" stroke="#7b5e4c" stroke-width="1.5" stroke-linejoin="round"/>' +
+            '<path d="M21 61.6 Q 32 58 43 61.6" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1.2" stroke-linecap="round"/>' +
+            '<rect x="29.6" y="48" width="4.8" height="11" rx="1.4" fill="#8a6644" stroke="#7b5e4c" stroke-width="1.2"/>' +
+            '<circle cx="32" cy="29" r="20" fill="#8fb3c7" stroke="#7b5e4c" stroke-width="1.6"/>' +
+            '<path d="M16 22 C 20 14 30 10 38 13 C 36 18 32 20 29 24 C 24 28 18 27 16 22 Z" fill="#a8c48a" stroke="#7c9b67" stroke-width="1" stroke-linejoin="round"/>' +
+            '<path d="M36 34 C 42 30 49 32 50 38 C 46 43 39 44 35 41 C 33 39 33 36 36 34 Z" fill="#a8c48a" stroke="#7c9b67" stroke-width="1" stroke-linejoin="round"/>' +
+            '<path d="M20 17 C 23 13 28 11 33 11" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="2" stroke-linecap="round"/>' +
+            '<path d="M32 8 C 64 14 64 44 32 50" fill="none" stroke="#7b5e4c" stroke-width="3" stroke-linecap="round"/>' +
+            '<path d="M32 8 C 64 14 64 44 32 50" fill="none" stroke="#c9a15c" stroke-width="1.7" stroke-linecap="round"/>' +
+            '<circle cx="32" cy="8" r="1.9" fill="#b58c5a" stroke="#7b5e4c" stroke-width="0.9"/>' +
+            '<circle cx="32" cy="50" r="1.7" fill="#b58c5a" stroke="#7b5e4c" stroke-width="0.9"/>' +
+            '</svg>';
+    }
+    if (kind === 'teddy') {
+        return head('0 0 64 76') +
+            '<ellipse cx="32" cy="72.5" rx="22" ry="3.6" fill="rgba(60,40,25,0.18)"/>' +
+            '<ellipse cx="13.5" cy="52" rx="5.5" ry="7.5" fill="#cf9f6e" stroke="#7b5e4c" stroke-width="1.5"/>' +
+            '<ellipse cx="50.5" cy="52" rx="5.5" ry="7.5" fill="#cf9f6e" stroke="#7b5e4c" stroke-width="1.5"/>' +
+            '<ellipse cx="32" cy="54" rx="17.5" ry="15.5" fill="#cf9f6e" stroke="#7b5e4c" stroke-width="1.6"/>' +
+            '<ellipse cx="32" cy="56.5" rx="10" ry="10.5" fill="#f5e6cf"/>' +
+            '<ellipse cx="18.5" cy="65.5" rx="7" ry="5.5" fill="#cf9f6e" stroke="#7b5e4c" stroke-width="1.4"/>' +
+            '<ellipse cx="45.5" cy="65.5" rx="7" ry="5.5" fill="#cf9f6e" stroke="#7b5e4c" stroke-width="1.4"/>' +
+            '<ellipse cx="18.5" cy="66" rx="3.4" ry="2.6" fill="#f5e6cf"/>' +
+            '<ellipse cx="45.5" cy="66" rx="3.4" ry="2.6" fill="#f5e6cf"/>' +
+            '<circle cx="19.5" cy="13.5" r="6.2" fill="#cf9f6e" stroke="#7b5e4c" stroke-width="1.5"/>' +
+            '<circle cx="44.5" cy="13.5" r="6.2" fill="#cf9f6e" stroke="#7b5e4c" stroke-width="1.5"/>' +
+            '<circle cx="19.5" cy="13.5" r="3" fill="#f5e6cf"/>' +
+            '<circle cx="44.5" cy="13.5" r="3" fill="#f5e6cf"/>' +
+            '<circle cx="32" cy="26.5" r="15.5" fill="#cf9f6e" stroke="#7b5e4c" stroke-width="1.6"/>' +
+            '<path d="M22 18 C 25 14.5 28 13.5 31 13.5" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.6" stroke-linecap="round"/>' +
+            '<ellipse cx="32" cy="31.5" rx="8" ry="6.2" fill="#f5e6cf" stroke="#7b5e4c" stroke-width="1"/>' +
+            '<circle cx="25.5" cy="24.5" r="1.8" fill="#5b4a3f"/>' +
+            '<circle cx="38.5" cy="24.5" r="1.8" fill="#5b4a3f"/>' +
+            '<ellipse cx="23" cy="30" rx="2.8" ry="1.8" fill="#e5b5ad" opacity="0.7"/>' +
+            '<ellipse cx="41" cy="30" rx="2.8" ry="1.8" fill="#e5b5ad" opacity="0.7"/>' +
+            '<ellipse cx="32" cy="29.6" rx="2.8" ry="2.1" fill="#5b4a3f"/>' +
+            '<path d="M32 31.6 q -1.8 2.4 -3.8 0.4 M32 31.6 q 1.8 2.4 3.8 0.4" fill="none" stroke="#5b4a3f" stroke-width="1.2" stroke-linecap="round"/>' +
+            '<path d="M32 42 L 24 38 L 24 46 Z" fill="#d98977" stroke="#7b5e4c" stroke-width="1" stroke-linejoin="round"/>' +
+            '<path d="M32 42 L 40 38 L 40 46 Z" fill="#d98977" stroke="#7b5e4c" stroke-width="1" stroke-linejoin="round"/>' +
+            '<circle cx="32" cy="42" r="2.1" fill="#c9795a" stroke="#7b5e4c" stroke-width="0.9"/>' +
+            '</svg>';
+    }
+    if (kind === 'cushion') {
+        return head('0 0 96 56') +
+            '<ellipse cx="48" cy="52.5" rx="40" ry="3.6" fill="rgba(60,40,25,0.18)"/>' +
+            '<rect x="17" y="36" width="7.5" height="13" rx="2" fill="#8a6644" stroke="#7b5e4c" stroke-width="1.3"/>' +
+            '<rect x="71.5" y="36" width="7.5" height="13" rx="2" fill="#8a6644" stroke="#7b5e4c" stroke-width="1.3"/>' +
+            '<rect x="9" y="29" width="78" height="10" rx="4" fill="#b58c5a" stroke="#7b5e4c" stroke-width="1.5"/>' +
+            '<path d="M14 32.2 H 82" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.2" stroke-linecap="round"/>' +
+            '<path d="M12 30 C 12 14 26 6 48 6 C 70 6 84 14 84 30 Z" fill="#e8c57a" stroke="#7b5e4c" stroke-width="1.6" stroke-linejoin="round"/>' +
+            '<path d="M13 29 Q 48 33.5 83 29" fill="none" stroke="#c9a15c" stroke-width="1.4" stroke-linecap="round"/>' +
+            '<path d="M48 19 C 40 22 30 25 20 26.5 M48 19 C 56 22 66 25 76 26.5" fill="none" stroke="#c9a15c" stroke-width="1.1" stroke-linecap="round" opacity="0.85"/>' +
+            '<circle cx="48" cy="17" r="2.7" fill="#b58c5a" stroke="#7b5e4c" stroke-width="1"/>' +
+            '<circle cx="31" cy="18" r="1.3" fill="#f6efe4" opacity="0.85"/>' +
+            '<circle cx="65" cy="19" r="1.3" fill="#f6efe4" opacity="0.85"/>' +
+            '<circle cx="41" cy="11.5" r="1.1" fill="#f6efe4" opacity="0.85"/>' +
+            '<circle cx="56" cy="12" r="1.1" fill="#f6efe4" opacity="0.85"/>' +
+            '<path d="M22 15 C 26 10.5 32 8.6 38 8.4" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.6" stroke-linecap="round"/>' +
             '</svg>';
     }
     return '';
@@ -15348,7 +15555,7 @@ function btRenderDecorModal() {
     fill('bt-decor-wood', BT_DECOR_WOODS, it => d.wood === it.id, 'wood');
     fill('bt-decor-window', BT_DECOR_WINDOWS, it => d.window === it.id, 'window');
     fill('bt-decor-props', BT_DECOR_PROPS, it => selectedProps.includes(it.id), 'props');
-    if (btEl('bt-decor-props-count')) btEl('bt-decor-props-count').textContent = selectedProps.length + '/2';
+    if (btEl('bt-decor-props-count')) btEl('bt-decor-props-count').textContent = isKo ? (selectedProps.length + '개 선택') : (selectedProps.length + ' selected');
 }
 
 function btPickDecor(kind, id) {
@@ -15356,13 +15563,7 @@ function btPickDecor(kind, id) {
     if (kind === 'props') {
         let list = btDecorPropsList(btDecorDraft);
         if (list.includes(id)) list = list.filter(x => x !== id);
-        else {
-            if (list.length >= 2) {
-                btToast(btIsKo() ? '소품은 두 개까지 놓을 수 있어요.' : 'You can place up to two items.');
-                return;
-            }
-            list.push(id);
-        }
+        else list.push(id);
         btDecorDraft.props = list.join(',');
         // 선택에서 빠진 소품의 저장된 위치는 같이 지운다(decor.propPos에는 놓인 소품만)
         if (btDecorDraft.propPos) {
