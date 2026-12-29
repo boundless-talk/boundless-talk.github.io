@@ -1063,11 +1063,6 @@ select { background: #222D35; color: rgba(255,255,255,0.5); border: 1px solid rg
         html[data-cute-mode="cute"] .pp-reaction-btn:disabled:active { background: rgba(0,0,0,0.04); }
         html[data-cute-mode="cute"] .room-seat-avatar-empty { border-color: rgba(var(--accent-rgb),0.4); color: rgba(var(--accent-text-rgb),0.45); }
         html[data-cute-mode="cute"] .room-seat-open .room-seat-name { color: rgba(43,36,32,0.4); }
-        html[data-cute-mode="cute"] .room-bottom-controls .room-ctrl-btn {
-            background: #FFFFFF; border-color: rgba(0,0,0,0.08);
-        }
-        html[data-cute-mode="cute"] .room-bottom-controls .room-ctrl-btn.muted { background: rgba(255,69,58,0.1); border-color: #ff453a; }
-        html[data-cute-mode="cute"] .room-bottom-controls .room-ctrl-leave { background: var(--accent-color); color: #fff; border-color: transparent; }
         html[data-cute-mode="cute"] #room-side-panel { border-left-color: rgba(0,0,0,0.06); }
         html[data-cute-mode="cute"] #room-side-panel .room-side-inner { background: #FFFFFF; border-color: rgba(0,0,0,0.06); box-shadow: 0 30px 80px rgba(var(--accent-ink-rgb),0.2); }
         html[data-cute-mode="cute"] .icebreaker-box { background: rgba(43,36,32,0.06); border-color: rgba(var(--accent-rgb),0.25); }
@@ -1315,12 +1310,12 @@ color: #F0EAE2;
         /* 책으로 연 방: 책 제목 아래 서브라인(방장이 적은 한 줄) — 없으면 display:none 이라 여백 0 */
         .room-topic-sub {
             display: none;
-            margin-top: 5px;
-            font-size: 13.5px;
-            font-weight: 400;
+            margin-top: 6px;
+            font-size: 16px;
+            font-weight: 600;
             letter-spacing: 0.01em;
-            line-height: 1.55;
-            color: var(--muted-color);
+            line-height: 1.45;
+            color: var(--text-color);
             word-break: keep-all;
             overflow-wrap: anywhere;
         }
@@ -1489,44 +1484,82 @@ color: #F0EAE2;
         .avatar-icon-lg { font-size: 26px; }
         .avatar-icon-sm { font-size: 15px; }
 
-        /* ── 하단 컨트롤 (마이크 / 나가기 / 신고 / Talk Tips) ── */
+        /* ── 하단 컨트롤 (PR #33 A안 · 틴더 트리오: 원형 3버튼 + 작은 라벨) ── */
         .room-bottom-controls {
             width: 100%; max-width: 420px;
-            display: flex; align-items: center; justify-content: center; gap: 16px;
-            padding: 10px 20px 28px;
+            display: flex; align-items: flex-start; justify-content: center; gap: 32px;
+            padding: 16px 20px 22px;
         }
+        /* DOM 순서(시작 → 마이크 → 나가기)는 유지하고 화면엔 마이크 · 대화 시작 · 나가기 순으로 */
+        .room-bottom-controls > .room-ctrl-btn { order: 1; }
+        .room-bottom-controls > .room-start-round-btn { order: 2; }
+        .room-bottom-controls > .room-ctrl-leave { order: 3; }
         .room-ctrl-btn {
             position: relative;
-            width: 48px; height: 48px; border-radius: 50%;
-            background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
-            color: rgba(255,255,255,0.8);
-            display: flex; align-items: center; justify-content: center;
-            font-size: 18px; cursor: pointer; transition: all 0.2s; margin: 0; padding: 0;
+            display: inline-flex; flex-direction: column; align-items: center; justify-content: flex-start;
+            gap: 7px; flex: 0 0 auto; flex-shrink: 0;
+            width: auto; height: auto; min-width: 0;
+            margin: 0; padding: 0;
+            background: transparent; border: none; box-shadow: none;
+            color: var(--muted-color);
+            font-size: 11px; font-weight: 600; line-height: 1.2; letter-spacing: 0.02em;
+            white-space: nowrap; cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+            transition: transform 0.15s ease, color 0.15s ease;
         }
-        .room-ctrl-btn:hover { border-color: var(--accent-color); color: var(--accent-text); }
-        .room-ctrl-btn.muted { background: rgba(255,69,58,0.14); border-color: #ff453a; }
-        .room-ctrl-btn.muted:hover { border-color: #ff453a; }
-        .room-ctrl-btn.muted::after {
-            content: ''; position: absolute; left: 9px; right: 9px; top: 50%; height: 2.5px;
-            background: #ff453a; border-radius: 2px; transform: rotate(-45deg);
+        .room-trio-circle {
+            position: relative;
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 54px; height: 54px; border-radius: 50%; flex: 0 0 auto;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.18);
+            color: var(--text-color);
+            transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
         }
-        .room-ctrl-btn.room-ctrl-leave {
-            width: auto; height: 48px; border-radius: 24px; padding: 0 28px; gap: 8px;
-            background: var(--danger-color); border: none; color: #fff; font-size: 14px; font-weight: 700;
-        }
-        .room-ctrl-btn.room-ctrl-leave:hover { color: #fff; opacity: 0.9; }
+        .room-trio-circle svg { display: block; width: 22px; height: 22px; flex: 0 0 auto; }
+        .room-trio-label { display: block; white-space: nowrap; flex: 0 0 auto; pointer-events: none; }
+        .room-ctrl-btn:hover .room-trio-circle { border-color: var(--accent-color); color: var(--accent-text); }
+        .room-ctrl-btn:active .room-trio-circle { transform: scale(0.96); }
+
+        /* 마이크(왼쪽) — 음소거(.muted): 코랄 배경·테두리 + 대각선 슬래시 */
+        .room-trio-mic .room-ico-slash { display: none; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+        .room-trio-mic.muted .room-trio-circle { background: rgba(212,123,115,0.16); border-color: #D47B73; color: #D47B73; }
+        .room-trio-mic.muted .room-trio-label { color: #D47B73; }
+        .room-trio-mic.muted:hover .room-trio-circle { border-color: #D47B73; color: #D47B73; }
+        .room-trio-mic.muted .room-ico-slash { display: block; }
+
+        /* 나가기(오른쪽) — 코랄/레드 테두리 원 + 문·화살표 아이콘 */
+        .room-ctrl-btn.room-ctrl-leave .room-trio-circle { background: rgba(212,123,115,0.10); border-color: #D47B73; color: #D47B73; }
+        .room-ctrl-btn.room-ctrl-leave .room-trio-label { color: #D47B73; }
+        .room-ctrl-btn.room-ctrl-leave:hover .room-trio-circle { border-color: #D47B73; color: #D47B73; }
+
         /* ── PR #32: 20분 라운드 — 방장 시작 버튼 · 남은 시간 캡션 · 준비 확인 모달 · 다음 라운드 버튼 ── */
         .room-start-round-btn {
             display: none;
-            height: 48px; padding: 0 20px; border-radius: 24px;
-            background: var(--cta-bg); color: var(--cta-text);
-            border: none; font-size: 14px; font-weight: 800; letter-spacing: 0.01em;
-            cursor: pointer; box-shadow: 0 6px 18px var(--accent-glow);
-            white-space: nowrap; transition: all 0.2s; margin: 0;
+            position: relative;
+            flex-direction: column; align-items: center; justify-content: flex-start;
+            gap: 7px; flex: 0 0 auto; flex-shrink: 0;
+            width: auto; height: auto; min-width: 0;
+            margin: 0; padding: 0;
+            background: transparent; border: none; box-shadow: none;
+            color: var(--text-color);
+            font-size: 11px; font-weight: 700; line-height: 1.2; letter-spacing: 0.02em;
+            white-space: nowrap; cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+            transition: transform 0.15s ease, color 0.15s ease;
         }
-        .room-start-round-btn:hover:not(:disabled) { background: var(--cta-bg-hover); transform: translateY(-1px); }
-        .room-start-round-btn:disabled { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.35); box-shadow: none; cursor: not-allowed; transform: none; }
-        html[data-cute-mode="cute"] .room-start-round-btn:disabled { background: rgba(43,36,32,0.08); color: rgba(43,36,32,0.35); }
+        /* 가운데 68px 원은 레이아웃 높이 54px 로 잡아 좌우 원(54px)과 아이콘 중심·라벨 기준선을 맞춘다 */
+        .room-start-round-btn .room-trio-circle-main {
+            width: 68px; height: 68px; margin: -7px 0;
+            background: var(--cta-bg); border-color: transparent; color: var(--cta-text);
+            box-shadow: 0 8px 22px var(--accent-glow);
+        }
+        .room-start-round-btn .room-trio-circle-main svg { width: 26px; height: 26px; margin-left: 2px; }
+        .room-start-round-btn:hover:not(:disabled) .room-trio-circle-main { background: var(--cta-bg-hover); }
+        .room-start-round-btn:active:not(:disabled) .room-trio-circle-main { transform: scale(0.97); }
+        .room-start-round-btn:disabled { cursor: not-allowed; color: var(--muted-color); }
+        .room-start-round-btn:disabled .room-trio-circle-main { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.35); box-shadow: none; }
+        html[data-cute-mode="cute"] .room-start-round-btn:disabled .room-trio-circle-main { background: #E8E3DC; color: var(--muted-color); }
         .room-round-timer {
             display: none;
             margin-top: 4px;
@@ -2753,7 +2786,8 @@ html[data-cute-mode="cute"] .bt-bottom-bar { background: rgba(250,248,244,0.96);
     font-size: 10.5px; font-weight: 700; color: rgba(255,255,255,0.4);
 }
 html[data-cute-mode="cute"] .bt-bb { color: rgba(43,36,32,0.4); }
-.bt-bb .bt-bb-ico { font-size: 17px; line-height: 1; }
+.bt-bb .bt-bb-ico { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; line-height: 1; }
+.bt-bb .bt-bb-ico svg { display: block; width: 20px; height: 20px; flex: 0 0 auto; }
 .bt-bb-label { font-size: 10.5px; line-height: 1.2; }
 .bt-bb.active { color: var(--accent-text); }
 
@@ -3567,8 +3601,7 @@ body.room-open #main-battery { display: none !important; }
             background: #E8E3DC; color: var(--muted-color); box-shadow: none;
         }
         html[data-cute-mode="cute"] .disco-trending-tag { border-color: var(--accent-color); }
-        /* 통화방(라이트): 통화 종료는 의미론적 레드 유지 */
-        html[data-cute-mode="cute"] .room-bottom-controls .room-ctrl-leave { background: #B3261E; color: #FFFFFF; }
+        /* 통화방(라이트) 트리오 색 보정은 시트 맨 끝 PR #33 블록에 있다 */
         html[data-cute-mode="cute"] .room-seat-avatar-empty { border-color: rgba(35,54,71,0.35); color: rgba(35,54,71,0.45); }
         html[data-cute-mode="cute"] .room-seat.speaking .room-seat-avatar { border-color: var(--accent-ink); }
         html[data-cute-mode="cute"] .bt-seat-dot { background: #E8E3DC; }
@@ -3681,6 +3714,32 @@ body.room-open #main-battery { display: none !important; }
         html[data-cute-mode="cute"] #settings-modal { border-color: rgba(43,36,32,0.08); }
         .settings-row,
         .settings-card { border-radius: 10px; }
+
+        /* ══════════════════════════════════════════════════════════════════
+           PR #33 — 틴더 트리오(01L/02D) · 발견 화면 헤더(큰 '책산책' 제거)
+           ══════════════════════════════════════════════════════════════════ */
+
+        /* 방 하단 트리오 — 01L 라이트(파우더 블루 & 버터): 흰 원 + 헤어라인, 코랄 #C96F66 */
+        html[data-cute-mode="cute"] .room-bottom-controls .room-trio-circle:not(.room-trio-circle-main) {
+            background: #FFFFFF; border-color: #E3DDD4; color: #2B2420;
+        }
+        html[data-cute-mode="cute"] .room-bottom-controls .room-ctrl-btn:hover .room-trio-circle { border-color: #C9BFAF; color: var(--accent-text); }
+        html[data-cute-mode="cute"] .room-bottom-controls .room-trio-mic.muted .room-trio-circle {
+            background: #F9E8E5; border-color: #C96F66; color: #C96F66;
+        }
+        html[data-cute-mode="cute"] .room-bottom-controls .room-ctrl-leave .room-trio-circle {
+            background: #FFFFFF; border-color: #C96F66; color: #C96F66;
+        }
+        html[data-cute-mode="cute"] .room-bottom-controls .room-trio-mic.muted .room-trio-label,
+        html[data-cute-mode="cute"] .room-bottom-controls .room-ctrl-leave .room-trio-label { color: #C96F66; }
+
+        /* 발견 화면: 슬로건 eyebrow + 0개 방 진행 중 한 줄 · 큰 '책산책' 제목(#disco-title)은 숨김 */
+        .disco-eyebrow-row {
+            display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+            margin-bottom: 12px;
+        }
+        .disco-eyebrow-row .disco-eyebrow { margin-bottom: 0; }
+        #disco-title { display: none; }
 
 
     </style>
@@ -4086,8 +4145,8 @@ body.room-open #main-battery { display: none !important; }
     </div>
 
         <div class="bt-bottom-bar" id="bt-bottom-bar" style="display:none;">
-            <button class="bt-bb" id="bt-bb-talk" onclick="btBottomTab('talk')"><span class="bt-bb-ico">🎙</span><span class="bt-bb-label" data-ko="책산책" data-en="Tables">책산책</span></button>
-            <button class="bt-bb active" id="bt-bb-home" onclick="btBottomTab('home')"><span class="bt-bb-ico">🏠</span><span class="bt-bb-label" data-ko="내 책방" data-en="My shelf">내 책방</span></button>
+            <button class="bt-bb" id="bt-bb-talk" onclick="btBottomTab('talk')"><span class="bt-bb-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg></span><span class="bt-bb-label" data-ko="책산책" data-en="Tables">책산책</span></button>
+            <button class="bt-bb active" id="bt-bb-home" onclick="btBottomTab('home')"><span class="bt-bb-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.6 4.6 4.4h14.8L21 9.6"/><path d="M3 9.6q1.5 1.7 3 0q1.5 1.7 3 0q1.5 1.7 3 0q1.5 1.7 3 0q1.5 1.7 3 0q1.5 1.7 3 0"/><path d="M4.8 11v7.5a1 1 0 0 0 1 1h12.4a1 1 0 0 0 1-1V11"/><path d="M9.2 19.5v-4.4h1.9v4.4"/><path d="M12.6 19.5v-5.4h1.9v5.4"/><path d="M16 19.5v-3.5h1.9v3.5"/></svg></span><span class="bt-bb-label" data-ko="내 책방" data-en="My shelf">내 책방</span></button>
         </div>
     <!-- 책방 정보 편집 -->
     <div class="modal-overlay" id="bt-profile-modal" onclick="if(event.target===this) this.classList.remove('active')">
@@ -4221,7 +4280,7 @@ body.room-open #main-battery { display: none !important; }
                 <div class="disco-navbar-links">
                     <a class="active" id="nav-tab-discover" onclick="switchDiscoTab('discover')">책산책</a><a id="nav-tab-trending" onclick="switchDiscoTab('trending')">인기</a><a id="nav-tab-mycircles" onclick="switchDiscoTab('mycircles')">내 기록</a>
                 </div>
-                <button class="disco-navbar-cta" id="disco-navbar-cta-btn" onclick="openDiscoCreateModal()">책으로 열기</button>
+                <button class="disco-navbar-cta" id="disco-navbar-cta-btn" onclick="openDiscoCreateModal()">시작하기</button>
             </div>
 
             <!-- 로그인 전 둘러보기(preview) 안내 바 — 첫 방문자도 로그인·약관 없이 방 목록부터 보게 하고,
@@ -4237,11 +4296,11 @@ body.room-open #main-battery { display: none !important; }
             </div>
 
             <div id="discover-tab-discover">
-                <div class="disco-eyebrow" id="disco-eyebrow">One Topic. Four Seats.</div>
-                <div class="disco-head">
-                    <h2 class="disco-title" id="disco-title">책산책</h2>
+                <div class="disco-eyebrow-row">
+                    <div class="disco-eyebrow" id="disco-eyebrow">One Topic. Four Seats.</div>
                     <span class="disco-live-count" id="disco-live-count-text">0개 방 진행 중</span>
                 </div>
+                <h2 class="disco-title" id="disco-title">책산책</h2>
                 <div class="disco-search-row">
                     <input type="text" id="disco-search-input" class="disco-search-input" placeholder="책 제목·저자 검색...">
                 </div>
@@ -4811,9 +4870,9 @@ body.room-open #main-battery { display: none !important; }
         </div>
 
         <div class="room-bottom-controls">
-            <button class="room-start-round-btn" id="room-start-round-btn" type="button" style="display:none;">대화 시작하기</button>
-            <button class="room-ctrl-btn" id="room-mic-btn" title="Mute">🎙️</button>
-            <button class="room-ctrl-btn room-ctrl-leave" id="room-leave-btn-circle" title="나가기">나가기</button>
+            <button class="room-start-round-btn" id="room-start-round-btn" type="button" style="display:none;" title="대화 시작" aria-label="대화 시작"><span class="room-trio-circle room-trio-circle-main" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6a.9.9 0 0 0 1.37.77l11.1-6.8a.9.9 0 0 0 0-1.54L9.37 4.43A.9.9 0 0 0 8 5.2Z"/></svg></span><span class="room-trio-label" id="room-start-round-label">대화 시작</span></button>
+            <button class="room-ctrl-btn room-trio-mic" id="room-mic-btn" type="button" title="마이크 끄기" aria-label="마이크 끄기"><span class="room-trio-circle" aria-hidden="true"><svg class="room-ico-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg><svg class="room-ico-slash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="4" x2="20" y2="20"/></svg></span><span class="room-trio-label" id="room-mic-label">마이크</span></button>
+            <button class="room-ctrl-btn room-ctrl-leave" id="room-leave-btn-circle" type="button" title="나가기" aria-label="나가기"><span class="room-trio-circle" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg></span><span class="room-trio-label" id="room-leave-label">나가기</span></button>
         </div>
       </div>
 
@@ -4822,8 +4881,8 @@ body.room-open #main-battery { display: none !important; }
                 <div class="icebreaker-box">
                     <i class="ti ti-message-circle icebreaker-icon" aria-hidden="true"></i>
                     <div class="icebreaker-content">
-                        <div class="icebreaker-label" id="icebreaker-label">아이스브레이킹 제안</div>
-                        <div class="icebreaker-text" id="icebreaker-text">"만나서 반가워요!" 라고 인사해보시겠어요?</div>
+                        <div class="icebreaker-label" id="icebreaker-label">독서모임 첫 질문</div>
+                        <div class="icebreaker-text" id="icebreaker-text">이 책에서 가장 밑줄 긋고 싶었던 문장은 뭐였어요?</div>
                     </div>
                     <span id="icebreaker-emoji" style="display:none;"></span>
                     <div class="icebreaker-sub" id="icebreaker-sub" style="display:none;"></div>
@@ -6757,12 +6816,17 @@ body.room-open #main-battery { display: none !important; }
             const unsupported = isPingpong || _roomIsPrivate || /_pp$/.test(safeAgoraChannelId || '');
             const show = !!(isJoined && isRoomHost && notTalking && !unsupported);
             btn.style.display = show ? 'inline-flex' : 'none';
-            btn.textContent = textData[currentLang].startBtn;
+            // PR #33: 버튼 안에 아이콘 SVG가 있으니 textContent 로 덮지 않고 라벨 span·title·aria-label 만 갱신
+            const startLbl = textData[currentLang].roomStartLabel;
+            const startLblEl = document.getElementById('room-start-round-label');
+            if (startLblEl) startLblEl.textContent = startLbl;
             const canStart = show && !(rd && rd.status === 'check') && roomParticipants.length >= 1;
             btn.disabled = !canStart;
-            btn.title = (show && roomParticipants.length < 1)
+            const tip = (show && roomParticipants.length < 1)
                 ? (isKo ? '상대가 들어오면 시작할 수 있어요' : 'You can start once someone joins')
                 : ((show && rd && rd.status === 'check') ? (isKo ? '준비 확인 중이에요…' : 'Checking who is ready…') : '');
+            btn.title = tip || startLbl;
+            btn.setAttribute('aria-label', tip || startLbl);
         }
         const timer = document.getElementById('room-round-timer');
         if (timer) {
@@ -7621,11 +7685,11 @@ body.room-open #main-battery { display: none !important; }
             if (btn) btn.disabled = false;
         }
     }
-    // 다른 disco-navbar 라벨(Discover/Trending/Scheduled/My Circles)처럼 언어와 무관하게 항상 영어로 표시
+    // 운영시간 안엔 '시작하기', 운영시간 밖엔 시간지정 방만 열 수 있어 '시간 정해 열기' (PR #33)
     function updateDiscoCtaLabel() {
         const btn = document.getElementById('disco-navbar-cta-btn');
         if (!btn) return;
-        btn.textContent = isWithinOperatingHours() ? '책으로 열기' : '시간 정해 열기';
+        btn.textContent = isWithinOperatingHours() ? '시작하기' : '시간 정해 열기';
     }
 
     async function submitDiscoCreate() {
@@ -8260,11 +8324,13 @@ body.room-open #main-battery { display: none !important; }
         friendAdded: "🎉 Added to your friend list!",
         privateChannelAlert: (name) => `Connecting to private channel with ${name}...`,
         roomHeaderLabel: "Conversation Topic",
-        icebrkLabel: "Icebreaker",
+        icebrkLabel: "Book Club Opener",
         convoTipLabel: "Conversation tip",
         convoTipHint: "Tap for next tip →",
         roomPartTitle: "Participants",
         roomLeaveBtn: "Leave",
+        roomStartLabel: "Start",
+        roomMicLabel: "Mic",
         roomReportBtn: "Report",
         talkTipsBtn: "Talk Tips",
         roomWaiting: "Waiting for others...",
@@ -8402,11 +8468,13 @@ body.room-open #main-battery { display: none !important; }
         friendAdded: "🎉 북친 목록에 추가되었습니다!",
         privateChannelAlert: (name) => `${name} 님과의 비밀 채널로 연결합니다...`,
         roomHeaderLabel: "대화 주제",
-        icebrkLabel: "아이스브레이킹 제안",
+        icebrkLabel: "독서모임 첫 질문",
         convoTipLabel: "대화 팁",
         convoTipHint: "탭하면 다음 팁 →",
         roomPartTitle: "참여자",
         roomLeaveBtn: "나가기",
+        roomStartLabel: "대화 시작",
+        roomMicLabel: "마이크",
         roomReportBtn: "신고",
         talkTipsBtn: "대화 팁",
         roomWaiting: "다른 참여자를 기다리는 중...",
@@ -9279,8 +9347,7 @@ document.getElementById('part-title-label').innerText = lang.partLabel;
         // room screen 라벨 업데이트
         document.getElementById('room-header-label').innerText = lang.roomHeaderLabel;
         document.getElementById('icebreaker-label').innerText = lang.icebrkLabel;
-        document.getElementById('room-leave-btn-circle').title = lang.roomLeaveBtn;
-        document.getElementById('room-leave-btn-circle').innerText = lang.roomLeaveBtn;
+        btApplyRoomTrioLang();
         document.getElementById('talk-tips-btn').title = lang.talkTipsBtn;
         const tipsLinkEl = document.getElementById('room-tips-link');
         if (tipsLinkEl) tipsLinkEl.textContent = currentLang === 'ko' ? '대화 팁' : 'Talk tips';
@@ -10696,16 +10763,18 @@ database.ref('activeTopics/' + safeAgoraChannelId).on('value', snap => {
 
     const ICEBREAKERS = {
         ko: [
-            { emoji: "👋", text: '"만나서 반가워요!" 라고\n인사해보시겠어요?', sub: "낯선 만남도 첫 인사 한 마디면 금방 가까워져요 😊" },
-            { emoji: "😊", text: '"오늘 기분이 어떠세요?" 라고\n먼저 물어봐보세요!', sub: "상대방의 하루가 궁금하다는 표현, 참 따뜻하죠 ☀️" },
-            { emoji: "🌟", text: '"이 주제 어떻게 생각하세요?" 라고\n의견을 물어봐요!', sub: "서로의 생각을 나누는 순간, 대화가 깊어져요 💬" },
-            { emoji: "🎵", text: '"요즘 어떻게 지내세요?" 라고\n시작해보는 건 어떨까요?', sub: "가벼운 안부 한 마디로 분위기를 풀어봐요 🍀" },
+            { emoji: "📖", text: '이 책에서 가장 밑줄 긋고 싶었던 문장은 뭐였어요?', sub: "짧은 한 줄이어도 좋아요. 각자의 시선이 달라서 더 재밌어져요." },
+            { emoji: "🔍", text: '읽기 전 기대와 가장 달랐던 부분은요?', sub: "의외였던 전개나 놀랐던 생각을 가볍게 나눠 보세요." },
+            { emoji: "💭", text: '다 읽고 나서 제일 먼저 떠오른 단어는요?', sub: "긴 감상 대신 단어 하나면 충분해요." },
+            { emoji: "☕", text: '등장인물 중 한 명과 차를 마신다면 누구예요?', sub: "가장 물어보고 싶은 질문 하나까지 함께 들려주세요." },
+            { emoji: "💌", text: '이 책을 딱 한 사람에게만 권한다면 누구예요?', sub: "왜 그 사람이 떠올랐는지도 궁금해요." },
         ],
         en: [
-            { emoji: "👋", text: 'Try saying\n"Nice to meet you!" first!', sub: "A warm greeting makes every new connection easier 😊" },
-            { emoji: "😊", text: 'How about asking\n"How\'s your day going?"', sub: "Showing curiosity about someone\'s day is a great start ☀️" },
-            { emoji: "🌟", text: 'Try "What do you think\nabout this topic?"', sub: "Sharing perspectives makes conversations richer 💬" },
-            { emoji: "🎵", text: 'Start with\n"How have you been lately?"', sub: "A simple check-in sets a friendly tone right away 🍀" },
+            { emoji: "📖", text: "Which line in this book did you most want to underline?", sub: "Even one short sentence can open up great perspectives." },
+            { emoji: "🔍", text: "What surprised you most compared to what you expected?", sub: "Unexpected turns make the best conversation starters." },
+            { emoji: "💭", text: "What's the first word that came to mind after finishing?", sub: "A single word is more than enough to get started." },
+            { emoji: "☕", text: "Which character would you invite for tea, and what would you ask?", sub: "Characters are often the easiest way into a book talk." },
+            { emoji: "💌", text: "If you could recommend this book to just one person, who would it be?", sub: "Sharing who came to mind says a lot about what stayed with you." },
         ]
     };
 
@@ -10749,8 +10818,7 @@ database.ref('activeTopics/' + safeAgoraChannelId).on('value', snap => {
         document.getElementById('icebreaker-label').textContent = lang.icebrkLabel;
         document.getElementById('convo-tip-label').textContent = lang.convoTipLabel;
         document.getElementById('convo-tip-hint').textContent = lang.convoTipHint;
-        document.getElementById('room-leave-btn-circle').title = lang.roomLeaveBtn;
-        document.getElementById('room-leave-btn-circle').innerText = lang.roomLeaveBtn;
+        btApplyRoomTrioLang();
         document.getElementById('talk-tips-btn').title = lang.talkTipsBtn;
         const roomTipsLinkEl = document.getElementById('room-tips-link');
         if (roomTipsLinkEl) roomTipsLinkEl.textContent = currentLang === 'ko' ? '대화 팁' : 'Talk tips';
@@ -11714,15 +11782,36 @@ database.ref('activeTopics/' + safeAgoraChannelId).on('value', snap => {
         document.getElementById('nickname-modal').classList.add('active');
     }
 
-    // 대화방 마이크 음소거 토글 — 꺼졌을 때 마이크 아이콘에 대각선이 그어져 확실히 표시됨
+    // PR #33: 방 하단 트리오(마이크 · 대화 시작 · 나가기) 라벨·툴팁 언어 동기화 — 버튼 안 SVG 아이콘은 건드리지 않는다
+    function btApplyRoomTrioLang() {
+        const lang = textData[currentLang] || textData.ko;
+        const isKo = currentLang === 'ko';
+        const micLbl = document.getElementById('room-mic-label');
+        if (micLbl) micLbl.textContent = lang.roomMicLabel;
+        const startLbl = document.getElementById('room-start-round-label');
+        if (startLbl) startLbl.textContent = lang.roomStartLabel;
+        const leaveLbl = document.getElementById('room-leave-label');
+        if (leaveLbl) leaveLbl.textContent = lang.roomLeaveBtn;
+        const micBtn = document.getElementById('room-mic-btn');
+        if (micBtn) {
+            const mt = isMicMuted ? (isKo ? '마이크 켜기' : 'Unmute') : (isKo ? '마이크 끄기' : 'Mute');
+            micBtn.title = mt;
+            micBtn.setAttribute('aria-label', mt);
+        }
+        const leaveBtn = document.getElementById('room-leave-btn-circle');
+        if (leaveBtn) {
+            leaveBtn.title = lang.roomLeaveBtn;
+            leaveBtn.setAttribute('aria-label', lang.roomLeaveBtn);
+        }
+    }
+
+    // 대화방 마이크 음소거 토글 — 꺼졌을 때 마이크 아이콘에 대각선 슬래시가 그어져 확실히 표시됨
     function toggleMic() {
         isMicMuted = !isMicMuted;
         if (localAudioTrack) localAudioTrack.setEnabled(!isMicMuted);
         const btn = document.getElementById('room-mic-btn');
-        if (btn) {
-            btn.classList.toggle('muted', isMicMuted);
-            btn.title = isMicMuted ? (currentLang === 'ko' ? '마이크 켜기' : 'Unmute') : (currentLang === 'ko' ? '마이크 끄기' : 'Mute');
-        }
+        if (btn) btn.classList.toggle('muted', isMicMuted);
+        btApplyRoomTrioLang();
     }
 
     // 전화 수신/거절이나 백그라운드 전환 등으로 OS가 마이크 캡처를 강제로 끊어버리면
