@@ -381,7 +381,11 @@
         .lang-pill.active { background: var(--accent-color); color: var(--accent-ink); }
         .lang-pill.inactive { background: transparent; color: rgba(255,255,255,0.45); }
         .settings-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
-        #settings-time-card { grid-column: 1 / -1; }
+        #settings-time-card, #settings-sub-card { grid-column: 1 / -1; }
+        /* 게스트 순서(잠긴 카드 → 남은 시간 → 구독 현황)에서도 구독 현황은 맨 아래 */
+        #settings-cards.guest-order #settings-sub-card { order: 3; grid-column: 1 / -1; }
+        .settings-sub-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+        .settings-sub-row .settings-card-sub { margin-top: 0; flex: none; white-space: nowrap; }
         /* 마이페이지: '오늘 받은 번개'·'대화 충전량' 카드는 숨김(JS가 계속 갱신하므로 DOM은 유지) — '오늘 남은 시간'만 노출 */
         #settings-badge-card, #settings-rank-card, #settings-guest-locked-wrap { display: none !important; }
         /* 게스트일 때: 대화충전량+오늘 받은 배지를 하나로 묶어 블러 오버레이로 덮고, 오늘 남은 시간은 맨 아래로 */
@@ -2223,9 +2227,9 @@ html[data-cute-mode="cute"] #bookhome-screen { color: #2B2420; }
     justify-content: space-between;
     /* 로고 줄을 우상단 고정 설정 버튼(⋮, 40px)과 같은 가로 중심선에 맞춘다.
        body padding-top = max(20px, safe-area-top), ⋮ 중심 = safe-area-top + 20px + 20px
-       로고 높이 21px(중심 10.5px) 기준으로 위 패딩을 역산해 두 중심이 항상 같아진다.
+       로고 높이 22px(중심 11px — 메인 화면 .disco-navbar-logo와 동일) 기준으로 위 패딩을 역산해 두 중심이 항상 같아진다.
        sticky로 붙을 때도 같은 위치( top: max(20px, safe-area-top) )라 스크롤 중에도 어긋나지 않음 */
-    padding: calc(29.5px - max(0px, 20px - env(safe-area-inset-top, 0px))) 56px 6px 16px;
+    padding: calc(29px - max(0px, 20px - env(safe-area-inset-top, 0px))) 56px 6px 16px;
     position: sticky;
     top: max(20px, env(safe-area-inset-top, 0px));
     z-index: 30;
@@ -2233,7 +2237,7 @@ html[data-cute-mode="cute"] #bookhome-screen { color: #2B2420; }
     background: linear-gradient(to bottom, rgba(24,32,38,0.92), rgba(24,32,38,0.55));
 }
 html[data-cute-mode="cute"] .bt-topbar { background: linear-gradient(to bottom, rgba(247,244,238,0.95), rgba(247,244,238,0.6)); }
-.bt-brand { display: flex; align-items: center; gap: 7px; line-height: 1; }
+.bt-brand { display: flex; align-items: center; gap: 8px; line-height: 1; }
 .bt-brand-logo { font-size: 21px; line-height: 1; color: var(--accent-text); font-weight: 800; }
 .bt-brand-word { font-size: 14px; font-weight: 800; letter-spacing: 0.08em; }
 
@@ -3639,6 +3643,13 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
                     <div class="settings-card-value" id="settings-time-value" style="color: var(--accent-text);">--:--:--</div>
                     <div class="settings-card-sub" id="settings-time-sub">구독 혜택</div>
                 </div>
+                <div class="settings-card" id="settings-sub-card" onclick="openSettingsSubscription()" style="cursor:pointer; grid-column: 1 / -1;">
+                    <div class="settings-card-label" id="settings-sub-label">구독 현황</div>
+                    <div class="settings-sub-row">
+                        <div class="settings-card-value" id="settings-sub-value">--</div>
+                        <div class="settings-card-sub" id="settings-sub-hint">구독·관리 ›</div>
+                    </div>
+                </div>
             </div>
 
             <button id="admin-push-btn" onclick="registerAdminPushToken()" style="display:none; width:100%; margin-top:0; margin-bottom:8px; padding:11px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1); border-radius:12px; color:rgba(255,255,255,0.7); font-size:13px; font-weight:600; cursor:pointer;">🔔 이 기기로 로그인 알림 받기</button>
@@ -3738,8 +3749,9 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
     <div id="bookhome-screen">
         <div class="bt-topbar">
             <div class="bt-brand">
-                <span class="bt-brand-logo">∞</span>
-                <span class="bt-brand-word">B-TALK</span>
+                <img class="disco-navbar-logo app-logo-dark" src="logoboundlesstalk.png" alt="Book Talk">
+                <img class="disco-navbar-logo app-logo-cute" src="logoboundlesstalk.png" alt="Book Talk">
+                <span class="disco-navbar-word">book talk</span>
             </div>
         </div>
 
@@ -3816,8 +3828,9 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
     <div id="bt-visitor-screen">
         <div class="bt-topbar">
             <div class="bt-brand">
-                <span class="bt-brand-logo">∞</span>
-                <span class="bt-brand-word">B-TALK</span>
+                <img class="disco-navbar-logo app-logo-dark" src="logoboundlesstalk.png" alt="Book Talk">
+                <img class="disco-navbar-logo app-logo-cute" src="logoboundlesstalk.png" alt="Book Talk">
+                <span class="disco-navbar-word">book talk</span>
             </div>
         </div>
         <div class="bt-visitor-bar">
@@ -3864,7 +3877,7 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
     </div>
 
         <div class="bt-bottom-bar" id="bt-bottom-bar" style="display:none;">
-            <button class="bt-bb" id="bt-bb-talk" onclick="btBottomTab('talk')"><span class="bt-bb-ico">🎙</span><span class="bt-bb-label" data-ko="책톡방" data-en="Tables">책톡방</span></button>
+            <button class="bt-bb" id="bt-bb-talk" onclick="btBottomTab('talk')"><span class="bt-bb-ico">🎙</span><span class="bt-bb-label" data-ko="책산책" data-en="Tables">책산책</span></button>
             <button class="bt-bb active" id="bt-bb-home" onclick="btBottomTab('home')"><span class="bt-bb-ico">🏠</span><span class="bt-bb-label" data-ko="내 책방" data-en="My shelf">내 책방</span></button>
         </div>
     <!-- 책방 정보 편집 -->
@@ -3997,7 +4010,7 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
             </div>
             <div class="disco-navbar">
                 <div class="disco-navbar-links">
-                    <a class="active" id="nav-tab-discover" onclick="switchDiscoTab('discover')">책톡방</a><a id="nav-tab-trending" onclick="switchDiscoTab('trending')">인기</a><a id="nav-tab-mycircles" onclick="switchDiscoTab('mycircles')">내 기록</a>
+                    <a class="active" id="nav-tab-discover" onclick="switchDiscoTab('discover')">책산책</a><a id="nav-tab-trending" onclick="switchDiscoTab('trending')">인기</a><a id="nav-tab-mycircles" onclick="switchDiscoTab('mycircles')">내 기록</a>
                 </div>
                 <button class="disco-navbar-cta" id="disco-navbar-cta-btn" onclick="openDiscoCreateModal()">책으로 열기</button>
             </div>
@@ -4017,7 +4030,7 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
             <div id="discover-tab-discover">
                 <div class="disco-eyebrow" id="disco-eyebrow">One Book. Four Seats.</div>
                 <div class="disco-head">
-                    <h2 class="disco-title" id="disco-title">책톡방</h2>
+                    <h2 class="disco-title" id="disco-title">책산책</h2>
                     <span class="disco-live-count" id="disco-live-count-text">0개 방 진행 중</span>
                 </div>
                 <div class="disco-search-row">
@@ -4030,7 +4043,7 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
                     <label class="disco-filter"><input type="checkbox" id="disco-filter-sched" onchange="applyDiscoFilter('sched')"><span id="disco-filter-sched-label">시간지정</span></label>
                 </div>
                 <div class="disco-grid" id="disco-grid"></div>
-                <div class="disco-empty" id="disco-empty" style="display:none;">지금 열린 책톡방이 없어요. 책을 골라 첫 방을 열어보세요!</div>
+                <div class="disco-empty" id="disco-empty" style="display:none;">지금 열린 책산책이 없어요. 책을 골라 첫 방을 열어보세요!</div>
             </div>
 
             <div id="discover-tab-trending" style="display:none;">
@@ -4090,7 +4103,7 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
         <!-- ── 방 만들기 모달 ── -->
         <div class="modal-overlay" id="disco-create-modal" onclick="if(event.target===this) closeDiscoCreateModal()">
             <div class="disco-modal-box">
-                <div class="disco-modal-title" id="disco-create-title">책톡방 열기</div>
+                <div class="disco-modal-title" id="disco-create-title">책산책 열기</div>
 
                 <div class="disco-modal-label" id="disco-create-topic-label">책</div>
                 <!-- 기존 주제 입력은 숨기고(값 전달용으로만 유지) 책 검색으로 대체한다 -->
@@ -5281,7 +5294,7 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
         { id: 'books',     ko: '책소개',     en: 'Books',      kws: ['책','독서','소설','작가','서평','북토크','도서'] },
         { id: 'general',   ko: '기타',       en: 'General',    kws: [] }
     ];
-    // 책으로 여는 책톡방 전용 분류 — 방 만들기 모달에서 새로 여는 방에만 쓴다.
+    // 책으로 여는 책산책 전용 분류 — 방 만들기 모달에서 새로 여는 방에만 쓴다.
     // 기존 방에 남아 있는 옛 잡담 카테고리 id(smalltalk·romance 등)는 DISCO_CATEGORIES에서 계속 해석한다.
     const BOOK_CATEGORIES = [
         { id: 'novel',      ko: '소설/에세이', en: 'Fiction & Essays' },
@@ -5327,7 +5340,7 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
         allChip.textContent = currentLang === 'ko' ? '전체' : 'All';
         allChip.onclick = () => { discoActiveCategory = 'all'; renderDiscoChipRow(); renderDiscoGrid(); };
         row.appendChild(allChip);
-        // 책 분류(새 책톡방)를 기본으로 보여주고, 옛 주제 방이 아직 남아 있으면 그 분류도 필터로 유지한다
+        // 책 분류(새 책산책)를 기본으로 보여주고, 옛 주제 방이 아직 남아 있으면 그 분류도 필터로 유지한다
         const legacyCatIds = new Set();
         const collectRoomCats = (list) => { if (Array.isArray(list)) list.forEach(r => { if (r && r.category) legacyCatIds.add(r.category); }); };
         collectRoomCats(typeof discoRooms !== 'undefined' ? discoRooms : []);
@@ -6621,7 +6634,7 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
         if (searchInput) searchInput.placeholder = isKo ? '책 제목·저자 검색...' : 'Search a book title or author...';
         const setText = (id, ko, en) => { const el = document.getElementById(id); if (el) el.textContent = isKo ? ko : en; };
         const setPh = (id, ko, en) => { const el = document.getElementById(id); if (el) el.placeholder = isKo ? ko : en; };
-        setText('disco-create-title', '책톡방 열기', 'Open a book table');
+        setText('disco-create-title', '책산책 열기', 'Open a book table');
         setText('disco-create-topic-label', '책', 'Book');
         setText('disco-create-question-label', '첫 질문 (선택)', 'Question to start with (optional)');
         setText('bt-create-book-btn', '책 검색해서 고르기', 'Search a book');
@@ -6693,6 +6706,13 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
         el.textContent = idLabel;
         el.style.display = idLabel ? '' : 'none';
     }
+    // 구독 상태 조회 — My Circles 구독 카드와 설정 > 구독 현황 카드가 함께 쓴다
+    async function btFetchSubscriptionInfo(uid) {
+        const subSnap = await database.ref('users/' + uid + '/subscription').once('value');
+        const sub = subSnap.val();
+        const valid = !!(sub && sub.plan && sub.expiresAt && new Date(sub.expiresAt) > new Date());
+        return { uid: uid, valid: valid, plan: valid ? sub.plan : null, expiresAt: valid ? sub.expiresAt : null };
+    }
     async function loadMyCirclesSubStatus() {
         const uid = auth.currentUser ? auth.currentUser.uid : null;
         const isKo = currentLang === 'ko';
@@ -6700,14 +6720,12 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
         if (!valueEl) return;
         if (!uid) { valueEl.textContent = isKo ? '로그인 필요' : 'Login required'; return; }
         try {
-            const subSnap = await database.ref('users/' + uid + '/subscription').once('value');
-            const sub = subSnap.val();
-            const subValid = !!(sub && sub.plan && sub.expiresAt && new Date(sub.expiresAt) > new Date());
-            if (subValid) {
-                if (sub.plan === 'early50') {
+            const info = await btFetchSubscriptionInfo(uid);
+            if (info.valid) {
+                if (info.plan === 'early50') {
                     valueEl.textContent = isKo ? '첫 유저 50명 패스권 혜택 이용 중' : 'On the first-50-members Pass perk';
                 } else {
-                    const planName = sub.plan === 'monthly' ? 'Monthly' : 'Weekly';
+                    const planName = info.plan === 'monthly' ? 'Monthly' : 'Weekly';
                     valueEl.textContent = isKo ? `${planName} 플랜 이용 중` : `On the ${planName} Plan`;
                 }
                 valueEl.classList.remove('dim');
@@ -7480,7 +7498,7 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
                 // 둘러보기 세션이면 방 목록 위에 "로그인하면 참여할 수 있어요" 안내 바를 띄운다
                 updatePreviewBar();
                 // 책방(Book Talk 홈) 화면 — 로그인한 실제 계정이면 첫 화면으로, 둘러보기 게스트는
-                // 기존처럼 방 목록(책톡방)부터 보여준다.
+                // 기존처럼 방 목록(책산책)부터 보여준다.
                 if (typeof btOnMainRevealed === 'function') btOnMainRevealed();
             }
 
@@ -12095,6 +12113,7 @@ function openSettingsModal() {
     overlay.classList.add('open');
     updateSettingsModalLang();
     loadSettingsMyPage();
+    loadSettingsSubStatus();
     updateLogoutBtnLabel();
     const adminBtn = document.getElementById('admin-push-btn');
     const adminDebugBtn = document.getElementById('admin-push-debug-btn');
@@ -12157,6 +12176,8 @@ function updateSettingsModalLang() {
     document.getElementById('settings-time-label').textContent = isKo ? '남은 북토크 시간' : 'Book Talk time left';
     document.getElementById('settings-account-label').textContent = isKo ? '계정' : 'Account';
     document.getElementById('settings-time-sub').textContent = '';
+    document.getElementById('settings-sub-label').textContent = isKo ? '구독 현황' : 'Subscription';
+    renderSettingsSubStatus();
     document.getElementById('settings-badge-label').textContent = isKo ? '오늘 받은 번개' : 'Lightning received today';
     document.getElementById('settings-rank-label').textContent = isKo ? '대화 충전량' : 'Talk Charge';
     document.getElementById('settings-rank-sub').textContent = '';
@@ -12305,6 +12326,63 @@ async function loadSettingsMyPage() {
             }
         } catch(e) { console.warn('settings time load failed:', e); }
     }
+}
+
+// ── 설정 > 구독 현황 카드 ──
+let _settingsSubInfo = null; // 언어를 바꿀 때 DB 재조회 없이 다시 그리기 위한 캐시
+function renderSettingsSubStatus() {
+    const valueEl = document.getElementById('settings-sub-value');
+    const hintEl = document.getElementById('settings-sub-hint');
+    if (!valueEl) return;
+    const isKo = currentLang === 'ko';
+    if (hintEl) hintEl.textContent = isKo ? '구독·관리 ›' : 'Manage ›';
+    const info = _settingsSubInfo;
+    if (!info) { valueEl.textContent = '--'; return; }
+    valueEl.classList.remove('dim');
+    valueEl.style.color = '';
+    if (!info.uid) {
+        valueEl.textContent = isKo ? '로그인 필요' : 'Login required';
+        valueEl.classList.add('dim');
+        return;
+    }
+    if (info.valid) {
+        const d = new Date(info.expiresAt);
+        const dateText = isNaN(d.getTime()) ? '' : `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
+        if (info.plan === 'early50') {
+            valueEl.textContent = isKo ? `초기 50명 무료 혜택 (~${dateText})` : `First-50 free perk (~${dateText})`;
+        } else if (info.plan === 'weekly') {
+            valueEl.textContent = isKo ? `주간 구독 중 (~${dateText})` : `Weekly plan (~${dateText})`;
+        } else {
+            valueEl.textContent = isKo ? `월간 구독 중 (~${dateText})` : `Monthly plan (~${dateText})`;
+        }
+        valueEl.style.color = 'var(--accent-color)';
+        return;
+    }
+    valueEl.textContent = isKo ? '무료 이용 중' : 'Free plan';
+    valueEl.classList.add('dim');
+}
+async function loadSettingsSubStatus() {
+    const user = auth.currentUser;
+    if (!user || isGuest || user.isAnonymous) {
+        _settingsSubInfo = { uid: null, valid: false, plan: null, expiresAt: null };
+        renderSettingsSubStatus();
+        return;
+    }
+    try {
+        _settingsSubInfo = await btFetchSubscriptionInfo(user.uid);
+        renderSettingsSubStatus();
+    } catch (e) {
+        console.warn('settings sub status load failed:', e);
+        if (!_settingsSubInfo) {
+            const valueEl = document.getElementById('settings-sub-value');
+            if (valueEl) { valueEl.textContent = '--'; valueEl.classList.remove('dim'); valueEl.style.color = ''; }
+        }
+    }
+}
+// 구독 현황 카드 탭 → 설정 팝업을 닫고 구독(결제) 모달을 연다
+function openSettingsSubscription() {
+    closeSettingsModal();
+    openMainPayModal();
 }
 
 function closeFriendsModal() {
