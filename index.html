@@ -917,6 +917,7 @@ select { background: #222D35; color: rgba(255,255,255,0.5); border: 1px solid rg
 
         .target-select-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; max-height: 160px; overflow-y: auto; }
         .vote-target-empty-note { color: rgba(255,255,255,0.45); text-align: center; }
+        #modal-desc, .vote-target-empty-note { word-break: keep-all; }
         html[data-cute-mode="cute"] .vote-target-empty-note { color: rgba(43,36,32,0.5); }
         #mycircles-friends-panel { max-height: none; overflow: visible; margin-bottom: 0; }
         .target-btn {
@@ -1309,8 +1310,30 @@ color: #F0EAE2;
             text-align: left;
             flex: none;
         }
-        .room-topic-header-row { display: flex; align-items: center; gap: 6px; }
-        .room-topic-header .room-topic-display { font-size: 19px; }
+        .room-topic-header-row { display: flex; align-items: center; gap: 6px; width: 100%; }
+        .room-topic-header .room-topic-display { font-size: 19px; word-break: keep-all; overflow-wrap: anywhere; }
+        /* 책으로 연 방: 책 제목 아래 서브라인(방장이 적은 한 줄) — 없으면 display:none 이라 여백 0 */
+        .room-topic-sub {
+            display: none;
+            margin-top: 5px;
+            font-size: 13.5px;
+            font-weight: 400;
+            letter-spacing: 0.01em;
+            line-height: 1.55;
+            color: var(--muted-color);
+            word-break: keep-all;
+            overflow-wrap: anywhere;
+        }
+        /* 모바일 전용 대화 팁 텍스트 링크 — 예전 원 중앙 전구(💡) 버튼을 없앤 자리를 조용한 텍스트로 대체 */
+        .room-tips-link {
+            display: none;
+            margin-left: auto;
+            background: none; border: none; box-shadow: none;
+            padding: 4px 0; width: auto;
+            font-size: 10px; font-weight: 600; letter-spacing: 0.14em;
+            color: var(--muted-color); cursor: pointer; line-height: 1;
+        }
+        .room-tips-link:hover { color: var(--accent-text); }
         .room-ring-topic {
             position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
             display: flex; flex-direction: column; align-items: center; gap: 4px;
@@ -1442,7 +1465,6 @@ color: #F0EAE2;
             text-align: center; width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
         }
         .room-seat.speaking .room-seat-name { color: #F0EAE2; }
-        .room-seat-battery { font-size: 10px; opacity: 0.7; }
         .room-seat-icons { display: flex; gap: 10px; }
         .room-seat-icon {
             font-size: 13px; color: rgba(255,255,255,0.35); cursor: pointer; transition: color 0.15s;
@@ -1533,7 +1555,7 @@ color: #F0EAE2;
                 padding: 24px; width: 100%; max-width: 380px; max-height: 80vh; overflow-y: auto;
                 display: flex; flex-direction: column; gap: 16px; position: relative;
             }
-            #talk-tips-btn { display: flex; }
+            #room-tips-link { display: inline-block; }
         }
 
         /* ── 핑퐁 모드 토글 ── */
@@ -3247,6 +3269,8 @@ body.bt-bar-open #discover-screen { padding-bottom: 86px; }
 body.bt-bar-open #bt-bottom-bar { display: flex; }
 /* 내 책방 화면에서는 우상단 공용 배터리(🔋 N%)를 숨긴다 — 다른 화면·통화방(in-room-flow)·에너지 로직은 그대로 */
 body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
+/* 대화방(in-room-flow)에서는 상단 바의 배터리(🔋 N%) 표시를 숨긴다 — 요소 ID·에너지/결제 계산 로직은 그대로 유지 */
+body.room-open #main-battery { display: none !important; }
         /* ══════════════════════════════════════════════════════════════════════
            테마 믹스 01L+02D — 파우더 블루 & 버터(라이트) / 딥 슬레이트 & 샌드(다크)
            가독성·대비 보정 블록 (스타일시트 맨 끝 — 같은 우선순위에서 마지막에 적용)
@@ -4656,10 +4680,11 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
                 <div class="room-topic-header-row">
                     <div class="room-header-label" id="room-header-label">대화 주제</div>
                     <span class="speech-style-badge" id="room-topic-style-badge" style="display:none;"></span>
+                    <button class="room-tips-link" id="room-tips-link" type="button" onclick="toggleTalkTipsPanel()">대화 팁</button>
                 </div>
                 <div class="room-topic-display" id="room-topic-display">—</div>
-                <!-- 책으로 연 방: 방장이 적은 "이야기할 질문" 한 줄 -->
-                <div id="room-question-display" style="display:none; margin-top:8px; padding:8px 11px; border-radius:10px; background:rgba(var(--accent-rgb),0.08); border:1px solid rgba(var(--accent-rgb),0.22); font-size:12.5px; line-height:1.5; color:rgba(255,255,255,0.75); word-break:keep-all;"></div>
+                <!-- 책으로 연 방: 책 제목(메인) 아래에 방장이 적은 한 줄(첫 질문)을 서브라인으로 — 제목과 다를 때만 표시 -->
+                <div class="room-topic-sub" id="room-question-display" style="display:none;"></div>
             </div>
             <div class="room-ring-wrap">
                 <div class="room-participants-section">
@@ -5591,7 +5616,7 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
         const btnLabel = full
             ? (isKo ? '자리 없음' : 'Full')
             : (count === 0
-                ? (isKo ? '방 열기' : 'Open room')
+                ? (isKo ? '참여하기' : 'Join')
                 : (isKo ? '입장하기' : 'Join'));
         return { count: count, maxPeople: maxPeople, full: full, live: live, timed: timed, minutes: minutes,
             timeLabel: timeLabel, compactLabel: compactLabel, centerLabel: centerLabel, pillLabel: pillLabel, statusLabel: statusLabel, btnLabel: btnLabel };
@@ -6137,6 +6162,8 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
         // 게스트도 방을 눌러보는 것까진 자유롭게 두고, 실제 입장 시도(join-btn 핸들러)에서만 막음
         if (isJoined || isJoining) return;
         pendingRoomCategory = room.category;
+        // 카드에 실린 방장의 한 줄(첫 질문)을 방 안 헤더 서브라인으로 이어받는다
+        pendingRoomQuestion = (room && room.question) || null;
         pingpongMode = !!room.pingpong;
         setPingpongToggleUI(pingpongMode);
         // 말투는 방 만든 사람이 이미 정했으므로, 참여자는 다시 고르지 않고 그대로 이어받음
@@ -7367,7 +7394,7 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
             repTitle: "TALK STATS",
             badgeManner: "NICE", badgeLogic: "LOGIC", badgeHumor: "FUN", badgeEmpathy: "WARM", badgePassion: "BOLD",
             mTitle: "Conversation Report",
-            mDesc: "Leave a bookmark on a fellow reader's bookroom or add them to your Favorites!",
+            mDesc: "Leave a bookmark or add them to your Favorites!",
             sendBoltBtn: "Send Lightning", vSkip: "Skip & Close",
             reportBookmarkBtn: "Leave a bookmark", reportFavoriteBtn: "+ Add to Favorites",
             aiLoading: "AI Chat Summary Loading...",
@@ -7509,7 +7536,7 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
             repTitle: "대화스탯",
             badgeManner: "친절", badgeLogic: "논리", badgeHumor: "유머", badgeEmpathy: "공감", badgePassion: "열정",
             mTitle: "대화 분석 리포트",
-            mDesc: "함께 이야기한 상대방 책방에 책갈피를 남기거나 단골 책방으로 추가해 보세요!",
+            mDesc: "책갈피를 남기거나 단골 책방으로 추가해 보세요!",
             sendBoltBtn: "번개 보내기", vSkip: "닫기 및 건너뛰기",
             reportBookmarkBtn: "책갈피 남기기", reportFavoriteBtn: "+ 단골 책방 추가",
             aiLoading: "AI가 대화 요약본을 추출하는 중...",
@@ -7897,6 +7924,11 @@ database.ref('activeTopics').on('value', (snap) => {
                 pingpong: channelId.endsWith('_pp'),
                 style: entry[1].style || null,
                 roomId: entry[1].roomId || null,
+                // 방장이 적은 한 줄(첫 질문) — 방 안 헤더의 책 제목 아래 서브라인으로 보여준다
+                question: (() => {
+                    const qUser = liveUsers.find(([, u]) => u && u.question);
+                    return qUser ? String(qUser[1].question) : null;
+                })(),
                 avatarEmoji: avatarUser ? avatarUser[1].avatarEmoji : null,
                 avatarColor: avatarUser ? avatarUser[1].avatarColor : null,
                 // 산책 시작 시각 후보(기존 필드만 읽음): 지금 들어와 있는 사람 중 가장 먼저 들어온 joinedAt,
@@ -8483,6 +8515,9 @@ document.getElementById('part-title-label').innerText = lang.partLabel;
         document.getElementById('room-leave-btn-circle').title = lang.roomLeaveBtn;
         document.getElementById('room-leave-btn-circle').innerText = lang.roomLeaveBtn;
         document.getElementById('talk-tips-btn').title = lang.talkTipsBtn;
+        const tipsLinkEl = document.getElementById('room-tips-link');
+        if (tipsLinkEl) tipsLinkEl.textContent = currentLang === 'ko' ? '대화 팁' : 'Talk tips';
+
         updateRoomParticipants();
 
         // 자막 버튼 텍스트 언어 동기화
@@ -9465,7 +9500,7 @@ document.getElementById('max-people-group').style.visibility = "hidden";
                 if (finalTopic && !finalTopic.startsWith('🔒_')) {
                     try {
     const myTopicRef = database.ref('activeTopics/' + safeAgoraChannelId + '/' + auth.currentUser.uid);
-    const myTopicData = { topic: finalTopic, style: selectedSpeechStyle, nickname: myNickname || 'Anonymous', guest: isGuest, energyEmoji: myBatteryEmoji || '👋', avatarEmoji: myAvatarEmoji || '👋', avatarColor: myAvatarColor || 'gray', agoraUid: String(myUid), category: pendingRoomCategory || guessDiscoCategory(finalTopic), maxPeople: maxPeople, roomId: pendingRoomsRoomId || null };
+    const myTopicData = { topic: finalTopic, style: selectedSpeechStyle, nickname: myNickname || 'Anonymous', guest: isGuest, energyEmoji: myBatteryEmoji || '👋', avatarEmoji: myAvatarEmoji || '👋', avatarColor: myAvatarColor || 'gray', agoraUid: String(myUid), category: pendingRoomCategory || guessDiscoCategory(finalTopic), maxPeople: maxPeople, question: pendingRoomQuestion || null, roomId: pendingRoomsRoomId || null };
     await myTopicRef.set({ ...myTopicData, ts: firebase.database.ServerValue.TIMESTAMP, joinedAt: firebase.database.ServerValue.TIMESTAMP });
     pendingRoomCategory = null;
     myTopicRef.onDisconnect().remove();
@@ -9880,12 +9915,18 @@ database.ref('activeTopics/' + safeAgoraChannelId).on('value', snap => {
     function showRoomScreen(topic) {
         const displayTopic = (topic && topic.startsWith('🔒_')) ? (currentLang === 'ko' ? '🔒 1:1 대화' : '🔒 Private Chat') : (topic || '—');
         document.getElementById('room-topic-display').textContent = displayTopic;
-        // 책으로 연 방이면 방장이 적은 질문을 주제 아래에 한 줄로 보여준다(없으면 숨김)
+        // 책으로 연 방: 책 제목(메인) 아래에 방장이 적은 한 줄(첫 질문)을 청초한 서브라인으로 — 제목과 다를 때만(없으면 여백 0)
         const questionEl = document.getElementById('room-question-display');
         if (questionEl) {
-            const q = pendingRoomQuestion || currentRoomQuestion || null;
-            if (q) { questionEl.textContent = 'Q. ' + q; questionEl.style.display = 'block'; }
-            else { questionEl.textContent = ''; questionEl.style.display = 'none'; }
+            const q = String(pendingRoomQuestion || currentRoomQuestion || '').trim();
+            const normRoomTitle = (s) => String(s || '').replace(/\s+/g, ' ').trim().toLowerCase();
+            if (q && normRoomTitle(q) !== normRoomTitle(displayTopic)) {
+                questionEl.textContent = q;
+                questionEl.style.display = 'block';
+            } else {
+                questionEl.textContent = '';
+                questionEl.style.display = 'none';
+            }
         }
         const topicStyleBadge = document.getElementById('room-topic-style-badge');
         if (topicStyleBadge) {
@@ -9914,6 +9955,8 @@ database.ref('activeTopics/' + safeAgoraChannelId).on('value', snap => {
         document.getElementById('room-leave-btn-circle').title = lang.roomLeaveBtn;
         document.getElementById('room-leave-btn-circle').innerText = lang.roomLeaveBtn;
         document.getElementById('talk-tips-btn').title = lang.talkTipsBtn;
+        const roomTipsLinkEl = document.getElementById('room-tips-link');
+        if (roomTipsLinkEl) roomTipsLinkEl.textContent = currentLang === 'ko' ? '대화 팁' : 'Talk tips';
 
         updateRoomParticipants();
         document.getElementById('room-screen').classList.add('active');
@@ -10659,11 +10702,10 @@ database.ref('activeTopics/' + safeAgoraChannelId).on('value', snap => {
             const meLabel = currentLang === 'ko' ? '(나)' : '(You)';
             const displayName = myNickname || 'Me';
             // 게스트도 색깔+동물 아바타를 고르므로 더 이상 "guest" 텍스트로 대체하지 않음.
-            // 배터리(대화 충전량)는 아바타 원이 아니라 닉네임 글자 옆에 표시
-            const meBatteryTag = isGuest ? '' : ` <span class="room-seat-battery">${myBatteryEmoji}</span>`;
+            // 대화방에서는 배터리(대화 충전량) 표시를 하지 않는다 — 내부 계산·결제 로직은 그대로
             meEl.innerHTML = `
                 <div class="room-seat-avatar"><span class="animal-avatar">${avatarIconHtml(myAvatarEmoji, myAvatarColor, 'lg')}</span><span class="speaking-bar"><span></span><span></span><span></span><span></span></span></div>
-                <div class="room-seat-name">${displayName} ${meLabel}${meBatteryTag}</div>
+                <div class="room-seat-name">${displayName} ${meLabel}</div>
                 <div class="pp-seat-timer" id="pp-seat-timer-me"></div>`;
             list.appendChild(meEl);
         }
@@ -10674,13 +10716,11 @@ database.ref('activeTopics/' + safeAgoraChannelId).on('value', snap => {
             el.id = `room-part-${uid}`;
             const fbUid = agoraToFirebaseUid[uid] || uid;
             const nickname = uidToNickname[fbUid] || uidToNickname[uid] || `User ${index + 1}`;
-            const guestFlag = uidToIsGuest[fbUid] || uidToIsGuest[uid];
             const avatarEmoji = uidToAvatarEmoji[fbUid] || uidToAvatarEmoji[uid] || '👋';
             const avatarColor = uidToAvatarColor[fbUid] || uidToAvatarColor[uid] || 'gray';
-            const batteryTag = guestFlag ? '' : ` <span class="room-seat-battery">${uidToBatteryEmoji[fbUid] || '👋'}</span>`;
             el.innerHTML = `
                 <div class="room-seat-avatar"><span class="animal-avatar">${avatarIconHtml(avatarEmoji, avatarColor, 'lg')}</span><span class="speaking-bar"><span></span><span></span><span></span><span></span></span></div>
-                <div class="room-seat-name">${nickname}${batteryTag}</div>
+                <div class="room-seat-name">${nickname}</div>
                 <div class="pp-seat-timer" id="pp-seat-timer-${uid}"></div>
                 <div class="room-seat-icons">
                     <span class="room-seat-icon" title="${currentLang === 'ko' ? '북친 추가' : 'Add friend'}" onclick="addFriendMidCall('${fbUid}')">＋</span>
@@ -11883,7 +11923,7 @@ database.ref('activeTopics/' + safeAgoraChannelId).on('value', snap => {
         toggleVoteBadgeButtons(false);
 
         if (sessionParticipants.length === 0) {
-            container.innerHTML = `<div class="vote-target-empty-note" style="font-size:12px; padding:10px; line-height:1.4;">${currentLang === 'ko' ? "• 대화 시간이 짧거나 상대방 기록이 없어 책갈피를 남길 대상이 없어요." : "• No peer record available to leave a bookmark."}</div>`;
+            container.innerHTML = `<div class="vote-target-empty-note" style="font-size:12.5px; padding:10px 4px; line-height:1.6;">${currentLang === 'ko' ? "대화 시간이 짧거나 상대방 기록이 없어 책갈피를 남길 대상이 없어요. 😢" : "The conversation was short or they have no record yet, so there is no one to leave a bookmark for. 😢"}</div>`;
             return;
         }
 
@@ -15159,7 +15199,7 @@ function btGetLiveRooms() {
             const isbn = btIsbnFromChannel(r.channelId);
             if (!isbn || !shelf[isbn]) return;
             push({
-                isbn, title: r.topic || (shelf[isbn] && shelf[isbn].title), question: null,
+                isbn, title: r.topic || (shelf[isbn] && shelf[isbn].title), question: r.question || null,
                 channelId: r.channelId, roomId: r.roomId, occupancy: r.occupancy || 0,
                 participantCount: r.occupancy || 0, category: r.category, pingpong: r.pingpong,
                 style: r.style, maxPeople: r.maxPeople || 4
@@ -15215,6 +15255,7 @@ function btEnterRoom(room) {
             channelId: room.channelId, topic: room.title, category: room.category || 'book',
             maxPeople: room.maxPeople || 4, occupancy: room.occupancy || 0,
             pingpong: room.pingpong, style: room.style, roomId: room.roomId,
+            question: room.question || null,
             avatarEmoji: null, avatarColor: null, joined: false, isHost: false
         });
     }
