@@ -12355,7 +12355,8 @@ function renderSettingsSubStatus() {
         } else {
             valueEl.textContent = isKo ? `월간 구독 중 (~${dateText})` : `Monthly plan (~${dateText})`;
         }
-        valueEl.style.color = 'var(--accent-color)';
+        // 라이트 모드에서 --accent-color(#BBD5EA)는 배경용 파스텔이라 글씨가 묻힌다 → 두 테마 모두 읽히는 --accent-text 사용
+        valueEl.style.color = 'var(--accent-text)';
         return;
     }
     valueEl.textContent = isKo ? '무료 이용 중' : 'Free plan';
