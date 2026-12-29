@@ -2924,24 +2924,73 @@ html[data-cute-mode="cute"] .bt-vbook-review { background: rgba(0,0,0,0.025); co
     z-index: 2;
 }
 
-/* 책갈피 */
+/* 책갈피 — 왼쪽으로 밀어(스와이프/드래그) 수정·삭제 */
 .bt-bookmark-form { margin: 0 16px 10px; }
-.bt-bookmark-item {
-    position: relative; margin: 0 16px 8px; padding: 10px 12px; border-radius: 12px;
-    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07);
+.bt-bookmark-swipe {
+    position: relative; margin: 0 16px 8px; border-radius: 12px; overflow: hidden;
+    touch-action: pan-y; -webkit-user-select: none; user-select: none;
 }
-.bt-bookmark-item.has-del { padding-right: 38px; }
+.bt-bookmark-actions {
+    position: absolute; top: 1px; right: 1px; bottom: 1px; z-index: 1;
+    display: flex; align-items: stretch; justify-content: flex-end;
+    border-radius: 0 11px 11px 0; overflow: hidden;
+}
+.bt-bookmark-act-btn {
+    flex: 0 0 auto; width: 64px; min-width: 64px; height: 100%; min-height: 100%;
+    padding: 0 4px; margin: 0; border: none; border-radius: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; line-height: 1; white-space: nowrap; letter-spacing: -0.01em;
+    cursor: pointer; transition: filter 0.15s ease;
+}
+.bt-bookmark-act-btn:active { filter: brightness(0.94); }
+/* 수정 = 차분한 강조색(다크 샌드 / 라이트 파우더 블루) */
+.bt-bookmark-edit-btn {
+    width: 56px; min-width: 56px;
+    background: rgba(227,215,200,0.16); color: #E3D7C8;
+    box-shadow: inset -1px 0 0 rgba(0,0,0,0.22);
+}
+html[data-cute-mode="cute"] .bt-bookmark-edit-btn { background: #DCEAF5; color: #233647; box-shadow: inset -1px 0 0 rgba(35,54,71,0.14); }
+/* 삭제 = 레드/코랄 */
+.bt-bookmark-del { background: #C0392B; color: #FFFFFF; }
+html[data-cute-mode="cute"] .bt-bookmark-del { background: #B3261E; color: #FFFFFF; }
+/* 앞단 카드 — 불투명 배경이라 뒤 버튼이 비치지 않는다 */
+.bt-bookmark-front {
+    position: relative; z-index: 2;
+    transform: translateX(0); transition: transform 0.2s ease; will-change: transform;
+    touch-action: pan-y;
+}
+.bt-bookmark-swipe.is-swipable .bt-bookmark-front { cursor: grab; }
+.bt-bookmark-swipe.dragging .bt-bookmark-front { transition: none; cursor: grabbing; }
+.bt-bookmark-item {
+    padding: 10px 12px; border-radius: 12px;
+    background: #222D35; border: 1px solid #31404B;
+}
 html[data-cute-mode="cute"] .bt-bookmark-item { background: #FFFFFF; border-color: rgba(0,0,0,0.07); }
 .bt-bookmark-text { font-size: 12.5px; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
 .bt-bookmark-meta { margin-top: 4px; font-size: 10.5px; color: rgba(255,255,255,0.4); }
 html[data-cute-mode="cute"] .bt-bookmark-meta { color: rgba(43,36,32,0.45); }
-.bt-bookmark-del {
-    position: absolute; right: 7px; top: 50%; transform: translateY(-50%);
-    width: 24px; height: 24px; min-width: 24px; min-height: 24px; padding: 0; margin: 0; border: none; border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.5); font-size: 14px; line-height: 1; cursor: pointer;
+/* 인라인 수정 폼 */
+.bt-bookmark-edit-form { display: flex; flex-direction: column; gap: 7px; }
+.bt-bookmark-edit-input {
+    width: 100%; min-height: 54px; padding: 8px 10px; border-radius: 9px;
+    border: 1px solid rgba(255,255,255,0.14); background: #182026;
+    color: #F0EAE2; font-family: inherit; font-size: 12.5px; line-height: 1.5;
+    resize: none; outline: none; box-sizing: border-box;
 }
-html[data-cute-mode="cute"] .bt-bookmark-del { background: rgba(0,0,0,0.05); color: rgba(43,36,32,0.5); }
+.bt-bookmark-edit-input:focus { border-color: var(--accent-color); box-shadow: 0 0 0 2px rgba(var(--accent-rgb),0.2); }
+html[data-cute-mode="cute"] .bt-bookmark-edit-input { border-color: #E8E3DC; }
+.bt-bookmark-edit-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.bt-bookmark-edit-count { font-size: 10.5px; color: rgba(255,255,255,0.4); }
+html[data-cute-mode="cute"] .bt-bookmark-edit-count { color: rgba(43,36,32,0.45); }
+.bt-bookmark-edit-actions { display: flex; gap: 6px; }
+.bt-bookmark-edit-actions button {
+    flex: 0 0 auto; width: auto; min-width: 52px; height: 28px; padding: 0 12px; margin: 0;
+    border-radius: 8px; font-size: 12px; font-weight: 700; line-height: 1; cursor: pointer;
+}
+.bt-bookmark-edit-cancel { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.72); border: 1px solid rgba(255,255,255,0.14); }
+html[data-cute-mode="cute"] .bt-bookmark-edit-cancel { background: rgba(0,0,0,0.04); color: #5C544E; border-color: rgba(0,0,0,0.1); }
+.bt-bookmark-edit-save { background: var(--cta-bg); color: var(--cta-text); border: 1px solid transparent; }
+.bt-bookmark-edit-save:disabled { opacity: 0.5; cursor: default; }
 
 /* 단골손님·단골 책방 목록 행 */
 .bt-avatar {
@@ -3057,21 +3106,61 @@ html[data-cute-mode="cute"] #bt-decor-modal .bt-modal-actions {
     width: auto;
     margin-bottom: 0;
 }
-/* 책갈피 삭제(×) 버튼은 위 width:auto 되돌림보다 우선해 24×24 원형을 유지한다 */
+/* 책갈피 슬라이드 액션 버튼·인라인 수정 버튼은 위 width:auto 되돌림보다 우선해 크기를 유지한다
+   (수정 56px + 삭제 64px = 120px, 주인 전용 삭제 64px) */
+#bookhome-screen .bt-bookmark-act-btn,
+#bt-visitor-screen .bt-bookmark-act-btn,
+.bt-bottom-bar .bt-bookmark-act-btn,
+.bt-modal-box .bt-bookmark-act-btn {
+    width: 64px;
+    min-width: 64px;
+    height: 100%;
+    min-height: 100%;
+    padding: 0 4px;
+    margin: 0;
+    flex: 0 0 auto;
+    border-radius: 0;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+}
+#bookhome-screen .bt-bookmark-edit-btn,
+#bt-visitor-screen .bt-bookmark-edit-btn,
+.bt-bottom-bar .bt-bookmark-edit-btn,
+.bt-modal-box .bt-bookmark-edit-btn {
+    width: 56px;
+    min-width: 56px;
+}
 #bookhome-screen .bt-bookmark-del,
 #bt-visitor-screen .bt-bookmark-del,
 .bt-bottom-bar .bt-bookmark-del,
 .bt-modal-box .bt-bookmark-del {
-    width: 24px;
-    min-width: 24px;
-    height: 24px;
-    min-height: 24px;
-    padding: 0;
+    width: 64px;
+    min-width: 64px;
+    height: 100%;
+    min-height: 100%;
+    padding: 0 4px;
     margin: 0;
-    flex: 0 0 24px;
-    display: flex;
+    flex: 0 0 auto;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
+    border-radius: 0;
+    line-height: 1;
+}
+#bookhome-screen .bt-bookmark-edit-actions button,
+#bt-visitor-screen .bt-bookmark-edit-actions button,
+.bt-bottom-bar .bt-bookmark-edit-actions button,
+.bt-modal-box .bt-bookmark-edit-actions button {
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 52px;
+    height: 28px;
+    padding: 0 12px;
+    margin: 0;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
     line-height: 1;
 }
 /* 책 검색/책 관리 모달은 방 만들기 모달 위에 떠야 한다(같은 z-index면 DOM 순서상 아래로 깔림) */
@@ -15088,18 +15177,248 @@ function btFormatDate(ms) {
     return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
 }
 
-function btBuildBookmarkEl(e, targetUid, ownerView) {
-    const item = document.createElement('div');
-    const canDelete = ownerView || (e.fromUid && e.fromUid === btUid);
-    item.className = 'bt-bookmark-item' + (canDelete ? ' has-del' : '');
+// ── 책갈피 슬라이드(왼쪽으로 밀어 수정·삭제) ──
+let btBookmarkOpenSwipe = null;   // 한 번에 한 카드만 열림
+
+function btBookmarkFrontHtml(e) {
+    const isKo = btIsKo();
     const dateText = btFormatDate(e.createdAt);
-    item.innerHTML =
-        '<div class="bt-bookmark-text">' + btEscape(e.text || '') + '</div>' +
-        '<div class="bt-bookmark-meta">@' + btEscape(e.fromName || (btIsKo() ? '독자' : 'Reader')) + (dateText ? ' · ' + dateText : '') + '</div>' +
-        (canDelete ? '<button class="bt-bookmark-del" type="button" aria-label="delete">×</button>' : '');
-    const del = item.querySelector('.bt-bookmark-del');
-    if (del) del.onclick = (ev) => { ev.stopPropagation(); btDeleteBookmark(targetUid, e.id); };
-    return item;
+    return '<div class="bt-bookmark-text">' + btEscape(e.text || '') + '</div>' +
+        '<div class="bt-bookmark-meta">@' + btEscape(e.fromName || (isKo ? '독자' : 'Reader')) +
+        (dateText ? ' · ' + dateText : '') +
+        (e.updatedAt ? ' · ' + (isKo ? '수정됨' : 'edited') : '') + '</div>';
+}
+
+function btCloseBookmarkSwipe(swipe) {
+    const st = swipe && swipe._btSwipe;
+    if (!st) return;
+    st.open = false;
+    swipe.classList.remove('open');
+    if (swipe._btFront) swipe._btFront.style.transform = 'translateX(0)';
+    if (btBookmarkOpenSwipe === swipe) btBookmarkOpenSwipe = null;
+}
+
+function btOpenBookmarkSwipe(swipe) {
+    const st = swipe && swipe._btSwipe;
+    if (!st) return;
+    if (btBookmarkOpenSwipe && btBookmarkOpenSwipe !== swipe) btCloseBookmarkSwipe(btBookmarkOpenSwipe);
+    st.open = true;
+    swipe.classList.add('open');
+    if (swipe._btFront) swipe._btFront.style.transform = 'translateX(-' + st.width + 'px)';
+    btBookmarkOpenSwipe = swipe;
+}
+
+function btWireBookmarkSwipe(swipe, front) {
+    const st = swipe._btSwipe;
+    front.addEventListener('click', () => {
+        if (swipe._btEditing) return;
+        if (st.justDragged) { st.justDragged = false; return; }
+        if (st.open) btCloseBookmarkSwipe(swipe);   // 짧게 탭하면 닫힘
+    });
+    swipe.addEventListener('pointerdown', (ev) => {
+        if (swipe._btEditing) return;
+        if (ev.target && String(ev.target.tagName || '').toUpperCase() === 'BUTTON') return;
+        if (ev.pointerType === 'mouse' && typeof ev.button === 'number' && ev.button > 0) return;
+        if (st.pid !== null) return;
+        st.pid = ev.pointerId == null ? 0 : ev.pointerId;
+        st.startX = ev.clientX || 0;
+        st.startY = ev.clientY || 0;
+        st.baseX = st.open ? -st.width : 0;
+        st.dx = st.baseX;
+        st.dragging = false;
+        st.axis = null;
+        st.justDragged = false;
+    });
+    swipe.addEventListener('pointermove', (ev) => {
+        if (st.pid === null) return;
+        const pid = ev.pointerId == null ? 0 : ev.pointerId;
+        if (pid !== st.pid) return;
+        const dx = (ev.clientX || 0) - st.startX;
+        const dy = (ev.clientY || 0) - st.startY;
+        if (st.axis === null) {
+            if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+            // 가로 이동이 세로 이동보다 확실히 클 때만 드래그(세로 스크롤은 방해하지 않는다)
+            if (Math.abs(dx) <= Math.abs(dy) * 1.25) { st.pid = null; st.axis = 'y'; return; }
+            st.axis = 'x';
+            st.dragging = true;
+            swipe.classList.add('dragging');
+            if (btBookmarkOpenSwipe && btBookmarkOpenSwipe !== swipe) btCloseBookmarkSwipe(btBookmarkOpenSwipe);
+            if (typeof swipe.setPointerCapture === 'function') { try { swipe.setPointerCapture(pid); } catch (err) {} }
+        }
+        if (!st.dragging) return;
+        let x = st.baseX + dx;
+        if (x > 0) x = 0;
+        if (x < -st.width) x = -st.width;
+        st.dx = x;
+        front.style.transform = 'translateX(' + Math.round(x) + 'px)';
+        if (ev.cancelable && ev.preventDefault) ev.preventDefault();
+    });
+    const finish = (ev) => {
+        if (st.pid === null) return;
+        const pid = (ev && ev.pointerId != null) ? ev.pointerId : st.pid;
+        if (pid !== st.pid) return;
+        const wasDragging = st.dragging;
+        if (wasDragging && typeof swipe.releasePointerCapture === 'function') { try { swipe.releasePointerCapture(pid); } catch (err) {} }
+        st.pid = null;
+        st.dragging = false;
+        st.axis = null;
+        swipe.classList.remove('dragging');
+        if (!wasDragging) return;
+        st.justDragged = true;
+        // 왼쪽으로 액션 폭의 35%(최소 32px) 이상 밀면 열림, 아니면 닫힘
+        const threshold = Math.max(32, st.width * 0.35);
+        if (-st.dx >= threshold) btOpenBookmarkSwipe(swipe);
+        else btCloseBookmarkSwipe(swipe);
+    };
+    swipe.addEventListener('pointerup', finish);
+    swipe.addEventListener('pointercancel', finish);
+}
+
+function btStartBookmarkEdit(swipe, entry, targetUid) {
+    if (!swipe || !entry) return;
+    if (btBookmarkOpenSwipe === swipe) btCloseBookmarkSwipe(swipe);
+    const front = swipe._btFront;
+    if (!front) return;
+    const isKo = btIsKo();
+    swipe._btEditing = true;
+    swipe._btFrontHtml = btBookmarkFrontHtml(entry);
+    swipe.classList.add('editing');
+    const form = document.createElement('div');
+    form.className = 'bt-bookmark-edit-form';
+    const input = document.createElement('textarea');
+    input.className = 'bt-bookmark-edit-input';
+    input.setAttribute('rows', '2');
+    input.setAttribute('maxlength', '80');
+    input.setAttribute('aria-label', isKo ? '책갈피 수정' : 'Edit bookmark');
+    input.maxLength = 80;
+    input.value = String(entry.text || '');
+    const foot = document.createElement('div');
+    foot.className = 'bt-bookmark-edit-foot';
+    const count = document.createElement('span');
+    count.className = 'bt-bookmark-edit-count';
+    count.textContent = String(input.value || '').length + '/80';
+    const actions = document.createElement('div');
+    actions.className = 'bt-bookmark-edit-actions';
+    const cancel = document.createElement('button');
+    cancel.type = 'button';
+    cancel.className = 'bt-bookmark-edit-cancel';
+    cancel.textContent = isKo ? '취소' : 'Cancel';
+    cancel.onclick = (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); btCancelBookmarkEdit(swipe); };
+    const save = document.createElement('button');
+    save.type = 'button';
+    save.className = 'bt-bookmark-edit-save';
+    save.textContent = isKo ? '저장' : 'Save';
+    save.onclick = (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); btSaveBookmarkEdit(swipe); };
+    actions.appendChild(cancel);
+    actions.appendChild(save);
+    foot.appendChild(count);
+    foot.appendChild(actions);
+    form.appendChild(input);
+    form.appendChild(foot);
+    front.innerHTML = '';
+    front.appendChild(form);
+    input.addEventListener('input', () => {
+        count.textContent = String(input.value || '').slice(0, 80).length + '/80';
+    });
+    swipe._btEdit = { entry, targetUid, input, count, save };
+    if (typeof input.focus === 'function') { try { input.focus(); } catch (err) {} }
+}
+
+function btCancelBookmarkEdit(swipe) {
+    const st = swipe && swipe._btSwipe;
+    if (!st) return;
+    const front = swipe._btFront;
+    const ed = swipe._btEdit;
+    const html = swipe._btFrontHtml || (ed ? btBookmarkFrontHtml(ed.entry) : '');
+    swipe._btEditing = false;
+    swipe._btEdit = null;
+    swipe.classList.remove('editing');
+    if (front) front.innerHTML = html;
+}
+
+async function btSaveBookmarkEdit(swipe) {
+    const ed = swipe && swipe._btEdit;
+    if (!ed || !ed.entry || !ed.entry.id) return;
+    if (!btCanUseShelf() || !btUid || !ed.targetUid || ed.targetUid === btUid) return;
+    const text = String(ed.input ? ed.input.value : '').trim().slice(0, 80);
+    if (!text) {
+        btToast(btIsKo() ? '한 줄 내용을 적어 주세요.' : 'Write a short note first.');
+        return;
+    }
+    const fromName = String((btProfile && btProfile.nickname) || btDefaultNickname()).slice(0, 20);
+    if (ed.save) ed.save.disabled = true;
+    try {
+        const now = Date.now();
+        await database.ref('bookmarks/' + ed.targetUid + '/' + ed.entry.id).update({
+            text,
+            fromName,
+            updatedAt: now
+        });
+        ed.entry.text = text;
+        ed.entry.fromName = fromName;
+        ed.entry.updatedAt = now;
+        const html = btBookmarkFrontHtml(ed.entry);
+        swipe._btFrontHtml = html;
+        swipe._btEditing = false;
+        swipe._btEdit = null;
+        swipe.classList.remove('editing');
+        if (swipe._btFront) swipe._btFront.innerHTML = html;
+        btToast(btIsKo() ? '책갈피를 수정했어요.' : 'Bookmark updated.');
+    } catch (err) {
+        console.error('btSaveBookmarkEdit failed:', err && err.message);
+        if (ed.save) ed.save.disabled = false;
+        btToast(btIsKo() ? '수정하지 못했어요: ' + (err && err.message) : 'Could not update: ' + (err && err.message));
+    }
+}
+
+function btBuildBookmarkEl(e, targetUid, ownerView) {
+    const isKo = btIsKo();
+    const swipe = document.createElement('div');
+    const canEdit = !!(e.fromUid && e.fromUid === btUid && targetUid !== btUid);
+    const canDelete = !!(ownerView || (e.fromUid && e.fromUid === btUid));
+    const swipable = canEdit || canDelete;
+    swipe.className = 'bt-bookmark-swipe' + (swipable ? ' is-swipable' : '');
+    swipe.dataset.entryId = e.id || '';
+    const front = document.createElement('div');
+    front.className = 'bt-bookmark-front bt-bookmark-item';
+    front.innerHTML = btBookmarkFrontHtml(e);
+    front.style.transform = 'translateX(0)';
+    swipe._btFront = front;
+    swipe._btEditing = false;
+    if (swipable) {
+        const actions = document.createElement('div');
+        actions.className = 'bt-bookmark-actions' + (canEdit ? '' : ' single');
+        if (canEdit) {
+            const editBtn = document.createElement('button');
+            editBtn.type = 'button';
+            editBtn.className = 'bt-bookmark-act-btn bt-bookmark-edit-btn';
+            editBtn.textContent = isKo ? '수정' : 'Edit';
+            editBtn.setAttribute('data-ko', '수정');
+            editBtn.setAttribute('data-en', 'Edit');
+            editBtn.onclick = (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); btStartBookmarkEdit(swipe, e, targetUid); };
+            actions.appendChild(editBtn);
+        }
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'bt-bookmark-del bt-bookmark-act-btn';
+        delBtn.textContent = isKo ? '삭제' : 'Delete';
+        delBtn.setAttribute('data-ko', '삭제');
+        delBtn.setAttribute('data-en', 'Delete');
+        delBtn.onclick = (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); btDeleteBookmark(targetUid, e.id); };
+        actions.appendChild(delBtn);
+        swipe.appendChild(actions);
+        swipe._btSwipe = {
+            width: canEdit ? 120 : 64, open: false, pid: null,
+            startX: 0, startY: 0, baseX: 0, dx: 0,
+            dragging: false, axis: null, justDragged: false,
+            entry: e, targetUid: targetUid
+        };
+        btWireBookmarkSwipe(swipe, front);
+    } else {
+        swipe._btSwipe = null;
+    }
+    swipe.appendChild(front);
+    return swipe;
 }
 
 async function btDeleteBookmark(targetUid, entryId) {
@@ -15108,6 +15427,7 @@ async function btDeleteBookmark(targetUid, entryId) {
     if (!ok) return;
     try {
         await database.ref('bookmarks/' + targetUid + '/' + entryId).remove();
+        if (btBookmarkOpenSwipe) btBookmarkOpenSwipe = null;
         btToast(btIsKo() ? '책갈피를 지웠어요.' : 'Bookmark deleted.');
     } catch (e) {
         console.error('btDeleteBookmark failed:', e.message);
@@ -15351,6 +15671,7 @@ function btRenderVisitorBookmarks() {
     const box = btEl('bt-bookmark-list');
     if (!box || !btVisitor) return;
     const entries = btBookmarkEntries(btVisitor.bookmarks);
+    btBookmarkOpenSwipe = null;
     box.innerHTML = '';
     if (!entries.length) {
         box.innerHTML = '<div class="bt-empty">' + (btIsKo() ? '아직 책갈피가 없어요. 첫 책갈피를 남겨 보세요.' : 'No bookmarks yet. Leave the first one.') + '</div>';
@@ -15476,6 +15797,7 @@ function btRenderListModal() {
         'visitor-regulars': isKo ? '단골손님' : 'Regulars'
     };
     if (title) title.textContent = titles[type] || '';
+    btBookmarkOpenSwipe = null;
     list.innerHTML = '';
     if (type === 'regulars' || type === 'visitor-regulars') {
         const src = type === 'regulars' ? btSocial.regulars : (btVisitor && btVisitor.regulars);
@@ -16115,6 +16437,16 @@ function btRefreshTexts() {
         bmInput.addEventListener('keydown', (e) => {
             if (e.key === 'Enter') { e.preventDefault(); btAddBookmark(); }
         });
+    }
+    // 열린 책갈피 슬라이드 카드 바깥을 누르면 그 카드를 닫는다
+    if (document.addEventListener) {
+        document.addEventListener('pointerdown', (ev) => {
+            const open = btBookmarkOpenSwipe;
+            if (!open) return;
+            let n = ev.target;
+            while (n) { if (n === open) return; n = n.parentNode || null; }
+            btCloseBookmarkSwipe(open);
+        }, true);
     }
     btApplyStaticLang();
 })();
