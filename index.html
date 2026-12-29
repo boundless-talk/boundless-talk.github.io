@@ -2287,6 +2287,13 @@ html[data-cute-mode="cute"] .bt-tabs { background: rgba(0,0,0,0.04); }
 html[data-cute-mode="cute"] .bt-tab { color: rgba(43,36,32,0.5); }
 .bt-tab.active { background: var(--accent-color); color: var(--accent-ink); }
 html[data-cute-mode="cute"] .bt-tab.active { background: var(--accent-color); color: var(--accent-ink); box-shadow: none; }
+/* 책갈피 탭 개수 배지 — 0개면 :empty로 숨김 */
+.bt-tab-n {
+    display: inline-block; margin-left: 4px; padding: 0 5px; min-width: 17px; box-sizing: border-box;
+    border-radius: 999px; background: rgba(128,128,128,0.22);
+    font-size: 10px; font-weight: 800; line-height: 17px; text-align: center; vertical-align: 1px;
+}
+.bt-tab-n:empty { display: none; }
 
 /* ── 책방 일러스트: 정면에서 본 코지 북룸(벽지·걸레받이·마룻바닥·햇살·창문·책장·소품) ── */
 .bt-room-wrap { margin: 0 16px 10px; }
@@ -3726,14 +3733,13 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
             <div class="bt-chip-row">
                 <button class="bt-chip" onclick="btOpenListModal('regulars')"><span data-ko="단골손님" data-en="Regulars">단골손님</span> <span class="bt-chip-n" id="bt-chip-regulars-n">0</span></button>
                 <button class="bt-chip" onclick="btOpenListModal('myregulars')"><span data-ko="단골 책방" data-en="Favorites">단골 책방</span> <span class="bt-chip-n" id="bt-chip-myregulars-n">0</span></button>
-                <button class="bt-chip" onclick="btOpenListModal('bookmarks')"><span data-ko="책갈피" data-en="Bookmarks">책갈피</span> <span class="bt-chip-n" id="bt-chip-bookmarks-n">0</span></button>
             </div>
         </div>
 
         <div class="bt-tabs">
             <button class="bt-tab active" id="bt-tab-btn-home" onclick="btSwitchTab('home')" data-ko="홈" data-en="Home">홈</button>
             <button class="bt-tab" id="bt-tab-btn-shelf" onclick="btSwitchTab('shelf')" data-ko="책장" data-en="Shelf">책장</button>
-            <button class="bt-tab" id="bt-tab-btn-reviews" onclick="btSwitchTab('reviews')" data-ko="독후감" data-en="Reviews">독후감</button>
+            <button class="bt-tab" id="bt-tab-btn-bookmarks" onclick="btSwitchTab('bookmarks')"><span data-ko="책갈피" data-en="Bookmarks">책갈피</span><span class="bt-tab-n" id="bt-tab-bookmarks-n"></span></button>
         </div>
 
         <div id="bt-panel-home">
@@ -3752,7 +3758,7 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
 
             <div class="bt-section-title">
                 <span data-ko="최근 독후감" data-en="Recent reviews">최근 독후감</span>
-                <span class="bt-section-more" onclick="btSwitchTab('reviews')" data-ko="전체 보기" data-en="See all">전체 보기</span>
+                <span class="bt-section-more" onclick="btSwitchTab('shelf')" data-ko="전체 보기" data-en="See all">전체 보기</span>
             </div>
             <div id="bt-recent-reviews"></div>
         </div>
@@ -3771,8 +3777,8 @@ body.bt-home-open:not(.room-open) #main-battery { display: none !important; }
             <div id="bt-shelf-list"></div>
         </div>
 
-        <div id="bt-panel-reviews" style="display:none;">
-            <div id="bt-review-list"></div>
+        <div id="bt-panel-bookmarks" style="display:none;">
+            <div id="bt-my-bookmark-list"></div>
         </div>
 
     </div>
@@ -13387,7 +13393,7 @@ function showSuspendOverlay(until, reason, uid) {
 </script>
 <script>
 /* ══════════════════════════════════════════════════════════════════════
-   Book Talk 1단계 — 내 책방(홈) · 책장 · 독후감 · 책으로 방 열기
+   Book Talk 1단계 — 내 책방(홈) · 책장 · 책갈피 · 책으로 방 열기
    ──────────────────────────────────────────────────────────────────────
    · 저장 위치
        users/{uid}/bookroom                  책방 이름·닉네임·요즘 읽는 책·한 줄 소개 (본인만)
@@ -13684,7 +13690,7 @@ function btBottomTab(which) {
 
 function btSwitchTab(tab) {
     btActiveTab = tab;
-    ['home', 'shelf', 'reviews'].forEach(k => {
+    ['home', 'shelf', 'bookmarks'].forEach(k => {
         const panel = btEl('bt-panel-' + k);
         if (panel) panel.style.display = (k === tab) ? 'block' : 'none';
         const btn = btEl('bt-tab-btn-' + k);
@@ -14700,7 +14706,7 @@ function btRenderAll() {
     btRenderLive();
     btRenderRecentReviews();
     btRenderShelfTab();
-    btRenderReviewTab();
+    btRenderMyBookmarks();
 }
 
 function btRenderCounts() {
@@ -14838,21 +14844,6 @@ function btRenderRecentReviews() {
         return;
     }
     items.slice(0, 3).forEach(b => box.appendChild(btRenderReviewItem(b)));
-}
-
-function btRenderReviewTab() {
-    const box = btEl('bt-review-list');
-    if (!box) return;
-    box.innerHTML = '';
-    const items = btReviewItems();
-    if (!items.length) {
-        const empty = document.createElement('div');
-        empty.className = 'bt-empty';
-        empty.textContent = btIsKo() ? '아직 독후감이 없어요.' : 'No reviews yet.';
-        box.appendChild(empty);
-        return;
-    }
-    items.forEach(b => box.appendChild(btRenderReviewItem(b)));
 }
 
 function btStatusLabel(status) {
@@ -15159,7 +15150,7 @@ function btRenderSocial() {
     const setN = (id, n) => { const el = btEl(id); if (el) el.textContent = String(n); };
     setN('bt-chip-regulars-n', btSocialCount(btSocial.regulars));
     setN('bt-chip-myregulars-n', btSocialCount(btSocial.myRegulars));
-    setN('bt-chip-bookmarks-n', btSocialCount(btSocial.bookmarks));
+    btRenderMyBookmarks();
     const m = btEl('bt-social-modal');
     if (m && m.classList.contains('active') && btListModalType && btListModalType !== 'visitor-regulars') btRenderListModal();
 }
@@ -15678,6 +15669,22 @@ function btRenderVisitorBookmarks() {
         return;
     }
     entries.forEach(e => box.appendChild(btBuildBookmarkEl(e, btVisitor.uid, false)));
+}
+
+// 내 책방 책갈피 탭 — 내 책방에 쌓인 책갈피(bookmarks/{내 uid})를 최신순으로. 책방 주인 보기라 [삭제]만(64px)
+function btRenderMyBookmarks() {
+    const entries = btBookmarkEntries(btSocial.bookmarks);
+    const n = btEl('bt-tab-bookmarks-n');
+    if (n) n.textContent = entries.length ? String(entries.length) : '';
+    const box = btEl('bt-my-bookmark-list');
+    if (!box) return;
+    btBookmarkOpenSwipe = null;
+    box.innerHTML = '';
+    if (!entries.length) {
+        box.innerHTML = '<div class="bt-empty">' + (btIsKo() ? '아직 받은 책갈피가 없어요. 책방을 공유해 보세요!' : 'No bookmarks yet. Share your bookroom!') + '</div>';
+        return;
+    }
+    entries.forEach(e => box.appendChild(btBuildBookmarkEl(e, btUid, true)));
 }
 
 // 단골 책방 추가/해제 공용 쓰기 — regulars/{대상}/{나} · myRegulars/{나}/{대상} 을 다중경로 한 번에 갱신
