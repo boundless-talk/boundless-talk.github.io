@@ -1515,6 +1515,50 @@ color: #F0EAE2;
             background: var(--danger-color); border: none; color: #fff; font-size: 14px; font-weight: 700;
         }
         .room-ctrl-btn.room-ctrl-leave:hover { color: #fff; opacity: 0.9; }
+        /* ── PR #32: 20분 라운드 — 방장 시작 버튼 · 남은 시간 캡션 · 준비 확인 모달 · 다음 라운드 버튼 ── */
+        .room-start-round-btn {
+            display: none;
+            height: 48px; padding: 0 20px; border-radius: 24px;
+            background: var(--cta-bg); color: var(--cta-text);
+            border: none; font-size: 14px; font-weight: 800; letter-spacing: 0.01em;
+            cursor: pointer; box-shadow: 0 6px 18px var(--accent-glow);
+            white-space: nowrap; transition: all 0.2s; margin: 0;
+        }
+        .room-start-round-btn:hover:not(:disabled) { background: var(--cta-bg-hover); transform: translateY(-1px); }
+        .room-start-round-btn:disabled { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.35); box-shadow: none; cursor: not-allowed; transform: none; }
+        html[data-cute-mode="cute"] .room-start-round-btn:disabled { background: rgba(43,36,32,0.08); color: rgba(43,36,32,0.35); }
+        .room-round-timer {
+            display: none;
+            margin-top: 4px;
+            font-size: 12px; font-weight: 700; letter-spacing: 0.02em;
+            color: var(--accent-text); font-variant-numeric: tabular-nums;
+        }
+        .round-ready-content { max-width: 360px; }
+        .round-ready-countdown { font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; color: var(--accent-text); margin: 0 0 12px; }
+        .round-ready-status { display: none; font-size: 13px; color: rgba(255,255,255,0.65); line-height: 1.6; margin: 0 0 12px; word-break: keep-all; }
+        html[data-cute-mode="cute"] .round-ready-status { color: rgba(43,36,32,0.65); }
+        .round-ready-actions { display: flex; flex-direction: column; gap: 10px; }
+        .round-ready-confirm { width: 100%; padding: 14px; border-radius: 12px; border: none; background: var(--cta-bg); color: var(--cta-text); font-size: 15px; font-weight: 800; cursor: pointer; box-shadow: 0 6px 18px var(--accent-glow); }
+        .round-ready-confirm:hover { background: var(--cta-bg-hover); }
+        .round-ready-snooze { width: 100%; padding: 13px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.8); font-size: 14px; font-weight: 700; cursor: pointer; }
+        .round-ready-snooze:hover:not(:disabled) { border-color: var(--accent-color); color: var(--accent-text); }
+        .round-ready-snooze:disabled { opacity: 0.4; cursor: not-allowed; }
+        html[data-cute-mode="cute"] .round-ready-snooze { background: rgba(43,36,32,0.04); border-color: rgba(43,36,32,0.12); color: rgba(43,36,32,0.75); }
+        .round-next-btn { width: 100%; margin-top: 12px; padding: 14px; border-radius: 12px; border: none; background: var(--cta-bg); color: var(--cta-text); font-size: 15px; font-weight: 800; cursor: pointer; box-shadow: 0 6px 18px var(--accent-glow); }
+        .round-next-btn:hover { background: var(--cta-bg-hover); }
+        .next-round-wait-bar {
+            position: fixed; left: 50%; bottom: 86px; transform: translateX(-50%);
+            z-index: 9990; display: none; align-items: center; gap: 10px;
+            max-width: calc(100vw - 28px); padding: 10px 12px 10px 16px;
+            background: #222D35; border: 1px solid rgba(255,255,255,0.12); border-radius: 16px;
+            box-shadow: 0 18px 48px rgba(0,0,0,0.45); color: rgba(255,255,255,0.85);
+            font-size: 12.5px; line-height: 1.45; word-break: keep-all;
+        }
+        html[data-cute-mode="cute"] .next-round-wait-bar { background: #FFFFFF; border-color: rgba(43,36,32,0.1); color: rgba(43,36,32,0.8); box-shadow: 0 12px 30px rgba(var(--accent-ink-rgb),0.16); }
+        .next-round-wait-text { flex: 1; min-width: 0; }
+        .next-round-wait-btn { display: none; flex: none; padding: 8px 12px; border-radius: 10px; border: none; background: var(--cta-bg); color: var(--cta-text); font-size: 12.5px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+        .next-round-wait-cancel { flex: none; width: 28px; height: 28px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.14); background: transparent; color: rgba(255,255,255,0.55); font-size: 12px; cursor: pointer; }
+        html[data-cute-mode="cute"] .next-round-wait-cancel { border-color: rgba(43,36,32,0.15); color: rgba(43,36,32,0.55); }
 
         /* ── 대화 팁(전구) 버튼: 원 중앙, 대화 주제 위쪽 — 배경/테두리 없이 아이콘만, 항상 노랗게 켜진 상태 ── */
         .room-ring-tip-btn {
@@ -4547,9 +4591,33 @@ body.room-open #main-battery { display: none !important; }
         <span id="label-add-friend">+ 단골 책방 추가</span>
     </button>
             </div>
+
+            <!-- PR #32: 20분 라운드 종료 리포트에서만 보이는 버튼 — 배지만 닫고 방에 그대로 남는다 -->
+            <button class="round-next-btn" id="btn-next-round" type="button" style="display:none;" onclick="closeRoundReportModal()">다음 라운드 계속하기</button>
         </div>
     </div>
 
+
+    <!-- PR #32: 20분 라운드 — 방장이 '대화 시작하기'를 누르면 비방장 참석자에게 뜨는 준비 확인 모달 (배경 클릭으로 닫히지 않음) -->
+    <div class="modal-overlay" id="round-ready-modal">
+        <div class="modal-content round-ready-content">
+            <h3 id="round-ready-title">준비되셨나요?</h3>
+            <p id="round-ready-desc">준비가 되면 눌러 주세요. 잠시 후 자동으로 시작돼요.</p>
+            <div class="round-ready-countdown" id="round-ready-countdown">00:30</div>
+            <div class="round-ready-status" id="round-ready-status"></div>
+            <div class="round-ready-actions" id="round-ready-actions">
+                <button class="round-ready-confirm" id="btn-ready-confirm" type="button">준비 완료</button>
+                <button class="round-ready-snooze" id="btn-ready-snooze" type="button">잠시만요 (+1분)</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PR #32: 방 밖(책산책)에서 '다음 라운드 대기' 중 상태 바 — 라운드가 recruiting 되면 '지금 참여하기'로 바뀐다 -->
+    <div class="next-round-wait-bar" id="next-round-wait-bar">
+        <span class="next-round-wait-text" id="next-round-wait-text"></span>
+        <button class="next-round-wait-btn" id="next-round-wait-action" type="button">지금 참여하기</button>
+        <button class="next-round-wait-cancel" id="next-round-cancel-btn" type="button" aria-label="대기 취소">✕</button>
+    </div>
 
     <!-- 북친 추가 닉네임 입력 모달 -->
     <div class="nickname-modal-overlay" id="nickname-modal">
@@ -4685,6 +4753,8 @@ body.room-open #main-battery { display: none !important; }
                 <div class="room-topic-display" id="room-topic-display">—</div>
                 <!-- 책으로 연 방: 책 제목(메인) 아래에 방장이 적은 한 줄(첫 질문)을 서브라인으로 — 제목과 다를 때만 표시 -->
                 <div class="room-topic-sub" id="room-question-display" style="display:none;"></div>
+                <!-- PR #32: 20분 라운드 남은 시간 / 준비 확인 카운트다운 캡션 -->
+                <div class="room-round-timer" id="room-round-timer" style="display:none;"></div>
             </div>
             <div class="room-ring-wrap">
                 <div class="room-participants-section">
@@ -4741,6 +4811,7 @@ body.room-open #main-battery { display: none !important; }
         </div>
 
         <div class="room-bottom-controls">
+            <button class="room-start-round-btn" id="room-start-round-btn" type="button" style="display:none;">대화 시작하기</button>
             <button class="room-ctrl-btn" id="room-mic-btn" title="Mute">🎙️</button>
             <button class="room-ctrl-btn room-ctrl-leave" id="room-leave-btn-circle" title="나가기">나가기</button>
         </div>
@@ -5032,6 +5103,16 @@ body.room-open #main-battery { display: none !important; }
 
     const auth = firebase.auth();
     const database = firebase.database();
+    // ── PR #32: 서버 시각 오차 보정(.info/serverTimeOffset) — 새 라운드 타임스탬프/남은 시간 계산에만 사용 ──
+    //  (기존 joinedAt/ts(ServerValue.TIMESTAMP)·65초 stale 판정은 손대지 않는다)
+    let serverTimeOffsetMs = 0;
+    function btServerNow() { return Date.now() + serverTimeOffsetMs; }
+    try {
+        database.ref('.info/serverTimeOffset').on('value', (snap) => {
+            const v = Number(snap && snap.val ? snap.val() : 0);
+            serverTimeOffsetMs = Number.isFinite(v) ? v : 0;
+        });
+    } catch (e) { console.warn('serverTimeOffset listen failed:', e && e.message); }
     const provider = new firebase.auth.GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
 
@@ -5382,6 +5463,21 @@ body.room-open #main-battery { display: none !important; }
     let currentMaxPeople = 4;   // 지금 이 방의 좌석 총 개수(호스트가 2~4 사이로 조절 가능)
     let isRoomHost = false;     // 내가 지금 이 방의 호스트인지
     let _maxPeopleRef = null;   // channels/{channel}/maxPeople 라이브 리스너 ref (방 나갈 때 해제용)
+    // ── PR #32: 20분 라운드 상태 ──
+    let roomRound = null;              // 내 방 channels/{channelId}/round (실시간)
+    let roomRoundRef = null;
+    let roomRoundChannelId = null;
+    let roomRoundEndsTimer = null;     // endsAt 자동 종료 타이머
+    let roomRoundTickInterval = null;  // 1초 카운트다운/마감 판정
+    let _roomLiveUids = [];            // activeTopics 기준 현재 방에 살아있는 uid 목록
+    let _roomEffectiveHostUid = null;  // round.hostUid 우선 · 없으면 최선착 joinedAt
+    let _roomIsPrivate = false;        // 🔒_ 1:1 방이면 라운드 미적용
+    let _lastReportKey = null;         // 같은 라운드 종료 리포트 중복 방지
+    let _reportAutoMuted = false;      // 리포트 모달 때문에 자동 음소거했는지
+    let _roundSnoozeBusy = false;
+    let _nextRoundWait = null;         // 방 밖 '다음 라운드 대기' 상태
+    let discoRoundByChannel = {};      // 방 밖 카드용: channelId → round 노드
+    let _discoRoundRefs = {};          // channelId → round 리스너 ref
     let agoraToFirebaseUid = {}; // Agora UID → Firebase UID 매핑 테이블
     let uidToBatteryEmoji = {}; // Firebase UID → battery emoji (닉네임 옆에 표시되는 대화 충전량 스탯, 아바타와 무관)
     let myBatteryEmoji = '🔋';
@@ -5594,8 +5690,51 @@ body.room-open #main-battery { display: none !important; }
         const count = Math.max(0, Number(rawCount) || 0);
         const maxPeople = Math.max(1, Math.min(Number(room && room.maxPeople) || 4, 4));
         const full = count >= maxPeople;
+        const nowMs = now == null ? (typeof btServerNow === 'function' ? btServerNow() : Date.now()) : now;
+        // PR #32 — 20분 라운드 (핑퐁 모드는 라운드 미적용 → legacy 경로 유지)
+        const rd = (room && !room.pingpong)
+            ? (room.round !== undefined ? room.round : ((room.channelId && typeof discoRoundByChannel !== 'undefined' && discoRoundByChannel[room.channelId]) || null))
+            : null;
+        if (rd && rd.status) {
+            const roundOut = { round: rd.round, status: rd.status, hostUid: rd.hostUid || null,
+                startedAt: rd.startedAt || null, endsAt: rd.endsAt || null };
+            if (rd.status === 'talking' && rd.endsAt) {
+                const remainMs = Math.max(0, Number(rd.endsAt) - nowMs);
+                const remainingMin = Math.max(0, Math.min(20, Math.ceil(remainMs / 60000)));
+                const timeLabel = isKo ? (remainingMin + '분 남음') : (remainingMin + ' min left');
+                const compactLabel = remainingMin + 'm';
+                const centerLabel = compactLabel;
+                const pillLabel = isKo ? ('● 대화 중 · ' + remainingMin + '분 남음') : ('● Talking · ' + remainingMin + ' min left');
+                const joinable = remainMs >= 600000 && !full;
+                const cta = joinable ? 'join_now' : 'next_round';
+                const btnLabel = joinable ? (isKo ? '입장하기' : 'Join') : (isKo ? '다음 라운드 대기' : 'Wait for next round');
+                const statusLabel = full
+                    ? (isKo ? '4/4 · 다음 라운드 대기' : '4/4 · Wait for next round')
+                    : (isKo ? (count + '/' + maxPeople + ' · 대화 중 · ' + remainingMin + '분 남음')
+                            : (count + '/' + maxPeople + ' · Talking · ' + remainingMin + ' min left'));
+                return { count: count, maxPeople: maxPeople, full: full, live: true, timed: true, minutes: remainingMin,
+                    timeLabel: timeLabel, compactLabel: compactLabel, centerLabel: centerLabel,
+                    pillLabel: pillLabel, pillClass: 'disco-seat-pill active', statusLabel: statusLabel, btnLabel: btnLabel,
+                    phase: 'talking', remainingMin: remainingMin, joinable: joinable, cta: cta, round: roundOut };
+            }
+            // recruiting / check — 시작 전(모집 중)
+            const isCheck = rd.status === 'check';
+            const pillLabel = isKo ? '모집 중(시작 전)' : 'Recruiting (not started)';
+            let statusLabel;
+            if (full) statusLabel = isKo ? '4/4 · 자리 없음' : '4/4 · Full';
+            else if (count === 0) statusLabel = '0/' + maxPeople + ' · ' + (isKo ? '첫 자리 앉기' : 'Take the first seat');
+            else if (isCheck) statusLabel = count + '/' + maxPeople + ' · ' + (isKo ? '곧 시작' : 'Starting soon');
+            else statusLabel = count + '/' + maxPeople + ' · ' + (isKo ? '시작 전' : 'Not started');
+            const cta = full ? 'full' : 'join';
+            const btnLabel = full ? (isKo ? '자리 없음' : 'Full')
+                : (count === 0 ? (isKo ? '참여하기' : 'Join') : (isKo ? '입장하기' : 'Join'));
+            const centerLabel = count > 0 ? (count + '/' + maxPeople) : ('0/' + maxPeople);
+            return { count: count, maxPeople: maxPeople, full: full, live: count > 0, timed: false, minutes: 0,
+                timeLabel: '', compactLabel: '', centerLabel: centerLabel,
+                pillLabel: pillLabel, pillClass: 'disco-seat-pill waiting', statusLabel: statusLabel, btnLabel: btnLabel,
+                phase: 'recruiting', roundStatus: rd.status, remainingMin: null, joinable: !full, cta: cta, round: roundOut };
+        }
         const ts = resolveDiscoHaloStartTs(room);
-        const nowMs = now == null ? Date.now() : now;
         const hasValidTs = ts > 0 && ts <= nowMs + 60000; // 시계 오차 1분까지 허용
         const live = count > 0;            // 자리가 하나라도 차 있으면 대화 중
         const timed = live && hasValidTs;  // 시작 시각을 알 때만 경과 시간을 보여준다
@@ -5619,7 +5758,9 @@ body.room-open #main-battery { display: none !important; }
                 ? (isKo ? '참여하기' : 'Join')
                 : (isKo ? '입장하기' : 'Join'));
         return { count: count, maxPeople: maxPeople, full: full, live: live, timed: timed, minutes: minutes,
-            timeLabel: timeLabel, compactLabel: compactLabel, centerLabel: centerLabel, pillLabel: pillLabel, statusLabel: statusLabel, btnLabel: btnLabel };
+            timeLabel: timeLabel, compactLabel: compactLabel, centerLabel: centerLabel, pillLabel: pillLabel,
+            pillClass: 'disco-seat-pill ' + (live ? 'active' : 'waiting'), statusLabel: statusLabel, btnLabel: btnLabel,
+            phase: 'legacy', remainingMin: 0, joinable: !full, cta: full ? 'full' : 'join', round: null };
     }
 
     function buildDiscoHaloEl(count, maxPeople, centerLabel) {
@@ -5716,7 +5857,7 @@ body.room-open #main-battery { display: none !important; }
         // 상단 오른쪽 대화 상태 배지 — ● 12분째 / 대기 중
         const haloInfo = getDiscoHaloInfo(room);
         const seatPill = document.createElement('span');
-        seatPill.className = 'disco-seat-pill ' + (haloInfo.live ? 'active' : 'waiting');
+        seatPill.className = haloInfo.pillClass || ('disco-seat-pill ' + (haloInfo.live ? 'active' : 'waiting'));
         seatPill.textContent = haloInfo.pillLabel;
         badges.appendChild(seatPill);
         top.appendChild(badges);
@@ -5758,7 +5899,7 @@ body.room-open #main-battery { display: none !important; }
         joinBtn.type = 'button';
         joinBtn.className = 'disco-sched-btn';
         joinBtn.textContent = haloInfo.btnLabel;
-        joinBtn.disabled = haloInfo.full;
+        joinBtn.disabled = (haloInfo.cta === 'full');
         joinBtn.onclick = (e) => { e.stopPropagation(); joinDiscoRoom(room); };
 
         // 방이 비어있고(=아직 아무도 안 들어와 있고) 내가 만든 방이면, 참여하기 옆에 작은
@@ -6161,6 +6302,20 @@ body.room-open #main-battery { display: none !important; }
     function joinDiscoRoom(room) {
         // 게스트도 방을 눌러보는 것까진 자유롭게 두고, 실제 입장 시도(join-btn 핸들러)에서만 막음
         if (isJoined || isJoining) return;
+        // PR #32 — 합류 게이트: talking 인데 남은 시간 10분 미만이거나 4/4 가득이면 입장 대신 '다음 라운드 대기'
+        {
+            const rdGate = (room && !room.pingpong) ? (room.round !== undefined ? room.round : ((room.channelId && discoRoundByChannel[room.channelId]) || null)) : null;
+            if (rdGate && rdGate.status === 'talking' && rdGate.endsAt) {
+                const remainMs = Number(rdGate.endsAt) - btServerNow();
+                const occ = Math.max(0, Number(room.occupancy != null ? room.occupancy : room.participantCount) || 0);
+                const maxP = Math.max(1, Number(room.maxPeople) || 4);
+                const isFull = occ >= maxP;
+                if (remainMs < btRoundJoinMinRemainMs || isFull) {
+                    btWaitForNextRound(room, btRoundRemainingMin(rdGate.endsAt), isFull);
+                    return;
+                }
+            }
+        }
         pendingRoomCategory = room.category;
         // 카드에 실린 방장의 한 줄(첫 질문)을 방 안 헤더 서브라인으로 이어받는다
         pendingRoomQuestion = (room && room.question) || null;
@@ -6182,6 +6337,616 @@ body.room-open #main-battery { display: none !important; }
         }
         document.getElementById('join-btn').click();
     }
+
+    // ══════════════════════════════════════════════════════════════════
+    // PR #32 — 20분 라운드 · 방장 자동 승계 · 준비 확인(잠시만요 +1분) · 10분 합류 규칙
+    //  - RTDB: channels/{channelId}/round (round 통째 쓰기는 항상 transaction/set)
+    //  - 새 타임스탬프/남은 시간 판정은 모두 btServerNow() (기존 joinedAt/65초 stale 은 그대로)
+    // ══════════════════════════════════════════════════════════════════
+    const btRoundDurationMs = 20 * 60 * 1000;      // 20분 라운드 길이 (endsAt - startedAt 불변식)
+    const btRoundBaseWaitMs = 30 * 1000;           // 준비 확인 기본 대기 30초
+    const btRoundSnoozeExtendMs = 60 * 1000;       // 잠시만요 1회 +1분
+    const btRoundMaxWaitMs = 150 * 1000;           // at + 150초 상한 (30초 + 60초 x 2)
+    const btRoundSnoozeLimit = 2;                  // 잠시만요 최대 2회
+    const btRoundJoinMinRemainMs = 10 * 60 * 1000; // 남은 10분 이상만 바로 합류
+
+    function btFormatRoundClock(sec) {
+        const s = Math.max(0, Math.floor(Number(sec) || 0));
+        const m = Math.floor(s / 60);
+        return String(m).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+    }
+
+    function btRoundRemainingMin(endsAt, now) {
+        const remainMs = Math.max(0, Number(endsAt) - (now == null ? btServerNow() : now));
+        return Math.max(0, Math.min(20, Math.ceil(remainMs / 60000)));
+    }
+
+    function btRoundResponses(rd) {
+        return (rd && rd.readyCheck && rd.readyCheck.responses) ? rd.readyCheck.responses : {};
+    }
+
+    // 준비 확인(check) 시작 판정: 'wait' | 'start' | 'cancel' — 무응답은 쓰지 않고 deadline 으로 판정
+    function btEvaluateCheckOutcome(rd, seatedUids, now) {
+        if (!rd || rd.status !== 'check' || !rd.readyCheck) return 'wait';
+        const hostUid = rd.hostUid;
+        const others = (seatedUids || []).filter(u => u && u !== hostUid);
+        if (others.length === 0) return 'cancel';   // 조건 C — 상대 전원 이탈
+        const responses = btRoundResponses(rd);
+        const allReady = others.every(u => responses[u] && responses[u].state === 'ready');
+        if (allReady) return 'start';               // 조건 A — 남은 참석자 전원 ready → 즉시 시작
+        const deadline = Number(rd.readyCheck.deadlineAt) || 0;
+        if ((now == null ? btServerNow() : now) >= deadline) return 'start'; // 조건 B — deadline 경과 → 자동 시작
+        return 'wait';
+    }
+
+    function btBuildTalkingRound(cur, now) {
+        return { round: cur.round, status: 'talking', hostUid: cur.hostUid, statusAt: now,
+            startedAt: now, endsAt: now + btRoundDurationMs,
+            readyCheck: null, snoozeCount: null, nextRound: null };
+    }
+    function btBuildRecruitingRound(cur, now, hostUid) {
+        return { round: cur.round, status: 'recruiting', hostUid: hostUid || cur.hostUid, statusAt: now,
+            startedAt: null, endsAt: null, readyCheck: null, snoozeCount: null, nextRound: null };
+    }
+    function btBuildCheckRound(cur, hostUid, now) {
+        return { round: ((cur && cur.round) || 0) + 1, status: 'check', hostUid: hostUid, statusAt: now,
+            startedAt: null, endsAt: null,
+            readyCheck: { at: now, deadlineAt: now + btRoundBaseWaitMs, responses: {} },
+            snoozeCount: null,
+            nextRound: (cur && cur.nextRound) || null };
+    }
+
+    // ── 방 안: 라운드 리스너 ──
+    function btAttachRoomRoundListener(channelId) {
+        // activeTopics 리스너가 채워 둔 참석자 목록/방장 판정은 라운드 리스너 재부착으로 지우지 않는다
+        const keepLiveUids = _roomLiveUids ? _roomLiveUids.slice() : [];
+        const keepEffectiveHost = _roomEffectiveHostUid;
+        btDetachRoomRoundListener();
+        _roomLiveUids = keepLiveUids;
+        _roomEffectiveHostUid = keepEffectiveHost;
+        if (!channelId) return;
+        roomRoundChannelId = channelId;
+        try {
+            roomRoundRef = database.ref('channels/' + channelId + '/round');
+            roomRoundRef.on('value', (snap) => {
+                const prev = roomRound;
+                const v = (snap && snap.val) ? (snap.val() || null) : null;
+                roomRound = v || null;
+                btOnRoomRoundUpdate(prev, roomRound);
+            });
+        } catch (e) { console.warn('round listen failed:', e && e.message); }
+    }
+
+    function btDetachRoomRoundListener() {
+        if (roomRoundRef) { try { roomRoundRef.off(); } catch (e) {} roomRoundRef = null; }
+        if (roomRoundEndsTimer) { clearTimeout(roomRoundEndsTimer); roomRoundEndsTimer = null; }
+        if (roomRoundTickInterval) { clearInterval(roomRoundTickInterval); roomRoundTickInterval = null; }
+        const rmodal = document.getElementById('round-ready-modal');
+        if (rmodal) rmodal.classList.remove('active');
+        roomRoundChannelId = null;
+        roomRound = null;
+        _roomLiveUids = [];
+        _roomEffectiveHostUid = null;
+        _lastReportKey = null;
+        _reportAutoMuted = false;
+        _roundSnoozeBusy = false;
+    }
+
+    function btOnRoomRoundUpdate(prev, next) {
+        const isKo = currentLang === 'ko';
+        const myFbUid = auth.currentUser ? auth.currentUser.uid : null;
+        const prevStatus = prev && prev.status;
+        const nextStatus = next && next.status;
+        if (next && prev && next.round !== prev.round) _lastReportKey = null;
+        // 새 라운드(준비 확인)가 시작되면, 이전 라운드의 리포트 모달이 떠 있던 사람도 닫아준다
+        if (nextStatus === 'check' && document.getElementById('badge-modal').classList.contains('active') && _lastReportKey) {
+            closeModal();
+        }
+        btArmRoomRoundTimer();
+        btUpdateRoundReadyModal();
+        btUpdateRoomRoundUI();
+        if (prevStatus === 'check') {
+            if (nextStatus === 'talking') {
+                const myResp = myFbUid ? btRoundResponses(prev)[myFbUid] : null;
+                if (myFbUid && prev.hostUid !== myFbUid && (!myResp || myResp.state !== 'ready')) {
+                    showBadgeToast(isKo ? '준비 확인 시간이 지나 대화가 시작되었어요' : 'Time is up — the conversation has started');
+                } else {
+                    showBadgeToast(isKo ? '대화가 시작되었어요!' : 'The conversation has started!');
+                }
+            } else if (!next || nextStatus === 'recruiting') {
+                const hostChangedToMe = !!(isRoomHost && myFbUid && prev.hostUid !== myFbUid);
+                if (!hostChangedToMe) {
+                    if (roomParticipants.length < 1) {
+                        showBadgeToast(isKo ? '상대가 나가서 준비 확인이 취소됐어요' : 'Everyone left — the ready check was cancelled');
+                    } else {
+                        showBadgeToast(isKo ? '방장이 나가서 준비 확인이 취소됐어요.' : 'The host left — the ready check was cancelled.');
+                    }
+                }
+            }
+        }
+        // 20분 도달 → 라운드 자동 리셋(talking → recruiting)을 각 참석자 화면이 감지해 리포트 모달을 띄운다
+        if (prevStatus === 'talking' && (!next || nextStatus === 'recruiting')) {
+            btShowRoundReportModal(prev);
+        }
+        // 방장 클라이언트(또는 deadline 경과 시 아무나)가 상태 전이를 판정
+        if (nextStatus === 'check') btEvaluateCheckState();
+    }
+
+    function btArmRoomRoundTimer() {
+        if (roomRoundEndsTimer) { clearTimeout(roomRoundEndsTimer); roomRoundEndsTimer = null; }
+        if (roomRoundTickInterval) { clearInterval(roomRoundTickInterval); roomRoundTickInterval = null; }
+        if (!isJoined || !roomRound) return;
+        if (roomRound.status === 'talking' && roomRound.endsAt) {
+            const delay = Math.max(0, Number(roomRound.endsAt) - btServerNow());
+            roomRoundEndsTimer = setTimeout(() => { btCheckRoundEnds(); }, delay);
+        }
+        roomRoundTickInterval = setInterval(() => { btRoomRoundTick(); }, 1000);
+    }
+
+    function btRoomRoundTick() {
+        if (!isJoined) return;
+        btUpdateRoomRoundUI();
+        btUpdateRoundReadyModal();
+        if (!roomRound || !roomRound.status) return;
+        if (roomRound.status === 'check') {
+            btEvaluateCheckState();
+        } else if (roomRound.status === 'talking' && roomRound.endsAt && btServerNow() >= Number(roomRound.endsAt) - 500) {
+            btCheckRoundEnds();
+        }
+    }
+
+    function btRoomRoundOnVisibility() {
+        if (!isJoined) return;
+        btArmRoomRoundTimer();
+        btRoomRoundTick();
+    }
+
+    // ── 방 안: 준비 확인 모달 (준비되셨나요? / 준비 완료 / 잠시만요 (+1분)) ──
+    function btUpdateRoundReadyModal() {
+        const modal = document.getElementById('round-ready-modal');
+        if (!modal) return;
+        const isKo = currentLang === 'ko';
+        const myFbUid = auth.currentUser ? auth.currentUser.uid : null;
+        const rd = roomRound;
+        const isCheck = !!(isJoined && rd && rd.status === 'check' && rd.readyCheck && myFbUid);
+        const iAmHost = !!(rd && (rd.hostUid === myFbUid || isRoomHost));
+        const unsupportedRoom = isPingpong || _roomIsPrivate || /_pp$/.test(safeAgoraChannelId || '');
+        if (!isCheck || iAmHost || unsupportedRoom) {
+            modal.classList.remove('active');
+            return;
+        }
+        modal.classList.add('active');
+        const titleEl = document.getElementById('round-ready-title');
+        const descEl = document.getElementById('round-ready-desc');
+        const cdEl = document.getElementById('round-ready-countdown');
+        const statusEl = document.getElementById('round-ready-status');
+        const actionsEl = document.getElementById('round-ready-actions');
+        const btnSnooze = document.getElementById('btn-ready-snooze');
+        const btnConfirm = document.getElementById('btn-ready-confirm');
+        if (titleEl) titleEl.textContent = isKo ? '준비되셨나요?' : 'Ready to start?';
+        if (descEl) descEl.textContent = isKo ? '준비가 되면 눌러 주세요. 잠시 후 자동으로 시작돼요.' : "Tap when you're ready. It will start automatically shortly.";
+        if (btnConfirm) btnConfirm.textContent = isKo ? '준비 완료' : "I'm ready";
+        const now = btServerNow();
+        const rcAt = Number(rd.readyCheck.at) || now;
+        const deadline = Number(rd.readyCheck.deadlineAt) || (rcAt + btRoundBaseWaitMs);
+        const remainSec = Math.max(0, Math.ceil((deadline - now) / 1000));
+        if (cdEl) cdEl.textContent = btFormatRoundClock(remainSec);
+        const resp = btRoundResponses(rd)[myFbUid] || null;
+        const snoozeUsed = Number((rd.snoozeCount && rd.snoozeCount[myFbUid]) || 0);
+        if (resp && resp.state === 'ready') {
+            if (statusEl) { statusEl.style.display = 'block'; statusEl.textContent = isKo ? '준비 완료! 잠시만요…' : 'Ready! Hang tight…'; }
+            if (actionsEl) actionsEl.style.display = 'none';
+        } else if (resp && resp.state === 'snooze' && now < (Number(resp.at) || 0) + btRoundSnoozeExtendMs) {
+            if (statusEl) {
+                statusEl.style.display = 'block';
+                statusEl.textContent = isKo
+                    ? ('1분 뒤 다시 확인해드려요 (잠시만요 ' + snoozeUsed + '/2)')
+                    : ("We'll check again in a minute (Snooze " + snoozeUsed + '/2)');
+            }
+            if (actionsEl) actionsEl.style.display = 'none';
+        } else {
+            if (statusEl) { statusEl.style.display = 'none'; statusEl.textContent = ''; }
+            if (actionsEl) actionsEl.style.display = 'flex';
+            if (btnSnooze) {
+                if (snoozeUsed >= btRoundSnoozeLimit) {
+                    btnSnooze.disabled = true;
+                    btnSnooze.textContent = isKo ? '잠시만요 2/2 사용' : 'Snooze 2/2 used';
+                } else {
+                    btnSnooze.disabled = false;
+                    btnSnooze.textContent = isKo ? '잠시만요 (+1분)' : 'One minute (+1 min)';
+                }
+            }
+        }
+    }
+
+    function btRoundConfirmReady() {
+        const myFbUid = auth.currentUser ? auth.currentUser.uid : null;
+        if (!myFbUid || !roomRoundChannelId || !roomRound || roomRound.status !== 'check') return Promise.resolve(false);
+        const now = btServerNow();
+        return database.ref('channels/' + roomRoundChannelId + '/round/readyCheck/responses/' + myFbUid)
+            .set({ state: 'ready', at: now })
+            .then(() => { btUpdateRoundReadyModal(); btEvaluateCheckState(); return true; })
+            .catch((e) => { console.warn('ready write failed:', e && e.message); return false; });
+    }
+
+    function btRoundSnooze() {
+        const myFbUid = auth.currentUser ? auth.currentUser.uid : null;
+        if (!myFbUid || !roomRoundChannelId || !roomRound || roomRound.status !== 'check' || !roomRound.readyCheck) return Promise.resolve(false);
+        if (_roundSnoozeBusy) return Promise.resolve(false);
+        const ch = roomRoundChannelId;
+        const rd = roomRound;
+        const rcAt = Number(rd.readyCheck.at) || btServerNow();
+        const maxDeadline = rcAt + btRoundMaxWaitMs;
+        const used = Number((rd.snoozeCount && rd.snoozeCount[myFbUid]) || 0);
+        if (used >= btRoundSnoozeLimit) { btUpdateRoundReadyModal(); return Promise.resolve(false); } // 3번째 잠시만요 금지
+        _roundSnoozeBusy = true;
+        // 1) snoozeCount/{uid} 트랜잭션 (0→1→2, 2 초과 금지 — 규칙 validate 도 <=2)
+        return database.ref('channels/' + ch + '/round/snoozeCount/' + myFbUid)
+            .transaction((cur) => {
+                const n = Number(cur) || 0;
+                if (n >= btRoundSnoozeLimit) return undefined;
+                return n + 1;
+            })
+            .then((res) => {
+                if (!res || !res.committed) { _roundSnoozeBusy = false; btUpdateRoundReadyModal(); return false; }
+                const now = btServerNow();
+                // 2) responses/{uid} = snooze
+                return database.ref('channels/' + ch + '/round/readyCheck/responses/' + myFbUid)
+                    .set({ state: 'snooze', at: now })
+                    .then(() => {
+                        // 3) deadlineAt = 기존 deadline + 60초(잠시만요 1회 = +1분 연장 · 30초 응답 유예는 deadline 안에 포함), 상한 at + 150초
+                        //    (기본 30초 + 잠시만요 2회 x 60초 = at + 150초)
+                        return database.ref('channels/' + ch + '/round/readyCheck/deadlineAt').transaction((cur) => {
+                            const d = Number(cur) || 0;
+                            if (!d) return undefined;
+                            return Math.min(maxDeadline, Math.max(d, now) + btRoundSnoozeExtendMs);
+                        });
+                    })
+                    .then(() => { _roundSnoozeBusy = false; btUpdateRoundReadyModal(); return true; });
+            })
+            .catch(() => { _roundSnoozeBusy = false; return false; });
+    }
+
+    // ── 방 안: 상태 전이(트랜잭션 · 조건부) ──
+    function btStartRoundClick() {
+        const isKo = currentLang === 'ko';
+        const myFbUid = auth.currentUser ? auth.currentUser.uid : null;
+        if (!isJoined || !isRoomHost || !roomRoundChannelId || !myFbUid) return Promise.resolve(false);
+        if (isPingpong || _roomIsPrivate || /_pp$/.test(safeAgoraChannelId || '')) return Promise.resolve(false);
+        if (roomParticipants.length < 1) {
+            showBadgeToast(isKo ? '상대가 들어오면 시작할 수 있어요' : 'You can start once someone joins');
+            return Promise.resolve(false);
+        }
+        if (roomRound && roomRound.status === 'check') return Promise.resolve(false);
+        if (roomRound && roomRound.status === 'talking' && Number(roomRound.endsAt) > btServerNow()) return Promise.resolve(false);
+        const now = btServerNow();
+        const ch = roomRoundChannelId;
+        return database.ref('channels/' + ch + '/round').transaction((cur) => {
+            if (cur && cur.status === 'talking' && Number(cur.endsAt) > now) return undefined; // 이미 진행 중
+            if (cur && cur.status === 'check') return undefined;                               // 이미 준비 확인 중
+            return btBuildCheckRound(cur, myFbUid, now);
+        }).then((res) => {
+            if (!res || !res.committed) {
+                showBadgeToast(isKo ? '다른 사람이 먼저 시작했어요.' : 'Someone already started.');
+                return false;
+            }
+            return true;
+        }).catch(() => false);
+    }
+
+    function btEvaluateCheckState() {
+        if (!isJoined || !roomRound || roomRound.status !== 'check' || !roomRound.readyCheck) return Promise.resolve(false);
+        const ch = roomRoundChannelId;
+        const myFbUid = auth.currentUser ? auth.currentUser.uid : null;
+        if (!ch || !myFbUid) return Promise.resolve(false);
+        if (!_roomLiveUids || !_roomLiveUids.length) return Promise.resolve(false);
+        const rd = roomRound;
+        const now = btServerNow();
+        const outcome = btEvaluateCheckOutcome(rd, _roomLiveUids, now);
+        if (outcome === 'wait') return Promise.resolve(false);
+        const iAmHost = rd.hostUid === myFbUid || isRoomHost;
+        if (outcome === 'cancel') {
+            if (!iAmHost) return Promise.resolve(false); // 조건 C — 방장 클라이언트만 되돌린다
+            return btCancelCheckRound(rd.round);
+        }
+        // 'start' — 방장 우선. deadline 이 지났으면 다른 클라도 방어적으로 시도(트랜잭션이 조건 재확인)
+        const deadlinePassed = now >= (Number(rd.readyCheck.deadlineAt) || 0);
+        if (!iAmHost && !deadlinePassed) return Promise.resolve(false);
+        return btStartTalkingRound(rd.round, now);
+    }
+
+    function btStartTalkingRound(roundNo, now) {
+        const ch = roomRoundChannelId;
+        if (!ch) return Promise.resolve(false);
+        const t = now == null ? btServerNow() : now;
+        return database.ref('channels/' + ch + '/round').transaction((cur) => {
+            if (!cur || cur.status !== 'check' || cur.round !== roundNo) return undefined;
+            return btBuildTalkingRound(cur, t);
+        }).then((res) => !!(res && res.committed)).catch(() => false);
+    }
+
+    function btCancelCheckRound(roundNo) {
+        const ch = roomRoundChannelId;
+        if (!ch) return Promise.resolve(false);
+        return database.ref('channels/' + ch + '/round').transaction((cur) => {
+            if (!cur || cur.status !== 'check' || cur.round !== roundNo) return undefined;
+            return btBuildRecruitingRound(cur, btServerNow());
+        }).then((res) => !!(res && res.committed)).catch(() => false);
+    }
+
+    function btCheckRoundEnds() {
+        if (!isJoined || !roomRound || roomRound.status !== 'talking' || !roomRound.endsAt) return Promise.resolve(false);
+        const ch = roomRoundChannelId;
+        if (!ch) return Promise.resolve(false);
+        if (btServerNow() < Number(roomRound.endsAt) - 500) return Promise.resolve(false);
+        return database.ref('channels/' + ch + '/round').transaction((cur) => {
+            if (!cur || cur.status !== 'talking' || !cur.endsAt) return undefined;
+            if (Number(cur.endsAt) > btServerNow() + 500) return undefined;
+            return btBuildRecruitingRound(cur, btServerNow());
+        }).then((res) => !!(res && res.committed)).catch(() => false);
+    }
+
+    // ── 방 안: 자동 방장 승계 ──
+    function btUpdateRoomHostFromActiveTopics(data) {
+        const myFbUid = auth.currentUser ? auth.currentUser.uid : null;
+        const now = Date.now();
+        const liveUids = [];
+        let earliestUid = null, earliestTs = Infinity;
+        Object.entries(data || {}).forEach(([uid, val]) => {
+            if (!val) return;
+            // activeTopics 65초 stale 필터와 같은 기준 (읽기만 한다 — 기존 stale/joinedAt 로직은 그대로)
+            if (val.ts && (now - val.ts) > 65 * 1000) return;
+            liveUids.push(uid);
+            const jt = Number(val.joinedAt) || Infinity;
+            if (jt < earliestTs) { earliestTs = jt; earliestUid = uid; }
+        });
+        let effectiveHost = null;
+        const storedHost = roomRound && roomRound.hostUid;
+        if (storedHost && liveUids.indexOf(storedHost) >= 0) effectiveHost = storedHost;
+        else if (earliestUid) effectiveHost = earliestUid;
+        _roomLiveUids = liveUids;
+        _roomEffectiveHostUid = effectiveHost;
+        isRoomHost = !!(myFbUid && effectiveHost === myFbUid);
+        // 저장된 방장이 살아있지 않으면 최선착이 방장을 승계(트랜잭션 조건으로 동시 승계 경합 방지)
+        if (myFbUid && isRoomHost && roomRound && roomRound.hostUid !== myFbUid && roomRoundChannelId) {
+            btClaimRoomHost(liveUids);
+        }
+        btUpdateRoomRoundUI();
+        btUpdateRoundReadyModal();
+    }
+
+    function btClaimRoomHost(liveUids) {
+        const ch = roomRoundChannelId;
+        const myFbUid = auth.currentUser ? auth.currentUser.uid : null;
+        if (!ch || !myFbUid || !roomRound) return Promise.resolve(false);
+        const roundNo = roomRound.round;
+        const now = btServerNow();
+        return database.ref('channels/' + ch + '/round').transaction((cur) => {
+            if (!cur || cur.round !== roundNo) return undefined;
+            if (cur.hostUid === myFbUid) return undefined;
+            if (cur.hostUid && liveUids.indexOf(cur.hostUid) >= 0) return undefined; // 옛 방장이 아직 살아있음
+            if (cur.status === 'check') {
+                // 준비 확인 중 방장이 나갔으면 check 취소 후 recruiting 복귀
+                return btBuildRecruitingRound(cur, now, myFbUid);
+            }
+            if (cur.status === 'talking' && liveUids.length <= 1) {
+                // 고아 라운드(참석자가 나 혼자) — recruiting 으로 정리
+                return btBuildRecruitingRound(cur, now, myFbUid);
+            }
+            return { round: cur.round, status: cur.status, hostUid: myFbUid, statusAt: now,
+                startedAt: cur.startedAt != null ? cur.startedAt : null,
+                endsAt: cur.endsAt != null ? cur.endsAt : null,
+                readyCheck: cur.readyCheck || null, snoozeCount: cur.snoozeCount || null, nextRound: cur.nextRound || null };
+        }).then((res) => {
+            if (res && res.committed) {
+                showBadgeToast(currentLang === 'ko' ? '방장이 되었어요' : "You're the host now");
+                btUpdateRoomRoundUI();
+                return true;
+            }
+            return false;
+        }).catch(() => false);
+    }
+
+    // ── 방 안: 방장 시작 버튼 · 남은 시간 캡션 ──
+    function btUpdateRoomRoundUI() {
+        const isKo = currentLang === 'ko';
+        const rd = roomRound;
+        const btn = document.getElementById('room-start-round-btn');
+        if (btn) {
+            const notTalking = !rd || rd.status !== 'talking';
+            const unsupported = isPingpong || _roomIsPrivate || /_pp$/.test(safeAgoraChannelId || '');
+            const show = !!(isJoined && isRoomHost && notTalking && !unsupported);
+            btn.style.display = show ? 'inline-flex' : 'none';
+            btn.textContent = textData[currentLang].startBtn;
+            const canStart = show && !(rd && rd.status === 'check') && roomParticipants.length >= 1;
+            btn.disabled = !canStart;
+            btn.title = (show && roomParticipants.length < 1)
+                ? (isKo ? '상대가 들어오면 시작할 수 있어요' : 'You can start once someone joins')
+                : ((show && rd && rd.status === 'check') ? (isKo ? '준비 확인 중이에요…' : 'Checking who is ready…') : '');
+        }
+        const timer = document.getElementById('room-round-timer');
+        if (timer) {
+            if (!isJoined || !rd || (rd.status !== 'talking' && rd.status !== 'check')) {
+                timer.style.display = 'none';
+                timer.textContent = '';
+            } else if (rd.status === 'talking' && rd.endsAt) {
+                const min = btRoundRemainingMin(rd.endsAt);
+                timer.textContent = isKo ? (min + '분 남음') : (min + ' min left');
+                timer.style.display = 'block';
+            } else if (rd.status === 'check' && rd.readyCheck) {
+                const remainSec = Math.max(0, Math.ceil((Number(rd.readyCheck.deadlineAt) - btServerNow()) / 1000));
+                timer.textContent = isKo ? ('준비 확인 중… ' + btFormatRoundClock(remainSec)) : ('Getting ready… ' + btFormatRoundClock(remainSec));
+                timer.style.display = 'block';
+            } else {
+                timer.style.display = 'none';
+            }
+        }
+    }
+
+    // ── 20분 종료 → 기존 분석 리포트 모달 + '다음 라운드 계속하기' ──
+    function btShowRoundReportModal(prevRound) {
+        const key = ((prevRound && prevRound.round) || 0) + ':' + ((prevRound && prevRound.startedAt) || 0);
+        if (_lastReportKey === key) return;
+        _lastReportKey = key;
+        const isKo = currentLang === 'ko';
+        try {
+            const topicEl = document.getElementById('room-topic-display');
+            pendingSummaryTopic = (topicEl && topicEl.textContent && topicEl.textContent !== '—') ? topicEl.textContent : (currentChannelName || '');
+        } catch (e) { pendingSummaryTopic = currentChannelName || null; }
+        badgeSentThisSession = false;
+        setupVoteTargetsUI();
+        // 리포트가 떠 있는 동안 마이크는 자동 음소거 (모달을 닫으면 closeModal 에서 복구)
+        if (!isMicMuted) {
+            isMicMuted = true;
+            try { if (localAudioTrack) localAudioTrack.setEnabled(false); } catch (e) {}
+            const mb = document.getElementById('room-mic-btn');
+            if (mb) mb.classList.add('muted');
+            _reportAutoMuted = true;
+        }
+        const nextBtn = document.getElementById('btn-next-round');
+        if (nextBtn) {
+            nextBtn.textContent = isKo ? '다음 라운드 계속하기' : 'Continue to next round';
+            nextBtn.style.display = 'block';
+        }
+        document.getElementById('badge-modal').classList.add('active');
+        document.getElementById('summary-headline').innerText = textData[currentLang].aiLoading;
+        document.getElementById('summary-content').innerHTML = '<span class="summary-loading-text">🤖 AI가 대화 내용을 분석하는 중...</span>';
+        try { requestAISummary(); } catch (e) { console.warn('round report summary failed:', e && e.message); }
+        btUpdateRoomRoundUI();
+    }
+
+    function closeRoundReportModal() {
+        // 배지만 닫고 방에 그대로 남는다(마이크 연결·activeTopics 엔트리·인원 유지). 정말 나가려면 기존 '나가기' 버튼.
+        closeModal();
+    }
+
+    // ── 방 밖(책산책): 채널별 round 리스너 · 카드 합류 게이트 · 다음 라운드 대기 ──
+    function btSyncDiscoRoundListeners() {
+        const ids = new Set();
+        (discoRooms || []).forEach(r => { if (r && r.channelId && !r.pingpong) ids.add(r.channelId); });
+        Object.keys(_discoRoundRefs).forEach((id) => {
+            if (!ids.has(id)) {
+                try { _discoRoundRefs[id].off(); } catch (e) {}
+                delete _discoRoundRefs[id];
+                delete discoRoundByChannel[id];
+            }
+        });
+        ids.forEach((id) => {
+            if (_discoRoundRefs[id]) return;
+            try {
+                const ref = database.ref('channels/' + id + '/round');
+                _discoRoundRefs[id] = ref;
+                ref.on('value', (snap) => {
+                    const prev = discoRoundByChannel[id] || null;
+                    const v = (snap && snap.val) ? (snap.val() || null) : null;
+                    discoRoundByChannel[id] = v;
+                    btOnDiscoRoundChanged(id, prev, v);
+                    try { renderDiscoGrid(); } catch (e) {}
+                });
+            } catch (e) { console.warn('disco round listen failed:', e && e.message); }
+        });
+    }
+
+    function btOnDiscoRoundChanged(channelId, prev, next) {
+        if (!_nextRoundWait || _nextRoundWait.channelId !== channelId) return;
+        if (_nextRoundWait.mode !== 'waiting') return;
+        if (next && (next.status === 'recruiting' || next.status === 'check')) {
+            const isKo = currentLang === 'ko';
+            _nextRoundWait.mode = 'ready';
+            const textEl = document.getElementById('next-round-wait-text');
+            const actEl = document.getElementById('next-round-wait-action');
+            if (textEl) textEl.textContent = isKo ? '다음 라운드가 준비됐어요! 지금 참여하기' : 'The next round is ready! Join now';
+            if (actEl) { actEl.textContent = isKo ? '지금 참여하기' : 'Join now'; actEl.style.display = 'inline-block'; }
+            showBadgeToast(isKo ? '다음 라운드가 준비됐어요! 지금 참여하기' : 'The next round is ready! Join now');
+        }
+    }
+
+    async function btFetchRoundOnce(channelId) {
+        if (!channelId) return null;
+        try {
+            const snap = await database.ref('channels/' + channelId + '/round').once('value');
+            const v = snap && snap.val ? snap.val() : null;
+            return v || null;
+        } catch (e) { return discoRoundByChannel[channelId] || null; }
+    }
+
+    async function btCheckRoundJoinGate(channelId) {
+        if (!channelId) return { block: false };
+        const rd = await btFetchRoundOnce(channelId);
+        if (!rd || rd.status !== 'talking' || !rd.endsAt) return { block: false };
+        const remainMs = Number(rd.endsAt) - btServerNow();
+        const remainingMin = Math.max(0, Math.min(20, Math.ceil(Math.max(0, remainMs) / 60000)));
+        if (remainMs < btRoundJoinMinRemainMs) return { block: true, reason: 'too_late', remainingMin: remainingMin, full: false };
+        try {
+            const [capSnap, memSnap] = await Promise.all([
+                database.ref('channels/' + channelId + '/maxPeople').once('value'),
+                database.ref('channels/' + channelId + '/members').once('value')
+            ]);
+            const cap = Math.max(1, Number(capSnap && capSnap.val && capSnap.val()) || 4);
+            const mem = (memSnap && memSnap.exists && memSnap.exists()) ? (memSnap.val() || {}) : {};
+            if (Object.keys(mem).length >= cap) return { block: true, reason: 'full', remainingMin: remainingMin, full: true };
+        } catch (e) {}
+        return { block: false };
+    }
+
+    function btWaitForNextRound(room, remainingMin, full) {
+        if (!room || !room.channelId) return;
+        const isKo = currentLang === 'ko';
+        const ch = room.channelId;
+        if (_nextRoundWait && _nextRoundWait.channelId !== ch) btCancelNextRoundWait(true);
+        const myFbUid = auth.currentUser ? auth.currentUser.uid : null;
+        let ref = null;
+        if (myFbUid) {
+            try {
+                ref = database.ref('channels/' + ch + '/round/nextRound/' + myFbUid);
+                ref.set({ at: btServerNow(), nickname: String(myNickname || 'Anonymous').slice(0, 20) }).catch(() => {});
+                try { ref.onDisconnect().remove(); } catch (e) {}
+            } catch (e) { console.warn('nextRound write failed:', e && e.message); ref = null; }
+        }
+        const snapshot = Object.assign({}, room);
+        delete snapshot.round;
+        _nextRoundWait = { channelId: ch, room: snapshot, ref: ref, uid: myFbUid, mode: 'waiting', remainingMin: remainingMin || 0, full: !!full };
+        const bar = document.getElementById('next-round-wait-bar');
+        const textEl = document.getElementById('next-round-wait-text');
+        const actEl = document.getElementById('next-round-wait-action');
+        const msg = full
+            ? (isKo ? '지금은 자리가 다 찼어요(4/4). 다음 라운드가 시작되면 바로 안내해드릴게요.' : 'The table is full right now (4/4). We will let you know when the next round starts.')
+            : (isKo ? ('지금은 대화 막바지예요(' + (remainingMin || 0) + '분 남음). 다음 라운드가 시작되면 바로 안내해드릴게요.')
+                    : ('This conversation is wrapping up (' + (remainingMin || 0) + ' min left). We will let you know when the next round starts.'));
+        if (bar) bar.style.display = 'flex';
+        if (textEl) textEl.textContent = msg;
+        if (actEl) actEl.style.display = 'none';
+        showBadgeToast(msg);
+    }
+
+    function btNextRoundWaitAction() {
+        const w = _nextRoundWait;
+        if (!w || w.mode !== 'ready') return;
+        const room = w.room;
+        btCancelNextRoundWait(true);
+        if (room && typeof joinDiscoRoom === 'function') joinDiscoRoom(room);
+    }
+
+    function btCancelNextRoundWait(silent) {
+        const w = _nextRoundWait;
+        if (w && w.ref) {
+            try { try { w.ref.onDisconnect().cancel(); } catch (e) {} w.ref.remove().catch(() => {}); } catch (e) {}
+        }
+        _nextRoundWait = null;
+        const bar = document.getElementById('next-round-wait-bar');
+        if (bar) bar.style.display = 'none';
+        if (!silent) showBadgeToast(currentLang === 'ko' ? '다음 라운드 대기를 취소했어요.' : 'Cancelled waiting for the next round.');
+    }
+
+    (function btBindRoundHandlers() {
+        const bind = (id, fn) => { const el = document.getElementById(id); if (el) el.onclick = fn; };
+        bind('room-start-round-btn', () => { btStartRoundClick(); });
+        bind('btn-ready-confirm', () => { btRoundConfirmReady(); });
+        bind('btn-ready-snooze', () => { btRoundSnooze(); });
+        bind('btn-next-round', closeRoundReportModal);
+        bind('next-round-wait-action', btNextRoundWaitAction);
+        bind('next-round-cancel-btn', () => btCancelNextRoundWait());
+    })();
 
     // 빈 방 카드의 "🔔 알림받는중"/"🔔 알림 안받는중" 배지를 눌러 알림을 켜고 끔 — 어느 쪽이든
     // 방은 지워지지 않고 Discover에 그대로 남아있음(다른 사람이 발견해서 참여 가능).
@@ -7946,6 +8711,8 @@ database.ref('activeTopics').on('value', (snap) => {
         }
     });
     discoRooms = discoRoomsBuilt;
+    // PR #32 — 방 밖 카드가 channels/{id}/round 를 같이 본다(채널 추가/제거에 맞춰 리스너 동기화)
+    btSyncDiscoRoundListeners();
     // 책방(홈)의 "내 책장 책으로 열린 방" 카드도 실시간으로 갱신
     if (typeof btRenderLive === 'function') btRenderLive();
     renderDiscoChipRow();
@@ -8573,6 +9340,8 @@ document.getElementById('part-title-label').innerText = lang.partLabel;
         document.getElementById('join-btn').innerText = isJoined ? lang.joinBtn : lang.startBtn;
         if (typeof updateSettingsModalLang === 'function') updateSettingsModalLang();
         if (typeof updateTopicInfoModalLang === 'function') updateTopicInfoModalLang();
+        if (typeof btUpdateRoomRoundUI === 'function') btUpdateRoomRoundUI();
+        if (typeof btUpdateRoundReadyModal === 'function' && isJoined) btUpdateRoundReadyModal();
     }
 
     // 구글 로그인: 기본은 Popup 방식 (authDomain과 사이트 도메인이 달라도 안정적으로 동작).
@@ -9335,12 +10104,14 @@ document.getElementById('max-people-group').style.visibility = "hidden";
 
         // 🚨 전역 변수에 저장 — 저장/조회 시 항상 동일값 보장
         let joinedOverflowRoom = false;
+        let baseChannelIdForRoundGate = null;
         if (directChannelId) {
             safeAgoraChannelId = directChannelId;
         } else if (pendingBookCreate) {
             // 같은 책이면 누구나 같은 채널로 모인다. 정원이 차면 아래 resolveChannelForCapacity가
             // 기존 방식대로 _r2, _r3… 를 붙여 다음 방을 만든다.
             const bookChannelBase = 'b_' + pendingBookCreate.isbn13 + (pingpongMode ? '_pp' : '');
+            baseChannelIdForRoundGate = bookChannelBase;
             const resolved = await resolveChannelForCapacity(bookChannelBase, maxPeople);
             safeAgoraChannelId = resolved.channelId;
             joinedOverflowRoom = resolved.roomIndex > 1;
@@ -9349,9 +10120,38 @@ document.getElementById('max-people-group').style.visibility = "hidden";
             if (finalTopic.startsWith('🔒_')) {
                 safeAgoraChannelId = baseAgoraChannelId;
             } else {
+                baseChannelIdForRoundGate = baseAgoraChannelId;
                 const resolved = await resolveChannelForCapacity(baseAgoraChannelId, maxPeople);
                 safeAgoraChannelId = resolved.channelId;
                 joinedOverflowRoom = resolved.roomIndex > 1;
+            }
+        }
+
+        // PR #32 — 20분 라운드: 1:1 비밀방 여부 기억(라운드 미적용) + 아모라 접속 직전 합류 게이트 재확인
+        // (카드가 몇 초 낡았을 수 있음 — 10:01→9:58 경계. 막히면 join-btn 복구 + 다음 라운드 대기열)
+        _roomIsPrivate = finalTopic.startsWith('🔒_');
+        if (!_roomIsPrivate && !pingpongMode) {
+            if (joinedOverflowRoom && baseChannelIdForRoundGate) {
+                // Q1: talking 중인 방이 4/4 라서 _r2 오버플로를 만들려던 경우 → 새 방 대신 원래 방의 다음 라운드 대기
+                const baseRound = await btFetchRoundOnce(baseChannelIdForRoundGate);
+                if (baseRound && baseRound.status === 'talking' && baseRound.endsAt) {
+                    isJoining = false;
+                    nicknameConfirmed = true;
+                    document.getElementById('join-btn').disabled = false;
+                    const remainMs = Math.max(0, Number(baseRound.endsAt) - btServerNow());
+                    btWaitForNextRound({ channelId: baseChannelIdForRoundGate, topic: finalTopic, category: pendingRoomCategory || guessDiscoCategory(finalTopic), maxPeople: maxPeople, occupancy: 4, pingpong: false, style: selectedSpeechStyle, question: pendingRoomQuestion || null, roomId: pendingRoomsRoomId || null, joined: false, isHost: false },
+                        Math.max(0, Math.min(20, Math.ceil(remainMs / 60000))), true);
+                    return;
+                }
+            }
+            const roundGate = await btCheckRoundJoinGate(safeAgoraChannelId);
+            if (roundGate && roundGate.block) {
+                isJoining = false;
+                nicknameConfirmed = true;
+                document.getElementById('join-btn').disabled = false;
+                btWaitForNextRound({ channelId: safeAgoraChannelId, topic: finalTopic, category: pendingRoomCategory || guessDiscoCategory(finalTopic), maxPeople: maxPeople, occupancy: roundGate.full ? maxPeople : 0, pingpong: false, style: selectedSpeechStyle, question: pendingRoomQuestion || null, roomId: pendingRoomsRoomId || null, joined: false, isHost: false },
+                    roundGate.remainingMin, roundGate.full);
+                return;
             }
         }
 
@@ -9441,6 +10241,7 @@ document.getElementById('max-people-group').style.visibility = "hidden";
             myUid = await client.join(AGORA_APP_ID, safeAgoraChannelId, agoraToken, null);
             dbg('9. join 성공');
             isJoined = true;
+            if (_nextRoundWait) btCancelNextRoundWait(true); // 다른 방에 입장하면 '다음 라운드 대기' 바는 정리
             recordRecentCircle(finalTopic, pendingRoomCategory || guessDiscoCategory(finalTopic));
             // 시간대별 접속 통계 (히트맵용, KST 기준)
             try {
@@ -9561,16 +10362,8 @@ database.ref('activeTopics/' + safeAgoraChannelId).on('value', snap => {
         }
     });
     // 호스트 = 지금 이 방(activeTopics)에 남아있는 사람 중 가장 먼저 들어온(joinedAt이 가장 이른) 사람.
-    // 별도 인계 절차 없이 매번 다시 계산하므로, 호스트가 나가서 activeTopics에서 빠지면
-    // 자동으로 다음 사람이 호스트가 됨
-    {
-        let earliestUid = null, earliestTs = Infinity;
-        Object.entries(data).forEach(([uid, val]) => {
-            const jt = (val && val.joinedAt) || Infinity;
-            if (jt < earliestTs) { earliestTs = jt; earliestUid = uid; }
-        });
-        isRoomHost = !!(myFbUid && earliestUid === myFbUid);
-    }
+    // PR #32: round.hostUid 가 살아있으면 그 사람이 방장 · 없으면 최선착자로 자동 승계
+    btUpdateRoomHostFromActiveTopics(data);
     updateRoomParticipants();
 });
                 } catch(e) { console.warn('activeTopics listen failed:', e.message); }
@@ -9588,6 +10381,10 @@ database.ref('activeTopics/' + safeAgoraChannelId).on('value', snap => {
                     }
                     updateRoomParticipants();
                 });
+            }
+            // PR #32 — 20분 라운드 리스너 (핑퐁 모드·🔒 1:1 방은 라운드 미적용)
+            if (!finalTopic.startsWith('🔒_') && !pingpongMode && !(safeAgoraChannelId || '').endsWith('_pp')) {
+                btAttachRoomRoundListener(safeAgoraChannelId);
             }
 
             // 아고라 채널 퍼블리시
@@ -10006,10 +10803,17 @@ database.ref('activeTopics/' + safeAgoraChannelId).on('value', snap => {
         if (currentChannelName && auth.currentUser) {
             const channelRef = database.ref('activeTopics/' + safeAgoraChannelId);
             await channelRef.child(auth.currentUser.uid).remove();
-            // 채널에 아무도 없으면 채널 전체 삭제
+            // 채널에 아무도 없으면 채널 전체 삭제 (+ PR #32: 마지막 참석자가 나가면 channels/{id}/round 도 정리)
             const snap = await channelRef.once('value');
-            if (!snap.exists()) channelRef.remove();
+            if (!snap.exists()) {
+                channelRef.remove();
+                try { database.ref('channels/' + safeAgoraChannelId + '/round').remove().catch(() => {}); } catch (e) {}
+            }
         }
+        btDetachRoomRoundListener();
+        _roomIsPrivate = false;
+        isRoomHost = false;
+        if (typeof btUpdateRoomRoundUI === 'function') btUpdateRoomRoundUI();
     }
 
     // ── 번역 자막 시스템 (Whisper) ──
@@ -10755,6 +11559,7 @@ database.ref('activeTopics/' + safeAgoraChannelId).on('value', snap => {
             }
             list.appendChild(closedEl);
         }
+        if (typeof btUpdateRoomRoundUI === 'function') btUpdateRoomRoundUI();
     }
 
     // 호스트가 빈 자리/닫힌 자리를 눌렀을 때 정원을 1씩 조절 — 이미 들어와 있는 사람 수보다
@@ -11692,6 +12497,8 @@ database.ref('activeTopics/' + safeAgoraChannelId).on('value', snap => {
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible' && isJoined) {
             reattachRoomPresence();
+            // PR #32: 백그라운드 동안 지나간 라운드 마감/준비 확인 deadline 재확인
+            if (typeof btRoomRoundOnVisibility === 'function') btRoomRoundOnVisibility();
         }
     });
 
@@ -11712,6 +12519,7 @@ database.ref('activeTopics/' + safeAgoraChannelId).on('value', snap => {
         const leftRoomAlone = roomParticipants.length === 0;
         try {
             clearFreeTimer();
+            btDetachRoomRoundListener(); // PR #32: 방을 나가면 라운드 리스너/타이머/준비 모달 정리
             stopPPMode();
             stopRollingAudioRecorder();
             if (window._heartbeatInterval) { clearInterval(window._heartbeatInterval); window._heartbeatInterval = null; }
@@ -11819,6 +12627,8 @@ database.ref('activeTopics/' + safeAgoraChannelId).on('value', snap => {
                         fetchScheduledRoomsV2();
                     }
                     badgeSentThisSession = false;
+                    const _nextRoundBtnLeave = document.getElementById('btn-next-round');
+                    if (_nextRoundBtnLeave) _nextRoundBtnLeave.style.display = 'none';
                     document.getElementById('badge-modal').classList.add('active');
                     document.getElementById('summary-headline').innerText = textData[currentLang].aiLoading;
                     document.getElementById('summary-content').innerHTML = '<span class="summary-loading-text">🤖 AI가 대화 내용을 분석하는 중...</span>';
@@ -11850,6 +12660,8 @@ database.ref('activeTopics/' + safeAgoraChannelId).on('value', snap => {
             if (showCeremony && !ppAutoSwitchInProgress) {
                 setTimeout(() => {
                     badgeSentThisSession = false;
+                    const _nextRoundBtnLeave = document.getElementById('btn-next-round');
+                    if (_nextRoundBtnLeave) _nextRoundBtnLeave.style.display = 'none';
                     document.getElementById('badge-modal').classList.add('active');
                     document.getElementById('summary-headline').innerText = textData[currentLang].aiLoading;
                     document.getElementById('summary-content').innerHTML = '<span class="summary-loading-text">🤖 AI가 대화 내용을 분석하는 중...</span>';
@@ -12076,6 +12888,17 @@ database.ref('activeTopics/' + safeAgoraChannelId).on('value', snap => {
     function closeModal() {
         document.getElementById('badge-modal').classList.remove('active');
         badgeSentThisSession = false;
+        const nextRoundBtn = document.getElementById('btn-next-round');
+        if (nextRoundBtn) nextRoundBtn.style.display = 'none';
+        // PR #32: 20분 종료 리포트 때문에 자동으로 음소거했던 마이크를 되돌린다(방에는 그대로 남음)
+        if (_reportAutoMuted) {
+            _reportAutoMuted = false;
+            isMicMuted = false;
+            try { if (localAudioTrack) localAudioTrack.setEnabled(true); } catch (e) {}
+            const micBtn = document.getElementById('room-mic-btn');
+            if (micBtn) micBtn.classList.remove('muted');
+            if (typeof btUpdateRoomRoundUI === 'function') btUpdateRoomRoundUI();
+        }
     }
 
     function showBadgeToast(msg) {
