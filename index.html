@@ -804,25 +804,80 @@ select { background: #222D35; color: rgba(255,255,255,0.5); border: 1px solid rg
         }
         html[data-cute-mode="cute"] .modal-content h3 { color: #2B2420; }
         html[data-cute-mode="cute"] .modal-content p { color: rgba(43,36,32,0.55); }
+        /* ── BOUNDLESS PASS 결제 모달 (PR #41 미니멀 리디자인) ── */
+        .pay-modal-card { text-align: center; }
+        .pay-eyebrow {
+            font-size: 10px; font-weight: 700; letter-spacing: 0.26em; text-transform: uppercase;
+            color: rgba(var(--accent-text-rgb), 0.55); text-align: center; margin: 0 0 7px;
+        }
+        .pay-title {
+            font-size: 19px; font-weight: 700; letter-spacing: -0.01em;
+            color: rgba(255,255,255,0.94); text-align: center; margin: 0 0 20px;
+        }
+        .pay-plan-btn {
+            border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; padding: 13px 15px;
+            cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+            text-align: left; transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+        }
+        .pay-plan-btn.is-selected {
+            border: 1.5px solid var(--accent-color); background: rgba(var(--accent-rgb),0.06);
+            box-shadow: 0 0 16px rgba(var(--accent-rgb),0.15);
+        }
+        .pay-plan-btn.is-current { opacity: 0.4; pointer-events: none; cursor: default; }
+        #pay-monthly { margin-bottom: 10px; }
+        #pay-weekly { margin-bottom: 14px; }
+        .pay-plan-left { display: flex; align-items: flex-start; gap: 9px; min-width: 0; flex: 1 1 auto; }
+        .pay-plan-dot { flex: none; font-size: 11px; color: rgba(255,255,255,0.3); line-height: 1.6; }
+        .pay-plan-btn.is-selected .pay-plan-dot { color: var(--accent-color); }
+        .pay-plan-info { min-width: 0; }
+        .pay-plan-name-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .pay-plan-name { font-size: 14px; font-weight: 600; color: rgba(255,255,255,0.92); }
+        .pay-best-badge {
+            font-size: 8.5px; font-weight: 800; letter-spacing: 0.12em; line-height: 1;
+            color: var(--accent-text); background: rgba(var(--accent-rgb),0.14);
+            border: 1px solid rgba(var(--accent-rgb),0.32); border-radius: 4px; padding: 2px 5px 1px;
+        }
+        .pay-plan-desc { font-size: 11px; color: rgba(255,255,255,0.45); margin-top: 4px; line-height: 1.55; word-break: keep-all; }
+        .pay-price { flex: none; display: flex; align-items: baseline; gap: 3px; white-space: nowrap; text-align: right; }
+        .pay-price-amount { font-size: 16px; font-weight: 700; color: var(--accent-text); }
+        .pay-price-period { font-size: 11px; color: rgba(255,255,255,0.4); }
+        .pay-cta-btn {
+            width: 100%; padding: 13px; background: var(--cta-bg); color: var(--cta-text);
+            font-weight: 700; font-size: 14px; border: none; border-radius: 12px; cursor: pointer; margin-bottom: 4px;
+        }
+        #pay-modal-hr { border: none; border-top: 1px solid rgba(255,255,255,0.07); margin: 6px 0 8px; }
+        #pay-modal-close {
+            width: 100%; padding: 11px; background: transparent; border: none;
+            color: rgba(255,255,255,0.3); font-size: 12px; cursor: pointer; border-radius: 10px;
+        }
+        #pay-countdown-row { font-size: 11px; color: rgba(255,255,255,0.28); text-align: center; margin-top: 6px; }
+        #pay-refund-note {
+            font-size: 10.5px; color: rgba(255,255,255,0.28); text-align: center;
+            margin: 10px 0 0; line-height: 1.6; word-break: keep-all;
+        }
         /* .glass-card 기반 팝업(결제 모달, 핑퐁 지연 모달 등)도 같은 톤으로 */
         html[data-cute-mode="cute"] .glass-card {
             background: #FFFFFF !important; border-color: rgba(43,36,32,0.08) !important; box-shadow: none !important;
         }
-        html[data-cute-mode="cute"] #pay-modal-title,
-        html[data-cute-mode="cute"] #pay-monthly-title,
-        html[data-cute-mode="cute"] #pay-weekly-title,
-        html[data-cute-mode="cute"] #pp-slow-title,
-        html[data-cute-mode="cute"] #pp-onboard-title { color: #2B2420 !important; }
+        /* BOUNDLESS PASS 결제 모달 — 01L 라이트(큐트) 모드: 선택 테두리를 파우더 블루 대신 에스프레소 잉크 한 줄로 */
+        html[data-cute-mode="cute"] .pay-eyebrow { color: rgba(43,36,32,0.45); }
+        html[data-cute-mode="cute"] .pay-title { color: #2B2420; }
+        html[data-cute-mode="cute"] .pay-plan-btn { border-color: rgba(43,36,32,0.12); }
+        html[data-cute-mode="cute"] .pay-plan-btn.is-selected {
+            border: 1.5px solid #2B2420 !important; background: rgba(43,36,32,0.025) !important; box-shadow: none !important;
+        }
+        html[data-cute-mode="cute"] .pay-plan-dot { color: rgba(43,36,32,0.35); }
+        html[data-cute-mode="cute"] .pay-plan-btn.is-selected .pay-plan-dot { color: #2B2420; }
+        html[data-cute-mode="cute"] .pay-plan-name { color: #2B2420; }
+        html[data-cute-mode="cute"] .pay-best-badge { color: #FAF8F4; background: #2B2420; border-color: #2B2420; }
+        html[data-cute-mode="cute"] .pay-plan-desc { color: rgba(43,36,32,0.55); }
+        html[data-cute-mode="cute"] .pay-price-amount { color: #2B2420; }
+        html[data-cute-mode="cute"] .pay-price-period { color: rgba(43,36,32,0.55); }
         html[data-cute-mode="cute"] #pay-modal-sub,
-        html[data-cute-mode="cute"] #pay-monthly-desc,
-        html[data-cute-mode="cute"] #pay-monthly-period,
-        html[data-cute-mode="cute"] #pay-weekly-period,
         html[data-cute-mode="cute"] #pp-slow-desc,
         html[data-cute-mode="cute"] #pp-onboard-desc { color: rgba(43,36,32,0.55) !important; }
-        html[data-cute-mode="cute"] #pay-weekly-dot { color: rgba(43,36,32,0.35) !important; }
-        html[data-cute-mode="cute"] #pay-weekly-price { color: #2B2420 !important; }
-        html[data-cute-mode="cute"] #pay-weekly { border-color: rgba(43,36,32,0.12) !important; }
-        html[data-cute-mode="cute"] #pay-monthly { box-shadow: none !important; }
+        html[data-cute-mode="cute"] #pp-slow-title,
+        html[data-cute-mode="cute"] #pp-onboard-title { color: #2B2420 !important; }
         html[data-cute-mode="cute"] #pay-cta-btn,
         html[data-cute-mode="cute"] #scheduled-preopen-btn,
         html[data-cute-mode="cute"] #sub-btn-change-plan { border-radius: 2px !important; }
@@ -3875,7 +3930,7 @@ body.room-open #main-battery { display: none !important; }
             <div id="intro2-steps" style="text-align:left; margin-bottom:12px; display:flex; flex-direction:column; gap:14px;">
                 <div class="intro2-step"><span class="intro2-num">01</span><p id="intro2-s1"><strong>Pick a Book</strong><br><span style="font-size:13px; color:rgba(255,255,255,0.5);">Search a book and add it to your shelf, or pick one you already read.</span></p></div>
                 <div class="intro2-step"><span class="intro2-num">02</span><p id="intro2-s2"><strong>Open a Table</strong><br><span style="font-size:13px; color:rgba(255,255,255,0.5);">One topic, four seats. Open a voice room with your book and room for four.</span></p></div>
-                <div class="intro2-step"><span class="intro2-num">03</span><p id="intro2-s3"><strong>Talk &amp; Charge</strong><br><span style="font-size:13px; color:rgba(255,255,255,0.5);">Enjoy 10 free minutes every session, save speakers you liked as book friends, and send them a ⚡ Talk Charge.</span></p></div>
+                <div class="intro2-step"><span class="intro2-num">03</span><p id="intro2-s3"><strong>Talk &amp; Charge</strong><br><span style="font-size:13px; color:rgba(255,255,255,0.5);">Enjoy 20 free minutes every session, save speakers you liked as book friends, and send them a ⚡ Talk Charge.</span></p></div>
                 <div class="intro2-step"><span class="intro2-num">04</span><p id="intro2-s4"><strong>Keep it Chill</strong><br><span style="font-size:13px; color:rgba(255,255,255,0.5);">Be respectful. Anyone ruining the vibe will be reported and banned immediately.</span><span class="intro2-warn-bar"><span class="intro2-warn-step">Warning</span><span class="intro2-warn-arrow">→</span><span class="intro2-warn-step">24h Ban</span><span class="intro2-warn-arrow">→</span><span class="intro2-warn-step intro2-warn-final">Permanent Ban</span></span></p></div>
             </div>
         </div>
@@ -5016,7 +5071,7 @@ body.room-open #main-battery { display: none !important; }
 
     <!-- 6분 경고 배너 -->
     <div id="free-time-banner" style="display:none; position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); z-index:9000; background:rgba(20,20,35,0.95); border:1px solid rgba(255,255,255,0.12); border-radius:20px; padding:12px 24px; font-size:13px; color:rgba(255,255,255,0.8); white-space:nowrap; text-align:center;">
-        <span id="free-time-banner-text">🎁 첫 10분은 무료입니다. 마음껏 대화를 즐겨보세요.</span>
+        <span id="free-time-banner-text">🎁 첫 20분은 무료입니다. 마음껏 대화를 즐겨보세요.</span>
     </div>
 
     <!-- 무료회원 전용: 종료 1분 전 연장 유도 카드 (소리 + 연장하기 버튼) -->
@@ -5034,48 +5089,55 @@ body.room-open #main-battery { display: none !important; }
     <!-- 구독 시간 코너 위젯 -->
     <span id="sub-time-text" style="display:none;"></span>
 
-    <!-- 7분 결제 모달 -->
+    <!-- BOUNDLESS PASS 결제 모달 — 무료 20분 종료 · 메인 Go Premium · 플랜 변경 공용 (PR #41 미니멀 리디자인) -->
     <div id="payment-modal" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,0.75); backdrop-filter:blur(6px); align-items:center; justify-content:center;">
-        <div class="glass-card" style="border-radius:10px; padding:28px 24px 20px; width:90%; max-width:340px; margin:auto; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);">
-            <div style="font-size:17px; font-weight:700; color:rgba(255,255,255,0.92); text-align:center; margin-bottom:22px;" id="pay-modal-title">✦ Uninterrupted.</div>
-            <div style="font-size:12px; color:rgba(255,255,255,0.4); text-align:center; margin-bottom:20px; display:none;" id="pay-modal-sub"></div>
+        <div class="glass-card pay-modal-card" style="border-radius:10px; padding:26px 22px 18px; width:90%; max-width:340px; margin:auto; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);">
+            <div class="pay-eyebrow">BOUNDLESS PASS</div>
+            <div class="pay-title" id="pay-modal-title">끊김 없는 책 대화</div>
+            <div id="pay-modal-sub" style="font-size:12px; color:rgba(255,255,255,0.4); text-align:center; margin-bottom:20px; display:none;"></div>
 
             <!-- Monthly Plan -->
-            <div class="pay-plan-btn" id="pay-monthly" onclick="selectPayPlan('monthly')" style="border:1.5px solid var(--accent-color); background:rgba(var(--accent-rgb),0.06); border-radius:14px; padding:14px 16px; margin-bottom:10px; cursor:pointer; display:flex; align-items:flex-start; justify-content:space-between; box-shadow:0 0 16px rgba(var(--accent-rgb),0.15);">
-                <div style="display:flex; align-items:flex-start; gap:9px;">
-                    <span id="pay-monthly-dot" style="flex:none; font-size:11px; color: var(--accent-text); line-height:1.6;">●</span>
-                    <div>
-                        <div id="pay-monthly-title" style="font-size:14px; font-weight:600; color:rgba(255,255,255,0.9);">Monthly Pass</div>
-                        <div style="font-size:11px; color:rgba(255,255,255,0.4); margin-top:3px; line-height:1.6;" id="pay-monthly-desc">No session limit — talk as long as you want<br>Real-time AI voice translation</div>
-                        <div id="pay-event-badge" style="font-size:10px; color:#ffcc00; margin-top:5px;"></div>
+            <div class="pay-plan-btn is-selected" id="pay-monthly" onclick="selectPayPlan('monthly')">
+                <div class="pay-plan-left">
+                    <span id="pay-monthly-dot" class="pay-plan-dot">●</span>
+                    <div class="pay-plan-info">
+                        <div class="pay-plan-name-row">
+                            <span id="pay-monthly-title" class="pay-plan-name">월간 패스</span>
+                            <span id="pay-monthly-best" class="pay-best-badge">BEST</span>
+                        </div>
+                        <div class="pay-plan-desc" id="pay-monthly-desc">20분 이후에도 제한 없이 계속 대화<br>실시간 AI 번역 자막</div>
+                        <div id="pay-event-badge" style="font-size:10px; color:#ffcc00; margin-top:5px; display:none;"></div>
                     </div>
                 </div>
-                <div style="text-align:right; flex:none;">
-                    <div style="font-size:16px; font-weight:700; color: var(--accent-text);">$4.99</div>
-                    <div id="pay-monthly-period" style="font-size:10px; color:rgba(255,255,255,0.35);">/ mo</div>
+                <div class="pay-price">
+                    <span id="pay-monthly-price" class="pay-price-amount">$4.99</span>
+                    <span id="pay-monthly-period" class="pay-price-period">/ 월</span>
                 </div>
             </div>
 
             <!-- Weekly Plan -->
-            <div class="pay-plan-btn" id="pay-weekly" onclick="selectPayPlan('weekly')" style="border:1px solid rgba(255,255,255,0.1); border-radius:14px; padding:14px 16px; margin-bottom:14px; cursor:pointer; display:flex; align-items:center; justify-content:space-between;">
-                <div style="display:flex; align-items:center; gap:9px;">
-                    <span id="pay-weekly-dot" style="flex:none; font-size:11px; color:rgba(255,255,255,0.3);">○</span>
-                    <div id="pay-weekly-title" style="font-size:14px; font-weight:600; color:rgba(255,255,255,0.88);">Weekly Pass</div>
+            <div class="pay-plan-btn" id="pay-weekly" onclick="selectPayPlan('weekly')">
+                <div class="pay-plan-left">
+                    <span id="pay-weekly-dot" class="pay-plan-dot">○</span>
+                    <div class="pay-plan-info">
+                        <div class="pay-plan-name-row">
+                            <span id="pay-weekly-title" class="pay-plan-name">주간 패스</span>
+                        </div>
+                        <div class="pay-plan-desc" id="pay-weekly-desc">20분 이후에도 제한 없이 계속 대화<br>실시간 AI 번역 자막</div>
+                    </div>
                 </div>
-                <div style="text-align:right;">
-                    <div id="pay-weekly-price" style="font-size:16px; font-weight:700; color:rgba(255,255,255,0.9);">$1.99</div>
-                    <div id="pay-weekly-period" style="font-size:10px; color:rgba(255,255,255,0.35);">/ wk</div>
+                <div class="pay-price">
+                    <span id="pay-weekly-price" class="pay-price-amount">$1.99</span>
+                    <span id="pay-weekly-period" class="pay-price-period">/ 주</span>
                 </div>
             </div>
 
-            <button id="pay-cta-btn" onclick="confirmPaySelection()" style="width:100%; padding:13px; background:var(--cta-bg); color:var(--cta-text); font-weight:700; font-size:14px; border:none; border-radius:12px; cursor:pointer; margin-bottom:4px;">Continue for $4.99</button>
+            <button id="pay-cta-btn" class="pay-cta-btn" onclick="confirmPaySelection()">패스 시작하기</button>
 
-            <hr id="pay-modal-hr" style="border:none; border-top:1px solid rgba(255,255,255,0.07); margin:6px 0 8px;">
-            <button id="pay-modal-close" onclick="document.getElementById('payment-modal').style.display='none'" style="width:100%; padding:11px; background:transparent; border:none; color:rgba(255,255,255,0.3); font-size:12px; cursor:pointer; border-radius:10px;">닫기</button>
-            <div id="pay-countdown-row" style="font-size:11px; color:rgba(255,255,255,0.2); text-align:center; margin-top:6px;">
-                Call ends in <span id="pay-countdown">60</span>s
-            </div>
-            <p id="pay-refund-note" style="font-size:10.5px; color:rgba(255,255,255,0.25); text-align:center; margin:10px 0 0; line-height:1.6; word-break:keep-all;"></p>
+            <hr id="pay-modal-hr">
+            <button id="pay-modal-close" onclick="document.getElementById('payment-modal').style.display='none'">나중에 하기</button>
+            <div id="pay-countdown-row">통화 종료까지 <span id="pay-countdown">60</span>초</div>
+            <p id="pay-refund-note"></p>
         </div>
     </div>
 
@@ -6880,6 +6942,10 @@ body.room-open #main-battery { display: none !important; }
         const key = ((prevRound && prevRound.round) || 0) + ':' + ((prevRound && prevRound.startedAt) || 0);
         if (_lastReportKey === key) return;
         _lastReportKey = key;
+        // PR #41: 무료 회원의 20분이 이미 끝나 패스 안내(#payment-modal)가 떠 있으면 리포트 대신 패스를 우선한다.
+        // 구독 회원(isSubscribed)은 이 조건에 걸리지 않으므로 지금처럼 리포트를 닫고('다음 라운드 계속하기')
+        // 방에 그대로 남아 구독 시간으로 계속 대화한다 — 절대 방에서 내보내지 않는다.
+        if (_freeSessionEnded && !isSubscribed && !isGuest) return;
         const isKo = currentLang === 'ko';
         try {
             const topicEl = document.getElementById('room-topic-display');
@@ -8310,15 +8376,15 @@ body.room-open #main-battery { display: none !important; }
         intro2Btn: "Shall We Pick a Book?",
         intro2Title: "WELCOME TO<br>BOUNDLESS TALK",
         intro2Subheader: "ONE TOPIC. FOUR SEATS.",
-        payModalTitle: "✦ Uninterrupted.",
+        payModalTitle: "Keep the Conversation Going",
         payModalSub: "",
         payModalClose: "Not now",
         payPopular: "Popular",
         payMonthlyTitle: "Monthly Pass",
-        payMonthlyDesc: "No session limit — talk as long as you want<br>Real-time AI voice translation",
+        payMonthlyDesc: "Keep talking past 20 min<br>Real-time AI translation",
         payMonthlyPeriod: "/ mo",
         payWeeklyTitle: "Weekly Pass",
-        payWeeklyDesc: "",
+        payWeeklyDesc: "Keep talking past 20 min<br>Real-time AI translation",
         payWeeklyPeriod: "/ wk",
         payCtaPrefix: "Continue for ",
         payCtaSuffix: "",
@@ -8454,15 +8520,15 @@ body.room-open #main-battery { display: none !important; }
         intro2Btn: "입장하기",
         intro2Title: "WELCOME TO<br>BOUNDLESS TALK",
         intro2Subheader: "ONE TOPIC. FOUR SEATS.",
-        payModalTitle: "✦ 아무런 방해없이",
+        payModalTitle: "끊김 없는 책 대화",
         payModalSub: "",
         payModalClose: "나중에 하기",
         payPopular: "인기",
         payMonthlyTitle: "월간 패스",
-        payMonthlyDesc: "세션 제한 없는 대화 연장<br>실시간 AI 음성 번역",
+        payMonthlyDesc: "20분 이후에도 제한 없이 계속 대화<br>실시간 AI 번역 자막",
         payMonthlyPeriod: "/ 월",
         payWeeklyTitle: "주간 패스",
-        payWeeklyDesc: "",
+        payWeeklyDesc: "20분 이후에도 제한 없이 계속 대화<br>실시간 AI 번역 자막",
         payWeeklyPeriod: "/ 주",
         payCtaPrefix: "",
         payCtaSuffix: "로 대화 이어가기",
@@ -9199,9 +9265,11 @@ function updateUI() {
         const pmMonthlyTitle = document.getElementById('pay-monthly-title'); if (pmMonthlyTitle) pmMonthlyTitle.textContent = lang.payMonthlyTitle;
         const pmMonthlyDesc = document.getElementById('pay-monthly-desc'); if (pmMonthlyDesc) pmMonthlyDesc.innerHTML = lang.payMonthlyDesc;
         const pmWeeklyTitle = document.getElementById('pay-weekly-title'); if (pmWeeklyTitle) pmWeeklyTitle.textContent = lang.payWeeklyTitle;
+        const pmWeeklyDesc = document.getElementById('pay-weekly-desc'); if (pmWeeklyDesc) pmWeeklyDesc.innerHTML = lang.payWeeklyDesc || lang.payMonthlyDesc;
         updatePaySelectionUI();
         const pmMonthlyPeriod = document.getElementById('pay-monthly-period'); if (pmMonthlyPeriod) pmMonthlyPeriod.textContent = lang.payMonthlyPeriod;
         const pmWeeklyPeriod = document.getElementById('pay-weekly-period'); if (pmWeeklyPeriod) pmWeeklyPeriod.textContent = lang.payWeeklyPeriod;
+        const pmCountdownRow = document.getElementById('pay-countdown-row'); if (pmCountdownRow) pmCountdownRow.innerHTML = (lang.payCountdown || 'Call ends in') + ' <span id="pay-countdown">60</span>' + (currentLang === 'ko' ? '초' : 's');
         const s1 = document.getElementById('intro2-s1'); if (s1) s1.innerHTML = lang.intro2S1;
         const s2 = document.getElementById('intro2-s2'); if (s2) s2.innerHTML = lang.intro2S2;
         const s3 = document.getElementById('intro2-s3'); if (s3) s3.innerHTML = lang.intro2S3;
@@ -11973,6 +12041,8 @@ database.ref('activeTopics/' + safeAgoraChannelId).on('value', snap => {
     let _freeTimerUsageRef = null;
     let _freeTimerBaseUsedSec = 0;
     let _freeTimerElapsed = 0;
+    // PR #41: 무료 세션 20분이 끝나 패스 안내(#payment-modal)로 넘어간 상태 — 라운드 종료 리포트보다 패스를 우선
+    let _freeSessionEnded = false;
 
     // WakeLock — 통화 중 화면 꺼짐 방지
     let wakeLock = null;
@@ -11994,6 +12064,7 @@ database.ref('activeTopics/' + safeAgoraChannelId).on('value', snap => {
     });
 
     const DAILY_MAX_SEC = 7200; // 하루 2시간 — 게스트/무료/구독자 공통 총량 한도
+    const FREE_SESSION_SEC = 1200; // PR #41: 무료 회원 세션 한도 20분 — 20분 라운드 1회를 끊김 없이 완주 (600 → 1200)
 
     async function startFreeTimer() {
         clearFreeTimer();
@@ -12025,15 +12096,15 @@ database.ref('activeTopics/' + safeAgoraChannelId).on('value', snap => {
             return;
         }
 
-        // 패스권(구독) 유저는 세션당 10분 제한이 없음 — "첫 10분 무료" 타이머를 거치지 않고
-        // 처음부터 구독자 타이머(하루 총 2시간 한도만 적용)로 바로 진행
+        // 패스권(구독) 유저는 세션당 20분 제한이 없음 — "첫 20분 무료" 타이머를 거치지 않고
+        // 처음부터 구독자 타이머(하루 총 2시간 한도만 적용)로 바로 진행 → 20분 이후에도 방에 남아 계속 대화
         if (isSubscribed) {
             startSubTimer();
             return;
         }
 
-        // 세션당 10분 한도와 "오늘 남은 총량" 중 더 작은 쪽으로 이번 세션의 무료 시간을 정함
-        const TOTAL = Math.min(600, DAILY_MAX_SEC - dailyUsedSec);
+        // 세션당 20분 한도와 "오늘 남은 총량" 중 더 작은 쪽으로 이번 세션의 무료 시간을 정함
+        const TOTAL = Math.min(FREE_SESSION_SEC, DAILY_MAX_SEC - dailyUsedSec);
         let elapsed = 0;
         let saveAccum = 0;
         _freeTimerUsageRef = usageRef;
@@ -12044,8 +12115,8 @@ database.ref('activeTopics/' + safeAgoraChannelId).on('value', snap => {
 
         // ① 입장 시 3초간 안내 표시 후 숨김
         bannerText.textContent = currentLang === 'ko'
-            ? '🎁 첫 10분은 무료입니다. 마음껏 대화를 즐겨보세요.'
-            : '🎁 First 10 minutes are free. Enjoy your conversation!';
+            ? '🎁 첫 20분은 무료입니다. 마음껏 대화를 즐겨보세요.'
+            : '🎁 First 20 minutes are free. Enjoy your conversation!';
         banner.style.display = 'block';
         setTimeout(() => { banner.style.display = 'none'; }, 3000);
 
@@ -12080,10 +12151,12 @@ database.ref('activeTopics/' + safeAgoraChannelId).on('value', snap => {
                 banner.style.display = 'none';
                 if (usageRef) usageRef.set(dailyUsedSec + elapsed);
                 _freeTimerUsageRef = null; // 이미 최종 저장했으니 clearFreeTimer()가 중복 저장 안 하게
+                // PR #41: 무료 20분 종료 — 이 시점부터는 라운드 종료 리포트(#badge-modal) 대신 패스 안내를 우선한다
+                _freeSessionEnded = true;
 
                 // 게스트는 구독 불가 → 즉시 방 퇴장
                 if (isGuest) {
-                    alert(currentLang === 'ko' ? '무료 10분이 종료됐어요.\n로그인 후 계속 대화하실 수 있어요 😊' : 'Your free 10 minutes have ended.\nSign in to keep talking 😊');
+                    alert(currentLang === 'ko' ? '무료 20분이 종료됐어요.\n로그인 후 계속 대화하실 수 있어요 😊' : 'Your free 20 minutes have ended.\nSign in to keep talking 😊');
                     document.getElementById('leave-btn').click();
                     return;
                 }
@@ -12093,8 +12166,12 @@ database.ref('activeTopics/' + safeAgoraChannelId).on('value', snap => {
                         const sub = snap.val();
                         const subValid = !!(sub && sub.plan && sub.expiresAt && new Date(sub.expiresAt) > new Date());
                         if (subValid) {
+                            // 그사이 구독한 유저 — 20분 이후에도 방에 남아 구독 시간(하루 2시간)으로 계속 대화
+                            isSubscribed = true;
+                            _freeSessionEnded = false;
                             startSubTimer();
                         } else {
+                            // 무료 20분 종료 → 패스 업그레이드 안내(60초 카운트다운 후 퇴장)
                             showPaymentModal();
                         }
                     });
@@ -12107,6 +12184,7 @@ database.ref('activeTopics/' + safeAgoraChannelId).on('value', snap => {
 
     function clearFreeTimer() {
         releaseWakeLock();
+        _freeSessionEnded = false;
         if (freeTimerInterval) { clearInterval(freeTimerInterval); freeTimerInterval = null; }
         // 30초 저장 주기 사이(최대 29초)에 방을 나가면 그 시간이 하루 사용량에 안 남던 문제 —
         // 타이머를 멈추는 시점에 지금까지의 경과 시간을 바로 저장해서 짧게 들어갔다 나가기를
@@ -12126,6 +12204,7 @@ database.ref('activeTopics/' + safeAgoraChannelId).on('value', snap => {
     async function startSubTimer() {
         const uid = auth.currentUser ? auth.currentUser.uid : null;
         if (!uid) return;
+        _freeSessionEnded = false; // 구독 시간으로 이어서 대화 — 무료 세션 종료 상태 해제
 
         const today = new Date().toISOString().slice(0, 10);
         const usageRef = database.ref(`users/${uid}/dailyUsage/${today}`);
@@ -12408,7 +12487,7 @@ database.ref('activeTopics/' + safeAgoraChannelId).on('value', snap => {
                 subDescEl.textContent = isKo ? '플랜을 변경하시겠어요?' : 'Would you like to change your plan?';
             }
             document.getElementById('sub-label-benefit').textContent = isKo ? '혜택' : 'Benefits';
-            document.getElementById('sub-benefit-value').innerHTML = isKo ? '세션당 10분 제한 없이 대화 <br>+ 실시간 번역' : 'No 10-min session limit <br>+ real-time translation';
+            document.getElementById('sub-benefit-value').innerHTML = isKo ? '20분 이후에도 제한 없이 대화 <br>+ 실시간 번역' : 'Keep talking past 20 min <br>+ real-time translation';
             document.getElementById('sub-label-period').textContent = isKo ? '이용 기간' : 'Active period';
             document.getElementById('sub-period-value').textContent = validDates
                 ? `${fmtDot(startedDate)} ~ ${fmtDot(expiresDate)}`
@@ -12484,6 +12563,7 @@ database.ref('activeTopics/' + safeAgoraChannelId).on('value', snap => {
     function extendConversationNow() {
         dismissExtendPrompt();
         if (freeTimerInterval) { clearInterval(freeTimerInterval); freeTimerInterval = null; }
+        _freeSessionEnded = true; // 종료 1분 전 연장 유도에서도 패스 안내가 우선
         showPaymentModal();
     }
 
@@ -12496,11 +12576,18 @@ database.ref('activeTopics/' + safeAgoraChannelId).on('value', snap => {
                 : 'Your free call has ended.\nSign up to unlock book friends, sending lightning, and more!');
             return;
         }
+        // PR #32 라운드 종료 리포트(#badge-modal)는 z-index가 더 높아 결제 모달을 그 아래에 가린다.
+        // 무료 20분 종료·일일 한도 도달 시에는 리포트보다 패스 안내를 앞에 보여야 하므로 먼저 닫는다.
+        const badgeModal = document.getElementById('badge-modal');
+        if (badgeModal && badgeModal.classList.contains('active')) closeModal();
         const modal = document.getElementById('payment-modal');
         modal.style.display = 'flex';
         paymentModalContext = 'call';
         paySelectedPlan = 'monthly';
         updatePaySelectionUI();
+        const cdRow = document.getElementById('pay-countdown-row');
+        if (cdRow) cdRow.innerHTML = (textData[currentLang].payCountdown || 'Call ends in') + ' <span id="pay-countdown">60</span>' + (currentLang === 'ko' ? '초' : 's');
+        clearPayCountdown();
         let sec = 60;
         document.getElementById('pay-countdown').innerText = sec;
         payCountdownInterval = setInterval(() => {
@@ -12568,25 +12655,17 @@ database.ref('activeTopics/' + safeAgoraChannelId).on('value', snap => {
         const isMonthly = paySelectedPlan === 'monthly';
         const isChange = paymentModalContext === 'change';
         if (monthlyEl) {
-            monthlyEl.style.border = isMonthly ? '1.5px solid var(--accent-color)' : '1px solid rgba(255,255,255,0.1)';
-            monthlyEl.style.background = isMonthly ? 'rgba(var(--accent-rgb),0.06)' : 'transparent';
-            monthlyEl.style.boxShadow = isMonthly ? '0 0 16px rgba(var(--accent-rgb),0.15)' : 'none';
+            monthlyEl.classList.toggle('is-selected', isMonthly);
             const isCurrent = isChange && changePlanCurrentPlan === 'monthly';
-            monthlyEl.style.opacity = isCurrent ? '0.4' : '1';
-            monthlyEl.style.pointerEvents = isCurrent ? 'none' : 'auto';
-            monthlyEl.style.cursor = isCurrent ? 'default' : 'pointer';
+            monthlyEl.classList.toggle('is-current', isCurrent);
         }
         if (weeklyEl) {
-            weeklyEl.style.border = !isMonthly ? '1.5px solid var(--accent-color)' : '1px solid rgba(255,255,255,0.1)';
-            weeklyEl.style.background = !isMonthly ? 'rgba(var(--accent-rgb),0.06)' : 'transparent';
-            weeklyEl.style.boxShadow = !isMonthly ? '0 0 16px rgba(var(--accent-rgb),0.15)' : 'none';
+            weeklyEl.classList.toggle('is-selected', !isMonthly);
             const isCurrent = isChange && changePlanCurrentPlan === 'weekly';
-            weeklyEl.style.opacity = isCurrent ? '0.4' : '1';
-            weeklyEl.style.pointerEvents = isCurrent ? 'none' : 'auto';
-            weeklyEl.style.cursor = isCurrent ? 'default' : 'pointer';
+            weeklyEl.classList.toggle('is-current', isCurrent);
         }
-        if (monthlyDot) { monthlyDot.textContent = isMonthly ? '●' : '○'; monthlyDot.style.color = isMonthly ? 'var(--accent-color)' : 'rgba(255,255,255,0.3)'; }
-        if (weeklyDot) { weeklyDot.textContent = !isMonthly ? '●' : '○'; weeklyDot.style.color = !isMonthly ? 'var(--accent-color)' : 'rgba(255,255,255,0.3)'; }
+        if (monthlyDot) { monthlyDot.textContent = isMonthly ? '●' : '○'; }
+        if (weeklyDot) { weeklyDot.textContent = !isMonthly ? '●' : '○'; }
         if (ctaBtn) {
             if (isChange) {
                 ctaBtn.textContent = isMonthly ? lang.payCtaChangeToMonthly : lang.payCtaChangeToWeekly;
@@ -13816,11 +13895,11 @@ Your bookroom shows a nickname, a bookroom name, the book you are currently read
 Book metadata (title, author, publisher, publication date, ISBN) is provided by the Daum/Kakao book search service.
 
 ─── Subscription & Billing ───
-Free users: Up to 10 minutes per conversation.
+Free users: Up to 20 minutes per conversation.
 
 Subscriber benefit: Enjoy up to 2 hours of calls every day!
 
-Limited-time promotion: Our first 50 signups get calls longer than 10 minutes per session (no per-session cap) for 30 days from sign-up — free of charge. The standard 2-hour daily limit still applies to everyone.
+Limited-time promotion: Our first 50 signups get calls longer than 20 minutes per session (no per-session cap) for 30 days from sign-up — free of charge. The standard 2-hour daily limit still applies to everyone.
 
 Recurring billing: Monthly plan $4.99/month, Weekly plan $1.99/week. Subscriptions renew automatically until cancelled.
 
@@ -13887,11 +13966,11 @@ B-TALK(Boundless Talk)은 책으로 이야기하는 음성 서비스입니다. �
 도서 정보(제목·저자·출판사·출간일·ISBN)는 다음(Daum)/카카오 책 검색 서비스를 통해 제공됩니다.
 
 ─── 구독 및 결제 ───
-무료 이용자: 대화당 최대 10분간 음성 통화를 이용하실 수 있어요.
+무료 이용자: 대화당 최대 20분간 음성 통화를 이용하실 수 있어요.
 
 구독자 혜택: 매일 2시간씩 여유롭게 통화해 보세요!
 
-한정 이벤트: 선착순 회원 50명에게는 가입일로부터 30일간 대화 세션당 10분 제한 없이 통화할 수 있는 혜택을 무료로 드려요. (게스트를 포함한 모든 이용자와 동일하게, 하루 총 2시간 한도는 그대로 적용됩니다.)
+한정 이벤트: 선착순 회원 50명에게는 가입일로부터 30일간 대화 세션당 20분 제한 없이 통화할 수 있는 혜택을 무료로 드려요. (게스트를 포함한 모든 이용자와 동일하게, 하루 총 2시간 한도는 그대로 적용됩니다.)
 
 정기 결제: 월간 구독 $4.99/월, 주간 구독 $1.99/주로 청구되며, 해지하시기 전까지 자동으로 갱신됩니다.
 
@@ -14162,7 +14241,7 @@ B-TALK is not a dating or romantic matchmaking service. There is no photo-based 
 Only users aged 18+ can sign up. Reported behavior triggers an automatic short recording (up to 30 seconds) for review, and enforcement follows a Warning → 24h Ban → Permanent Ban path. See our Safety page for details.
 
 ─── How It's Priced ───
-Every session starts with 10 free minutes. To keep talking longer, you can subscribe for up to 2 hours of calls per day. See the Pricing page for exact plans.` },
+Every session starts with 20 free minutes. To keep talking longer, you can subscribe for up to 2 hours of calls per day. See the Pricing page for exact plans.` },
             ko: { title: '🎙️ 서비스 소개', content:
 `B-TALK(Boundless Talk)은 책으로 이야기하는 음성 서비스입니다. One Topic. Four Seats. 읽은 책을 책장에 남기고, 책 한 권으로 최대 네 명이 실시간으로 이야기해요.
 
@@ -14185,7 +14264,7 @@ B-TALK은 데이팅이나 로맨틱 매칭 서비스가 아닙니다. 사진 기
 만 18세 이상만 가입할 수 있으며, 신고 접수 시 자동으로 짧은 녹음(최대 30초)이 검토용으로 저장되고 경고 → 24시간 정지 → 영구 정지 순으로 제재됩니다. 자세한 내용은 안전 정책 페이지를 참고하세요.
 
 ─── 이용 방식 ───
-모든 세션은 10분 무료로 시작하며, 더 길게 대화하고 싶다면 구독을 통해 하루 최대 2시간까지 이용할 수 있습니다. 정확한 요금은 요금제 페이지를 확인해 주세요.` }
+모든 세션은 20분 무료로 시작하며, 더 길게 대화하고 싶다면 구독을 통해 하루 최대 2시간까지 이용할 수 있습니다. 정확한 요금은 요금제 페이지를 확인해 주세요.` }
         },
         pricing: {
             en: { title: '💳 Pricing', content:
@@ -14193,7 +14272,7 @@ B-TALK은 데이팅이나 로맨틱 매칭 서비스가 아닙니다. 사진 기
 All users (paid, free, and guests alike) are limited to 2 hours of calls per day total, to keep the service running smoothly for everyone.
 
 ─── 🎉 First 50 Members Promotion ───
-Our first 50 signups get calls longer than 10 minutes per session (no per-session cap) for 30 days from sign-up — free of charge, no subscription needed. The standard 2-hour daily limit still applies to everyone, guests included. (Spots are limited — sign up now to claim yours!)
+Our first 50 signups get calls longer than 20 minutes per session (no per-session cap) for 30 days from sign-up — free of charge, no subscription needed. The standard 2-hour daily limit still applies to everyone, guests included. (Spots are limited — sign up now to claim yours!)
 
 ─── Monthly Plan — $4.99 / month ───
 Up to 2 hours of calls per day, plus real-time translation. Renews automatically every month; cancel anytime.
@@ -14202,10 +14281,10 @@ Up to 2 hours of calls per day, plus real-time translation. Renews automatically
 Up to 2 hours of calls per day, plus real-time translation. Renews automatically every 7 days; cancel anytime.
 
 ─── Free Members ───
-Available after signing up and logging in. Add friends and send/receive ⚡ lightning. Calls are capped at 10 minutes per session, and real-time translation isn't available.
+Available after signing up and logging in. Add friends and send/receive ⚡ lightning. Calls are capped at 20 minutes per session, and real-time translation isn't available.
 
 ─── Guest Access (No Account) ───
-Try it instantly with no sign-up. Calls are capped at 10 minutes per session, and friends, lightning, and real-time translation aren't available.
+Try it instantly with no sign-up. Calls are capped at 20 minutes per session, and friends, lightning, and real-time translation aren't available.
 
 ─── Refunds ───
 Request a refund within 14 days of subscribing for a full refund and immediate cancellation. After 14 days, refunds aren't available, but you can cancel anytime — you'll keep access until the end of the current billing period and won't be charged again.` },
@@ -14214,24 +14293,24 @@ Request a refund within 14 days of subscribing for a full refund and immediate c
 모든 이용자(유료/무료/게스트 공통)는 서버 과부하 방지 및 원활한 서비스 운영을 위해 하루 총 2시간까지만 이용 가능합니다.
 
 ─── 🎉 초기 회원 50명 프로모션 ───
-선착순 회원 50명에게는 가입일로부터 30일간 대화 세션당 10분 제한 없이 무료로 통화할 수 있는 혜택을 드려요. 구독 없이도 적용되며, 게스트를 포함한 모든 이용자와 동일하게 하루 총 2시간 한도는 그대로 적용됩니다. (선착순 마감이니 지금 가입해서 혜택을 받아보세요!)
+선착순 회원 50명에게는 가입일로부터 30일간 대화 세션당 20분 제한 없이 무료로 통화할 수 있는 혜택을 드려요. 구독 없이도 적용되며, 게스트를 포함한 모든 이용자와 동일하게 하루 총 2시간 한도는 그대로 적용됩니다. (선착순 마감이니 지금 가입해서 혜택을 받아보세요!)
 
 ─── 🗓️ 월간 구독 ($4.99 / 월) ───
 결제 방식: 매월 자동 갱신 (언제든 해지 가능)
-제공 혜택: 대화 세션당 시간 제한 없음(10분 이상 통화 가능) · 실시간 번역 기능 제공 · 북친 추가 및 번개(⚡) 기능(보내기/받기) 완벽 지원
+제공 혜택: 대화 세션당 시간 제한 없음(20분 이상 통화 가능) · 실시간 번역 기능 제공 · 북친 추가 및 번개(⚡) 기능(보내기/받기) 완벽 지원
 
 ─── 📅 주간 구독 ($1.99 / 주) ───
 결제 방식: 7일마다 자동 갱신 (언제든 해지 가능)
-제공 혜택: 대화 세션당 시간 제한 없음(10분 이상 통화 가능) · 실시간 번역 기능 제공 · 북친 추가 및 번개(⚡) 기능(보내기/받기) 완벽 지원
+제공 혜택: 대화 세션당 시간 제한 없음(20분 이상 통화 가능) · 실시간 번역 기능 제공 · 북친 추가 및 번개(⚡) 기능(보내기/받기) 완벽 지원
 
 ─── 🆓 무료 회원 ───
 이용 조건: 회원가입 후 로그인 시 적용
 제공 혜택: 북친 추가 가능, 번개(⚡) 보내기 및 받기 가능
-제한 사항: 대화 세션당 최대 10분 제한 (실시간 번역 기능 이용 불가)
+제한 사항: 대화 세션당 최대 20분 제한 (실시간 번역 기능 이용 불가)
 
 ─── 👤 게스트 체험 (비회원) ───
 이용 조건: 별도 가입 없이 바로 맛보기 가능
-제한 사항: 대화 세션당 최대 10분 제한 (북친 추가, 번개 기능, 실시간 번역 이용 불가)
+제한 사항: 대화 세션당 최대 20분 제한 (북친 추가, 번개 기능, 실시간 번역 이용 불가)
 
 ─── 환불 정책 ───
 구독 후 14일 이내 요청 시 전액 환불과 함께 즉시 해지됩니다. 14일이 지난 후에는 환불은 어려우나, 해지하더라도 남은 결제 기간 동안은 계속 이용할 수 있고 다음 결제부터는 청구되지 않습니다.` }
