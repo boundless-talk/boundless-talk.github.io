@@ -1871,7 +1871,7 @@ color: #F0EAE2;
         .footer-link-btn:hover { background: rgba(var(--accent-rgb),0.08); color: var(--accent-text) !important; }
         .disco-navbar-cta {
             /* #post-login-footer가 항상 화면 맨 아래(z-index:40)에 고정돼 있어서, 그 위에 겹치도록 띄움 */
-            position: fixed; left: 50%; bottom: calc(58px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+            position: fixed; left: 50%; bottom: calc(74px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
             width: calc(100% - 40px); max-width: 480px; margin: 0; background: var(--cta-bg); color: var(--cta-text); font-size: 14px; font-weight: 700;
             border: none; border-radius: 999px; padding: 15px; cursor: pointer; white-space: nowrap; z-index: 500;
             box-shadow: 0 10px 30px rgba(0,0,0,0.4);
@@ -2382,7 +2382,7 @@ color: #F0EAE2;
             background: #FAF8F4; border-radius: 2px; padding: 12px 12px 150px; margin: 0 -12px 24px;
             width: calc(100% + 24px);
         }
-        html[data-cute-mode="cute"] .disco-navbar-cta { border-radius: 2px; box-shadow: none; }
+        html[data-cute-mode="cute"] .disco-navbar-cta { border-radius: 999px; box-shadow: none; }
         html[data-cute-mode="cute"] .disco-navbar { border-color: rgba(0,0,0,.08); background: #FAF8F4; }
         html[data-cute-mode="cute"] .disco-navbar-word,
         html[data-cute-mode="cute"] .disco-title,
