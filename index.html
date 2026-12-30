@@ -3180,16 +3180,20 @@ html[data-cute-mode="cute"] .bt-vbook-review { background: rgba(0,0,0,0.025); co
     --bt-crown-hi: #ffffff; --bt-crown-mid: #efe9dd;
     --bt-bay: #ded7c9; --bt-bay-hi: #ebe5d9; --bt-dash: rgba(120,105,85,0.35);
 }
-/* 꾸미기 — 소품 14종 인라인 SVG 일러스트 */
+/* 꾸미기 — 소품 16종 인라인 SVG 일러스트 */
 .bt-props { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
 .bt-prop { position: absolute; pointer-events: none; }
 .bt-prop, .bt-prop * { box-sizing: border-box; }
 .bt-prop-svg, .bt-cat-svg { display: block; width: 100%; height: 100%; overflow: visible; }
-/* 스탠드 — 은은한 불빛 아우라 */
+/* 스탠드 — 은은한 불빛 아우라
+   PR #50: 예전에는 글로우 상자(top -4%·height 66%)의 위·오른쪽 가장자리에서 불투명도가
+   남은 채 뚝 잘렸다. 상자를 위·왼쪽으로 넓히고(translateX -75.3%), 라디얼 그라디언트를
+   ellipse 31% 44% · at 68.3% 54.5% 로 잡아 0% 지점이 상자 안(기본 자리에서는 방 안)에서
+   끝나게 해 위쪽·오른쪽 모두 부드럽게 사라진다. */
 .bt-prop.bt-lamp::before {
-    content: ""; position: absolute; left: 50%; top: -4%; width: 300%; height: 66%;
-    transform: translateX(-50%); pointer-events: none;
-    background: radial-gradient(ellipse at 50% 30%, rgba(255,224,146,0.46) 0%, rgba(255,224,146,0.16) 46%, rgba(255,224,146,0) 72%);
+    content: ""; position: absolute; left: 50%; top: -30%; width: 260%; height: 104%;
+    transform: translateX(-75.3%); pointer-events: none;
+    background: radial-gradient(ellipse 31% 44% at 68.3% 54.5%, rgba(255,224,146,0.50) 0%, rgba(255,224,146,0.24) 42%, rgba(255,224,146,0) 100%);
 }
 /* 촛불 — 작은 온기 */
 .bt-prop.bt-candle::before {
@@ -15042,7 +15046,9 @@ const BT_DECOR_PROPS = [
     { id: 'vinyl', ico: '📻', ko: '레코드/턴테이블', en: 'Turntable' },
     { id: 'globe', ico: '🌍', ko: '지구본', en: 'Globe' },
     { id: 'teddy', ico: '🧸', ko: '곰인형', en: 'Teddy bear' },
-    { id: 'cushion', ico: '🛋️', ko: '스툴/쿠션', en: 'Stool & cushion' }
+    { id: 'cushion', ico: '🛋️', ko: '스툴/쿠션', en: 'Stool & cushion' },
+    { id: 'maltese', ico: '🐶', ko: '말티즈', en: 'Maltese' },
+    { id: 'hamster', ico: '🐹', ko: '골든햄스터', en: 'Golden hamster' }
 ];
 const BT_DECOR_DEFAULT = { mood: 'cream', wood: 'oak', window: 'day', props: 'lamp,plant' };
 // 소품마다 방 안에서 차지하는 상자 크기(w,h %)와 기본 자리(dx,dy %) — 드래그 위치는 decor.propPos[id] = { x, y }(%)
@@ -15061,34 +15067,59 @@ const BT_PROP_BOX = {
     vinyl:   { w: 9,  h: 10, dx: 59, dy: 24 },
     globe:   { w: 12, h: 18, dx: 66, dy: 74 },
     teddy:   { w: 10, h: 16, dx: 28, dy: 77 },
-    cushion: { w: 18, h: 14, dx: 43, dy: 80 }
+    cushion: { w: 18, h: 14, dx: 43, dy: 80 },
+    // PR #50 신규 2종 — 말티즈는 러그 앞(스툴 앞쪽), 골든햄스터는 책장 위 왼쪽 빈 자리
+    maltese: { w: 10, h: 15, dx: 47, dy: 82 },
+    hamster: { w: 7,  h: 9.5, dx: 14.5, dy: 25 }
 };
 // 책장 옆에 앉은 고양이 — 소품 칩 이모지(🐈)와 별개로 방 일러스트에 그리는 인라인 SVG
 const BT_CAT_SVG = '<svg class="bt-cat-svg" viewBox="0 0 64 96" width="100%" height="100%" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">' +
-    '<ellipse cx="32" cy="91.5" rx="25" ry="4" fill="rgba(60,40,25,0.18)"/>' +
-    '<path d="M14 88 C 11 70 16 50 32 48 C 48 50 53 70 50 88 C 44 92 20 92 14 88 Z" fill="#c89f7c" stroke="#7b5e4c" stroke-width="1.6" stroke-linejoin="round"/>' +
-    '<ellipse cx="32" cy="71" rx="11.5" ry="15" fill="#f5ece0"/>' +
-    '<ellipse cx="24.5" cy="87.5" rx="6" ry="4" fill="#f5ece0" stroke="#7b5e4c" stroke-width="1.3"/>' +
-    '<ellipse cx="39.5" cy="87.5" rx="6" ry="4" fill="#f5ece0" stroke="#7b5e4c" stroke-width="1.3"/>' +
-    '<path d="M23 88.5 v2.4 M26 88.5 v2.4 M38 88.5 v2.4 M41 88.5 v2.4" fill="none" stroke="#7b5e4c" stroke-width="1" stroke-linecap="round" opacity="0.6"/>' +
-    '<path d="M44 82 C 55 86 54 93 38 92 C 24 91.5 11 90.5 10 84 C 9.5 80 12 77 16 78" fill="none" stroke="#7b5e4c" stroke-width="9" stroke-linecap="round"/>' +
-    '<path d="M44 82 C 55 86 54 93 38 92 C 24 91.5 11 90.5 10 84 C 9.5 80 12 77 16 78" fill="none" stroke="#c89f7c" stroke-width="6.4" stroke-linecap="round"/>' +
-    '<circle cx="16" cy="78" r="3.1" fill="#f5ece0"/>' +
-    '<path d="M15.5 27 L13.5 9.5 Q13.2 6.2 16.5 7.6 L28 14.5 Z" fill="#c89f7c" stroke="#7b5e4c" stroke-width="1.6" stroke-linejoin="round"/>' +
-    '<path d="M48.5 27 L50.5 9.5 Q50.8 6.2 47.5 7.6 L36 14.5 Z" fill="#c89f7c" stroke="#7b5e4c" stroke-width="1.6" stroke-linejoin="round"/>' +
-    '<path d="M17 23 L16 12.5 L24.5 17 Z" fill="#e5b5ad"/>' +
-    '<path d="M47 23 L48 12.5 L39.5 17 Z" fill="#e5b5ad"/>' +
-    '<ellipse cx="32" cy="34" rx="19.5" ry="18" fill="#c89f7c" stroke="#7b5e4c" stroke-width="1.6"/>' +
-    '<path d="M27.5 19.5 v6 M32 18.5 v7 M36.5 19.5 v6" fill="none" stroke="#a97c51" stroke-width="2.2" stroke-linecap="round" opacity="0.85"/>' +
-    '<ellipse cx="32" cy="41" rx="8.5" ry="6.5" fill="#f5ece0" opacity="0.92"/>' +
-    '<path d="M21.5 34.5 Q25 30.5 28.5 34.5" fill="none" stroke="#5b4a3f" stroke-width="2.1" stroke-linecap="round"/>' +
-    '<path d="M35.5 34.5 Q39 30.5 42.5 34.5" fill="none" stroke="#5b4a3f" stroke-width="2.1" stroke-linecap="round"/>' +
-    '<ellipse cx="19.5" cy="40.5" rx="3.2" ry="2" fill="#e5b5ad" opacity="0.75"/>' +
-    '<ellipse cx="44.5" cy="40.5" rx="3.2" ry="2" fill="#e5b5ad" opacity="0.75"/>' +
-    '<path d="M30.3 38.6 h3.4 l-1.7 2.2 z" fill="#e59a94"/>' +
-    '<path d="M32 40.8 q-2 2.4 -4 0.2 M32 40.8 q2 2.4 4 0.2" fill="none" stroke="#5b4a3f" stroke-width="1.3" stroke-linecap="round"/>' +
-    '<path d="M15 39.5 L6.5 37.5 M15 42.5 L6.5 44" fill="none" stroke="#7b5e4c" stroke-width="1.2" stroke-linecap="round" opacity="0.6"/>' +
-    '<path d="M49 39.5 L57.5 37.5 M49 42.5 L57.5 44" fill="none" stroke="#7b5e4c" stroke-width="1.2" stroke-linecap="round" opacity="0.6"/>' +
+    // PR #50: 플랫 에디토리얼 톤 그대로 — 둥근 귀+분홍 안귀, 나른한 웃는 눈, 분홍 코·수염,
+    //          크림 가슴·앞발, 옆구리 줄무늬, 앞발 앞으로 감아오는 꼬리, 몸통 은은한 그늘
+    '<ellipse cx="32" cy="91.4" rx="25.5" ry="4.1" fill="rgba(60,40,25,0.18)"/>' +
+    // 꼬리 (몸 뒤에서 앞발 앞으로 부드럽게 감아오는 곡선)
+    '<path d="M46 81 C 56 82.5 59 89.2 50.5 90.5 C 39 92 22 92 13 89.4 C 8.4 88 8 83 12.4 81.4" fill="none" stroke="#7b5e4c" stroke-width="9.4" stroke-linecap="round"/>' +
+    '<path d="M46 81 C 56 82.5 59 89.2 50.5 90.5 C 39 92 22 92 13 89.4 C 8.4 88 8 83 12.4 81.4" fill="none" stroke="#c89f7c" stroke-width="6.6" stroke-linecap="round"/>' +
+    '<path d="M45 82.4 c 3.6 1.4 6 2.8 7.8 4.8" fill="none" stroke="#a97c51" stroke-width="1.8" stroke-linecap="round" opacity="0.8"/>' +
+    '<circle cx="12.6" cy="81.4" r="3.5" fill="#f7efe3"/>' +
+    // 몸통
+    '<path d="M13.5 88 C 10.5 72 15 51.5 32 49 C 49 51.5 53.5 72 50.5 88 C 44.5 92.6 19.5 92.6 13.5 88 Z" fill="#c89f7c" stroke="#7b5e4c" stroke-width="1.6" stroke-linejoin="round"/>' +
+    // 몸통 오른쪽 은은한 그늘
+    '<path d="M44 58 C 50.5 68 50.5 80 46.5 89.5 C 48.5 89 50 87.5 50.5 86 C 53 72 49.5 52 34 49.2 C 38.5 52 42 54.5 44 58 Z" fill="rgba(150,100,58,0.22)"/>' +
+    // 옆구리 줄무늬
+    '<path d="M16.5 71 q4 1.4 7 .4 M15.8 78 q4 1.4 7 .4 M47.5 71 q-4 1.4 -7 .4 M48.2 78 q-4 1.4 -7 .4" fill="none" stroke="#a97c51" stroke-width="2" stroke-linecap="round" opacity="0.8"/>' +
+    // 가슴·배 크림 패치
+    '<path d="M32 51 C 24 53 19.5 61 19 71 C 18.6 79 21 86 24.5 89.5 C 30 92 34 92 39.5 89.5 C 43 86 45.4 79 45 71 C 44.5 61 40 53 32 51 Z" fill="#f7efe3"/>' +
+    // 앞발 (가지런히 모은 두 발)
+    '<ellipse cx="24.2" cy="87.4" rx="6.2" ry="4.2" fill="#f7efe3" stroke="#7b5e4c" stroke-width="1.3"/>' +
+    '<ellipse cx="39.8" cy="87.4" rx="6.2" ry="4.2" fill="#f7efe3" stroke="#7b5e4c" stroke-width="1.3"/>' +
+    '<path d="M22.2 88.6 v2.2 M26 88.6 v2.2 M37.8 88.6 v2.2 M41.6 88.6 v2.2" fill="none" stroke="#7b5e4c" stroke-width="1" stroke-linecap="round" opacity="0.55"/>' +
+    // 귀 두 개 (부드러운 둥근 삼각형 + 분홍 안귀)
+    '<path d="M14.6 26.5 C 11.8 21 11.2 13.5 13.2 8 C 14 6.2 16.4 6.4 18.2 7.8 L 28 14.5 Z" fill="#c89f7c" stroke="#7b5e4c" stroke-width="1.6" stroke-linejoin="round"/>' +
+    '<path d="M16.6 22.5 C 14.9 18.4 14.5 13.6 15.6 11 C 16.8 10.7 19.6 12.6 24.3 16.1 Z" fill="#e9b3ab"/>' +
+    '<path d="M49.4 26.5 C 52.2 21 52.8 13.5 50.8 8 C 50 6.2 47.6 6.4 45.8 7.8 L 36 14.5 Z" fill="#c89f7c" stroke="#7b5e4c" stroke-width="1.6" stroke-linejoin="round"/>' +
+    '<path d="M47.4 22.5 C 49.1 18.4 49.5 13.6 48.4 11 C 47.2 10.7 44.4 12.6 39.7 16.1 Z" fill="#e9b3ab"/>' +
+    // 머리
+    '<ellipse cx="32" cy="33.2" rx="20" ry="18.2" fill="#c89f7c" stroke="#7b5e4c" stroke-width="1.6"/>' +
+    // 이마 줄무늬
+    '<path d="M27.4 19.2 q-0.8 3.4 0 7 M32 18.2 q0 3.8 0 7.4 M36.6 19.2 q0.8 3.4 0 7" fill="none" stroke="#a97c51" stroke-width="2.2" stroke-linecap="round" opacity="0.85"/>' +
+    // 볼 줄무늬
+    '<path d="M13 33.4 l4.2 1.2 M12.6 37.2 l4.2 1 M51 33.4 l-4.2 1.2 M51.4 37.2 l-4.2 1" fill="none" stroke="#a97c51" stroke-width="1.6" stroke-linecap="round" opacity="0.7"/>' +
+    // 머리 윤기
+    '<path d="M19.5 22.5 C 21.6 19.4 24.8 17.8 27.8 17.2" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.6" stroke-linecap="round"/>' +
+    // 크림 뭉치 (입 주변)
+    '<ellipse cx="32" cy="40.6" rx="9.4" ry="6.8" fill="#f7efe3" opacity="0.95"/>' +
+    // 눈 — 나른하고 기분 좋은 둥근 호
+    '<path d="M20.8 34.6 Q 24.9 30.4 29 34.6" fill="none" stroke="#5b4a3f" stroke-width="2.2" stroke-linecap="round"/>' +
+    '<path d="M35 34.6 Q 39.1 30.4 43.2 34.6" fill="none" stroke="#5b4a3f" stroke-width="2.2" stroke-linecap="round"/>' +
+    // 볼터치
+    '<ellipse cx="19" cy="40.6" rx="3.4" ry="2.1" fill="#e9b3ab" opacity="0.75"/>' +
+    '<ellipse cx="45" cy="40.6" rx="3.4" ry="2.1" fill="#e9b3ab" opacity="0.75"/>' +
+    // 작은 분홍 코 + 입
+    '<path d="M30.2 38.5 h3.6 l-1.8 2.3 z" fill="#e59a94"/>' +
+    '<path d="M32 40.8 q-2 2.4 -4 0.3 M32 40.8 q2 2.4 4 0.3" fill="none" stroke="#5b4a3f" stroke-width="1.3" stroke-linecap="round"/>' +
+    // 수염
+    '<path d="M15.6 38.6 L6.5 36.6 M15.6 41.8 L6.5 43.4 M48.4 38.6 L57.5 36.6 M48.4 41.8 L57.5 43.4" fill="none" stroke="#7b5e4c" stroke-width="1.2" stroke-linecap="round" opacity="0.6"/>' +
     '</svg>';
 
 let btShelf = {};              // isbn13 → 책장 항목
@@ -15718,7 +15749,7 @@ function btWindowSvg(theme, rid) {
     '</svg>';
 }
 
-// 소품 14종 인라인 SVG — 고양이는 기존 BT_CAT_SVG 그대로, 나머지는 같은 플랫 에디토리얼 톤(#7b5e4c 외곽선·부드러운 그림자)
+// 소품 16종 인라인 SVG — 고양이는 BT_CAT_SVG, 나머지는 같은 플랫 에디토리얼 톤(#7b5e4c 외곽선·부드러운 그림자)
 function btPropSvg(kind) {
     const head = (vb) => '<svg class="bt-prop-svg" viewBox="' + vb + '" width="100%" height="100%" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">';
     if (kind === 'lamp') {
@@ -15837,32 +15868,52 @@ function btPropSvg(kind) {
             '</svg>';
     }
     if (kind === 'vase') {
+        // PR #50: 세라믹 화병 위로 코랄·피치 튤립 3송이 + 크림 데이지 + 작은 봉오리 + 세이지 잎
         return head('0 0 56 110') +
             '<ellipse cx="28" cy="105" rx="17" ry="3.4" fill="rgba(60,40,25,0.18)"/>' +
-            '<path d="M28 62 C 26 48 22 36 18 26" fill="none" stroke="#5d7f54" stroke-width="2" stroke-linecap="round"/>' +
-            '<path d="M28 62 C 29 46 34 36 39 21" fill="none" stroke="#5d7f54" stroke-width="2" stroke-linecap="round"/>' +
-            '<path d="M28 62 C 28 50 30 42 31 34" fill="none" stroke="#5d7f54" stroke-width="2" stroke-linecap="round"/>' +
-            '<path d="M28 62 C 24 52 16 44 12 38" fill="none" stroke="#5d7f54" stroke-width="1.8" stroke-linecap="round"/>' +
-            '<path d="M24 46 C 16 44 10 38 8 31 C 15 28 22 32 24 40 Z" fill="#7fae6f" stroke="#4f7248" stroke-width="1.1" stroke-linejoin="round"/>' +
-            '<path d="M32 44 C 40 42 46 36 48 29 C 41 26 34 30 32 38 Z" fill="#6e9c63" stroke="#4f7248" stroke-width="1.1" stroke-linejoin="round"/>' +
-            '<circle cx="18" cy="15.5" r="4.4" fill="#e5b5ad" stroke="#a87c68" stroke-width="1"/>' +
-            '<circle cx="23.5" cy="20" r="4.4" fill="#e5b5ad" stroke="#a87c68" stroke-width="1"/>' +
-            '<circle cx="21" cy="27" r="4.4" fill="#e5b5ad" stroke="#a87c68" stroke-width="1"/>' +
-            '<circle cx="15" cy="27" r="4.4" fill="#e5b5ad" stroke="#a87c68" stroke-width="1"/>' +
-            '<circle cx="12.5" cy="20" r="4.4" fill="#e5b5ad" stroke="#a87c68" stroke-width="1"/>' +
-            '<circle cx="18" cy="22" r="3.4" fill="#e8c57a" stroke="#c9a15c" stroke-width="0.9"/>' +
-            '<circle cx="39" cy="11.5" r="3.6" fill="#f6e1b4" stroke="#c9a15c" stroke-width="0.9"/>' +
-            '<circle cx="44" cy="15.5" r="3.6" fill="#f6e1b4" stroke="#c9a15c" stroke-width="0.9"/>' +
-            '<circle cx="42" cy="21.5" r="3.6" fill="#f6e1b4" stroke="#c9a15c" stroke-width="0.9"/>' +
-            '<circle cx="36" cy="21.5" r="3.6" fill="#f6e1b4" stroke="#c9a15c" stroke-width="0.9"/>' +
-            '<circle cx="34" cy="15.5" r="3.6" fill="#f6e1b4" stroke="#c9a15c" stroke-width="0.9"/>' +
-            '<circle cx="39" cy="17" r="2.7" fill="#d98977" stroke="#a85f45" stroke-width="0.8"/>' +
-            '<circle cx="29" cy="31.5" r="2.6" fill="#a9c4d6" stroke="#6288a0" stroke-width="0.8"/>' +
-            '<circle cx="33.5" cy="33" r="2.6" fill="#a9c4d6" stroke="#6288a0" stroke-width="0.8"/>' +
-            '<circle cx="31.5" cy="36.5" r="2.6" fill="#a9c4d6" stroke="#6288a0" stroke-width="0.8"/>' +
-            '<circle cx="27.5" cy="35.5" r="2.6" fill="#a9c4d6" stroke="#6288a0" stroke-width="0.8"/>' +
-            '<circle cx="31" cy="33.6" r="2" fill="#f6d27a"/>' +
-            '<circle cx="12" cy="37.5" r="2.6" fill="#d98977" stroke="#a85f45" stroke-width="0.8"/>' +
+            // 줄기 (화병 입구 안으로 꽂힘)
+            '<path d="M28 64 C 27.5 52 28 40 28 27" fill="none" stroke="#6f8e71" stroke-width="2" stroke-linecap="round"/>' +
+            '<path d="M25.5 63 C 23 52 19 44 15.5 36" fill="none" stroke="#6f8e71" stroke-width="1.9" stroke-linecap="round"/>' +
+            '<path d="M30.5 63 C 33 52 38 46 42 38" fill="none" stroke="#6f8e71" stroke-width="1.9" stroke-linecap="round"/>' +
+            '<path d="M30 63 C 35 54 41 34 41.5 15" fill="none" stroke="#8ca88d" stroke-width="1.7" stroke-linecap="round"/>' +
+            '<path d="M31 63 C 38 56 44 42 46.5 34" fill="none" stroke="#8ca88d" stroke-width="1.6" stroke-linecap="round"/>' +
+            // 잎사귀 (세이지 그린)
+            '<path d="M23 52 C 14 52 5.5 46 3.5 36.5 C 11.5 33.5 20.5 38.5 23 47.5 Z" fill="#8ca88d" stroke="#6f8e71" stroke-width="1.2" stroke-linejoin="round"/>' +
+            '<path d="M21.6 50.2 C 16 46.5 10 41.5 5.6 37.6" fill="none" stroke="#6f8e71" stroke-width="0.9" stroke-linecap="round" opacity="0.7"/>' +
+            '<path d="M33 52.5 C 42 53 50.5 47.5 52.5 38.5 C 44.5 35.5 35.5 40 33 48.5 Z" fill="#6f8e71" stroke="#5d7b5f" stroke-width="1.2" stroke-linejoin="round"/>' +
+            '<path d="M34.4 50.7 C 40 47 46 42.5 50.4 39.2" fill="none" stroke="#5d7b5f" stroke-width="0.9" stroke-linecap="round" opacity="0.7"/>' +
+            '<path d="M28 49 C 23.5 43 23.8 35.5 27.5 31.5 C 31.8 35.5 32.3 43 28 49 Z" fill="#a8c0a4" stroke="#6f8e71" stroke-width="1.1" stroke-linejoin="round"/>' +
+            // 왼쪽 튤립 (피치)
+            '<g transform="translate(14.5 25.5) rotate(-15) scale(0.94)">' +
+            '<path d="M-8.5 11 C -10 3 -8.5 -5 -5.5 -11 C -3.5 -9 -1.5 -8.5 0 -6.5 C 1.5 -8.5 3.5 -9 5.5 -11 C 8.5 -5 10 3 8.5 11 C 5 14.5 -5 14.5 -8.5 11 Z" fill="#eab5a8" stroke="#a87c68" stroke-width="1.2" stroke-linejoin="round"/>' +
+            '<path d="M-2.4 12.5 C -3.4 5 -3.4 -1 -3.9 -5.5 M2.4 12.5 C 3.4 5 3.4 -1 3.9 -5.5" fill="none" stroke="#d29183" stroke-width="1" stroke-linecap="round" opacity="0.8"/>' +
+            '</g>' +
+            // 오른쪽 튤립 (피치)
+            '<g transform="translate(42.5 27.5) rotate(14) scale(0.92)">' +
+            '<path d="M-8.5 11 C -10 3 -8.5 -5 -5.5 -11 C -3.5 -9 -1.5 -8.5 0 -6.5 C 1.5 -8.5 3.5 -9 5.5 -11 C 8.5 -5 10 3 8.5 11 C 5 14.5 -5 14.5 -8.5 11 Z" fill="#eab5a8" stroke="#a87c68" stroke-width="1.2" stroke-linejoin="round"/>' +
+            '<path d="M-2.4 12.5 C -3.4 5 -3.4 -1 -3.9 -5.5 M2.4 12.5 C 3.4 5 3.4 -1 3.9 -5.5" fill="none" stroke="#d29183" stroke-width="1" stroke-linecap="round" opacity="0.8"/>' +
+            '</g>' +
+            // 가운데 튤립 (코랄)
+            '<g transform="translate(28 16.5)">' +
+            '<path d="M-9 11.5 C -10.6 3 -8.8 -5.5 -5.8 -11.5 C -3.6 -9.4 -1.6 -8.8 0 -6.6 C 1.6 -8.8 3.6 -9.4 5.8 -11.5 C 8.8 -5.5 10.6 3 9 11.5 C 5.2 15 -5.2 15 -9 11.5 Z" fill="#D47B73" stroke="#9d544e" stroke-width="1.3" stroke-linejoin="round"/>' +
+            '<path d="M-2.6 13 C -3.6 5 -3.6 -1.5 -4.2 -6 M2.6 13 C 3.6 5 3.6 -1.5 4.2 -6" fill="none" stroke="#b3635c" stroke-width="1" stroke-linecap="round" opacity="0.85"/>' +
+            '<path d="M0 -4.5 C -1.2 1 -1.2 7 0 13" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="1.4" stroke-linecap="round"/>' +
+            '</g>' +
+            // 작은 크림 데이지 (오른쪽 위)
+            '<g transform="translate(41.5 11.5)">' +
+            '<circle cx="0" cy="-4" r="2.7" fill="#fbf3e2" stroke="#d9c6a4" stroke-width="0.8"/>' +
+            '<circle cx="3.8" cy="-1.2" r="2.7" fill="#fbf3e2" stroke="#d9c6a4" stroke-width="0.8"/>' +
+            '<circle cx="2.35" cy="3.2" r="2.7" fill="#fbf3e2" stroke="#d9c6a4" stroke-width="0.8"/>' +
+            '<circle cx="-2.35" cy="3.2" r="2.7" fill="#fbf3e2" stroke="#d9c6a4" stroke-width="0.8"/>' +
+            '<circle cx="-3.8" cy="-1.2" r="2.7" fill="#fbf3e2" stroke="#d9c6a4" stroke-width="0.8"/>' +
+            '<circle cx="0" cy="0" r="2.3" fill="#e8c57a" stroke="#c9a15c" stroke-width="0.8"/>' +
+            '</g>' +
+            // 작은 봉오리 (오른쪽 아래 곁들)
+            '<g transform="translate(47 33) rotate(16)">' +
+            '<ellipse cx="0" cy="0" rx="3.2" ry="5" fill="#eab5a8" stroke="#a87c68" stroke-width="1"/>' +
+            '<path d="M-2.6 3.6 L 0 0.8 L 2.6 3.6 Z" fill="#6f8e71"/>' +
+            '</g>' +
+            // 화병 (세라믹)
             '<path d="M20 60 Q 28 64 36 60 L 34 69 H 22 Z" fill="#c9795a" stroke="#7b5e4c" stroke-width="1.5" stroke-linejoin="round"/>' +
             '<ellipse cx="28" cy="60" rx="9" ry="2.4" fill="#d78d6e" stroke="#7b5e4c" stroke-width="1.3"/>' +
             '<path d="M22 68 C 12 76 11 92 18 100 Q 28 105 38 100 C 45 92 44 76 34 68 Z" fill="#c9795a" stroke="#7b5e4c" stroke-width="1.6" stroke-linejoin="round"/>' +
@@ -15986,6 +16037,98 @@ function btPropSvg(kind) {
             '<circle cx="41" cy="11.5" r="1.1" fill="#f6efe4" opacity="0.85"/>' +
             '<circle cx="56" cy="12" r="1.1" fill="#f6efe4" opacity="0.85"/>' +
             '<path d="M22 15 C 26 10.5 32 8.6 38 8.4" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.6" stroke-linecap="round"/>' +
+            '</svg>';
+    }
+    if (kind === 'maltese') {
+        // PR #50 신규: 복슬복슬 흰 말티즈 — 구름 같은 털 실루엣, 축 늘어진 복슬 귀,
+        // 반짝이는 까만 단추 눈·코, 발그레 볼터치, BOUNDLESS TALK 코랄(#D47B73) 리본, 말린 꼬리
+        return head('0 0 72 78') +
+            '<ellipse cx="36" cy="73.2" rx="22.5" ry="3.6" fill="rgba(60,40,25,0.17)"/>' +
+            // 복슬 꼬리 (오른쪽 뒤로 말림)
+            '<path d="M53 67 C 63.5 67 68.5 59 65.5 51.5 C 63 45.5 55 46 54 53 C 53.5 58 55 62 53 67 Z" fill="#f4efe6" stroke="#7b5e4c" stroke-width="1.5" stroke-linejoin="round"/>' +
+            '<path d="M57.5 61 C 61 59.5 63 56.5 63 53" fill="none" stroke="#dcd3c3" stroke-width="1.4" stroke-linecap="round"/>' +
+            // 몸통 (복슬복슬 구름 실루엣)
+            '<path d="M14 64 C 11.5 53 17 40 27 37.5 C 31 35.5 41 35.5 45 37.5 C 55 40 60.5 53 58 64 C 57 70 52.5 72.5 47 72 C 42 74 30 74 25 72 C 19.5 72.5 15 70 14 64 Z" fill="#fffdf9" stroke="#7b5e4c" stroke-width="1.6" stroke-linejoin="round"/>' +
+            // 몸통 오른쪽 음영
+            '<path d="M48 43 C 55 50 57 60 54 68 C 51.5 70.5 48.5 71.5 45.5 72 C 51 65 52.5 54 47 44 Z" fill="#f1ebdf"/>' +
+            // 가슴 털 결
+            '<path d="M25 56 q3 2.2 6 .2 M36 63 q3 2.2 6 .2 M28 65 q2.5 1.8 5 .2" fill="none" stroke="#e2d9ca" stroke-width="1.4" stroke-linecap="round"/>' +
+            // 앞발
+            '<ellipse cx="26.5" cy="69.4" rx="6.2" ry="4.3" fill="#fffdf9" stroke="#7b5e4c" stroke-width="1.4"/>' +
+            '<ellipse cx="45.5" cy="69.4" rx="6.2" ry="4.3" fill="#fffdf9" stroke="#7b5e4c" stroke-width="1.4"/>' +
+            '<path d="M24.5 70.6 v2.2 M28.3 70.6 v2.2 M43.5 70.6 v2.2 M47.3 70.6 v2.2" fill="none" stroke="#7b5e4c" stroke-width="1" stroke-linecap="round" opacity="0.5"/>' +
+            // 축 늘어진 복슬 귀
+            '<path d="M20 13 C 11 14 6.5 24 8.5 34 C 9.8 40.5 17 42 21 36.5 C 23 32 22.5 20 20 13 Z" fill="#f4efe6" stroke="#7b5e4c" stroke-width="1.5" stroke-linejoin="round"/>' +
+            '<path d="M52 13 C 61 14 65.5 24 63.5 34 C 62.2 40.5 55 42 51 36.5 C 49 32 49.5 20 52 13 Z" fill="#f4efe6" stroke="#7b5e4c" stroke-width="1.5" stroke-linejoin="round"/>' +
+            // 머리 (구름 실루엣)
+            '<path d="M18 33 C 12.5 31 11.5 23 17 19 C 16.5 11.5 24 6.5 30.5 10 C 34.5 3.5 46.5 4.5 49 12.5 C 56.5 11.5 62 18.5 59.5 24.5 C 64.5 29.5 62 37.5 55.5 38.5 C 54 44.5 45.5 46.5 41 43.5 C 36 47 27.5 46 24 41 C 21 39.5 19 36.5 18 33 Z" fill="#fffdf9" stroke="#7b5e4c" stroke-width="1.6" stroke-linejoin="round"/>' +
+            // 머리 윤기
+            '<path d="M24 17 C 27 12.5 32 11 37 11.5" fill="none" stroke="#e6ddd0" stroke-width="1.6" stroke-linecap="round"/>' +
+            // 반짝이는 단추 눈
+            '<circle cx="27.6" cy="28.6" r="2.5" fill="#4a3b33"/>' +
+            '<circle cx="44.4" cy="28.6" r="2.5" fill="#4a3b33"/>' +
+            '<circle cx="26.8" cy="27.8" r="0.85" fill="#fff"/>' +
+            '<circle cx="43.6" cy="27.8" r="0.85" fill="#fff"/>' +
+            // 볼터치
+            '<ellipse cx="22" cy="34" rx="3.3" ry="2.1" fill="#f0b7ad" opacity="0.78"/>' +
+            '<ellipse cx="50" cy="34" rx="3.3" ry="2.1" fill="#f0b7ad" opacity="0.78"/>' +
+            // 까만 단추 코 + 입
+            '<ellipse cx="36" cy="32.2" rx="2.7" ry="2.1" fill="#4a3b33"/>' +
+            '<circle cx="35.1" cy="31.5" r="0.65" fill="#fff" opacity="0.85"/>' +
+            '<path d="M36 34.2 q-2 2.5 -4 0.5 M36 34.2 q2 2.5 4 0.5" fill="none" stroke="#4a3b33" stroke-width="1.3" stroke-linecap="round"/>' +
+            // 코랄 리본 (턱 아래)
+            '<path d="M23 46.5 Q 36 51.5 49 46.5" fill="none" stroke="#D47B73" stroke-width="3.2" stroke-linecap="round"/>' +
+            '<path d="M36 48 L 28.5 44 L 28.5 52.2 Z" fill="#D47B73" stroke="#a85550" stroke-width="0.9" stroke-linejoin="round"/>' +
+            '<path d="M36 48 L 43.5 44 L 43.5 52.2 Z" fill="#D47B73" stroke="#a85550" stroke-width="0.9" stroke-linejoin="round"/>' +
+            '<circle cx="36" cy="48" r="2.3" fill="#c4685f" stroke="#a85550" stroke-width="0.8"/>' +
+            '</svg>';
+    }
+    if (kind === 'hamster') {
+        // PR #50 신규: 동글볼볼 골든햄스터 — 꿀빛 금갈색 털, 크림 배·볼주머니, 분홍 안귀,
+        // 콩눈 반짝임, 분홍 코·수염, 앞발로 해바라기씨를 감싸 쥔 모습
+        return head('0 0 64 68') +
+            '<ellipse cx="32" cy="63.4" rx="20.5" ry="3.2" fill="rgba(60,40,25,0.17)"/>' +
+            // 동그란 솜 꼬리
+            '<circle cx="53" cy="56" r="3.6" fill="#fcf6ea" stroke="#7b5e4c" stroke-width="1.3"/>' +
+            // 분홍 안귀가 있는 동그란 귀 두 개 (몸통이 아래쪽을 덮음)
+            '<circle cx="19.5" cy="15.5" r="8" fill="#d99f62" stroke="#7b5e4c" stroke-width="1.5"/>' +
+            '<circle cx="19.5" cy="16.2" r="4.2" fill="#eab5ad"/>' +
+            '<circle cx="44.5" cy="15.5" r="8" fill="#d99f62" stroke="#7b5e4c" stroke-width="1.5"/>' +
+            '<circle cx="44.5" cy="16.2" r="4.2" fill="#eab5ad"/>' +
+            // 몸통 (동글볼볼)
+            '<path d="M32 11.5 C 43.5 11.5 51.5 19 54 29 C 58.5 35.5 59 45.5 54.5 51.5 C 50 58.5 42.5 62 32 62 C 21.5 62 14 58.5 9.5 51.5 C 5 45.5 5.5 35.5 10 29 C 12.5 19 20.5 11.5 32 11.5 Z" fill="#e3b57d" stroke="#7b5e4c" stroke-width="1.6" stroke-linejoin="round"/>' +
+            // 크림 배와 볼주머니
+            '<path d="M10.7 39 C 14 36.5 21 37 24.5 40 C 27 43 29.5 44.5 32 44.5 C 34.5 44.5 37 43 39.5 40 C 43 37 50 36.5 53.3 39 C 57 45 55.5 54 50 58.5 C 45 61.5 39 62 32 62 C 25 62 19 61.5 14 58.5 C 8.5 54 7 45 10.7 39 Z" fill="#fcf6ea"/>' +
+            // 정수리 크라운 음영
+            '<path d="M32 11.5 C 43.5 11.5 51.5 19 54 29 C 50 24.5 42 22 32 22 C 22 22 14 24.5 10 29 C 12.5 19 20.5 11.5 32 11.5 Z" fill="#d99f62"/>' +
+            '<path d="M22 18 C 25 14.5 29.5 13 34 13" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.6" stroke-linecap="round"/>' +
+            // 이마 크림 빛
+            '<ellipse cx="32" cy="27" rx="6" ry="8" fill="rgba(252,246,234,0.5)"/>' +
+            // 볼터치
+            '<ellipse cx="14.8" cy="43.5" rx="3.4" ry="2.1" fill="#efb6ac" opacity="0.78"/>' +
+            '<ellipse cx="49.2" cy="43.5" rx="3.4" ry="2.1" fill="#efb6ac" opacity="0.78"/>' +
+            // 반짝이는 콩눈
+            '<ellipse cx="22.5" cy="35.4" rx="2.7" ry="3.3" fill="#3e3129"/>' +
+            '<ellipse cx="41.5" cy="35.4" rx="2.7" ry="3.3" fill="#3e3129"/>' +
+            '<circle cx="21.6" cy="34.2" r="1" fill="#fff"/>' +
+            '<circle cx="40.6" cy="34.2" r="1" fill="#fff"/>' +
+            '<circle cx="23.3" cy="36.8" r="0.55" fill="rgba(255,255,255,0.7)"/>' +
+            '<circle cx="42.3" cy="36.8" r="0.55" fill="rgba(255,255,255,0.7)"/>' +
+            // 분홍 코 + 입
+            '<ellipse cx="32" cy="40.6" rx="2.5" ry="1.9" fill="#e08b86"/>' +
+            '<path d="M32 42.4 q-2.1 2.4 -4 0.5 M32 42.4 q2.1 2.4 4 0.5" fill="none" stroke="#5b4a3f" stroke-width="1.2" stroke-linecap="round"/>' +
+            // 수염
+            '<path d="M12.5 41.5 L5.5 40 M12.5 44.5 L5.5 46 M51.5 41.5 L58.5 40 M51.5 44.5 L58.5 46" fill="none" stroke="#7b5e4c" stroke-width="1.1" stroke-linecap="round" opacity="0.55"/>' +
+            // 앞발 + 해바라기씨
+            '<ellipse cx="23.6" cy="53.2" rx="4.4" ry="3.5" fill="#f2c8b8" stroke="#7b5e4c" stroke-width="1.2"/>' +
+            '<ellipse cx="40.4" cy="53.2" rx="4.4" ry="3.5" fill="#f2c8b8" stroke="#7b5e4c" stroke-width="1.2"/>' +
+            '<g transform="rotate(-16 32 52.6)">' +
+            '<ellipse cx="32" cy="52.6" rx="4.4" ry="6.4" fill="#4a3b33" stroke="#2f2520" stroke-width="1"/>' +
+            '<path d="M30.2 47.4 L 31.8 57.8 M33.8 47.4 L 35.4 57.8" fill="none" stroke="#f3e6c8" stroke-width="1.3" stroke-linecap="round"/>' +
+            '</g>' +
+            // 발
+            '<ellipse cx="22.5" cy="60.2" rx="5.2" ry="2.7" fill="#f2c8b8" stroke="#7b5e4c" stroke-width="1.1"/>' +
+            '<ellipse cx="41.5" cy="60.2" rx="5.2" ry="2.7" fill="#f2c8b8" stroke="#7b5e4c" stroke-width="1.1"/>' +
             '</svg>';
     }
     return '';
