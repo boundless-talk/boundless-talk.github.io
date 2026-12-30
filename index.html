@@ -1354,7 +1354,7 @@ color: #F0EAE2;
         .lang-container.in-room-flow { position: static !important; top: auto !important; right: auto !important; }
         .room-top-divider { width: 100%; height: 1px; background: rgba(255,255,255,0.08); margin-top: 7px; flex: none; }
         html[data-cute-mode="cute"] .room-top-divider { background: rgba(0,0,0,0.07); }
-        .room-ring-wrap { display: flex; align-items: center; justify-content: center; padding: 50px 0 66px; }
+        .room-ring-wrap { display: flex; align-items: center; justify-content: center; padding: 26px 0 36px; }
         .icebreaker-box {
             background: rgba(var(--accent-rgb),0.05);
             border: 1px solid rgba(var(--accent-rgb),0.18);
@@ -1418,7 +1418,7 @@ color: #F0EAE2;
         .room-participants-section { display: flex; align-items: center; justify-content: center; position: relative; }
         #room-part-list {
             position: relative;
-            width: 300px; height: 300px;
+            width: 256px; height: 256px;
         }
         #room-part-list::before {
             content: ''; position: absolute; inset: 0; border: 1px dashed rgba(255,255,255,0.12); border-radius: 50%;
@@ -1488,7 +1488,7 @@ color: #F0EAE2;
         .room-bottom-controls {
             width: 100%; max-width: 420px;
             display: flex; align-items: flex-start; justify-content: center; gap: 32px;
-            padding: 16px 20px 22px;
+            padding: 10px 20px calc(22px + env(safe-area-inset-bottom, 0px));
         }
         /* DOM 순서(시작 → 마이크 → 나가기)는 유지하고 화면엔 마이크 · 대화 시작 · 나가기 순으로 */
         .room-bottom-controls > .room-ctrl-btn { order: 1; }
