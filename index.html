@@ -2427,11 +2427,12 @@ html[data-cute-mode="cute"] .bt-tabs { background: rgba(0,0,0,0.04); }
 html[data-cute-mode="cute"] .bt-tab { color: rgba(43,36,32,0.5); }
 .bt-tab.active { background: var(--accent-color); color: var(--accent-ink); }
 html[data-cute-mode="cute"] .bt-tab.active { background: var(--accent-color); color: var(--accent-ink); box-shadow: none; }
-/* 책갈피 탭 개수 배지 — 0개면 :empty로 숨김 */
+/* 책갈피 탭 새 책갈피 배지 — 읽지 않은 새 책갈피가 있을 때만 빨간 N (없으면 :empty로 숨김) */
 .bt-tab-n {
-    display: inline-block; margin-left: 4px; padding: 0 5px; min-width: 17px; box-sizing: border-box;
-    border-radius: 999px; background: rgba(128,128,128,0.22);
-    font-size: 10px; font-weight: 800; line-height: 17px; text-align: center; vertical-align: 1px;
+    display: inline-flex; align-items: center; justify-content: center; vertical-align: 1px;
+    margin-left: 4px; padding: 0 4px; min-width: 16px; height: 16px; box-sizing: border-box;
+    border-radius: 999px; background: #D44C4C; color: #fff;
+    font-size: 9px; font-weight: 800; line-height: 16px;
 }
 .bt-tab-n:empty { display: none; }
 
@@ -2658,6 +2659,9 @@ html[data-cute-mode="cute"] .bt-shelf-hint { color: rgba(43,36,32,0.45); }
     color: rgba(255,255,255,0.75);
 }
 html[data-cute-mode="cute"] .bt-count { color: rgba(43,36,32,0.7); }
+#bt-visitor-shelf-count {
+    letter-spacing: 0.12em; font-variant-numeric: tabular-nums; font-size: 11px; font-weight: 600;
+}
 
 /* ── 섹션 ── */
 .bt-section-title {
@@ -3758,7 +3762,7 @@ body.room-open #main-battery { display: none !important; }
         html[data-cute-mode="cute"] .room-bottom-controls .room-trio-mic.muted .room-trio-label,
         html[data-cute-mode="cute"] .room-bottom-controls .room-ctrl-leave .room-trio-label { color: #C96F66; }
 
-        /* 발견 화면: 슬로건 eyebrow + 0개 방 진행 중 한 줄 · 큰 '책산책' 제목(#disco-title)은 숨김 */
+        /* 발견 화면: 슬로건 eyebrow + 오늘 방문 n명 한 줄 · 큰 '책산책' 제목(#disco-title)은 숨김 */
         .disco-eyebrow-row {
             display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
             margin-bottom: 12px;
@@ -4318,15 +4322,11 @@ body.room-open #main-battery { display: none !important; }
                 <button id="preview-bar-login-btn" onclick="openLoginSheet()">로그인</button>
             </div>
 
-            <!-- 방이 하나도 없어 보여도 "아무도 없나?" 하는 불안감을 줄여주는 오늘 방문자 수 배지 -->
-            <div style="text-align:center; margin:2px 0 10px;">
-                <span class="disco-live-count" id="daily-visitors-text">오늘 0명이 다녀갔어요</span>
-            </div>
-
             <div id="discover-tab-discover">
                 <div class="disco-eyebrow-row">
                     <div class="disco-eyebrow" id="disco-eyebrow">One Topic. Four Seats.</div>
-                    <span class="disco-live-count" id="disco-live-count-text">0개 방 진행 중</span>
+                    <!-- 방이 하나도 없어 보여도 "아무도 없나?" 하는 불안감을 줄여주는 오늘 방문자 수 -->
+                    <span class="disco-live-count" id="daily-visitors-text">오늘 방문 0명</span>
                 </div>
                 <h2 class="disco-title" id="disco-title">책산책</h2>
                 <div class="disco-search-row">
@@ -6279,7 +6279,6 @@ body.room-open #main-battery { display: none !important; }
     function renderDiscoGrid() {
         const grid = document.getElementById('disco-grid');
         const empty = document.getElementById('disco-empty');
-        const countText = document.getElementById('disco-live-count-text');
         if (!grid) return;
         renderDiscoTrendingRow();
 
@@ -6354,7 +6353,6 @@ body.room-open #main-battery { display: none !important; }
         });
 
         const totalRooms = discoRooms.length + discoScheduledRooms.length;
-        if (countText) countText.textContent = discoRooms.length + (currentLang === 'ko' ? '개 방 진행 중' : ' tables live');
 
         grid.innerHTML = '';
         if (items.length === 0) {
@@ -8371,7 +8369,7 @@ body.room-open #main-battery { display: none !important; }
         waitingNone: "No one is ready to chat right now.",
         waitingOne: "1 person is ready to chat!",
         waitingMany: (n) => `${n} people are ready to chat!`,
-        dailyVisitorsText: (n) => `${n} ${n === 1 ? 'person visited' : 'people visited'} today`,
+        dailyVisitorsText: (n) => `${n} today`,
         pwaBannerTitle: "Add to Home Screen for a better experience",
         pwaBannerDesc: "Launches instantly like an app — one tap and you're in. On iOS, adding to Home Screen is required to receive notifications.",
         pwaInstallBtn: "Add to Home Screen",
@@ -8515,7 +8513,7 @@ body.room-open #main-battery { display: none !important; }
         waitingNone: "아직 대화를 시작할 사람이 없어요.",
         waitingOne: "1명이 대화 준비가 되었어요!",
         waitingMany: (n) => `${n}명이 대화 준비가 되었어요!`,
-        dailyVisitorsText: (n) => `오늘 ${n}명이 다녀갔어요`,
+        dailyVisitorsText: (n) => `오늘 방문 ${n}명`,
         pwaBannerTitle: "홈 화면에 추가하고 앱처럼 이용하세요",
         pwaBannerDesc: "앱처럼 빠르게 실행되고, 한 번의 터치로 바로 접속할 수 있습니다. iOS 기기는 홈 추가 후 알림을 받아볼 수 있어요.",
         pwaInstallBtn: "홈 화면에 추가",
@@ -15152,6 +15150,7 @@ function btBottomTab(which) {
 
 function btSwitchTab(tab) {
     btActiveTab = tab;
+    if (tab === 'bookmarks' && btUid) btMarkBookmarksSeen(btUid, btSocial.bookmarks);
     ['home', 'shelf', 'bookmarks'].forEach(k => {
         const panel = btEl('bt-panel-' + k);
         if (panel) panel.style.display = (k === tab) ? 'block' : 'none';
@@ -16612,6 +16611,76 @@ async function btRemoveBook() {
 
 function btSocialCount(obj) { return Object.keys(obj || {}).length; }
 
+// ── 책갈피 탭 '새 책갈피' 배지(빨간 N) ──
+// 마지막으로 책갈피 탭을 본 시각(localStorage 'bt_bm_seen_' + uid) 이후에 들어온,
+// 내가 쓰지 않은 책갈피가 있으면 'N' 하나만 표시한다. 개수 숫자는 표시하지 않는다.
+let btBookmarkSeenMem = {};   // localStorage가 막힌 사생활 보호 모드용 메모리 폴백
+function btBookmarkSeenKey(uid) { return 'bt_bm_seen_' + uid; }
+function btBookmarkSeenGet(uid) {
+    if (!uid) return 0;
+    let seen = btBookmarkSeenMem[uid] || 0;
+    try {
+        const raw = localStorage.getItem(btBookmarkSeenKey(uid));
+        if (raw != null && String(raw).trim() !== '') {
+            const n = Number(raw);
+            if (isFinite(n) && n > seen) seen = n;
+        }
+    } catch (e) {}
+    return seen;
+}
+function btBookmarkSeenSet(uid, ts) {
+    if (!uid) return;
+    btBookmarkSeenMem[uid] = ts;
+    try { localStorage.setItem(btBookmarkSeenKey(uid), String(ts)); } catch (e) {}
+}
+function btBookmarkEntryTs(e) {
+    if (!e || typeof e !== 'object') return 0;
+    const v = e.createdAt;
+    if (typeof v === 'number') return isFinite(v) ? v : 0;
+    if (typeof v === 'string' && v.trim() !== '') {
+        const n = Number(v);
+        return isFinite(n) ? n : 0;
+    }
+    return 0;
+}
+function btHasNewBookmark(targetUid, bookmarksObj) {
+    if (!targetUid || !bookmarksObj || typeof bookmarksObj !== 'object') return false;
+    const lastSeen = btBookmarkSeenGet(targetUid);
+    const keys = Object.keys(bookmarksObj);
+    for (let i = 0; i < keys.length; i++) {
+        const e = bookmarksObj[keys[i]];
+        if (!e || typeof e !== 'object') continue;
+        if (btUid && e.fromUid === btUid) continue;   // 내가 남긴 책갈피는 새 책갈피로 치지 않는다
+        if (btBookmarkEntryTs(e) > lastSeen) return true;
+    }
+    return false;
+}
+function btMarkBookmarksSeen(targetUid, bookmarksObj) {
+    if (!targetUid) return 0;
+    let maxCreatedAt = 0;
+    const obj = (bookmarksObj && typeof bookmarksObj === 'object') ? bookmarksObj : {};
+    Object.keys(obj).forEach(id => {
+        const ts = btBookmarkEntryTs(obj[id]);
+        if (ts > maxCreatedAt) maxCreatedAt = ts;
+    });
+    const seen = Math.max(Date.now(), maxCreatedAt);
+    btBookmarkSeenSet(targetUid, seen);
+    // 즉시 배지 비우기(다음 렌더를 기다리지 않음)
+    if (btUid && targetUid === btUid) {
+        const n1 = btEl('bt-tab-bookmarks-n'); if (n1) n1.textContent = '';
+    }
+    if (btVisitor && btVisitor.uid === targetUid) {
+        const n2 = btEl('bt-visitor-tab-bookmarks-n'); if (n2) n2.textContent = '';
+    }
+    return seen;
+}
+function btIsViewingMyBookmarks() {
+    if (btActiveTab !== 'bookmarks' || !btUid) return false;
+    if (btVisitor) return false;
+    const home = btEl('bookhome-screen');
+    return !!(home && home.style.display !== 'none');
+}
+
 function btRenderSocial() {
     const setN = (id, n) => { const el = btEl(id); if (el) el.textContent = String(n); };
     setN('bt-chip-regulars-n', btSocialCount(btSocial.regulars));
@@ -16963,6 +17032,7 @@ function btVisit(uid) {
     btSetBottom('home');
     if (btEl('bt-bookmark-input')) btEl('bt-bookmark-input').value = '';
     if (btEl('bt-bookmark-count')) btEl('bt-bookmark-count').textContent = '0';
+    if (btEl('bt-visitor-tab-bookmarks-n')) btEl('bt-visitor-tab-bookmarks-n').textContent = '';
     btVisitorTab('shelf');
     const addRef = (path, cb, onErr) => {
         const ref = database.ref(path);
@@ -17021,6 +17091,7 @@ function btCloseVisitor(silent) {
 
 function btVisitorTab(tab) {
     btVisitorTabName = tab;
+    if (tab === 'bookmarks' && btVisitor) btMarkBookmarksSeen(btVisitor.uid, btVisitor.bookmarks);
     ['shelf', 'bookmarks'].forEach(k => {
         const panel = btEl('bt-visitor-panel-' + k);
         if (panel) panel.style.display = (k === tab) ? 'block' : 'none';
@@ -17142,8 +17213,9 @@ function btRenderVisitorShelf() {
     renderBookshelf(shelfEl, finished, v.profile && v.profile.decor, null);
     const cnt = btEl('bt-visitor-shelf-count');
     if (cnt) {
+        const finishedNum = String(finished.length).padStart(2, '0');
         cnt.textContent = finished.length
-            ? (btIsKo() ? `다 읽음 ${finished.length}권` : `${finished.length} finished`)
+            ? (btIsKo() ? `완독 · ${finishedNum}` : `FINISHED · ${finishedNum}`)
             : (btIsKo() ? '아직 공개된 다 읽은 책이 없어요.' : 'No public finished books yet.');
     }
     btEnsureVisitorReviews(v);
@@ -17154,9 +17226,16 @@ function btRenderVisitorCounts() {
     if (!btVisitor) return;
     if (btEl('bt-visitor-chip-regulars-n')) btEl('bt-visitor-chip-regulars-n').textContent = String(btSocialCount(btVisitor.regulars));
     if (btEl('bt-visitor-chip-myregulars-n')) btEl('bt-visitor-chip-myregulars-n').textContent = String(btSocialCount(btVisitor.myRegulars));
-    // 책갈피 개수는 위 칩 대신 '책갈피' 탭 개수 배지로 (0개면 :empty로 숨김)
+    // 책갈피 탭 배지: 개수 대신 '읽지 않은 새 책갈피가 있을 때만' 빨간 N (없으면 :empty로 숨김)
     const bn = btEl('bt-visitor-tab-bookmarks-n');
-    if (bn) { const n = btSocialCount(btVisitor.bookmarks); bn.textContent = n ? String(n) : ''; }
+    if (bn) {
+        if (btVisitorTabName === 'bookmarks') {
+            btMarkBookmarksSeen(btVisitor.uid, btVisitor.bookmarks);
+            bn.textContent = '';
+        } else {
+            bn.textContent = btHasNewBookmark(btVisitor.uid, btVisitor.bookmarks) ? 'N' : '';
+        }
+    }
 }
 
 function btRenderVisitorRegularBtn() {
@@ -17184,8 +17263,9 @@ function btRenderVisitorBookmarks() {
 // 내 책방 책갈피 탭 — 내 책방에 쌓인 책갈피(bookmarks/{내 uid})를 최신순으로. 책방 주인 보기라 [삭제]만(64px)
 function btRenderMyBookmarks() {
     const entries = btBookmarkEntries(btSocial.bookmarks);
+    if (btIsViewingMyBookmarks()) btMarkBookmarksSeen(btUid, btSocial.bookmarks);
     const n = btEl('bt-tab-bookmarks-n');
-    if (n) n.textContent = entries.length ? String(entries.length) : '';
+    if (n) n.textContent = (btUid && btHasNewBookmark(btUid, btSocial.bookmarks)) ? 'N' : '';
     const box = btEl('bt-my-bookmark-list');
     if (!box) return;
     btBookmarkOpenSwipe = null;
