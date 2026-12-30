@@ -3188,12 +3188,12 @@ html[data-cute-mode="cute"] .bt-vbook-review { background: rgba(0,0,0,0.025); co
 /* 스탠드 — 은은한 불빛 아우라
    PR #50: 예전에는 글로우 상자(top -4%·height 66%)의 위·오른쪽 가장자리에서 불투명도가
    남은 채 뚝 잘렸다. 상자를 위·왼쪽으로 넓히고(translateX -82%), 라디얼 그라디언트를
-   ellipse 30% 44% · at 75% 54.5% 로 잡아 0% 지점이 상자 안(기본 자리에서는 방 안)에서
+   ellipse 31% 44% · at 75% 54.5% 로 잡아 0% 지점이 상자 안(기본 자리에서는 방 안)에서
    끝나게 해 위쪽·오른쪽 모두 부드럽게 사라진다. */
 .bt-prop.bt-lamp::before {
     content: ""; position: absolute; left: 50%; top: -30%; width: 260%; height: 104%;
     transform: translateX(-82%); pointer-events: none;
-    background: radial-gradient(ellipse 30% 44% at 75% 54.5%, rgba(255,224,146,0.50) 0%, rgba(255,224,146,0.24) 42%, rgba(255,224,146,0) 100%);
+    background: radial-gradient(ellipse 31% 44% at 75% 54.5%, rgba(255,224,146,0.50) 0%, rgba(255,224,146,0.24) 42%, rgba(255,224,146,0) 100%);
 }
 /* 촛불 — 작은 온기 */
 .bt-prop.bt-candle::before {
@@ -15070,7 +15070,7 @@ const BT_PROP_BOX = {
     cushion: { w: 18, h: 14, dx: 43, dy: 80 },
     // PR #50 신규 2종 — 말티즈는 러그 앞(스툴 앞쪽), 골든햄스터는 책장 위 왼쪽 빈 자리
     maltese: { w: 10, h: 15, dx: 47, dy: 82 },
-    hamster: { w: 7,  h: 9.5, dx: 21, dy: 25 }
+    hamster: { w: 7,  h: 9.5, dx: 14.5, dy: 25 }
 };
 // 책장 옆에 앉은 고양이 — 소품 칩 이모지(🐈)와 별개로 방 일러스트에 그리는 인라인 SVG
 const BT_CAT_SVG = '<svg class="bt-cat-svg" viewBox="0 0 64 96" width="100%" height="100%" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">' +
