@@ -3881,6 +3881,25 @@ body.room-open #main-battery { display: none !important; }
         .disco-eyebrow-row .disco-eyebrow { margin-bottom: 0; }
         #disco-title { display: none; }
 
+        /* ══════════════════════════════════════════════════════════════════
+           PR #46 — 「내 기록」 미니멀 리디자인 · 01L 라이트 / 02D 다크
+           · 큰 '내 기록' 제목 제거 → MY RECORDS eyebrow (PR #45 BOOKROOMS와 통일)
+           · 날것 이메일(#mycircles-subtext) · 배터리 로그 · 북친 서브탭은 숨김만(요소·로직 보존)
+           · 최근 대화 · 구독 2탭 · 모노라인 SVG 마이크 · 에스프레소/샌드 2px 밑줄
+           ══════════════════════════════════════════════════════════════════ */
+        #discover-tab-mycircles { padding-top: 8px; gap: 14px; }
+        #mycircles-eyebrow { margin-bottom: 0; text-align: left; font-size: 10.5px; letter-spacing: .12em; opacity: .75; }
+        #mycircles-subtext { display: none !important; }
+        #subtab-battery, #subtab-friends { display: none !important; }
+        .mycircles-subtabs { margin-bottom: 0; }
+        .mycircles-subtab { letter-spacing: .02em; }
+        .mycircles-subtab.active { border-bottom-color: #E3D7C8; }
+        html[data-cute-mode="cute"] .mycircles-subtab.active { color: #2B2420; border-bottom-color: #2B2420; }
+        .mycircles-row-icon { color: var(--accent-text); }
+        html[data-cute-mode="cute"] .mycircles-row-icon { color: #2B2420; background: #FFFFFF; border-color: #E3DDD4; }
+        .mycircles-row-icon svg { display: block; width: 20px; height: 20px; }
+        .mycircles-rejoin-btn { white-space: nowrap; }
+
 
     </style>
 </head>
@@ -4499,13 +4518,12 @@ body.room-open #main-battery { display: none !important; }
             </div>
 
             <div id="discover-tab-mycircles" style="display:none;">
-                <div class="disco-head" style="margin-bottom:2px;">
-                    <h2 class="disco-title" id="mycircles-title">내 기록</h2>
-                </div>
+                <!-- PR #46: 중복 큰 제목 '내 기록' 제거 → MY RECORDS eyebrow (PR #45 책방 탭 BOOKROOMS와 통일) -->
+                <div class="disco-eyebrow" id="mycircles-eyebrow">MY RECORDS</div>
                 <p class="mycircles-subtext" id="mycircles-subtext">내가 참여한 기록과 번개 내역입니다. 책장 공개 범위는 내 책방에서 직접 고를 수 있어요.</p>
 
                 <div class="mycircles-subtabs">
-                    <button class="mycircles-subtab active" id="subtab-recent" onclick="switchMyCirclesSubtab('recent')">Recently joined</button>
+                    <button class="mycircles-subtab active" id="subtab-recent" onclick="switchMyCirclesSubtab('recent')">Recent talks</button>
                     <button class="mycircles-subtab" id="subtab-battery" onclick="switchMyCirclesSubtab('battery')">Battery log</button>
                     <button class="mycircles-subtab" id="subtab-subscription" onclick="switchMyCirclesSubtab('subscription')">Subscription</button>
                     <button class="mycircles-subtab" id="subtab-friends" onclick="switchMyCirclesSubtab('friends')">Friends</button>
@@ -7989,7 +8007,7 @@ body.room-open #main-battery { display: none !important; }
         renderScheduledGrid();
         updateDiscoCtaLabel();
         updateMyCirclesSubtext();
-        setText('subtab-recent', '최근 참여', 'Recently joined');
+        setText('subtab-recent', '최근 대화', 'Recent talks');
         setText('subtab-battery', '배터리 로그', 'Battery log');
         setText('subtab-subscription', '구독', 'Subscription');
         setText('subtab-friends', '북친', 'Book friends');
@@ -8071,6 +8089,8 @@ body.room-open #main-battery { display: none !important; }
         // PR #44: 책방 탭에서는 하단에 떠 있는 [시작하기] 버튼을 숨겨 화면을 넓게 쓴다
         const ctaBtn = document.getElementById('disco-navbar-cta-btn');
         if (ctaBtn) ctaBtn.style.display = (tab === 'bookrooms') ? 'none' : '';
+        // PR #46: 내 기록 탭에서도 [시작하기]를 숨긴다 (다른 탭으로 돌아가면 위 줄이 복원)
+        if (ctaBtn && tab === 'mycircles') ctaBtn.style.display = 'none';
         if (tab === 'discover') { renderDiscoGrid(); fetchScheduledRoomsV2(); if (typeof btLoadDiscoverBookrooms === 'function') btLoadDiscoverBookrooms(); }
         if (tab === 'bookrooms') { if (typeof btLoadDiscoverBookrooms === 'function') btLoadDiscoverBookrooms(true); }
         if (tab === 'trending') renderTrendingTab();
@@ -8223,6 +8243,8 @@ body.room-open #main-battery { display: none !important; }
     }
 
     function switchMyCirclesSubtab(tab) {
+        // PR #46: 숨긴 서브탭(배터리 로그·북친)으로 들어오면 최근 대화로 되돌린다
+        if (tab === 'battery' || tab === 'friends') tab = 'recent';
         currentMyCirclesSubtab = tab;
         ['recent', 'battery', 'subscription', 'friends'].forEach(t => {
             const btn = document.getElementById('subtab-' + t);
@@ -8261,7 +8283,7 @@ body.room-open #main-battery { display: none !important; }
 
             const icon = document.createElement('div');
             icon.className = 'mycircles-row-icon';
-            icon.textContent = '🎙';
+            icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>';
 
             const mid = document.createElement('div');
             mid.className = 'mycircles-row-mid';
