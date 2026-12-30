@@ -2659,7 +2659,7 @@ html[data-cute-mode="cute"] .bt-shelf-hint { color: rgba(43,36,32,0.45); }
     color: rgba(255,255,255,0.75);
 }
 html[data-cute-mode="cute"] .bt-count { color: rgba(43,36,32,0.7); }
-#bt-visitor-shelf-count {
+#bt-shelf-count, #bt-visitor-shelf-count {
     letter-spacing: 0.12em; font-variant-numeric: tabular-nums; font-size: 11px; font-weight: 600;
 }
 
@@ -4087,7 +4087,7 @@ body.room-open #main-battery { display: none !important; }
                 </div>
                 <div class="bt-room" id="bt-room-illustration"></div>
             </div>
-            <div class="bt-count" id="bt-shelf-count">책장에 0권 · 올해 0권</div>
+            <div class="bt-count" id="bt-shelf-count">책장 · 00  |  완독 · 00</div>
 
             <div class="bt-section-title">
                 <span data-ko="내 책장에 있는 책으로 열린 방" data-en="Tables open for your books">내 책장에 있는 책으로 열린 방</span>
@@ -16176,9 +16176,11 @@ function btRenderCounts() {
     const books = btShelfBooks();
     const year = new Date().getFullYear();
     const doneThisYear = books.filter(b => b.status === 'done' && b.finishedAt && new Date(b.finishedAt).getFullYear() === year).length;
+    const shelfPad = String(books.length).padStart(2, '0');
+    const donePad = String(doneThisYear).padStart(2, '0');
     const label = btIsKo()
-        ? `책장 ${books.length}권 · 올해 ${doneThisYear}권`
-        : `${books.length} on the shelf · ${doneThisYear} this year`;
+        ? `책장 · ${shelfPad}  |  완독 · ${donePad}`
+        : `SHELF · ${shelfPad}  |  FINISHED · ${donePad}`;
     if (btEl('bt-shelf-count')) btEl('bt-shelf-count').textContent = label;
     if (btEl('bt-shelf-summary')) btEl('bt-shelf-summary').textContent = btIsKo() ? `${books.length}권` : `${books.length} ${books.length === 1 ? 'book' : 'books'}`;
 }
