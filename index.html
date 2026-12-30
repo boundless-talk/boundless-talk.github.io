@@ -1824,7 +1824,7 @@ color: #F0EAE2;
             --dr: var(--accent-color); --dr-glow: rgba(var(--accent-rgb),.35); --dsurf: #222D35; --dbord: #31404B;
             width: 100%; display: flex; flex-direction: column; gap: 16px; margin-bottom: 24px; padding: 12px 0 150px;
         }
-        #discover-tab-discover, #discover-tab-trending, #discover-tab-scheduled, #discover-tab-mycircles {
+        #discover-tab-discover, #discover-tab-bookrooms, #discover-tab-trending, #discover-tab-scheduled, #discover-tab-mycircles {
             display: flex; flex-direction: column; gap: 16px;
         }
         #post-login-footer {
@@ -2047,7 +2047,7 @@ color: #F0EAE2;
         #disco-bookrooms { display: flex; flex-direction: column; gap: 10px; }
         .disco-bookrooms-head { align-items: flex-end; }
         .disco-bookrooms-titles { min-width: 0; }
-        .disco-bookrooms-title { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; color: #F0EAE2; margin: 4px 0 0; }
+        .disco-bookrooms-title { font-size: 21px; font-weight: 800; letter-spacing: -0.02em; color: #F0EAE2; margin: 4px 0 0; }
         .disco-bookrooms-mine { width: auto; margin: 0; padding: 5px 10px; flex: none; font-size: 11px; font-weight: 700; line-height: 1.2; white-space: nowrap;
             background: transparent; border: 1px solid rgba(var(--accent-rgb),.45); border-radius: 14px; color: var(--accent-text); cursor: pointer; }
         .disco-bookrooms-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
@@ -2084,6 +2084,16 @@ color: #F0EAE2;
         html[data-cute-mode="cute"] .disco-bookroom-card,
         html[data-cute-mode="cute"] .disco-bookrooms-mine,
         html[data-cute-mode="cute"] .disco-bookroom-reg { border-radius: 2px; }
+        /* PR #44: 전용 책방 탭의 0곳 안내(빈 상태) — 빈 화면 대신 최소한의 문구 + CTA */
+        .disco-bookrooms-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+            text-align: center; padding: 48px 18px 32px; }
+        .disco-bookrooms-empty-ico { width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-size: 24px; font-weight: 800; line-height: 1; background: rgba(var(--accent-rgb),.12); color: var(--accent-text); }
+        .disco-bookrooms-empty-text { margin: 0; font-size: 13.5px; line-height: 1.6; color: rgba(255,255,255,0.62); word-break: keep-all; }
+        .disco-bookrooms-empty-btn { width: auto; margin: 4px 0 0; padding: 10px 20px; font-size: 13px; font-weight: 700; border-radius: 999px;
+            border: none; background: var(--cta-bg); color: var(--cta-text); cursor: pointer; }
+        html[data-cute-mode="cute"] .disco-bookrooms-empty-text { color: rgba(43,36,32,.62); }
+        html[data-cute-mode="cute"] .disco-bookrooms-empty-btn { border-radius: 2px; }
 
         /* ── Trending 탭 ── */
         .trending-header-row {
@@ -4410,7 +4420,7 @@ body.room-open #main-battery { display: none !important; }
             </div>
             <div class="disco-navbar">
                 <div class="disco-navbar-links">
-                    <a class="active" id="nav-tab-discover" onclick="switchDiscoTab('discover')">책산책</a><a id="nav-tab-trending" onclick="switchDiscoTab('trending')">인기</a><a id="nav-tab-mycircles" onclick="switchDiscoTab('mycircles')">내 기록</a>
+                    <a class="active" id="nav-tab-discover" onclick="switchDiscoTab('discover')">책산책</a><a id="nav-tab-bookrooms" onclick="switchDiscoTab('bookrooms')">책방</a><a id="nav-tab-trending" onclick="switchDiscoTab('trending')">인기</a><a id="nav-tab-mycircles" onclick="switchDiscoTab('mycircles')">내 기록</a>
                 </div>
                 <button class="disco-navbar-cta" id="disco-navbar-cta-btn" onclick="openDiscoCreateModal()">시작하기</button>
             </div>
@@ -4440,16 +4450,24 @@ body.room-open #main-battery { display: none !important; }
                 </div>
                 <div class="disco-grid" id="disco-grid"></div>
                 <div class="disco-empty" id="disco-empty" style="display:none;">지금 열린 책산책이 없어요. 책을 골라 첫 방을 열어보세요!</div>
-                <!-- 둘러볼 만한 책방 — 공개 사본(publicBookrooms·publicShelves)만 읽는다. 0곳이면 통째로 숨김(가짜 카드 없음) -->
+            </div>
+
+            <!-- PR #44: 책방 전용 탭 — 공개 사본(publicBookrooms·publicShelves)만 읽는다. 0곳이면 안내 문구 + CTA(가짜 카드 없음) -->
+            <div id="discover-tab-bookrooms" style="display:none;">
                 <section id="disco-bookrooms" style="display:none;" aria-labelledby="disco-bookrooms-title">
                     <div class="disco-head disco-bookrooms-head">
                         <div class="disco-bookrooms-titles">
                             <div class="disco-eyebrow" id="disco-bookrooms-eyebrow">Wander into other bookrooms</div>
-                            <h3 class="disco-bookrooms-title" id="disco-bookrooms-title">둘러볼 만한 책방</h3>
+                            <h2 class="disco-bookrooms-title" id="disco-bookrooms-title">둘러볼 만한 책방</h2>
                         </div>
                         <button type="button" class="disco-bookrooms-mine" id="disco-bookrooms-mine" onclick="btDiscoverBookroomMine()">내 책방 만들기</button>
                     </div>
                     <div class="disco-bookrooms-grid" id="disco-bookrooms-grid"></div>
+                    <div class="disco-bookrooms-empty" id="disco-bookrooms-empty" style="display:none;">
+                        <div class="disco-bookrooms-empty-ico" aria-hidden="true">∞</div>
+                        <p class="disco-bookrooms-empty-text" id="disco-bookrooms-empty-text">아직 공개된 책방이 없어요. 첫 책방의 주인이 되어 보세요!</p>
+                        <button type="button" class="disco-bookrooms-empty-btn" id="disco-bookrooms-empty-btn" onclick="btDiscoverBookroomMine()">내 책방 만들기</button>
+                    </div>
                 </section>
             </div>
 
@@ -7931,6 +7949,10 @@ body.room-open #main-battery { display: none !important; }
         if (searchInput) searchInput.placeholder = isKo ? '책 제목·저자 검색...' : 'Search a book title or author...';
         const setText = (id, ko, en) => { const el = document.getElementById(id); if (el) el.textContent = isKo ? ko : en; };
         const setPh = (id, ko, en) => { const el = document.getElementById(id); if (el) el.placeholder = isKo ? ko : en; };
+        setText('nav-tab-discover', '책산책', 'Tables');
+        setText('nav-tab-bookrooms', '책방', 'Bookrooms');
+        setText('nav-tab-trending', '인기', 'Trending');
+        setText('nav-tab-mycircles', '내 기록', 'My records');
         setText('disco-create-title', '책산책 열기', 'Open a book table');
         setText('disco-create-topic-label', '책', 'Book');
         setText('disco-create-question-label', '첫 질문 (선택)', 'Question to start with (optional)');
@@ -8037,7 +8059,7 @@ body.room-open #main-battery { display: none !important; }
     }
     // ══════════════════ Discover / Trending / My Circles 탭 전환 ══════════════════
     function switchDiscoTab(tab) {
-        const tabs = ['discover', 'trending', 'scheduled', 'mycircles'];
+        const tabs = ['discover', 'bookrooms', 'trending', 'scheduled', 'mycircles'];
         tabs.forEach(t => {
             const link = document.getElementById('nav-tab-' + t);
             const panel = document.getElementById('discover-tab-' + t);
@@ -8045,7 +8067,11 @@ body.room-open #main-battery { display: none !important; }
             if (panel) panel.style.display = (t === tab) ? 'flex' : 'none';
         });
         if (tab !== 'discover') { stopDiscoCountdown(); discoStopHaloTimer(); }
+        // PR #44: 책방 탭에서는 하단에 떠 있는 [시작하기] 버튼을 숨겨 화면을 넓게 쓴다
+        const ctaBtn = document.getElementById('disco-navbar-cta-btn');
+        if (ctaBtn) ctaBtn.style.display = (tab === 'bookrooms') ? 'none' : '';
         if (tab === 'discover') { renderDiscoGrid(); fetchScheduledRoomsV2(); if (typeof btLoadDiscoverBookrooms === 'function') btLoadDiscoverBookrooms(); }
+        if (tab === 'bookrooms') { if (typeof btLoadDiscoverBookrooms === 'function') btLoadDiscoverBookrooms(true); }
         if (tab === 'trending') renderTrendingTab();
         if (tab === 'scheduled') renderScheduledTab();
         if (tab === 'mycircles') { updateMyCirclesSubtext(); switchMyCirclesSubtab('recent'); }
@@ -17263,12 +17289,28 @@ function btRenderDiscoverBookrooms() {
     const isMember = btCanUseShelf();
     const titleEl = btEl('disco-bookrooms-title');
     if (titleEl) titleEl.textContent = isKo ? '둘러볼 만한 책방' : 'Bookrooms to wander';
+    const mineLabel = isMember ? (isKo ? '내 책방' : 'My bookroom') : (isKo ? '내 책방 만들기' : 'Create my bookroom');
     const mineBtn = btEl('disco-bookrooms-mine');
-    if (mineBtn) mineBtn.textContent = isMember ? (isKo ? '내 책방' : 'My bookroom') : (isKo ? '내 책방 만들기' : 'Create my bookroom');
+    if (mineBtn) { mineBtn.textContent = mineLabel; mineBtn.style.display = ''; }
+    const emptyBox = btEl('disco-bookrooms-empty');
+    const emptyText = btEl('disco-bookrooms-empty-text');
+    const emptyBtn = btEl('disco-bookrooms-empty-btn');
+    if (emptyText) emptyText.textContent = isKo ? '아직 공개된 책방이 없어요. 첫 책방의 주인이 되어 보세요!' : 'No public bookrooms yet. Be the first to open yours!';
+    if (emptyBtn) emptyBtn.textContent = mineLabel;
     const list = discoBookroomsCache || [];
-    // 0곳(또는 자기 책방뿐)이면 섹션 자체를 숨긴다 — 가짜/더미 카드 금지
-    if (!list.length) { sec.style.display = 'none'; grid.innerHTML = ''; return; }
+    // PR #44: 전용 책방 탭에서는 0곳(또는 자기 책방뿐)이어도 빈 화면 대신 안내 문구 + CTA 를 보여준다 — 가짜/더미 카드 금지
+    if (!list.length) {
+        sec.style.display = 'flex';
+        grid.style.display = 'none';
+        grid.innerHTML = '';
+        if (mineBtn) mineBtn.style.display = 'none';
+        if (emptyBox) emptyBox.style.display = 'flex';
+        return;
+    }
     sec.style.display = 'flex';
+    grid.style.display = '';
+    if (emptyBox) emptyBox.style.display = 'none';
+    if (mineBtn) mineBtn.style.display = '';
     grid.innerHTML = '';
     list.forEach(p => {
         const nick = String(p.nickname || '').trim();
