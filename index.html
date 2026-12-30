@@ -2044,10 +2044,11 @@ color: #F0EAE2;
         .disco-divider span { font-size: 11px; color: rgba(255,255,255,0.3); white-space: nowrap; }
 
         /* ── Discover: 둘러볼 만한 책방 (공개 사본만 읽는다 · 라이트/다크 공통) ── */
-        #disco-bookrooms { display: flex; flex-direction: column; gap: 10px; }
-        .disco-bookrooms-head { align-items: flex-end; }
+        #disco-bookrooms { display: flex; flex-direction: column; gap: 14px; padding-top: 8px; }
+        .disco-bookrooms-head { align-items: center; text-align: left; }
         .disco-bookrooms-titles { min-width: 0; }
-        .disco-bookrooms-title { font-size: 21px; font-weight: 800; letter-spacing: -0.02em; color: #F0EAE2; margin: 4px 0 0; }
+        #disco-bookrooms-eyebrow { margin-bottom: 4px; text-align: left; font-size: 10.5px; letter-spacing: .12em; opacity: .75; }
+        .disco-bookrooms-title { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; color: #F0EAE2; margin: 0; text-align: left; }
         .disco-bookrooms-mine { width: auto; margin: 0; padding: 5px 10px; flex: none; font-size: 11px; font-weight: 700; line-height: 1.2; white-space: nowrap;
             background: transparent; border: 1px solid rgba(var(--accent-rgb),.45); border-radius: 14px; color: var(--accent-text); cursor: pointer; }
         .disco-bookrooms-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
@@ -4457,7 +4458,7 @@ body.room-open #main-battery { display: none !important; }
                 <section id="disco-bookrooms" style="display:none;" aria-labelledby="disco-bookrooms-title">
                     <div class="disco-head disco-bookrooms-head">
                         <div class="disco-bookrooms-titles">
-                            <div class="disco-eyebrow" id="disco-bookrooms-eyebrow">Wander into other bookrooms</div>
+                            <div class="disco-eyebrow" id="disco-bookrooms-eyebrow">BOOKROOMS</div>
                             <h2 class="disco-bookrooms-title" id="disco-bookrooms-title">둘러볼 만한 책방</h2>
                         </div>
                         <button type="button" class="disco-bookrooms-mine" id="disco-bookrooms-mine" onclick="btDiscoverBookroomMine()">내 책방 만들기</button>
