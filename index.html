@@ -14930,13 +14930,13 @@ function btToast(msg) {
 // enabled=false 동안에는 일반 서점 검색 링크만 열고 수수료 고지 문구는 숨긴다.
 // 제휴 ID·간편링크가 준비되면 buildUrl 한 줄과 enabled=true 만 바꾸면 된다.
 const BT_AFFILIATE_CONFIG = {
-    enabled: false, // 제휴 ID·간편링크 설정 후 true로 전환하면 수수료 고지 문구가 자동 노출
+    enabled: true, // 쿠팡 파트너스 간편링크 활성화 → 수수료 고지 문구 자동 노출
     provider: 'coupang',
-    labelKo: '서점에서 보기',
-    labelEn: 'View book',
-    noticeKo: '제휴 링크를 통해 구매 시 일정액의 수수료를 제공받습니다.',
-    noticeEn: 'As an affiliate, we may earn a small commission from qualifying purchases.',
-    buildUrl: null // 추후 (book) => '파트너스 링크 URL' 형태로 1줄 연결
+    labelKo: '쿠팡에서 보기',
+    labelEn: 'Shop on Coupang',
+    noticeKo: '이 링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.',
+    noticeEn: 'As a Coupang Partners affiliate, we earn a commission from qualifying purchases.',
+    buildUrl: () => 'https://link.coupang.com/a/jTGBorHVUy'
 };
 
 function btAffiliateSafeUrl(u) {
