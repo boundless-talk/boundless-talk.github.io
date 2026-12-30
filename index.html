@@ -2738,6 +2738,21 @@ html[data-cute-mode="cute"] .bt-book-row { background: #FFFFFF; border-color: rg
 .bt-book-title { font-size: 13px; font-weight: 800; line-height: 1.35; word-break: keep-all; }
 .bt-book-author { margin-top: 2px; font-size: 11px; color: rgba(255,255,255,0.42); }
 html[data-cute-mode="cute"] .bt-book-author { color: rgba(43,36,32,0.45); }
+/* 서점 보기(제휴 슬롯) — 책 관리 모달 링크 버튼 · 수수료 고지 */
+.bt-book-store-link {
+    display: inline-flex; align-items: center; width: auto;
+    margin-top: 10px; padding: 6px 11px; border-radius: 9px;
+    border: 1px solid rgba(227,215,200,0.38); background: transparent;
+    color: #E3D7C8; font-size: 11.5px; font-weight: 700; line-height: 1.2;
+    text-decoration: none; cursor: pointer;
+}
+.bt-book-store-link:active { opacity: 0.65; }
+html[data-cute-mode="cute"] .bt-book-store-link { border-color: rgba(35,54,71,0.28); color: #233647; }
+.bt-affiliate-notice {
+    margin-top: 6px; font-size: 10.5px; line-height: 1.5;
+    color: rgba(255,255,255,0.4);
+}
+html[data-cute-mode="cute"] .bt-affiliate-notice { color: rgba(43,36,32,0.5); }
 .bt-status-row { display: flex; gap: 5px; margin-top: 8px; flex-wrap: wrap; }
 .bt-status-btn {
     flex: 0 0 auto; width: auto; white-space: nowrap; margin-bottom: 0;
@@ -2942,6 +2957,16 @@ html[data-cute-mode="cute"] .bt-vbook { background: #FFFFFF; border-color: rgba(
 .bt-vbook-author { margin-top: 2px; font-size: 11px; color: rgba(255,255,255,0.42); }
 html[data-cute-mode="cute"] .bt-vbook-author { color: rgba(43,36,32,0.45); }
 .bt-vbook-tags { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.bt-vbook-store-link {
+    display: inline-flex; align-items: center; margin-left: auto; flex: 0 0 auto;
+    padding: 3px 8px; border-radius: 999px;
+    border: 1px solid rgba(227,215,200,0.34); background: transparent;
+    color: #E3D7C8; font-size: 10.5px; font-weight: 700; line-height: 1.25;
+    text-decoration: none; white-space: nowrap; cursor: pointer;
+}
+.bt-vbook-store-link:active { opacity: 0.65; }
+html[data-cute-mode="cute"] .bt-vbook-store-link { border-color: rgba(35,54,71,0.22); color: #233647; }
+#bt-visitor-affiliate-notice { margin: 0 16px 10px; }
 .bt-vbook-badge {
     display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 999px;
     font-size: 10.5px; font-weight: 700; line-height: 1.25;
@@ -4130,6 +4155,7 @@ body.room-open #main-battery { display: none !important; }
             <div class="bt-section-title">
                 <span data-ko="공개된 책" data-en="Public books">공개된 책</span>
             </div>
+            <div class="bt-affiliate-notice" id="bt-visitor-affiliate-notice" style="display:none;"></div>
             <div id="bt-visitor-book-list"></div>
         </div>
         <div id="bt-visitor-panel-bookmarks" style="display:none;">
@@ -4241,6 +4267,8 @@ body.room-open #main-battery { display: none !important; }
         <div class="bt-modal-box">
             <div class="bt-modal-title" id="bt-book-modal-title">책</div>
             <div class="bt-book-author" id="bt-book-modal-author"></div>
+            <a class="bt-book-store-link" id="bt-book-store-link" target="_blank" rel="noopener noreferrer sponsored" style="display:none;">서점에서 보기 ↗</a>
+            <div class="bt-affiliate-notice" id="bt-book-affiliate-notice" style="display:none;"></div>
 
             <div class="bt-field-label" data-ko="상태" data-en="Status">상태</div>
             <div class="bt-status-row" id="bt-book-status-row">
@@ -14898,6 +14926,74 @@ function btToast(msg) {
     if (typeof showBadgeToast === 'function') showBadgeToast(msg);
 }
 
+// ── 서점 보기(제휴 슬롯) ──
+// enabled=false 동안에는 일반 서점 검색 링크만 열고 수수료 고지 문구는 숨긴다.
+// 제휴 ID·간편링크가 준비되면 buildUrl 한 줄과 enabled=true 만 바꾸면 된다.
+const BT_AFFILIATE_CONFIG = {
+    enabled: false, // 제휴 ID·간편링크 설정 후 true로 전환하면 수수료 고지 문구가 자동 노출
+    provider: 'coupang',
+    labelKo: '서점에서 보기',
+    labelEn: 'View book',
+    noticeKo: '제휴 링크를 통해 구매 시 일정액의 수수료를 제공받습니다.',
+    noticeEn: 'As an affiliate, we may earn a small commission from qualifying purchases.',
+    buildUrl: null // 추후 (book) => '파트너스 링크 URL' 형태로 1줄 연결
+};
+
+function btAffiliateSafeUrl(u) {
+    const s = String(u == null ? '' : u).trim();
+    return /^https:\/\/[^\s"'<>]+$/i.test(s) ? s : '';
+}
+
+function btBookStoreUrl(book) {
+    const b = book || {};
+    const query = String(b.title || '').trim() || String(b.isbn13 || '').trim();
+    const fallback = query ? 'https://www.coupang.com/np/search?q=' + encodeURIComponent(query) : '';
+    if (typeof BT_AFFILIATE_CONFIG.buildUrl === 'function') {
+        try {
+            const built = btAffiliateSafeUrl(BT_AFFILIATE_CONFIG.buildUrl(b));
+            if (built) return built;
+        } catch (e) { /* 설정 오류 시 일반 검색 링크로 안전 폴백 */ }
+    }
+    return fallback;
+}
+
+function btAffiliateLabel() {
+    return (btIsKo() ? BT_AFFILIATE_CONFIG.labelKo : BT_AFFILIATE_CONFIG.labelEn) + ' ↗';
+}
+
+function btAffiliateNotice() {
+    return btIsKo() ? BT_AFFILIATE_CONFIG.noticeKo : BT_AFFILIATE_CONFIG.noticeEn;
+}
+
+// 책 관리 모달(#bt-book-modal)의 서점 보기 링크·고지 갱신
+function btApplyAffiliateModal(isbn) {
+    const link = btEl('bt-book-store-link');
+    const notice = btEl('bt-book-affiliate-notice');
+    const book = (isbn && typeof btShelf !== 'undefined' && btShelf[isbn]) ? Object.assign({ isbn13: isbn }, btShelf[isbn]) : null;
+    const url = book ? btBookStoreUrl(book) : '';
+    if (link) {
+        if (url) {
+            link.href = url;
+            link.textContent = btAffiliateLabel();
+            link.style.display = '';
+        } else {
+            link.style.display = 'none';
+        }
+    }
+    if (notice) {
+        notice.textContent = btAffiliateNotice();
+        notice.style.display = BT_AFFILIATE_CONFIG.enabled ? '' : 'none';
+    }
+}
+
+// 방문 화면 공개 책 목록 위 고지 갱신
+function btApplyAffiliateVisitorNotice() {
+    const notice = btEl('bt-visitor-affiliate-notice');
+    if (!notice) return;
+    notice.textContent = btAffiliateNotice();
+    notice.style.display = BT_AFFILIATE_CONFIG.enabled ? '' : 'none';
+}
+
 // ── 제목 → 책등 색 (결정적 해시) ──
 function btSpineColor(seed) {
     const s = String(seed || '');
@@ -16071,6 +16167,8 @@ function btRenderAll() {
     btRenderCounts();
     btRenderLive();
     btRenderRecentReviews();
+    btApplyAffiliateModal(btEditingIsbn);
+    btApplyAffiliateVisitorNotice();
     btRenderShelfTab();
     btRenderMyBookmarks();
 }
@@ -16350,6 +16448,7 @@ function btOpenBookModal(isbn) {
     };
     if (btEl('bt-book-modal-title')) btEl('bt-book-modal-title').textContent = book.title || '';
     if (btEl('bt-book-modal-author')) btEl('bt-book-modal-author').textContent = [book.author, book.publisher].filter(Boolean).join(' · ');
+    btApplyAffiliateModal(isbn);
     if (btEl('bt-book-review')) btEl('bt-book-review').value = btEditingDraft.review;
     // 체크박스는 '비공개'를 뜻한다: 공개(true)일 때 체크 해제, 비공개(false)일 때 체크
     if (btEl('bt-book-public-shelf')) btEl('bt-book-public-shelf').checked = !btEditingDraft.publicShelf;
@@ -16995,6 +17094,7 @@ function btEnsureVisitorReviews(v) {
 function btRenderVisitorBookList(v) {
     const box = btEl('bt-visitor-book-list');
     if (!box || !v) return;
+    btApplyAffiliateVisitorNotice();
     box.innerHTML = '';
     const books = btVisitorBookList(v);
     if (!books.length) {
@@ -17009,6 +17109,7 @@ function btRenderVisitorBookList(v) {
         const reviewText = btVisitorReviewText(rv);
         const rating = Number(b.rating) || 0;
         const author = String(b.author || '').trim();
+        const storeUrl = btBookStoreUrl(b);
         const card = document.createElement('div');
         card.className = 'bt-vbook';
         card.setAttribute('data-status', b.status || 'want');
@@ -17021,6 +17122,7 @@ function btRenderVisitorBookList(v) {
                     '<div class="bt-vbook-tags">' +
                         '<span class="bt-vbook-badge">' + btEscape(btStatusLabel(b.status)) + '</span>' +
                         (rating > 0 ? '<span class="bt-vbook-rating">★ ' + btEscape(btRatingText(rating)) + '</span>' : '') +
+                        (storeUrl ? '<a class="bt-vbook-store-link" href="' + btEscape(storeUrl) + '" target="_blank" rel="noopener noreferrer sponsored">' + btEscape(btAffiliateLabel()) + '</a>' : '') +
                     '</div>' +
                 '</div>' +
             '</div>' +
