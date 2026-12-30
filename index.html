@@ -2043,6 +2043,48 @@ color: #F0EAE2;
         .disco-divider .line { flex: 1; height: 1px; background: rgba(255,255,255,0.07); }
         .disco-divider span { font-size: 11px; color: rgba(255,255,255,0.3); white-space: nowrap; }
 
+        /* ── Discover: 둘러볼 만한 책방 (공개 사본만 읽는다 · 라이트/다크 공통) ── */
+        #disco-bookrooms { display: flex; flex-direction: column; gap: 10px; }
+        .disco-bookrooms-head { align-items: flex-end; }
+        .disco-bookrooms-titles { min-width: 0; }
+        .disco-bookrooms-title { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; color: #F0EAE2; margin: 4px 0 0; }
+        .disco-bookrooms-mine { width: auto; margin: 0; padding: 5px 10px; flex: none; font-size: 11px; font-weight: 700; line-height: 1.2; white-space: nowrap;
+            background: transparent; border: 1px solid rgba(var(--accent-rgb),.45); border-radius: 14px; color: var(--accent-text); cursor: pointer; }
+        .disco-bookrooms-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+        .disco-bookroom-card { position: relative; background: var(--dsurf); border: 1px solid var(--dbord); border-radius: 8px;
+            padding: 14px 14px 12px; display: flex; flex-direction: column; gap: 8px; cursor: pointer; text-align: left; min-width: 0;
+            transition: border-color .15s, transform .15s; }
+        .disco-bookroom-card:hover { border-color: rgba(var(--accent-rgb),.4); transform: translateY(-1px); }
+        .disco-bookroom-card:focus-visible { outline: 2px solid rgba(var(--accent-rgb),.6); outline-offset: 2px; }
+        .disco-bookroom-top { display: flex; align-items: center; gap: 8px; min-width: 0; }
+        .disco-bookroom-av { width: 28px; height: 28px; flex: none; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            background: rgba(var(--accent-rgb),.14); color: var(--accent-text); font-size: 12px; font-weight: 800; }
+        .disco-bookroom-meta { min-width: 0; flex: 1 1 auto; }
+        .disco-bookroom-name { font-size: 13.5px; font-weight: 700; color: #F0EAE2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .disco-bookroom-nick { font-size: 11px; color: rgba(255,255,255,0.45); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .disco-bookroom-spines { display: flex; align-items: flex-end; gap: 3px; height: 36px; padding-bottom: 3px; border-bottom: 1px solid var(--dbord); }
+        .disco-bookroom-spine { width: 7px; border-radius: 1px; flex: none; }
+        .disco-bookroom-reading { font-size: 11.5px; line-height: 1.4; color: rgba(255,255,255,0.72); display: flex; gap: 4px; min-width: 0; }
+        .disco-bookroom-reading b { color: rgba(255,255,255,0.4); font-weight: 600; flex: none; }
+        .disco-bookroom-reading span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .disco-bookroom-reading.is-empty span { color: rgba(255,255,255,0.35); }
+        .disco-bookroom-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 2px; }
+        .disco-bookroom-count { font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.5); font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .disco-bookroom-reg { width: auto; margin: 0; padding: 4px 8px; font-size: 10.5px; font-weight: 700; line-height: 1.2; border-radius: 12px; cursor: pointer; white-space: nowrap;
+            background: rgba(var(--accent-rgb),.1); border: 1px solid rgba(var(--accent-rgb),.45); color: var(--accent-text); }
+        .disco-bookroom-reg.on { background: rgba(var(--accent-rgb),.2); }
+        /* 라이트(01L cute) 모드 글자색 — Discover 카드와 같은 톤 */
+        html[data-cute-mode="cute"] .disco-bookrooms-title,
+        html[data-cute-mode="cute"] .disco-bookroom-name { color: #2B2420; }
+        html[data-cute-mode="cute"] .disco-bookroom-nick { color: rgba(43,36,32,.5); }
+        html[data-cute-mode="cute"] .disco-bookroom-reading { color: rgba(43,36,32,.72); }
+        html[data-cute-mode="cute"] .disco-bookroom-reading b { color: rgba(43,36,32,.45); }
+        html[data-cute-mode="cute"] .disco-bookroom-reading.is-empty span { color: rgba(43,36,32,.4); }
+        html[data-cute-mode="cute"] .disco-bookroom-count { color: rgba(43,36,32,.5); }
+        html[data-cute-mode="cute"] .disco-bookroom-card,
+        html[data-cute-mode="cute"] .disco-bookrooms-mine,
+        html[data-cute-mode="cute"] .disco-bookroom-reg { border-radius: 2px; }
+
         /* ── Trending 탭 ── */
         .trending-header-row {
             display: grid; grid-template-columns: 28px 1fr 0.6fr 0.7fr; align-items: center; gap: 10px;
@@ -4398,6 +4440,17 @@ body.room-open #main-battery { display: none !important; }
                 </div>
                 <div class="disco-grid" id="disco-grid"></div>
                 <div class="disco-empty" id="disco-empty" style="display:none;">지금 열린 책산책이 없어요. 책을 골라 첫 방을 열어보세요!</div>
+                <!-- 둘러볼 만한 책방 — 공개 사본(publicBookrooms·publicShelves)만 읽는다. 0곳이면 통째로 숨김(가짜 카드 없음) -->
+                <section id="disco-bookrooms" style="display:none;" aria-labelledby="disco-bookrooms-title">
+                    <div class="disco-head disco-bookrooms-head">
+                        <div class="disco-bookrooms-titles">
+                            <div class="disco-eyebrow" id="disco-bookrooms-eyebrow">Wander into other bookrooms</div>
+                            <h3 class="disco-bookrooms-title" id="disco-bookrooms-title">둘러볼 만한 책방</h3>
+                        </div>
+                        <button type="button" class="disco-bookrooms-mine" id="disco-bookrooms-mine" onclick="btDiscoverBookroomMine()">내 책방 만들기</button>
+                    </div>
+                    <div class="disco-bookrooms-grid" id="disco-bookrooms-grid"></div>
+                </section>
             </div>
 
             <div id="discover-tab-trending" style="display:none;">
@@ -7884,6 +7937,7 @@ body.room-open #main-battery { display: none !important; }
         setText('bt-create-book-btn', '책 검색해서 고르기', 'Search a book');
         setPh('disco-create-question-input', '예: 어떤 문장이 남았나요?', 'e.g. Which line stayed with you?');
         if (typeof btRefreshTexts === 'function') btRefreshTexts();
+        if (typeof btRenderDiscoverBookrooms === 'function') btRenderDiscoverBookrooms();
         setPh('disco-create-topic-input', '책 제목', 'Book title');
         setText('disco-create-cat-label', '분류', 'Category');
         setText('disco-create-style-label', '말투', 'Tone');
@@ -7991,7 +8045,7 @@ body.room-open #main-battery { display: none !important; }
             if (panel) panel.style.display = (t === tab) ? 'flex' : 'none';
         });
         if (tab !== 'discover') { stopDiscoCountdown(); discoStopHaloTimer(); }
-        if (tab === 'discover') { renderDiscoGrid(); fetchScheduledRoomsV2(); }
+        if (tab === 'discover') { renderDiscoGrid(); fetchScheduledRoomsV2(); if (typeof btLoadDiscoverBookrooms === 'function') btLoadDiscoverBookrooms(); }
         if (tab === 'trending') renderTrendingTab();
         if (tab === 'scheduled') renderScheduledTab();
         if (tab === 'mycircles') { updateMyCirclesSubtext(); switchMyCirclesSubtab('recent'); }
@@ -8739,6 +8793,7 @@ body.room-open #main-battery { display: none !important; }
                     // (그때 switchDiscoTab이 다시 렌더를 트리거해서) 방이 보이던 버그의 원인 — 여기서 바로 채워준다.
                     renderDiscoGrid();
                     fetchScheduledRoomsV2();
+                    if (typeof btLoadDiscoverBookrooms === 'function') btLoadDiscoverBookrooms();
                 }
                 const titleBlock = document.getElementById('title-block');
                 if (titleBlock) titleBlock.style.display = 'none';
@@ -15236,6 +15291,7 @@ function btBottomTab(which) {
         document.body.classList.remove('bt-home-open');
         btSetBottom('talk');
         if (typeof renderDiscoGrid === 'function') renderDiscoGrid();
+        if (typeof btLoadDiscoverBookrooms === 'function') btLoadDiscoverBookrooms();
     }
 }
 
@@ -17102,6 +17158,192 @@ async function btAddBookmark() {
     } finally {
         if (btn) btn.disabled = false;
     }
+}
+
+// ══════════════════════════════════════════════════════════════════════
+//  Discover: 둘러볼 만한 책방 (읽기 전용 — publicBookrooms · publicShelves 공개 사본만 읽는다)
+//  · users/ · shelves/ · publicReviews/ 본문 · bookmarks/ · regulars/ · myRegulars/ 목록은 읽지 않는다
+//  · 0곳이면 섹션 자체를 숨긴다(가짜·더미 카드 없음) · 최신 updatedAt 순 최대 8장
+//  · 카드 클릭 → btVisit(uid) (게스트는 기존 가드가 로그인 시트) · UID는 DOM에 남기지 않는다
+// ══════════════════════════════════════════════════════════════════════
+const DISCO_BOOKROOMS_MAX = 8;      // 보여줄 카드 수
+const DISCO_BOOKROOMS_TTL = 30000;  // 30초 안 재요청 금지(탭 왕복 시 중복 읽기 방지)
+let discoBookroomsCache = null;     // [{ uid, nickname, roomName, readingTitle, updatedAt, shelf: { count, titles } }]
+let discoBookroomsAt = 0;
+let discoBookroomsLoading = false;
+let discoBookroomsToken = 0;
+
+function btDiscoverBookroomsMineUid() {
+    if (!btCanUseShelf()) return null;
+    return btUid || (auth.currentUser ? auth.currentUser.uid : null);
+}
+
+async function btLoadDiscoverBookrooms(force) {
+    const now = Date.now();
+    if (!force && discoBookroomsCache && (now - discoBookroomsAt) < DISCO_BOOKROOMS_TTL) {
+        btRenderDiscoverBookrooms(); return;
+    }
+    if (discoBookroomsLoading) return;
+    discoBookroomsLoading = true;
+    const token = ++discoBookroomsToken;
+    try {
+        const snap = await database.ref('publicBookrooms').once('value');
+        if (token !== discoBookroomsToken) return;
+        const val = (snap && snap.val()) || {};
+        const myUid = btDiscoverBookroomsMineUid();
+        const list = Object.keys(val)
+            .filter(uid => uid !== myUid)
+            .map(uid => Object.assign({ uid: uid, updatedAt: 0 }, val[uid] || {}))
+            .filter(p => p && typeof p.nickname === 'string' && p.nickname.trim().length > 0)
+            .sort((a, b) => (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0))
+            .slice(0, DISCO_BOOKROOMS_MAX);
+        // 책장 수·미니 책등 4권: 공개 책장만 병렬로 1회씩(최대 8건, 작은 노드). 한 곳이 실패해도 카드는 그린다.
+        await Promise.all(list.map(async p => {
+            try {
+                const s = await database.ref('publicShelves/' + p.uid).once('value');
+                const shelf = (s && s.val()) || {};
+                const books = Object.keys(shelf)
+                    .map(isbn => shelf[isbn])
+                    .filter(b => b && typeof b.title === 'string' && b.title.length > 0)
+                    .sort((a, b) => (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0));
+                p.shelf = { count: books.length, titles: books.slice(0, 4).map(b => b.title) };
+            } catch (e) { p.shelf = { count: 0, titles: [] }; }
+        }));
+        if (token !== discoBookroomsToken) return;
+        discoBookroomsCache = list;
+        discoBookroomsAt = Date.now();
+    } catch (e) {
+        // permission_denied · 오프라인 등: 조용히 숨김(에러 토스트 없음, 방 목록과 무관)
+        console.warn('btLoadDiscoverBookrooms failed:', e && e.message);
+        if (token === discoBookroomsToken) discoBookroomsCache = null;
+    } finally {
+        discoBookroomsLoading = false;
+        if (token === discoBookroomsToken) btRenderDiscoverBookrooms();
+    }
+}
+
+function btDiscoverRegIsOn(uid) {
+    return !!(uid && btSocial && btSocial.myRegulars && btSocial.myRegulars[uid]);
+}
+
+function btDiscoverPaintRegButton(btn, uid) {
+    if (!btn) return;
+    const isKo = btIsKo();
+    const on = btDiscoverRegIsOn(uid);
+    btn.classList.toggle('on', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btn.textContent = on ? (isKo ? '단골 책방 ✓' : 'Favorite ✓') : (isKo ? '단골 책방' : 'Favorite');
+}
+
+async function btDiscoverToggleRegular(p, btn) {
+    const uid = p && p.uid;
+    if (!uid) return;
+    if (!btCanUseShelf()) { if (typeof openLoginSheet === 'function') openLoginSheet(); return; }
+    const add = !btDiscoverRegIsOn(uid);
+    if (btn) btn.disabled = true;
+    try {
+        await btWriteRegular(uid, String(p.nickname || ''), add);
+        if (!btSocial.myRegulars) btSocial.myRegulars = {};
+        if (add) btSocial.myRegulars[uid] = { createdAt: Date.now(), targetName: String(p.nickname || '').slice(0, 20) };
+        else delete btSocial.myRegulars[uid];
+        btDiscoverPaintRegButton(btn, uid);
+    } catch (e) {
+        console.warn('btDiscoverToggleRegular failed:', e && e.message);
+        btToast(btIsKo() ? '저장하지 못했어요.' : 'Could not save.');
+    } finally {
+        if (btn) btn.disabled = false;
+    }
+}
+
+function btRenderDiscoverBookrooms() {
+    const sec = btEl('disco-bookrooms');
+    const grid = btEl('disco-bookrooms-grid');
+    if (!sec || !grid) return;
+    const isKo = btIsKo();
+    const isMember = btCanUseShelf();
+    const titleEl = btEl('disco-bookrooms-title');
+    if (titleEl) titleEl.textContent = isKo ? '둘러볼 만한 책방' : 'Bookrooms to wander';
+    const mineBtn = btEl('disco-bookrooms-mine');
+    if (mineBtn) mineBtn.textContent = isMember ? (isKo ? '내 책방' : 'My bookroom') : (isKo ? '내 책방 만들기' : 'Create my bookroom');
+    const list = discoBookroomsCache || [];
+    // 0곳(또는 자기 책방뿐)이면 섹션 자체를 숨긴다 — 가짜/더미 카드 금지
+    if (!list.length) { sec.style.display = 'none'; grid.innerHTML = ''; return; }
+    sec.style.display = 'flex';
+    grid.innerHTML = '';
+    list.forEach(p => {
+        const nick = String(p.nickname || '').trim();
+        const roomName = String(p.roomName || '').trim() || (nick + (isKo ? '의 책방' : "'s bookroom"));
+        const reading = String(p.readingTitle || '').trim();
+        const shelf = p.shelf || { count: 0, titles: [] };
+        const titles = Array.isArray(shelf.titles) ? shelf.titles : [];
+        const shelfCount = Math.max(0, Number(shelf.count) || 0);
+
+        const card = document.createElement('div');
+        card.className = 'disco-bookroom-card';
+        card.setAttribute('role', 'button');
+        card.setAttribute('tabindex', '0');
+
+        const top = document.createElement('div');
+        top.className = 'disco-bookroom-top';
+        const av = document.createElement('div');
+        av.className = 'disco-bookroom-av';
+        av.textContent = (nick.slice(0, 1) || '?').toUpperCase();
+        const meta = document.createElement('div');
+        meta.className = 'disco-bookroom-meta';
+        meta.innerHTML = '<div class="disco-bookroom-name">' + btEscape(roomName) + '</div>' +
+            '<div class="disco-bookroom-nick">@' + btEscape(nick) + '</div>';
+        top.appendChild(av);
+        top.appendChild(meta);
+
+        const spines = document.createElement('div');
+        spines.className = 'disco-bookroom-spines';
+        titles.slice(0, 4).forEach(t => {
+            const sp = document.createElement('div');
+            sp.className = 'disco-bookroom-spine';
+            const h = typeof btHash32 === 'function' ? btHash32(t) : 0;
+            sp.style.background = btSpineColor(t);
+            sp.style.height = (18 + (h % 14)) + 'px';   // 18~31px — 제목 해시로 책마다 다른 높이
+            sp.title = String(t);
+            spines.appendChild(sp);
+        });
+
+        const readingEl = document.createElement('div');
+        readingEl.className = 'disco-bookroom-reading' + (reading ? '' : ' is-empty');
+        readingEl.innerHTML = '<b>' + (isKo ? '요즘 읽는 책' : 'Reading now') + '</b><span>' +
+            btEscape(reading || (isKo ? '아직 정하지 않았어요' : 'Not set yet')) + '</span>';
+
+        const foot = document.createElement('div');
+        foot.className = 'disco-bookroom-foot';
+        const countEl = document.createElement('div');
+        countEl.className = 'disco-bookroom-count';
+        countEl.textContent = (isKo ? '책장 · ' : 'Shelf · ') + shelfCount;
+        const regBtn = document.createElement('button');
+        regBtn.type = 'button';
+        regBtn.className = 'disco-bookroom-reg';
+        regBtn.onclick = (ev) => {
+            if (ev && ev.stopPropagation) ev.stopPropagation();
+            btDiscoverToggleRegular(p, regBtn);
+        };
+        btDiscoverPaintRegButton(regBtn, p.uid);
+        foot.appendChild(countEl);
+        foot.appendChild(regBtn);
+
+        card.appendChild(top);
+        card.appendChild(spines);
+        card.appendChild(readingEl);
+        card.appendChild(foot);
+        card.onclick = () => btVisit(p.uid);
+        card.onkeydown = (ev) => {
+            if (!ev) return;
+            if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); btVisit(p.uid); }
+        };
+        grid.appendChild(card);
+    });
+}
+
+function btDiscoverBookroomMine() {
+    if (!btCanUseShelf()) { if (typeof openLoginSheet === 'function') openLoginSheet(); return; }
+    if (typeof btShowHome === 'function') btShowHome();
 }
 
 // ── 방문 화면 ──
