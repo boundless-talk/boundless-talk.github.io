@@ -1822,7 +1822,7 @@ color: #F0EAE2;
             box-shadow: 0 10px 30px rgba(0,0,0,0.4);
         }
         /* 로그인 전 둘러보기(preview) 안내 바 — 방 목록은 먼저 보여주고, 참여할 때만 로그인으로 유도 */
-        #preview-bar { display: none; align-items: center; gap: 10px; margin: 0; padding: 9px 12px; background: rgba(var(--accent-rgb),0.07); border: 1px solid rgba(var(--accent-rgb),0.25); border-radius: 12px; }
+        #preview-bar { display: none; align-items: center; gap: 10px; margin: 0 0 14px; padding: 9px 12px; background: rgba(var(--accent-rgb),0.07); border: 1px solid rgba(var(--accent-rgb),0.25); border-radius: 12px; }
         #preview-bar-main { flex: 1 1 auto; min-width: 0; font-size: 12px; line-height: 1.45; color: rgba(255,255,255,0.72); word-break: keep-all; }
         #preview-bar-perk { display: block; margin-top: 2px; font-size: 11.5px; font-weight: 600; color: var(--accent-text); }
         #preview-bar-login-btn { width: auto; margin: 0; flex: none; padding: 7px 13px; font-size: 12px; font-weight: 700; border: none; border-radius: 9px; background: var(--cta-bg); color: var(--cta-text); cursor: pointer; }
@@ -4320,7 +4320,7 @@ body.room-open #main-battery { display: none !important; }
             <!-- 로그인 전 둘러보기(preview) 안내 바 — 첫 방문자도 로그인·약관 없이 방 목록부터 보게 하고,
                  실제로 대화에 참여할 때만 로그인(→약관→생년월일)으로 유도한다. 둘러보기 세션에서만 노출 -->
             <div id="preview-bar">
-                <div id="preview-bar-main"><span id="preview-bar-text">로그인 없이 둘러보는 중이에요 · 대화에 참여하려면 로그인이 필요해요</span><span id="preview-bar-perk" style="display:none;"></span></div>
+                <div id="preview-bar-main"><span id="preview-bar-text">로그인 없이 둘러보는 중이에요 · 참여하려면 로그인</span><span id="preview-bar-perk" style="display:none;"></span></div>
                 <button id="preview-bar-login-btn" onclick="openLoginSheet()">로그인</button>
             </div>
 
@@ -8557,6 +8557,11 @@ body.room-open #main-battery { display: none !important; }
     let _pendingPreviewReveal = null;  // 스플래시 영상이 끝난 뒤 이어서 실행할 화면 전환
     let _authCallbackCount = 0;        // 최초 1회 콜백(페이지 첫 진입 상태)에서만 둘러보기를 시작하기 위한 카운터
 
+    // 첫 화면 둘러보기 바의 "선착순 N자리 남음 · 무제한 패스 혜택" 줄 스위치.
+    // 지금은 숨김(false) — 첫 방문자에게 유료 서비스처럼 보이지 않게. 다시 켜려면 이 값만 true로 바꾸면 된다.
+    // (결제·구독·서버 /early50-remaining·기존 얼리액세스 처리 코드는 그대로 둔다)
+    const SHOW_PREVIEW_EARLY50_PERK = false;
+
     // 둘러보기 안내 바 노출/문구 (한/영)
     function updatePreviewBar() {
         const bar = document.getElementById('preview-bar');
@@ -8566,12 +8571,16 @@ body.room-open #main-battery { display: none !important; }
         const textEl = document.getElementById('preview-bar-text');
         const btnEl = document.getElementById('preview-bar-login-btn');
         if (textEl) textEl.textContent = isKo
-            ? '로그인 없이 둘러보는 중이에요 · 대화에 참여하려면 로그인이 필요해요'
-            : "You're browsing as a guest — log in to join a conversation";
+            ? '로그인 없이 둘러보는 중이에요 · 참여하려면 로그인'
+            : "You're browsing as a guest · Log in to join";
         if (btnEl) btnEl.textContent = isKo ? '로그인' : 'Log in';
         bar.style.display = 'flex';
-        // 로그인 전 화면에 뜨던 "선착순 50명" 안내를 팝업 대신 이 바에 한 줄로 붙여준다
+        // 로그인 전 화면에 뜨던 "선착순 50명" 안내를 팝업 대신 이 바에 한 줄로 붙여준다 (스위치가 꺼져 있으면 숨김)
         const perkEl = document.getElementById('preview-bar-perk');
+        if (!SHOW_PREVIEW_EARLY50_PERK) {
+            if (perkEl) { perkEl.style.display = 'none'; perkEl.textContent = ''; }
+            return;
+        }
         if (perkEl && perkEl.dataset.loaded !== '1') {
             perkEl.dataset.loaded = '1';
             fetch(TOKEN_SERVER_URL + '/early50-remaining').then(r => r.json()).then(data => {
