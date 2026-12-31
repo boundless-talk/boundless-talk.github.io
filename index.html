@@ -2839,6 +2839,13 @@ html[data-cute-mode="cute"] .disco-bookroom-persona { background: #FAF8F4; borde
    기존 아래쪽 필(PR #59 #bt-own-persona · #bt-visitor-persona)은 헤더 필로 옮겨 숨긴다 — DOM·ID·문구는 그대로. */
 .bt-head-persona-row { display: flex; min-width: 0; margin-top: 7px; }
 #bt-panel-home > .bt-persona-line, #bt-visitor-panel-shelf > .bt-persona-line { display: none; }
+/* ── PR #64: 칭호 배지 클릭 → AI 취향 리포트 — pill 모양은 그대로, 커서·호버·포커스만 덧붙인다 ── */
+.bt-persona-btn { cursor: pointer; -webkit-tap-highlight-color: transparent; transition: border-color 0.15s ease, transform 0.1s ease; }
+.bt-persona-btn:hover { border-color: rgba(255,255,255,0.38); }
+.bt-persona-btn:active { transform: scale(0.97); }
+.bt-persona-btn:focus-visible { outline: 1px solid rgba(255,255,255,0.6); outline-offset: 2px; }
+html[data-cute-mode="cute"] .bt-persona-btn:hover { border-color: rgba(43,36,32,0.38); }
+html[data-cute-mode="cute"] .bt-persona-btn:focus-visible { outline-color: rgba(43,36,32,0.55); }
 
 /* ── 섹션 ── */
 .bt-section-title {
@@ -3266,6 +3273,94 @@ html[data-cute-mode="cute"] .bt-om-about.is-empty { color: rgba(43,36,32,0.45); 
 }
 .bt-om-more:active { opacity: 0.65; }
 .bt-om-more:focus-visible { outline: 1px solid rgba(var(--accent-rgb),0.7); outline-offset: 2px; }
+
+/* ── PR #64: 칭호 배지 클릭 → AI 취향 리포트 모달 (#bt-taste-modal) ──
+   IMG_3909 스레드 캡처 스타일 에디토리얼 카드 — 라이트 #FAF8F4 / #2B2420 · 다크 #182026 / #E3D7C8.
+   헤어라인 구분선 · 넉넉한 여백 · 1px 테두리도 최소로. 닫기 버튼은 카드 바깥에 둔다. */
+#bt-taste-modal { z-index: 10300; }
+.bt-taste-frame { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; max-width: 420px; }
+.bt-taste-card {
+    width: 100%; box-sizing: border-box; max-height: 80vh; overflow-y: auto;
+    padding: 30px 26px 24px; border-radius: 4px;
+    background: #182026; border: 1px solid rgba(255,255,255,0.12); color: #E3D7C8;
+    box-shadow: none; text-align: left;
+    font-family: 'Pretendard Variable', 'Pretendard', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+html[data-cute-mode="cute"] .bt-taste-card { background: #FAF8F4; border-color: rgba(43,36,32,0.12); color: #2B2420; }
+html[data-cute-mode="dark"] .bt-taste-card { background: #182026; border-color: rgba(255,255,255,0.12); color: #E3D7C8; }
+.bt-taste-eyebrow {
+    font-size: 12px; font-weight: 700; line-height: 1.3; letter-spacing: 0.04em;
+    color: rgba(227,215,200,0.62); margin-bottom: 12px;
+}
+html[data-cute-mode="cute"] .bt-taste-eyebrow { color: rgba(43,36,32,0.6); }
+.bt-taste-headline {
+    font-size: 23px; font-weight: 800; line-height: 1.38; letter-spacing: -0.015em;
+    word-break: keep-all; overflow-wrap: anywhere; color: inherit;
+}
+.bt-taste-source {
+    margin-top: 10px; font-size: 12px; line-height: 1.5; letter-spacing: 0.01em;
+    color: rgba(227,215,200,0.52); word-break: keep-all;
+}
+html[data-cute-mode="cute"] .bt-taste-source { color: rgba(43,36,32,0.55); }
+.bt-taste-themes { margin-top: 22px; border-top: 1px solid rgba(255,255,255,0.12); }
+html[data-cute-mode="cute"] .bt-taste-themes { border-top-color: rgba(43,36,32,0.12); }
+.bt-taste-theme { padding: 14px 0 13px; border-bottom: 1px solid rgba(255,255,255,0.12); }
+html[data-cute-mode="cute"] .bt-taste-theme { border-bottom-color: rgba(43,36,32,0.12); }
+.bt-taste-theme:last-child { border-bottom: none; padding-bottom: 2px; }
+.bt-taste-theme-title {
+    font-size: 15px; font-weight: 800; line-height: 1.4; letter-spacing: -0.005em;
+    word-break: keep-all; overflow-wrap: anywhere;
+}
+.bt-taste-theme-books {
+    margin-top: 4px; font-size: 12.5px; line-height: 1.6; font-weight: 500;
+    color: rgba(227,215,200,0.56); word-break: keep-all; overflow-wrap: anywhere;
+}
+html[data-cute-mode="cute"] .bt-taste-theme-books { color: rgba(43,36,32,0.58); }
+.bt-taste-sign {
+    margin-top: 22px; font-size: 9px; font-weight: 600; line-height: 1.4;
+    letter-spacing: 0.22em; text-transform: uppercase;
+    color: rgba(227,215,200,0.4);
+}
+html[data-cute-mode="cute"] .bt-taste-sign { color: rgba(43,36,32,0.42); }
+.bt-taste-close {
+    flex: 0 0 auto; width: auto; margin: 0; padding: 9px 22px; border-radius: 999px;
+    background: #182026; color: #E3D7C8; border: 1px solid rgba(255,255,255,0.16);
+    font-family: 'Pretendard Variable', 'Pretendard', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 12px; font-weight: 600; line-height: 1.2; letter-spacing: 0.1em; cursor: pointer;
+    transition: border-color 0.15s ease, transform 0.1s ease;
+}
+html[data-cute-mode="cute"] .bt-taste-close { background: #FAF8F4; color: #2B2420; border-color: rgba(43,36,32,0.16); }
+.bt-taste-close:hover { border-color: rgba(255,255,255,0.36); }
+html[data-cute-mode="cute"] .bt-taste-close:hover { border-color: rgba(43,36,32,0.36); }
+.bt-taste-close:active { transform: scale(0.97); }
+.bt-taste-close:focus-visible { outline: 1px solid rgba(255,255,255,0.6); outline-offset: 2px; }
+html[data-cute-mode="cute"] .bt-taste-close:focus-visible { outline-color: rgba(43,36,32,0.55); }
+.bt-taste-skeleton { display: flex; flex-direction: column; gap: 9px; padding: 4px 0 2px; }
+.bt-taste-skeleton span { display: block; height: 22px; border-radius: 4px; background: rgba(255,255,255,0.1); animation: btTastePulse 1.3s ease-in-out infinite; }
+.bt-taste-skeleton .s1 { width: 94%; }
+.bt-taste-skeleton .s2 { width: 72%; }
+.bt-taste-skeleton .s3 { width: 46%; }
+html[data-cute-mode="cute"] .bt-taste-skeleton span { background: rgba(43,36,32,0.1); }
+@keyframes btTastePulse { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .bt-taste-skeleton span { animation: none; opacity: 0.6; } }
+.bt-taste-loading-text { margin-top: 8px; font-size: 12px; line-height: 1.5; color: rgba(227,215,200,0.55); }
+html[data-cute-mode="cute"] .bt-taste-loading-text { color: rgba(43,36,32,0.55); }
+.bt-taste-empty-headline { font-size: 20px; line-height: 1.42; }
+.bt-taste-empty-sub { margin-top: 10px; font-size: 12.5px; line-height: 1.6; color: rgba(227,215,200,0.55); word-break: keep-all; }
+html[data-cute-mode="cute"] .bt-taste-empty-sub { color: rgba(43,36,32,0.56); }
+.bt-taste-error-text { font-size: 14px; font-weight: 600; line-height: 1.55; word-break: keep-all; }
+.bt-taste-retry {
+    width: auto; margin: 14px 0 0; padding: 8px 18px; border-radius: 999px;
+    background: transparent; color: inherit; border: 1px solid rgba(227,215,200,0.3);
+    font-family: inherit; font-size: 12px; font-weight: 600; line-height: 1.2; letter-spacing: 0.06em; cursor: pointer;
+    transition: border-color 0.15s ease, transform 0.1s ease;
+}
+html[data-cute-mode="cute"] .bt-taste-retry { border-color: rgba(43,36,32,0.28); }
+.bt-taste-retry:hover { border-color: rgba(227,215,200,0.6); }
+html[data-cute-mode="cute"] .bt-taste-retry:hover { border-color: rgba(43,36,32,0.55); }
+.bt-taste-retry:active { transform: scale(0.97); }
+.bt-taste-retry:focus-visible { outline: 1px solid rgba(255,255,255,0.6); outline-offset: 2px; }
+html[data-cute-mode="cute"] .bt-taste-retry:focus-visible { outline-color: rgba(43,36,32,0.55); }
 
 /* 꾸미기 — 분위기(벽지) 4종 */
 .bt-room[data-mood="cream"] {
@@ -4440,7 +4535,7 @@ body.room-open #main-battery { display: none !important; }
                 <div>
                     <div class="bt-room-name" id="bt-room-name">내 책방</div>
                     <div class="bt-nickname" id="bt-nickname">@</div>
-                    <div class="bt-head-persona-row"><span class="bt-persona-badge" id="bt-own-head-persona" data-persona="prologue">프롤로그</span></div>
+                    <div class="bt-head-persona-row"><span class="bt-persona-badge bt-persona-btn" id="bt-own-head-persona" data-persona="prologue" role="button" tabindex="0" onclick="btOpenTasteReport('own')">프롤로그</span></div>
                 </div>
                 <div class="bt-room-card-actions">
                     <button class="bt-search-plain-btn" id="bt-search-btn" onclick="btOpenSearchForRoom()" title="책으로 방 찾기" data-title-ko="책으로 방 찾기" data-title-en="Find a table by book">🔍</button>
@@ -4522,7 +4617,7 @@ body.room-open #main-battery { display: none !important; }
         <div class="bt-room-card">
             <div class="bt-room-name" id="bt-visitor-room-name"></div>
             <div class="bt-nickname" id="bt-visitor-nickname"></div>
-            <div class="bt-head-persona-row"><span class="bt-persona-badge" id="bt-visitor-head-persona" data-persona="prologue"></span></div>
+            <div class="bt-head-persona-row"><span class="bt-persona-badge bt-persona-btn" id="bt-visitor-head-persona" data-persona="prologue" role="button" tabindex="0" onclick="btOpenTasteReport('visitor')"></span></div>
             <div class="bt-reading">
                 <span class="bt-reading-label" data-ko="요즘 읽는 책" data-en="Currently reading">요즘 읽는 책</span>
                 <span class="bt-reading-title" id="bt-visitor-reading-title"></span>
@@ -4741,6 +4836,39 @@ body.room-open #main-battery { display: none !important; }
         </div>
     </div>
 
+    <!-- PR #64: 칭호 배지 클릭 → AI 취향 리포트 모달 (IMG_3909 에디토리얼 카드 · DB 쓰기 0) -->
+    <div class="modal-overlay" id="bt-taste-modal" onclick="if(event.target===this) btCloseTasteReport()">
+        <div class="bt-taste-frame">
+            <div class="bt-taste-card" role="dialog" aria-modal="true" aria-labelledby="bt-taste-headline">
+                <div class="bt-taste-eyebrow" id="bt-taste-eyebrow"></div>
+                <!-- 로딩 — 차분한 에디토리얼 스켈레톤 -->
+                <div class="bt-taste-skeleton" id="bt-taste-loading" aria-hidden="true" style="display:none;">
+                    <span class="s1"></span>
+                    <span class="s2"></span>
+                    <span class="s3"></span>
+                    <div class="bt-taste-loading-text" id="bt-taste-loading-text"></div>
+                </div>
+                <!-- 성공 — 한 줄 취향 선언 · 근거 한 줄 · 헤어라인으로 나뉜 테마 2~4개 -->
+                <div id="bt-taste-report" style="display:none;">
+                    <div class="bt-taste-headline" id="bt-taste-headline"></div>
+                    <div class="bt-taste-source" id="bt-taste-source"></div>
+                    <div class="bt-taste-themes" id="bt-taste-themes"></div>
+                </div>
+                <!-- 0~2권(프롤로그) — 서버를 부르지 않고 보여 주는 안내 카드 -->
+                <div id="bt-taste-empty" style="display:none;">
+                    <div class="bt-taste-headline bt-taste-empty-headline" id="bt-taste-empty-headline"></div>
+                    <div class="bt-taste-empty-sub" id="bt-taste-empty-sub"></div>
+                </div>
+                <!-- 실패 — 같은 책장으로 다시 시도 -->
+                <div id="bt-taste-error" style="display:none;">
+                    <div class="bt-taste-error-text" id="bt-taste-error-text"></div>
+                    <button type="button" class="bt-taste-retry" id="bt-taste-retry" onclick="btRetryTasteReport()">다시 시도</button>
+                </div>
+                <div class="bt-taste-sign" id="bt-taste-sign"></div>
+            </div>
+            <button type="button" class="bt-taste-close" id="bt-taste-close" onclick="btCloseTasteReport()">닫기</button>
+        </div>
+    </div>
 
         <!-- ── Discover: 라이브 방 둘러보기 ── -->
         <div id="discover-screen">
@@ -18370,6 +18498,7 @@ function btVisit(uid) {
     const socialModal = btEl('bt-social-modal'); if (socialModal) socialModal.classList.remove('active');
     const createModal = btEl('disco-create-modal'); if (createModal) createModal.classList.remove('active');
     if (btEl('bt-decor-modal')) btEl('bt-decor-modal').classList.remove('active');
+    btCloseTasteReport();
     const v = { uid, profile: null, shelf: {}, regulars: {}, myRegulars: {}, bookmarks: {}, refs: [], reviews: {}, reviewPending: {} };
     btVisitor = v;
     const home = btEl('bookhome-screen'); if (home) { home.classList.remove('bt-decor-open'); home.style.display = 'none'; }
@@ -18433,6 +18562,7 @@ function btCloseVisitor(silent) {
     }
     btVisitor = null;
     btCloseBookDetail();
+    btCloseTasteReport();
     const vs = btEl('bt-visitor-screen'); if (vs) vs.style.display = 'none';
     if (btListModalType === 'visitor-regulars' || btListModalType === 'visitor-myregulars') btCloseListModal();
     if (silent) return;
@@ -18851,6 +18981,241 @@ function btRenderBookModalDetail() {
         moreEl.style.display = long ? '' : 'none';
         if (long) moreEl.textContent = btBookModalAboutExpanded ? (isKo ? '접기' : 'Less') : (isKo ? '더 보기' : 'More');
         moreEl.setAttribute('aria-expanded', btBookModalAboutExpanded ? 'true' : 'false');
+    }
+}
+
+// ══════════════════════════════════════════════════════════════════════
+// PR #64 — 칭호 배지 클릭 → AI 취향 리포트 모달 (#bt-taste-modal)
+//  · 입력: 내 책방은 내 책장의 제목·저자 + '독후감 공개'인 독후감만,
+//          방문 책방은 publicShelves(공개 책) + publicReviews(공개 독후감)만. uid·이메일은 보내지 않는다.
+//  · Render POST /books/taste-summary (Gemini 2.0 Flash + 서버 24h 캐시) — DB 쓰기 0 · DB 규칙 변경 0.
+//  · 0~2권(프롤로그)은 서버를 부르지 않고 안내 카드만. 모든 값은 textContent 로만 쓴다(XSS 안전).
+// ══════════════════════════════════════════════════════════════════════
+const BT_TASTE_MIN_BOOKS = 3;
+const BT_TASTE_MAX_BOOKS = 30;
+const BT_TASTE_CACHE_MAX = 50;
+const btTasteCache = {};   // key → { headline, sourceNote, themes } — 메모리 캐시(새로고침하면 비운다)
+let btTasteState = null;   // 지금 열어 둔 리포트 { mode, isOwn, uid, nickname, personaId, books, lang, key, bookCount, status, report }
+
+function btTasteTrim(raw, max) {
+    return String(raw == null ? '' : raw).replace(/\s+/g, ' ').trim().slice(0, max);
+}
+
+// 내 책방 — 책장 전체(제목·저자) + '독후감 비공개'가 아닌 공개 독후감만
+function btCollectOwnTasteBooks() {
+    const out = [];
+    btShelfBooks().forEach(b => {
+        const title = btTasteTrim(b && b.title, 120);
+        if (!title) return;
+        const item = { title };
+        const author = btTasteTrim(b.author, 80);
+        if (author) item.author = author;
+        // publicReview 가 true 로 저장된 독후감만 AI 에 보낸다(비공개 독후감은 보내지 않는다)
+        if (b.publicReview === true && typeof b.review === 'string') {
+            const review = btTasteTrim(b.review, 300);
+            if (review) item.review = review;
+        }
+        out.push(item);
+    });
+    return out.slice(0, BT_TASTE_MAX_BOOKS);
+}
+
+// 방문 책방 — publicShelves 의 공개 책 + publicReviews 의 공개 독후감만
+function btCollectVisitorTasteBooks() {
+    if (!btVisitor) return [];
+    const v = btVisitor;
+    const out = [];
+    btVisitorBookList(v).forEach(b => {
+        const title = btTasteTrim(b && b.title, 120);
+        if (!title) return;
+        const item = { title };
+        const author = btTasteTrim(b.author, 80);
+        if (author) item.author = author;
+        const rv = (v.reviews && b.isbn13 && v.reviews[b.isbn13]) ? v.reviews[b.isbn13] : null;
+        if (rv) {
+            const review = btTasteTrim(btVisitorReviewText(rv), 300);
+            if (review) item.review = review;
+        }
+        out.push(item);
+    });
+    return out.slice(0, BT_TASTE_MAX_BOOKS);
+}
+
+// 같은 책장인지 비교하는 서명 — 정렬한 [제목, 저자, 독후감]
+function btTasteSignature(books) {
+    return books.map(b => [b.title || '', b.author || '', b.review || ''].join('\u001f')).sort().join('\u001e');
+}
+
+function btTasteKey(isOwn, uid, lang, books) {
+    return (isOwn ? 'own' : 'visitor') + '|' + String(uid || '') + '|' + lang + '|' + books.length + '|' + btTasteSignature(books);
+}
+
+// 서버 응답 검증 — headline 필수, themes 1~4개 { title, books[] } 만 남긴다
+function btNormalizeTasteReport(data) {
+    if (!data || typeof data !== 'object') return null;
+    const headline = String(data.headline || '').trim();
+    if (!headline) return null;
+    const sourceNote = String(data.sourceNote || '').trim();
+    const themes = [];
+    if (Array.isArray(data.themes)) {
+        data.themes.forEach(t => {
+            if (!t || typeof t !== 'object' || themes.length >= 4) return;
+            const title = String(t.title || '').trim();
+            const books = Array.isArray(t.books)
+                ? t.books.map(x => String(x == null ? '' : x).trim()).filter(Boolean).slice(0, 6) : [];
+            if (title && books.length) themes.push({ title, books });
+        });
+    }
+    if (!themes.length) return null;
+    return { headline, sourceNote, themes };
+}
+
+// 칭호 배지 클릭(또는 Enter/Space) → 취향 리포트 모달. 게스트·로그인 모두 열 수 있고 DB 쓰기는 없다.
+function btOpenTasteReport(mode) {
+    const isOwn = mode !== 'visitor';
+    let books, uid, nickname, personaId;
+    if (isOwn) {
+        const all = btShelfBooks();
+        books = btCollectOwnTasteBooks();
+        uid = (typeof btUid !== 'undefined' && btUid) ? btUid : '';
+        nickname = '';
+        personaId = btGetBookroomPersona(all);
+    } else {
+        if (!btVisitor) return;
+        const all = btVisitorBookList(btVisitor);
+        books = btCollectVisitorTasteBooks();
+        uid = String(btVisitor.uid || '');
+        const p = btVisitor.profile || {};
+        nickname = String(p.nickname || (btIsKo() ? '독자' : 'Reader')).slice(0, 30);
+        personaId = btGetBookroomPersona(all);
+    }
+    const lang = btIsKo() ? 'ko' : 'en';
+    const key = btTasteKey(isOwn, uid, lang, books);
+    const cached = btTasteCache[key] || null;
+    const tooFew = books.length < BT_TASTE_MIN_BOOKS;
+    btTasteState = {
+        mode: isOwn ? 'own' : 'visitor', isOwn, uid, nickname, personaId, books, lang, key,
+        bookCount: books.length,
+        status: tooFew ? 'empty' : (cached ? 'ok' : 'loading'),
+        report: cached || null
+    };
+    const modal = btEl('bt-taste-modal');
+    if (modal && modal.classList) modal.classList.add('active');
+    btRenderTasteModal();
+    // 0~2권(프롤로그)은 서버를 부르지 않는다 — 안내 카드만. 나머지는 캐시에 없을 때만 요청.
+    if (btTasteState.status === 'loading') btFetchTasteReport(btTasteState);
+}
+
+function btCloseTasteReport() {
+    const modal = btEl('bt-taste-modal');
+    if (modal && modal.classList) modal.classList.remove('active');
+}
+
+function btRetryTasteReport() {
+    const st = btTasteState;
+    if (!st || st.bookCount < BT_TASTE_MIN_BOOKS) return;
+    st.status = 'loading';
+    btRenderTasteModal();
+    btFetchTasteReport(st);
+}
+
+// POST {TOKEN_SERVER_URL}/books/taste-summary — 응답은 열려 있는 상태와 같은 키일 때만 반영한다.
+function btFetchTasteReport(state) {
+    const url = TOKEN_SERVER_URL + '/books/taste-summary';
+    const payload = { lang: state.lang, books: state.books.slice(0, BT_TASTE_MAX_BOOKS) };
+    const getToken = () => {
+        try {
+            if (typeof auth !== 'undefined' && auth && auth.currentUser && typeof auth.currentUser.getIdToken === 'function') {
+                return Promise.resolve(auth.currentUser.getIdToken()).catch(() => null);
+            }
+        } catch (e) {}
+        return Promise.resolve(null);
+    };
+    getToken().then(token => {
+        const headers = { 'Content-Type': 'application/json' };
+        if (token) headers['Authorization'] = 'Bearer ' + token;
+        return fetch(url, { method: 'POST', headers: headers, body: JSON.stringify(payload) });
+    }).then(res => {
+        if (!res || !res.ok) {
+            const err = new Error('taste_http_' + (res ? res.status : 'none'));
+            err.status = res ? res.status : 0;
+            throw err;
+        }
+        return res.json();
+    }).then(data => {
+        const report = btNormalizeTasteReport(data);
+        if (!report) throw new Error('invalid_taste_report');
+        // 클라이언트 메모리 캐시 — 같은 책장·같은 언어로 다시 열면 요청 0회
+        if (!Object.prototype.hasOwnProperty.call(btTasteCache, state.key)) {
+            const keys = Object.keys(btTasteCache);
+            if (keys.length >= BT_TASTE_CACHE_MAX) delete btTasteCache[keys[0]];
+        }
+        btTasteCache[state.key] = report;
+        if (btTasteState !== state) return;
+        state.report = report;
+        state.status = 'ok';
+        btRenderTasteModal();
+    }).catch(() => {
+        if (btTasteState !== state) return;
+        state.status = 'error';
+        btRenderTasteModal();
+    });
+}
+
+// 리포트 모달 렌더 — 모든 글자는 textContent 로만 쓴다(XSS 안전). KO/EN 은 연 시점의 언어(state.lang)를 따른다.
+function btRenderTasteModal() {
+    const st = btTasteState;
+    if (!st) return;
+    const isKo = st.lang === 'ko';
+    const setText = (id, text) => { const el = btEl(id); if (el) el.textContent = text; };
+    const setShown = (id, on) => { const el = btEl(id); if (el && el.style) el.style.display = on ? '' : 'none'; };
+
+    // 머리말 — 내 취향 / {닉네임}의 취향 (EN: My taste / {nickname}'s taste)
+    const eyebrow = st.isOwn ? (isKo ? '내 취향' : 'My taste') : (isKo ? st.nickname + '의 취향' : st.nickname + "'s taste");
+    setText('bt-taste-eyebrow', eyebrow);
+    // 맨 아래 서명 — BOUNDLESS TALK · {칭호}
+    const p = btPersonaInfo(st.personaId);
+    setText('bt-taste-sign', 'BOUNDLESS TALK · ' + (isKo ? p.ko : p.en));
+    setText('bt-taste-close', isKo ? '닫기' : 'Close');
+    setText('bt-taste-retry', isKo ? '다시 시도' : 'Try again');
+
+    setShown('bt-taste-loading', st.status === 'loading');
+    setShown('bt-taste-report', st.status === 'ok');
+    setShown('bt-taste-empty', st.status === 'empty');
+    setShown('bt-taste-error', st.status === 'error');
+
+    if (st.status === 'loading') {
+        setText('bt-taste-loading-text', isKo ? '책장의 결을 읽고 있어요...' : 'Reading the grain of your shelf...');
+    } else if (st.status === 'empty') {
+        const left = Math.max(0, BT_TASTE_MIN_BOOKS - st.bookCount);
+        setText('bt-taste-empty-headline', isKo ? '책 3권이 모이면 AI 취향 리포트가 열려요.' : 'The AI taste report opens once three books gather.');
+        setText('bt-taste-empty-sub', isKo
+            ? '지금 책장에는 ' + st.bookCount + '권 · ' + left + '권만 더 담으면 열려요.'
+            : st.bookCount + ' of 3 books on the shelf. Add ' + left + ' more to open it.');
+    } else if (st.status === 'error') {
+        setText('bt-taste-error-text', isKo ? '취향 리포트를 잠시 불러오지 못했어요.' : "Couldn't load the taste report for a moment.");
+    } else if (st.status === 'ok' && st.report) {
+        const r = st.report;
+        setText('bt-taste-headline', r.headline);
+        setText('bt-taste-source', r.sourceNote || '');
+        setShown('bt-taste-source', !!r.sourceNote);
+        const box = btEl('bt-taste-themes');
+        if (box) {
+            box.textContent = '';
+            r.themes.forEach(theme => {
+                const row = document.createElement('div');
+                row.className = 'bt-taste-theme';
+                const t = document.createElement('div');
+                t.className = 'bt-taste-theme-title';
+                t.textContent = theme.title;
+                const bl = document.createElement('div');
+                bl.className = 'bt-taste-theme-books';
+                bl.textContent = theme.books.join(', ');
+                row.appendChild(t);
+                row.appendChild(bl);
+                box.appendChild(row);
+            });
+        }
     }
 }
 
@@ -19682,6 +20047,8 @@ function btRefreshTexts() {
     btRenderCreateBookPicked();
     if (btVisitor) btRenderVisitor();
     if (btBookDetailState) btRenderBookDetail();
+    // PR #64: 언어를 바꾸면 열려 있는 취향 리포트도 그 언어로 다시(클라이언트 캐시에 있으면 즉시)
+    if (typeof btTasteState !== 'undefined' && btTasteState && btEl('bt-taste-modal') && btEl('bt-taste-modal').classList.contains('active')) btOpenTasteReport(btTasteState.mode);
     if (btEditingIsbn && btIsBookModalOpen()) btRenderBookModalDetail();
     if (btBookReadersState) { btSetReadersPanelVisible(true); btRenderBookReadersPanel(); }
     const dm = btEl('bt-decor-modal');
@@ -19747,6 +20114,26 @@ function btRefreshTexts() {
             while (n) { if (n === open) return; n = n.parentNode || null; }
             btCloseBookmarkSwipe(open);
         }, true);
+    }
+    // PR #64: 상단 헤더 칭호 배지 — 키보드(Enter/Space)로도 취향 리포트를 연다
+    ['bt-own-head-persona', 'bt-visitor-head-persona'].forEach(id => {
+        const badge = btEl(id);
+        if (!badge || !badge.addEventListener) return;
+        badge.addEventListener('keydown', (e) => {
+            if (!e) return;
+            if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+                if (e.preventDefault) e.preventDefault();
+                btOpenTasteReport(id === 'bt-own-head-persona' ? 'own' : 'visitor');
+            }
+        });
+    });
+    if (document.addEventListener) {
+        document.addEventListener('keydown', (ev) => {
+            if (ev && ev.key === 'Escape') {
+                const tm = btEl('bt-taste-modal');
+                if (tm && tm.classList && tm.classList.contains('active')) btCloseTasteReport();
+            }
+        });
     }
     btApplyStaticLang();
 })();
