@@ -3233,6 +3233,45 @@ html[data-cute-mode="cute"] .bt-bd-skeleton span { background: rgba(43,36,32,0.1
 html[data-cute-mode="cute"] .bt-bd-affiliate { border-top-color: rgba(43,36,32,0.08); }
 .bt-bd-affiliate .bt-book-store-link { margin-top: 0; }
 
+/* ── PR #61: 내 책방 책 관리 모달(#bt-book-modal) — 표지 썸네일 + 간단 소개(3줄 접기) ──
+   PR #60 의 GET /books/:isbn · btBookDetailCache 를 그대로 재사용(추가 엔드포인트 0 · DB 쓰기 0).
+   미니멀 갤러리 톤 유지: 56×80 표지 · 1px 헤어라인 · 3줄 클램프 + '더 보기/접기' */
+#bt-book-modal .bt-modal-box { max-height: 86vh; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+.bt-om-head { display: flex; gap: 12px; align-items: flex-start; }
+.bt-om-cover {
+    position: relative; flex: 0 0 auto; width: 56px; height: 80px; border-radius: 6px; overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.04);
+}
+html[data-cute-mode="cute"] .bt-om-cover { border-color: rgba(43,36,32,0.14); background: rgba(43,36,32,0.04); }
+.bt-om-cover-ph {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 17px; font-weight: 800; letter-spacing: 0; color: rgba(255,255,255,0.9);
+}
+.bt-om-cover-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.bt-om-info { flex: 1 1 auto; min-width: 0; }
+.bt-om-info .bt-modal-title { margin-bottom: 2px; font-size: 16px; line-height: 1.35; word-break: keep-all; overflow-wrap: anywhere; }
+.bt-om-info .bt-book-author { margin-top: 0; line-height: 1.5; }
+.bt-om-info .bt-book-store-link { margin-top: 8px; }
+.bt-om-info .bt-affiliate-notice { margin-top: 5px; }
+.bt-om-skeleton { margin-top: 2px; }
+.bt-om-about {
+    font-size: 12px; line-height: 1.65; color: rgba(255,255,255,0.62);
+    white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
+}
+.bt-om-about.is-expanded { display: block; -webkit-line-clamp: unset; overflow: visible; }
+html[data-cute-mode="cute"] .bt-om-about { color: rgba(43,36,32,0.66); }
+.bt-om-about.is-empty { color: rgba(255,255,255,0.42); }
+html[data-cute-mode="cute"] .bt-om-about.is-empty { color: rgba(43,36,32,0.45); }
+.bt-om-more {
+    display: inline-block; width: auto; margin: 4px 0 0; padding: 2px 0;
+    background: transparent; border: none; border-radius: 0;
+    font-family: inherit; font-size: 11px; font-weight: 700; line-height: 1.4; letter-spacing: 0.02em;
+    color: var(--accent-text); text-align: left; cursor: pointer; transition: none;
+}
+.bt-om-more:active { opacity: 0.65; }
+.bt-om-more:focus-visible { outline: 1px solid rgba(var(--accent-rgb),0.7); outline-offset: 2px; }
+
 /* 꾸미기 — 분위기(벽지) 4종 */
 .bt-room[data-mood="cream"] {
     --bt-wall-1: #f5ecdb; --bt-wall-2: #eadfc9;
@@ -4628,10 +4667,25 @@ body.room-open #main-battery { display: none !important; }
     <!-- 책 한 권 관리(상태·별점·독후감·공개 범위) -->
     <div class="modal-overlay" id="bt-book-modal" onclick="if(event.target===this) this.classList.remove('active')">
         <div class="bt-modal-box">
-            <div class="bt-modal-title" id="bt-book-modal-title">책</div>
-            <div class="bt-book-author" id="bt-book-modal-author"></div>
-            <a class="bt-book-store-link" id="bt-book-store-link" target="_blank" rel="noopener noreferrer sponsored" style="display:none;">서점에서 보기 ↗</a>
-            <div class="bt-affiliate-notice" id="bt-book-affiliate-notice" style="display:none;"></div>
+            <!-- PR #61: 표지(56×80) + 제목·서지·쿠팡 링크 한 줄(헤더) -->
+            <div class="bt-om-head">
+                <div class="bt-om-cover">
+                    <span class="bt-om-cover-ph" id="bt-book-modal-cover-ph" aria-hidden="true"></span>
+                    <img class="bt-om-cover-img" id="bt-book-modal-cover" alt="" style="display:none;" referrerpolicy="no-referrer">
+                </div>
+                <div class="bt-om-info">
+                    <div class="bt-modal-title" id="bt-book-modal-title">책</div>
+                    <div class="bt-book-author" id="bt-book-modal-author"></div>
+                    <a class="bt-book-store-link" id="bt-book-store-link" target="_blank" rel="noopener noreferrer sponsored" style="display:none;">서점에서 보기 ↗</a>
+                    <div class="bt-affiliate-notice" id="bt-book-affiliate-notice" style="display:none;"></div>
+                </div>
+            </div>
+
+            <!-- PR #61: 간단 소개 — 3줄 접기 · '더 보기/접기'(PR #60 캐시 재사용, 실패·빈 값은 안내 문구) -->
+            <div class="bt-field-label" data-ko="간단 소개" data-en="About this book">간단 소개</div>
+            <div class="bt-bd-skeleton bt-om-skeleton" id="bt-book-modal-loading" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div class="bt-om-about" id="bt-book-modal-about" style="display:none;"></div>
+            <button type="button" class="bt-om-more" id="bt-book-modal-more" onclick="btToggleBookModalAbout()" style="display:none;" aria-expanded="false">더 보기</button>
 
             <div class="bt-field-label" data-ko="상태" data-en="Status">상태</div>
             <div class="bt-status-row" id="bt-book-status-row">
@@ -17527,6 +17581,7 @@ function btOpenBookModal(isbn) {
     if (btEl('bt-book-modal-title')) btEl('bt-book-modal-title').textContent = book.title || '';
     if (btEl('bt-book-modal-author')) btEl('bt-book-modal-author').textContent = [book.author, book.publisher].filter(Boolean).join(' · ');
     btApplyAffiliateModal(isbn);
+    btOpenBookModalDetail(isbn);
     if (btEl('bt-book-review')) btEl('bt-book-review').value = btEditingDraft.review;
     // 체크박스는 '비공개'를 뜻한다: 공개(true)일 때 체크 해제, 비공개(false)일 때 체크
     if (btEl('bt-book-public-shelf')) btEl('bt-book-public-shelf').checked = !btEditingDraft.publicShelf;
@@ -18708,6 +18763,111 @@ function btRenderBookDetail() {
     }
 }
 
+// ── PR #61: 내 책방 책 관리 모달(#bt-book-modal) 표지·간단 소개 ──
+// PR #60 의 GET /books/:isbn · btBookDetailCache 를 그대로 재사용한다(추가 엔드포인트 0 · DB 쓰기 0).
+// 표지·소개는 서버 서지 캐시에서만 오고, 책장 데이터(btShelf)와 저장 payload 는 건드리지 않는다.
+let btBookModalAboutExpanded = false;   // '더 보기' 펼침 상태 — 책을 새로 열면 접힘으로 초기화
+
+function btIsBookModalOpen() {
+    const m = btEl('bt-book-modal');
+    return !!(m && m.classList.contains('active'));
+}
+
+// btOpenBookModal(isbn) 에서 호출 — 캐시에 없거나 실패 상태면 한 번만 조회하고,
+// 늦게 온 응답은 btEditingIsbn 가드로 다른 책에 그리지 않는다.
+function btOpenBookModalDetail(isbn) {
+    const key = String(isbn || '');
+    if (!key) return;
+    btBookModalAboutExpanded = false;
+    const cached = btBookDetailCache[key];
+    if (!cached || cached.state !== 'ok') {
+        btFetchBookDetail(key).then(() => {
+            if (btEditingIsbn === key && btIsBookModalOpen()) btRenderBookModalDetail();
+        });
+    }
+    btRenderBookModalDetail();
+}
+
+function btToggleBookModalAbout() {
+    btBookModalAboutExpanded = !btBookModalAboutExpanded;
+    btRenderBookModalDetail();
+}
+
+// 3줄 클램프에서 내용이 넘치는지 — 레이아웃 높이가 없으면(테스트 스텁) 글자 수로 판단
+function btBookModalAboutOverflows(el, contents) {
+    if (!el) return false;
+    const sh = Number(el.scrollHeight) || 0;
+    const ch = Number(el.clientHeight) || 0;
+    if (sh > 0 && ch > 0) return sh > ch + 1;
+    return String(contents || '').length > 72;
+}
+
+// 표지·간단 소개 갱신 — 모든 값은 textContent 로만 쓴다(XSS 안전). 표지 src 는 https 검증만.
+function btRenderBookModalDetail() {
+    const isbn = btEditingIsbn;
+    if (!isbn) return;
+    const isKo = btIsKo();
+    const book = (typeof btShelf !== 'undefined' && btShelf[isbn]) ? btShelf[isbn] : {};
+    const cache = btBookDetailCache[isbn];
+    const fetched = (cache && cache.state === 'ok' && cache.book) ? cache.book : null;
+    const loading = !!(cache && cache.state === 'loading');
+
+    // 표지 — PR #60 과 같은 https 검증 · 없음/로딩/실패 시 책등 색 + 첫 글자 플레이스홀더
+    const coverImg = btEl('bt-book-modal-cover');
+    const coverPh = btEl('bt-book-modal-cover-ph');
+    const thumb = btBookDetailSafeThumbUrl(fetched && fetched.thumbnail);
+    if (coverPh) {
+        coverPh.textContent = String(book.title || '?').trim().charAt(0) || '·';
+        coverPh.style.background = btSpineColor(book.title || '');
+    }
+    if (coverImg) {
+        if (thumb) {
+            coverImg.onerror = () => { coverImg.style.display = 'none'; if (coverPh) coverPh.style.display = 'flex'; };
+            coverImg.onload = () => { coverImg.style.display = 'block'; if (coverPh) coverPh.style.display = 'none'; };
+            coverImg.src = thumb;
+            coverImg.alt = String(book.title || '');
+            coverImg.style.display = 'block';
+        } else {
+            coverImg.style.display = 'none';
+            coverImg.onerror = null;
+            coverImg.onload = null;
+            if (typeof coverImg.removeAttribute === 'function') coverImg.removeAttribute('src');
+        }
+    }
+    if (coverPh) coverPh.style.display = thumb ? 'none' : 'flex';
+
+    // 간단 소개 — 로딩 스켈레톤 → contents(3줄 접기) / 실패·빈 값이면 안내 문구
+    const loadingEl = btEl('bt-book-modal-loading');
+    const aboutEl = btEl('bt-book-modal-about');
+    const moreEl = btEl('bt-book-modal-more');
+    if (loadingEl) loadingEl.style.display = loading ? '' : 'none';
+    const contents = (!loading && fetched) ? String(fetched.contents || '').trim() : '';
+    if (aboutEl) {
+        if (loading) {
+            aboutEl.style.display = 'none';
+            aboutEl.textContent = '';
+            aboutEl.classList.remove('is-expanded', 'is-empty');
+        } else {
+            aboutEl.style.display = '';
+            if (contents) {
+                aboutEl.classList.remove('is-empty');
+                aboutEl.textContent = contents;
+                aboutEl.classList.toggle('is-expanded', btBookModalAboutExpanded);
+            } else {
+                aboutEl.classList.remove('is-expanded');
+                aboutEl.classList.add('is-empty');
+                aboutEl.textContent = isKo ? '책 소개를 불러오지 못했어요.' : "Couldn't load the book description.";
+            }
+        }
+    }
+    if (moreEl) {
+        const long = !!contents && (btBookModalAboutExpanded || btBookModalAboutOverflows(aboutEl, contents));
+        moreEl.style.display = long ? '' : 'none';
+        if (long) moreEl.textContent = btBookModalAboutExpanded ? (isKo ? '접기' : 'Less') : (isKo ? '더 보기' : 'More');
+        moreEl.setAttribute('aria-expanded', btBookModalAboutExpanded ? 'true' : 'false');
+    }
+}
+
 function btRenderVisitorShelf() {
     if (!btVisitor) return;
     const v = btVisitor;
@@ -19534,6 +19694,7 @@ function btRefreshTexts() {
     btRenderCreateBookPicked();
     if (btVisitor) btRenderVisitor();
     if (btBookDetailState) btRenderBookDetail();
+    if (btEditingIsbn && btIsBookModalOpen()) btRenderBookModalDetail();
     if (btBookReadersState) { btSetReadersPanelVisible(true); btRenderBookReadersPanel(); }
     const dm = btEl('bt-decor-modal');
     if (dm && dm.classList.contains('active')) btRenderDecorModal();
