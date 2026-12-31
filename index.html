@@ -16624,9 +16624,9 @@ function btBuildShelfSpine(book, opts) {
     // 1~2권뿐일 때는 조금 더 크게·가운데에 꽂아 휑해 보이지 않게 한다
     const tallMode = !!(opts && opts.tall);
     const heightPct = sparse ? (78 + (h % 17)) : (64 + (h % 29));
-    // PR #51: 세로형 4단 책장(한 칸 폭 ~29%)은 5권이 들어가도록 책등을 8~10px 로 조금 가늘게
+    // PR #51: 세로형 4단 책장은 책등을 조금 가늘게 / PR #56: 책장 폭이 29%→44% 로 넓어져 한 칸 8권·9~11px 로 조정
     const widthPx = tallMode
-        ? (sparse ? (10 + ((h >>> 6) % 3)) : (8 + ((h >>> 6) % 3)))
+        ? (sparse ? (11 + ((h >>> 6) % 3)) : (9 + ((h >>> 6) % 3)))
         : (sparse ? (12 + ((h >>> 6) % 3)) : (10 + ((h >>> 6) % 4)));
     el.style.background =
         'linear-gradient(90deg, rgba(255,255,255,0.20) 0%, rgba(255,255,255,0.06) 24%, rgba(255,255,255,0) 50%, rgba(0,0,0,0.24) 100%), ' +
@@ -16645,7 +16645,7 @@ function btBuildShelfSpine(book, opts) {
 
 // 내 책방·방문 화면 공용 책장 렌더러. container = .bt-shelf 요소
 // finishedBooks: 다 읽음 책 배열, decor: 꾸미기 설정(책장 나무색 + 형태), opts: { onSelect(book) } 선택
-// 책장 형태(PR #51): wide = 가로형 2단(기존 그대로, 한 칸 14권) / tall = 세로형 4단(한 칸 5권, 아래 칸부터 채움)
+// 책장 형태(PR #51): wide = 가로형 2단(기존 그대로, 한 칸 14권) / tall = 세로형 4단(PR #56 확대 후 한 칸 8권, 아래 칸부터 채움)
 function renderBookshelf(container, finishedBooks, decor, opts) {
     if (!container) return;
     const d = btNormalizeDecor(decor);
@@ -16665,7 +16665,7 @@ function renderBookshelf(container, finishedBooks, decor, opts) {
     }
     const bottom = tiers[tierCount - 1];
     const books = (finishedBooks || []).filter(b => b && b.title);
-    const perTier = tall ? 5 : 14;
+    const perTier = tall ? 8 : 14;
     if (!books.length) {
         // 다 읽은 책이 없으면 점선 자리만 살짝 (가운데 정렬)
         bottom.classList.add('bt-shelf-empty');
