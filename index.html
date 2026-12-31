@@ -4839,7 +4839,7 @@ body.room-open #main-battery { display: none !important; }
     <!-- PR #64: 칭호 배지 클릭 → AI 취향 리포트 모달 (IMG_3909 에디토리얼 카드 · DB 쓰기 0) -->
     <div class="modal-overlay" id="bt-taste-modal" onclick="if(event.target===this) btCloseTasteReport()">
         <div class="bt-taste-frame">
-            <div class="bt-taste-card" role="dialog" aria-modal="true" aria-labelledby="bt-taste-headline">
+            <div class="bt-taste-card" role="dialog" aria-modal="true" aria-labelledby="bt-taste-eyebrow bt-taste-headline bt-taste-empty-headline">
                 <div class="bt-taste-eyebrow" id="bt-taste-eyebrow"></div>
                 <!-- 로딩 — 차분한 에디토리얼 스켈레톤 -->
                 <div class="bt-taste-skeleton" id="bt-taste-loading" aria-hidden="true" style="display:none;">
@@ -19179,6 +19179,12 @@ function btRenderTasteModal() {
     setText('bt-taste-close', isKo ? '닫기' : 'Close');
     setText('bt-taste-retry', isKo ? '다시 시도' : 'Try again');
 
+    // 리포트가 아닌 상태(로딩·빈 카드·오류)에서는 숨어 있는 이전 리포트 글자를 비운다 —
+    // aria-labelledby 가 숨은 옛 헤드라인을 읽지 않도록.
+    if (st.status !== 'ok') {
+        setText('bt-taste-headline', '');
+        setText('bt-taste-source', '');
+    }
     setShown('bt-taste-loading', st.status === 'loading');
     setShown('bt-taste-report', st.status === 'ok');
     setShown('bt-taste-empty', st.status === 'empty');

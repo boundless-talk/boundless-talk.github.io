@@ -1919,7 +1919,7 @@ function normalizeTasteReport(parsed, books) {
     return { headline, sourceNote, themes };
 }
 
-// Gemini 3.6 Flash 호출 — 30초 타임아웃 · thinkingLevel low. 실패 원인은 서버 로그에만 남기고 응답에는 고정 문구 + 안전한 reason 코드만 내려준다.
+// Gemini 3.6 Flash 호출 — 30초 타임아웃 · thinkingLevel minimal. 실패 원인은 서버 로그에만 남기고 응답에는 고정 문구 + 안전한 reason 코드만 내려준다.
 async function tasteCallGemini(prompt) {
     let timer = null;
     try {
@@ -1936,12 +1936,12 @@ async function tasteCallGemini(prompt) {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 contents: [{ role: 'user', parts: [{ text: prompt }] }],
-                // gemini-3.6-flash 는 temperature·topP 같은 샘플링 값을 무시하고, thinking 기본값이 medium(실측 18초+)이라
-                // 모달용 짧은 JSON 에는 low 로 낮춘다(지연·토큰 절약). maxOutputTokens 는 thinking 여유 포함.
+                // gemini-3.6-flash 는 temperature·topP 같은 샘플링 값을 무시하고, thinking 기본값이 medium 이라
+                // 실측 18~20초+ 가 걸렸다. 모달용 짧은 JSON 은 thinkingLevel minimal 로 지연을 줄인다(실측 low 도 요청에 따라 20초+).
                 generationConfig: {
-                    maxOutputTokens: 4096,
+                    maxOutputTokens: 2048,
                     responseMimeType: 'application/json',
-                    thinkingConfig: { thinkingLevel: 'low' }
+                    thinkingConfig: { thinkingLevel: 'minimal' }
                 }
             })
         });
