@@ -2919,21 +2919,21 @@ html[data-cute-mode="cute"] .bt-book-row { background: #FFFFFF; border-color: rg
 .bt-book-title { font-size: 13px; font-weight: 800; line-height: 1.35; word-break: keep-all; }
 .bt-book-author { margin-top: 2px; font-size: 11px; color: rgba(255,255,255,0.42); }
 html[data-cute-mode="cute"] .bt-book-author { color: rgba(43,36,32,0.45); }
-/* 서점 보기(제휴 슬롯) — 책 관리 모달 링크 버튼 · 수수료 고지 */
+/* 서점 보기(제휴 슬롯) — PR #63: 상세 모달 안쪽에만, 작고 조용한 아웃라인 필 + 흐린 고지 */
 .bt-book-store-link {
     display: inline-flex; align-items: center; width: auto;
-    margin-top: 10px; padding: 6px 11px; border-radius: 9px;
-    border: 1px solid rgba(227,215,200,0.38); background: transparent;
-    color: #E3D7C8; font-size: 11.5px; font-weight: 700; line-height: 1.2;
+    margin-top: 10px; padding: 5px 10px; border-radius: 999px;
+    border: 1px solid rgba(227,215,200,0.30); background: transparent;
+    color: #E3D7C8; font-size: 11px; font-weight: 700; line-height: 1.2;
     text-decoration: none; cursor: pointer;
 }
 .bt-book-store-link:active { opacity: 0.65; }
-html[data-cute-mode="cute"] .bt-book-store-link { border-color: rgba(35,54,71,0.28); color: #233647; }
+html[data-cute-mode="cute"] .bt-book-store-link { border-color: rgba(35,54,71,0.22); color: #233647; }
 .bt-affiliate-notice {
-    margin-top: 6px; font-size: 10.5px; line-height: 1.5;
-    color: rgba(255,255,255,0.4);
+    margin-top: 5px; font-size: 10px; line-height: 1.4; opacity: 0.72;
+    color: rgba(255,255,255,0.56);
 }
-html[data-cute-mode="cute"] .bt-affiliate-notice { color: rgba(43,36,32,0.5); }
+html[data-cute-mode="cute"] .bt-affiliate-notice { color: rgba(43,36,32,0.7); }
 .bt-status-row { display: flex; gap: 5px; margin-top: 8px; flex-wrap: wrap; }
 .bt-status-btn {
     flex: 0 0 auto; width: auto; white-space: nowrap; margin-bottom: 0;
@@ -3138,16 +3138,6 @@ html[data-cute-mode="cute"] .bt-vbook { background: #FFFFFF; border-color: rgba(
 .bt-vbook-author { margin-top: 2px; font-size: 11px; color: rgba(255,255,255,0.42); }
 html[data-cute-mode="cute"] .bt-vbook-author { color: rgba(43,36,32,0.45); }
 .bt-vbook-tags { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-.bt-vbook-store-link {
-    display: inline-flex; align-items: center; margin-left: auto; flex: 0 0 auto;
-    padding: 3px 8px; border-radius: 999px;
-    border: 1px solid rgba(227,215,200,0.34); background: transparent;
-    color: #E3D7C8; font-size: 10.5px; font-weight: 700; line-height: 1.25;
-    text-decoration: none; white-space: nowrap; cursor: pointer;
-}
-.bt-vbook-store-link:active { opacity: 0.65; }
-html[data-cute-mode="cute"] .bt-vbook-store-link { border-color: rgba(35,54,71,0.22); color: #233647; }
-#bt-visitor-affiliate-notice { margin: 0 16px 10px; }
 .bt-vbook-badge {
     display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 999px;
     font-size: 10.5px; font-weight: 700; line-height: 1.25;
@@ -4556,7 +4546,6 @@ body.room-open #main-battery { display: none !important; }
             <div class="bt-section-title">
                 <span data-ko="공개된 책" data-en="Public books">공개된 책</span>
             </div>
-            <div class="bt-affiliate-notice" id="bt-visitor-affiliate-notice" style="display:none;"></div>
             <div id="bt-visitor-book-list"></div>
         </div>
         <div id="bt-visitor-panel-bookmarks" style="display:none;">
@@ -15605,14 +15594,6 @@ function btApplyAffiliateModal(isbn) {
     }
 }
 
-// 방문 화면 공개 책 목록 위 고지 갱신
-function btApplyAffiliateVisitorNotice() {
-    const notice = btEl('bt-visitor-affiliate-notice');
-    if (!notice) return;
-    notice.textContent = btAffiliateNotice();
-    notice.style.display = BT_AFFILIATE_CONFIG.enabled ? '' : 'none';
-}
-
 // ── 제목 → 책등 색 (결정적 해시) ──
 function btSpineColor(seed) {
     const s = String(seed || '');
@@ -17304,7 +17285,6 @@ function btRenderAll() {
     btRenderLive();
     btRenderRecentReviews();
     btApplyAffiliateModal(btEditingIsbn);
-    btApplyAffiliateVisitorNotice();
     btRenderShelfTab();
     btRenderMyBookmarks();
 }
@@ -18544,7 +18524,6 @@ function btEnsureVisitorReviews(v) {
 function btRenderVisitorBookList(v) {
     const box = btEl('bt-visitor-book-list');
     if (!box || !v) return;
-    btApplyAffiliateVisitorNotice();
     box.innerHTML = '';
     const books = btVisitorBookList(v);
     if (!books.length) {
@@ -18559,12 +18538,11 @@ function btRenderVisitorBookList(v) {
         const reviewText = btVisitorReviewText(rv);
         const rating = Number(b.rating) || 0;
         const author = String(b.author || '').trim();
-        const storeUrl = btBookStoreUrl(b);
         const card = document.createElement('div');
         card.className = 'bt-vbook';
         card.setAttribute('data-status', b.status || 'want');
         // PR #60: 카드 전체를 눌러 상세 모달을 연다(접근성: role=button·Enter/Space).
-        // 안쪽 서점 링크는 인라인 onclick="event.stopPropagation()" 로 카드 클릭과 분리해 쿠팡으로 바로 이동한다.
+        // PR #63: 카드에는 쿠팡 링크·고지 없이 제목·상태·별점만 — 제휴 링크는 상세 모달 안쪽에만 둔다.
         card.setAttribute('role', 'button');
         card.setAttribute('tabindex', '0');
         card.setAttribute('aria-label', (btIsKo() ? '책 상세 보기: ' : 'Book details: ') + String(b.title || ''));
@@ -18577,7 +18555,6 @@ function btRenderVisitorBookList(v) {
                     '<div class="bt-vbook-tags">' +
                         '<span class="bt-vbook-badge">' + btEscape(btStatusLabel(b.status)) + '</span>' +
                         (rating > 0 ? '<span class="bt-vbook-rating">★ ' + btEscape(btRatingText(rating)) + '</span>' : '') +
-                        (storeUrl ? '<a class="bt-vbook-store-link" href="' + btEscape(storeUrl) + '" target="_blank" rel="noopener noreferrer sponsored" onclick="event.stopPropagation()">' + btEscape(btAffiliateLabel()) + '</a>' : '') +
                     '</div>' +
                 '</div>' +
             '</div>' +
