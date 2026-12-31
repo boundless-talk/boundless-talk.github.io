@@ -1737,7 +1737,7 @@ app.get('/books/:isbn', async (req, res) => {
 //  PR #64: AI 취향 리포트 — POST /books/taste-summary
 //   · 입력은 책방의 공개 필드(책 제목·저자, 공개한 독후감)만 받는다. uid·닉네임·이메일·ISBN 은 받지 않는다.
 //   · 카카오 검색 캐시(표지·소개·출판사)는 AI 프롬프트에 넣지 않는다(카카오 약관: AI 입력 금지).
-//   · Gemini 3.6 Flash(기존 GEMINI_API_KEY · gemini-2.0-flash 는 2026-06-01 종료) + 입력 해시(SHA-256) 인메모리 캐시(최대 500개 · 24시간)
+//   · Gemini 3.5 Flash-Lite(기존 GEMINI_API_KEY · gemini-2.0-flash 는 2026-06-01 종료) + 입력 해시(SHA-256) 인메모리 캐시(최대 500개 · 24시간)
 //     → 같은 책장을 다시 열면 Gemini 호출 0회(cached: true). DB 쓰기 0 · DB 규칙 변경 0.
 //   · 사용 한도: 기존 슬라이딩 윈도우(IP 한도 + 토큰이 있으면 uid 한도) + 서버 전체 일일 AI 상한(consumeAiDaily).
 // ══════════════════════════════════════════════════════════════════════
@@ -1751,8 +1751,9 @@ const TASTE_THEME_BOOKS_MAX = 6;
 const TASTE_CACHE_MAX = 500;
 const TASTE_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 const TASTE_GEMINI_TIMEOUT_MS = 45000;
-// gemini-2.0-flash 는 2026-06-01 에 종료됐다(Google 권장 대체 모델: gemini-3.6-flash · 신규 모델 문서 경로 v1beta).
-const TASTE_GEMINI_MODEL = 'gemini-3.6-flash';
+// gemini-2.0-flash 는 2026-06-01 종료. gemini-3.6-flash 는 실측 9~45초+ 로 변동이 커(무료 등급) 모달용으로는
+// 저지연 Flash-Lite(2026-07-21 GA · 기본 thinking MINIMAL · JSON 추출 권장)를 쓴다. 둘 다 v1beta generateContent.
+const TASTE_GEMINI_MODEL = 'gemini-3.5-flash-lite';
 const TASTE_GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/models/' + TASTE_GEMINI_MODEL + ':generateContent';
 const _tasteCache = new Map(); // hash → { at, report }
 
@@ -1919,7 +1920,7 @@ function normalizeTasteReport(parsed, books) {
     return { headline, sourceNote, themes };
 }
 
-// Gemini 3.6 Flash 호출 — 45초 타임아웃 · thinkingLevel LOW. 실패 원인은 서버 로그에만 남기고 응답에는 고정 문구 + 안전한 reason 코드만 내려준다.
+// Gemini 3.5 Flash-Lite 호출(기본 thinking MINIMAL) — 45초 타임아웃. 실패 원인은 서버 로그에만 남기고 응답에는 고정 문구 + 안전한 reason 코드만 내려준다.
 async function tasteCallGemini(prompt) {
     let timer = null;
     try {
@@ -1936,13 +1937,11 @@ async function tasteCallGemini(prompt) {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 contents: [{ role: 'user', parts: [{ text: prompt }] }],
-                // gemini-3.6-flash 는 temperature·topP 같은 샘플링 값을 무시한다(3.6 Flash 문서: No sampling overrides).
-                // thinking 기본값 medium 은 실측 18~30초+ · Gemini 무료 등급은 지연 변동이 커서(8~30초+) thinkingLevel LOW +
-                // 45초 타임아웃으로 잡는다. GenerateContent 는 uppercase enum(MINIMAL/LOW/MEDIUM/HIGH)을 쓴다.
+                // gemini-3.5-flash-lite 는 기본 thinking 이 MINIMAL 이라 thinkingConfig 를 따로 주지 않는다
+                // (JSON 추출·저지연 용도로 Google 이 권장하는 기본값). 샘플링 값(temperature·topP)도 보내지 않는다.
                 generationConfig: {
                     maxOutputTokens: 2048,
-                    responseMimeType: 'application/json',
-                    thinkingConfig: { thinkingLevel: 'LOW' }
+                    responseMimeType: 'application/json'
                 }
             })
         });
