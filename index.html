@@ -2633,7 +2633,7 @@ html[data-cute-mode="cute"] .bt-tab.active { background: var(--accent-color); co
     position: absolute; left: 0; right: 0; top: 13.4%; height: 54%;
     z-index: 5; pointer-events: none;
     background: conic-gradient(from 180deg at var(--bt-spot-x, 50%) 0%,
-        rgba(255,226,150,0.34) 0deg, rgba(255,224,150,0.17) 11deg, rgba(255,220,140,0.05) 20deg, rgba(255,220,140,0) 28deg 332deg, rgba(255,220,140,0.05) 340deg, rgba(255,224,150,0.17) 349deg, rgba(255,226,150,0.34) 360deg);
+        rgba(255,226,150,0.40) 0deg, rgba(255,224,150,0.21) 11deg, rgba(255,220,140,0.07) 20deg, rgba(255,220,140,0) 28deg 332deg, rgba(255,220,140,0.07) 340deg, rgba(255,224,150,0.21) 349deg, rgba(255,226,150,0.40) 360deg);
     -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,0.84) 34%, rgba(0,0,0,0.30) 68%, rgba(0,0,0,0) 100%);
     mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,0.84) 34%, rgba(0,0,0,0.30) 68%, rgba(0,0,0,0) 100%);
     filter: blur(1.4px);
@@ -16188,10 +16188,10 @@ function btPropSvg(kind) {
             '<path d="M 76 60 L 89 12.5" fill="none" stroke="#7b5e4c" stroke-width="6.2" stroke-linecap="round"/>' +
             '<path d="M 76 60 L 89 12.5" fill="none" stroke="#b58555" stroke-width="3.4" stroke-linecap="round"/>' +
             // 먼 쪽(왼) 팔걸이 + 앞 기둥 — 등받이 기둥에서 앞으로 굽어 내려와 좌판 앞 모서리로
-            '<path d="M 83.5 39.5 C 72 37.4 42 36.8 16 39.4" fill="none" stroke="#7b5e4c" stroke-width="5" stroke-linecap="round"/>' +
-            '<path d="M 83.5 39.5 C 72 37.4 42 36.8 16 39.4" fill="none" stroke="#b58555" stroke-width="2.8" stroke-linecap="round"/>' +
-            '<path d="M 16 39.4 C 12.4 40.6 11.4 44.4 12.4 49.6 L 17.6 63.5" fill="none" stroke="#7b5e4c" stroke-width="4.8" stroke-linecap="round"/>' +
-            '<path d="M 16 39.4 C 12.4 40.6 11.4 44.4 12.4 49.6 L 17.6 63.5" fill="none" stroke="#b58555" stroke-width="2.7" stroke-linecap="round"/>' +
+            '<path d="M 83.5 41.4 C 72 39.4 42 38.8 16 41.4" fill="none" stroke="#7b5e4c" stroke-width="5" stroke-linecap="round"/>' +
+            '<path d="M 83.5 41.4 C 72 39.4 42 38.8 16 41.4" fill="none" stroke="#b58555" stroke-width="2.8" stroke-linecap="round"/>' +
+            '<path d="M 16 41.4 C 12.4 42.6 11.4 46.4 12.4 51.6 L 17.8 64.5" fill="none" stroke="#7b5e4c" stroke-width="4.8" stroke-linecap="round"/>' +
+            '<path d="M 16 41.4 C 12.4 42.6 11.4 46.4 12.4 51.6 L 17.8 64.5" fill="none" stroke="#b58555" stroke-width="2.7" stroke-linecap="round"/>' +
             // 등받이 슬랫(스핀들) 5개 — 가늘고 위가 좁은 쐐기꼴, 등받이 기울기와 나란히
             '<path d="M 89.8 19.9 L 91.2 20.3 L 81.7 59.7 L 79.3 58.9 Z M 92.8 20.5 L 94.2 20.9 L 83.7 60.4 L 81.3 59.6 Z M 95.8 21.0 L 97.2 21.4 L 85.7 61.2 L 83.3 60.4 Z M 98.8 21.6 L 100.2 22.0 L 87.7 61.9 L 85.3 61.1 Z M 101.8 22.1 L 103.2 22.5 L 89.7 62.7 L 87.3 61.9 Z" fill="#cfa070" stroke="#7b5e4c" stroke-width="1.05" stroke-linejoin="round"/>' +
             // 가까운 쪽(오른) 등받이 기둥
@@ -16224,11 +16224,11 @@ function btPropSvg(kind) {
             '<path d="M 71 39 C 73 45 72.6 51 70.4 56" fill="none" stroke="#b85f58" stroke-width="1.3" stroke-linecap="round" opacity="0.55"/>' +
             '</g>' +
             // 가까운 쪽(오른) 팔걸이 + 앞 기둥(스크롤) — 필로우 옆을 지나 좌석 앞으로
-            '<path d="M 98 45.4 C 89 43.4 71 43 60.4 45.6" fill="none" stroke="#7b5e4c" stroke-width="5.8" stroke-linecap="round"/>' +
-            '<path d="M 98 45.4 C 89 43.4 71 43 60.4 45.6" fill="none" stroke="#d6a97b" stroke-width="3.6" stroke-linecap="round"/>' +
-            '<path d="M 94 43.8 C 86 42.4 72 42.2 63 44" fill="none" stroke="rgba(255,255,255,0.24)" stroke-width="1" stroke-linecap="round"/>' +
-            '<path d="M 60.4 45.6 C 55.6 46.6 53.4 50 53.2 54.4 L 51.4 70.8" fill="none" stroke="#7b5e4c" stroke-width="5.4" stroke-linecap="round"/>' +
-            '<path d="M 60.4 45.6 C 55.6 46.6 53.4 50 53.2 54.4 L 51.4 70.8" fill="none" stroke="#d6a97b" stroke-width="3.3" stroke-linecap="round"/>' +
+            '<path d="M 98 47.2 C 89 45.2 71 44.8 60.4 47.4" fill="none" stroke="#7b5e4c" stroke-width="5.8" stroke-linecap="round"/>' +
+            '<path d="M 98 47.2 C 89 45.2 71 44.8 60.4 47.4" fill="none" stroke="#d6a97b" stroke-width="3.6" stroke-linecap="round"/>' +
+            '<path d="M 94 45.6 C 86 44.2 72 44 63 45.8" fill="none" stroke="rgba(255,255,255,0.24)" stroke-width="1" stroke-linecap="round"/>' +
+            '<path d="M 60.4 47.4 C 55.6 48.4 53.4 51.8 53.2 56.2 L 49.4 79.4" fill="none" stroke="#7b5e4c" stroke-width="5.4" stroke-linecap="round"/>' +
+            '<path d="M 60.4 47.4 C 55.6 48.4 53.4 51.8 53.2 56.2 L 49.4 79.4" fill="none" stroke="#d6a97b" stroke-width="3.3" stroke-linecap="round"/>' +
             '</svg>';
     }
     if (kind === 'maltese') {
@@ -16390,9 +16390,9 @@ function btPropSvg(kind) {
         // 물결지는 푸들 귀(플로피 이어)로. 정수리는 매끄러운 곱슬 돔(별도 톱노트 제거).
         const pHead = 'M 22 34 C 17.6 30.4 16.8 24.4 20.2 20.6 C 19.2 14.4 25.2 9.4 31.2 11.4 C 33.2 5.4 42 3.2 47 7.2 C 52.4 2.6 61.4 5.6 62.6 12.2 C 68.4 12 70.4 18.4 67.2 22.4 C 71.4 26 70.4 32.4 66 34.4 C 65.4 41.2 57.4 46 50 44.6 C 46.6 48.6 37.4 48.6 34 44.6 C 27.4 45.4 22 40.4 22 34 Z';
         // 왼쪽 귀 — 관자놀이(y≈22)에서 시작해 바깥으로 부풀며 물결지고 아래 턱선·어깨(y≈60)까지 늘어짐
-        const pEarL = 'M 29 22 C 22.4 19.6 15.4 22 11.8 27.2 C 8.2 26.4 5.4 29.8 7.6 33.2 C 3.6 33.8 2.2 39 5.4 42 C 2 44.8 2.8 50.8 7 52 C 6.6 56.6 11.2 60.8 16.2 58.6 C 18.8 62 25.2 60.6 26.6 56.2 C 30.8 55.2 31.6 49.4 28.8 46.2 C 31.6 42 30.8 36 29.6 32.6 Z';
+        const pEarL = 'M 29 26 C 23 24.2 16.4 26.2 12.6 30.4 C 8.8 29.6 5.8 33 8 36.2 C 4 36.6 2.4 41.6 5.6 44.4 C 2.2 47.2 3 52.8 7.2 54 C 6.8 58.4 11.4 62 16.4 59.8 C 19 63 25.4 61.6 26.8 57.2 C 31 56.2 31.6 50.4 28.8 47.2 C 31.4 43 30.6 37 29.4 33.6 Z';
         // 오른쪽 귀 — 왼쪽 귀를 x=42 축 대칭
-        const pEarR = 'M 55 22 C 61.6 19.6 68.6 22 72.2 27.2 C 75.8 26.4 78.6 29.8 76.4 33.2 C 80.4 33.8 81.8 39 78.6 42 C 82 44.8 81.2 50.8 77 52 C 77.4 56.6 72.8 60.8 67.8 58.6 C 65.2 62 58.8 60.6 57.4 56.2 C 53.2 55.2 52.4 49.4 55.2 46.2 C 52.4 42 53.2 36 54.4 32.6 Z';
+        const pEarR = 'M 55 26 C 61 24.2 67.6 26.2 71.4 30.4 C 75.2 29.6 78.2 33 76 36.2 C 80 36.6 81.6 41.6 78.4 44.4 C 81.8 47.2 81 52.8 76.8 54 C 77.2 58.4 72.6 62 67.6 59.8 C 65 63 58.6 61.6 57.2 57.2 C 53 56.2 52.4 50.4 55.2 47.2 C 52.6 43 53.4 37 54.6 33.6 Z';
         const rim = (d) => '<path d="' + d + '" fill="#33302f" stroke="#e8e0d2" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round"/>';
         const fur = (d) => '<path d="' + d + '" fill="#33302f" stroke="#1f1c1b" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>';
         const rimPaw = '<ellipse cx="31.5" cy="80.8" rx="7.6" ry="6" fill="#33302f" stroke="#e8e0d2" stroke-width="4.4"/>' +
@@ -16407,8 +16407,8 @@ function btPropSvg(kind) {
             fur(pTail) + fur(pBody) + furPaw + fur(pEarL) + fur(pEarR) + fur(pHead) +
             // 곱슬 털 결 하이라이트(#4a4543) — 정수리 돔 · 귀 · 몸통
             '<path d="M 27 15.5 q 3.5 -2.5 7 -1.5 M 50 13.5 q 4 0 6 2.5 M 35 8 q 3 -1.6 6 -.4 M 22 27 q 2.5 2 2.5 5" fill="none" stroke="#4a4543" stroke-width="1.6" stroke-linecap="round"/>' +
-            '<path d="M 14 33 q 3.6 2.4 2.2 6.6 M 11.4 43.4 q 3.6 2 3 6.4 M 15.6 52 q 2.8 1.4 4.6 .8" fill="none" stroke="#4a4543" stroke-width="1.6" stroke-linecap="round"/>' +
-            '<path d="M 70 33 q -3.6 2.4 -2.2 6.6 M 72.6 43.4 q -3.6 2 -3 6.4 M 68.4 52 q -2.8 1.4 -4.6 .8" fill="none" stroke="#4a4543" stroke-width="1.6" stroke-linecap="round"/>' +
+            '<path d="M 14.6 37 q 3.6 2.4 2.2 6.6 M 12 46.4 q 3.6 2 3 6.4 M 16.4 54.6 q 2.8 1.4 4.6 .8" fill="none" stroke="#4a4543" stroke-width="1.6" stroke-linecap="round"/>' +
+            '<path d="M 69.4 37 q -3.6 2.4 -2.2 6.6 M 72 46.4 q -3.6 2 -3 6.4 M 67.6 54.6 q -2.8 1.4 -4.6 .8" fill="none" stroke="#4a4543" stroke-width="1.6" stroke-linecap="round"/>' +
             '<path d="M 22 60 q 4 3 8 1 M 24 71 q 4 3 8 1 M 54 59 q 4 2.5 8 .5 M 52 70 q 4 3 8 1 M 38 68 q 4 2.5 8 .5" fill="none" stroke="#4a4543" stroke-width="1.6" stroke-linecap="round"/>' +
             '<path d="M 72 72 q 4 2 4 6 M 68 79 q 3 1.5 4 4" fill="none" stroke="#4a4543" stroke-width="1.6" stroke-linecap="round"/>' +
             // 3) 얼굴 — 살짝 밝은 주둥이(#3e3a38), 반짝이는 단추 눈, 까만 코, 웃는 입, 볼터치
