@@ -2569,7 +2569,9 @@ html[data-cute-mode="cute"] .bt-tab.active { background: var(--accent-color); co
     --bt-plank-a: rgba(255,255,255,0.10); --bt-plank-b: rgba(90,55,25,0.07);
     --bt-plank-seam: rgba(92,60,30,0.26);
     --bt-shadow-ambient: rgba(70,45,20,0.26); --bt-shadow-contact: rgba(50,30,15,0.30);
-    --bt-rug: rgba(190,124,98,0.34); --bt-rug-ring: rgba(255,236,214,0.5);
+    --bt-rug-base: #bf8164; --bt-rug-field: #d29a7a; --bt-rug-edge: #9a5f47; --bt-rug-border: #f0d8c0;
+    --bt-rug-line: rgba(255,240,224,0.62); --bt-rug-hi: rgba(255,240,225,0.30); --bt-rug-shade: rgba(110,60,38,0.26);
+    --bt-rug-fringe: #edd6ba; --bt-rug-shadow: rgba(50,30,15,0.30);
     --bt-beam-a: rgba(255,236,176,0.34); --bt-beam-b: rgba(255,224,150,0.16);
     --bt-vignette: rgba(90,60,30,0.12);
     position: relative;
@@ -2605,46 +2607,22 @@ html[data-cute-mode="cute"] .bt-tab.active { background: var(--accent-color); co
 .bt-room-svg .bt-beams { filter: blur(1.4px); }
 .bt-room-svg .bt-beam-a { fill: var(--bt-beam-a); }
 .bt-room-svg .bt-beam-b { fill: var(--bt-beam-b); }
-/* 바닥 러그 (동그란 타원형, 은은한 링 패턴) */
+/* 바닥 러그 (PR #56: 짜임 결이 살아 있는 직조 타원 러그 — 속 테두리·헤링본 결·양끝 술·접지 그림자)
+   .bt-rug 안의 인라인 SVG(btRugSvg)가 그리고, 색은 분위기(mood)마다 --bt-rug-* 변수로 바뀐다. */
 .bt-rug {
     position: absolute; left: 8%; right: 8%; bottom: 2%; height: 15%; z-index: 1;
-    border-radius: 50%; pointer-events: none;
-    background:
-        radial-gradient(ellipse at 50% 50%, transparent 0 33%, var(--bt-rug-ring) 34% 36.5%, transparent 37.5% 48%, var(--bt-rug-ring) 49% 51%, transparent 52%),
-        radial-gradient(ellipse at 50% 50%, var(--bt-rug) 0 70%, transparent 72%);
+    pointer-events: none;
 }
-/* ── PR #53: 매트 블랙 펜던트 스포트라이트 + 따뜻한 빛줄기 ──
-   가로형(wide)은 방 중앙(50%), 세로형(tall)은 세로 책장 한가운데(54.5%)에 매달린다.
-   .bt-pendant-cone 은 전구(방 높이 ~13.4%)에서 아래로 퍼지는 원뿔형 빛 — mask 로 아래로 갈수록
-   부드럽게 사라져 책장·책등 글씨를 덮거나 잘리지 않는다. */
-.bt-pendant {
-    position: absolute; top: 0; left: var(--bt-spot-x, 50%); width: 14%;
-    transform: translateX(-50%); z-index: 6; pointer-events: none;
-}
-.bt-pendant-svg { display: block; width: 100%; height: auto; overflow: visible; }
-.bt-pendant-bulb { filter: drop-shadow(0 0 3px rgba(255,226,150,0.9)); }
-.bt-room[data-shelf-style="tall"] { --bt-spot-x: 54.5%; }
-.bt-pendant-halo {
-    position: absolute; left: calc(var(--bt-spot-x, 50%) - 17%); top: -3%; width: 34%; height: 34%;
-    z-index: 4; pointer-events: none;
-    background: radial-gradient(closest-side, rgba(255,232,170,0.30) 0%, rgba(255,226,150,0.12) 46%, rgba(255,226,150,0) 100%);
-}
-.bt-pendant-cone {
-    position: absolute; left: 0; right: 0; top: 13.4%; height: 54%;
-    z-index: 5; pointer-events: none;
-    background: conic-gradient(from 180deg at var(--bt-spot-x, 50%) 0%,
-        rgba(255,226,150,0.40) 0deg, rgba(255,224,150,0.21) 11deg, rgba(255,220,140,0.07) 20deg, rgba(255,220,140,0) 28deg 332deg, rgba(255,220,140,0.07) 340deg, rgba(255,224,150,0.21) 349deg, rgba(255,226,150,0.40) 360deg);
-    -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,0.84) 34%, rgba(0,0,0,0.30) 68%, rgba(0,0,0,0) 100%);
-    mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,0.84) 34%, rgba(0,0,0,0.30) 68%, rgba(0,0,0,0) 100%);
-    filter: blur(1.4px);
-}
-.bt-room[data-mood="dawn"] .bt-pendant-halo {
-    background: radial-gradient(closest-side, rgba(255,226,150,0.40) 0%, rgba(255,218,140,0.15) 48%, rgba(255,218,140,0) 100%);
-}
-.bt-room[data-mood="dawn"] .bt-pendant-cone {
-    background: conic-gradient(from 180deg at var(--bt-spot-x, 50%) 0%,
-        rgba(255,214,126,0.50) 0deg, rgba(255,212,124,0.26) 11deg, rgba(255,208,116,0.08) 20deg, rgba(255,208,116,0) 28deg 332deg, rgba(255,208,116,0.08) 340deg, rgba(255,212,124,0.26) 349deg, rgba(255,214,126,0.50) 360deg);
-}
+.bt-rug-svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.bt-rug-shadow { fill: var(--bt-rug-shadow); filter: blur(1.6px); }
+.bt-rug-fringe { fill: none; stroke: var(--bt-rug-fringe); stroke-width: 1.5; stroke-linecap: round; opacity: 0.95; }
+.bt-rug-body { fill: var(--bt-rug-base); stroke: var(--bt-rug-edge); stroke-width: 1.2; }
+.bt-rug-field { fill: var(--bt-rug-field); }
+.bt-rug-border { fill: none; stroke: var(--bt-rug-border); stroke-width: 1.2; stroke-linecap: round; }
+.bt-rug-stitch { fill: none; stroke: var(--bt-rug-line); stroke-width: 0.9; stroke-linecap: round; stroke-dasharray: 2.2 2.4; opacity: 0.9; }
+.bt-rug-weave { fill: none; stroke: var(--bt-rug-line); stroke-width: 1.15; stroke-linecap: round; stroke-linejoin: round; opacity: 0.85; }
+.bt-rug-hi { fill: none; stroke: var(--bt-rug-hi); stroke-width: 1.6; stroke-linecap: round; }
+.bt-rug-shade { fill: var(--bt-rug-shade); }
 /* 창문 — 나무 창틀·창살·창턱·커튼·창밖이 모두 인라인 SVG */
 .bt-win { position: absolute; left: 3%; top: 1.8%; width: 33%; height: 36%; z-index: 2; pointer-events: none; }
 .bt-win svg { display: block; width: 100%; height: 100%; overflow: visible; }
@@ -2657,13 +2635,21 @@ html[data-cute-mode="cute"] .bt-tab.active { background: var(--accent-color); co
 .bt-sill { fill: #c99a6e; stroke: #7b5e4c; stroke-width: 1.5; }
 .bt-sill-hi { fill: #e8c59c; opacity: 0.8; }
 .bt-sill-sh { fill: rgba(50,30,15,0.18); }
-.bt-rod { fill: #8b6a4c; }
-.bt-rod-finial { fill: #a47f5c; stroke: #7b5e4c; stroke-width: 1.2; }
-.bt-curtain-main { fill: #e6bca5; stroke: #a87c68; stroke-width: 1.4; stroke-linejoin: round; }
-.bt-curtain-topsh { fill: rgba(120,70,45,0.16); }
-.bt-curtain-pleat { fill: none; stroke: #c48f78; stroke-width: 1.15; stroke-linecap: round; opacity: 0.8; }
-.bt-tie { fill: #d9a65a; stroke: #a5773c; stroke-width: 1.1; }
-.bt-tie-hi { fill: rgba(255,255,255,0.4); }
+/* PR #56: 커튼 업그레이드 — 다크 브론즈 막대·작은 끝 장식, 주름 그늘/하이라이트가 살아 있는 드레이프,
+   창빛이 안쪽 가장자리를 타고 비치는 따뜻한 번짐(.bt-curtain-glow 는 인라인 그라데이션), 매듭 술이 달린 끈. */
+.bt-rod { fill: #4a3a2e; }
+.bt-rod-hi { fill: rgba(255,222,180,0.34); }
+.bt-rod-finial { fill: #5a4737; stroke: #2f241c; stroke-width: 1.1; }
+.bt-rod-finial-hi { fill: rgba(255,230,195,0.42); }
+.bt-curtain-main { stroke: #a87c68; stroke-width: 1.3; stroke-linejoin: round; }
+.bt-curtain-topsh { fill: rgba(96,52,34,0.24); }
+.bt-curtain-pinch { fill: none; stroke: rgba(120,70,45,0.42); stroke-width: 1; stroke-linecap: round; }
+.bt-curtain-fold-sh { fill: none; stroke: rgba(140,80,56,0.38); stroke-width: 2.1; stroke-linecap: round; }
+.bt-curtain-fold-hi { fill: none; stroke: rgba(255,244,228,0.44); stroke-width: 1.5; stroke-linecap: round; }
+.bt-tie { fill: #d9a65a; stroke: #a5773c; stroke-width: 1.1; stroke-linejoin: round; }
+.bt-tie-hi { fill: none; stroke: rgba(255,255,255,0.5); stroke-width: 1.2; stroke-linecap: round; }
+.bt-tie-tail { fill: none; stroke: #b9873f; stroke-width: 1.8; stroke-linecap: round; }
+.bt-tie-knot { fill: #e0b068; stroke: #a5773c; stroke-width: 1.1; }
 .bt-glass-topsh { fill: rgba(28,30,48,0.16); }
 .bt-glass-shine { fill: rgba(255,255,255,0.16); }
 /* 창밖 하늘 그라데이션 — 테마별 stop 색 */
@@ -3157,7 +3143,9 @@ html[data-cute-mode="cute"] .bt-vbook-review { background: rgba(0,0,0,0.025); co
     --bt-plank-a: rgba(255,255,255,0.10); --bt-plank-b: rgba(90,55,25,0.07);
     --bt-plank-seam: rgba(92,60,30,0.26);
     --bt-shadow-ambient: rgba(70,45,20,0.26); --bt-shadow-contact: rgba(50,30,15,0.30);
-    --bt-rug: rgba(190,124,98,0.34); --bt-rug-ring: rgba(255,236,214,0.5);
+    --bt-rug-base: #bf8164; --bt-rug-field: #d29a7a; --bt-rug-edge: #9a5f47; --bt-rug-border: #f0d8c0;
+    --bt-rug-line: rgba(255,240,224,0.62); --bt-rug-hi: rgba(255,240,225,0.30); --bt-rug-shade: rgba(110,60,38,0.26);
+    --bt-rug-fringe: #edd6ba; --bt-rug-shadow: rgba(50,30,15,0.30);
     --bt-vignette: rgba(90,60,30,0.12);
 }
 .bt-room[data-mood="forest"] {
@@ -3168,7 +3156,9 @@ html[data-cute-mode="cute"] .bt-vbook-review { background: rgba(0,0,0,0.025); co
     --bt-plank-a: rgba(255,255,255,0.10); --bt-plank-b: rgba(70,45,20,0.07);
     --bt-plank-seam: rgba(80,60,30,0.26);
     --bt-shadow-ambient: rgba(60,55,30,0.26); --bt-shadow-contact: rgba(45,35,20,0.30);
-    --bt-rug: rgba(110,140,105,0.38); --bt-rug-ring: rgba(240,246,230,0.5);
+    --bt-rug-base: #8d9f84; --bt-rug-field: #9fb297; --bt-rug-edge: #66775f; --bt-rug-border: #e2ecd9;
+    --bt-rug-line: rgba(244,250,238,0.62); --bt-rug-hi: rgba(250,255,245,0.28); --bt-rug-shade: rgba(45,62,40,0.26);
+    --bt-rug-fringe: #dde7d2; --bt-rug-shadow: rgba(45,35,20,0.30);
     --bt-vignette: rgba(45,65,40,0.14);
 }
 .bt-room[data-mood="rainy"] {
@@ -3179,7 +3169,9 @@ html[data-cute-mode="cute"] .bt-vbook-review { background: rgba(0,0,0,0.025); co
     --bt-plank-a: rgba(255,255,255,0.09); --bt-plank-b: rgba(45,35,25,0.08);
     --bt-plank-seam: rgba(70,55,40,0.28);
     --bt-shadow-ambient: rgba(50,55,70,0.26); --bt-shadow-contact: rgba(35,35,45,0.30);
-    --bt-rug: rgba(120,135,155,0.38); --bt-rug-ring: rgba(235,240,248,0.5);
+    --bt-rug-base: #8c9ab0; --bt-rug-field: #9eacc0; --bt-rug-edge: #616f85; --bt-rug-border: #e2eaf3;
+    --bt-rug-line: rgba(240,246,254,0.62); --bt-rug-hi: rgba(245,250,255,0.28); --bt-rug-shade: rgba(35,45,62,0.26);
+    --bt-rug-fringe: #d7e0ea; --bt-rug-shadow: rgba(35,35,45,0.30);
     --bt-vignette: rgba(40,55,80,0.16);
 }
 .bt-room[data-mood="dawn"] {
@@ -3190,7 +3182,9 @@ html[data-cute-mode="cute"] .bt-vbook-review { background: rgba(0,0,0,0.025); co
     --bt-plank-a: rgba(190,205,255,0.06); --bt-plank-b: rgba(0,0,0,0.16);
     --bt-plank-seam: rgba(8,10,25,0.5);
     --bt-shadow-ambient: rgba(5,8,20,0.5); --bt-shadow-contact: rgba(0,0,0,0.5);
-    --bt-rug: rgba(95,110,160,0.35); --bt-rug-ring: rgba(190,205,255,0.25);
+    --bt-rug-base: #46517d; --bt-rug-field: #556292; --bt-rug-edge: #2b3354; --bt-rug-border: #93a2d4;
+    --bt-rug-line: rgba(190,205,255,0.45); --bt-rug-hi: rgba(210,222,255,0.16); --bt-rug-shade: rgba(8,10,26,0.42);
+    --bt-rug-fringe: #7f8cbd; --bt-rug-shadow: rgba(2,4,14,0.55);
     --bt-vignette: rgba(4,6,18,0.5);
 }
 /* 꾸미기 — 창밖 4종: 방 안으로 드는 빛줄기 색 */
@@ -3217,19 +3211,20 @@ html[data-cute-mode="cute"] .bt-vbook-review { background: rgba(0,0,0,0.025); co
     --bt-crown-hi: #ffffff; --bt-crown-mid: #efe9dd;
     --bt-bay: #ded7c9; --bt-bay-hi: #ebe5d9; --bt-dash: rgba(120,105,85,0.35);
 }
-/* 꾸미기 — 책장 형태 2종 (PR #51)
+/* 꾸미기 — 책장 형태 2종 (PR #51 · PR #56 세로형 대폭 확대)
    · 가로형(wide, 기본값): 위 .bt-shelf 규칙 그대로 — 2단 넓은 책장
-   · 세로형(tall, data-shelf-style="tall"): 창문(3%~36%) 오른쪽 옆에 서는 4단 북케이스.
-     왼쪽 40%·폭 29%·위 24%·아래 16%(방 높이 60%) — 높이는 top/bottom 으로 정하고
-     height 를 auto 로 풀어 4칸이 똑같이 나뉜다. 창틀(36%)·벽시계/액자(아래 20%)와 겹치지 않는다. */
+   · 세로형(tall, data-shelf-style="tall"): 창문(보이는 오른쪽 가장자리 ~35%)과 스탠드(84~98%) 사이를
+     가득 채우는 4단 북케이스. 왼쪽 37.5%·폭 44%·위 24%·아래 16%(방 높이 60%) — 예전 29% 폭에서 크게 넓혔다.
+     height 를 auto 로 풀어 4칸이 똑같이 나뉜다. 왕관(::before) 오버행은 ±4% 로 줄여 창문·스탠드를 침범하지 않는다.
+     (37.5−1.76 = 35.74% > 커튼 끝 ~34.7% / 81.5+1.76 = 83.26% < 스탠드 갓 시작 ~85.9%) */
 .bt-shelf[data-shelf-style="tall"] {
-    left: 40%; right: auto; width: 29%; top: 24%; bottom: 16%; height: auto;
+    left: 37.5%; right: auto; width: 44%; top: 24%; bottom: 16%; height: auto;
     gap: 4px;
     padding: 9px 7px 10px;
     border-radius: 3px 3px 2px 2px;
 }
 .bt-shelf[data-shelf-style="tall"]::before {
-    left: -6%; right: -6%; top: -3.2%; height: 5.4%;
+    left: -4%; right: -4%; top: -3.2%; height: 5.4%;
     border-radius: 3px 3px 2px 2px;
 }
 .bt-shelf[data-shelf-style="tall"]::after {
@@ -15142,7 +15137,7 @@ function btJoinWood(color, style) {
 // 책장 형태별 바닥 그림자 타원 (btRoomBackdropSvg 의 viewBox 400×300 좌표) — 가로형은 기존 값 그대로
 const BT_SHELF_SHADOWS = {
     wide: { ambient: { cx: 200, cy: 238, rx: 172, ry: 44 }, contact: { cx: 200, cy: 266, rx: 150, ry: 9 } },
-    tall: { ambient: { cx: 218, cy: 232, rx: 104, ry: 26 }, contact: { cx: 218, cy: 251, rx: 66, ry: 5 } }
+    tall: { ambient: { cx: 238, cy: 232, rx: 158, ry: 26 }, contact: { cx: 238, cy: 251, rx: 100, ry: 5 } }
 };
 const BT_DECOR_WINDOWS = [
     { id: 'day', sw: '#cfe6f2', ko: '햇살 낮', en: 'Sunny day' },
@@ -15702,6 +15697,8 @@ async function btSaveProfile() {
 }
 
 // ── 책방 꾸미기(분위기·책장·창밖·소품) ──
+// PR #56: 소품 CSV 순서를 그대로 둔다(카탈로그 순으로 정렬하지 않음) — 뒤에 있을수록 나중에 고른 소품이고,
+// 방에서는 그 순서대로 z-index 를 받아 겹칠 때 앞에 그려진다.
 function btNormalizeProps(v) {
     let arr;
     if (Array.isArray(v)) arr = v;
@@ -15775,19 +15772,37 @@ function btRoomBackdropSvg() {
         '</g>';
     return s;
 }
-// PR #53: 매트 블랙 돔 펜던트 — 천장 위에서 내려오는 전선 + 반구 돔 + 따뜻한 전구 입가.
-// id 를 쓰지 않아 내 책방·방문 책방 두 방에 겹쳐 그려도 안전하다.
-function btPendantSvg() {
-    return '<svg class="bt-pendant-svg" viewBox="0 0 60 58" width="100%" height="100%" preserveAspectRatio="xMidYMin meet" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">' +
-        '<line x1="30" y1="0" x2="30" y2="21" stroke="#24272a" stroke-width="1.8"/>' +
-        '<rect x="26.8" y="19.2" width="6.4" height="4.8" rx="1.5" fill="#2e3133" stroke="#1b1d1f" stroke-width="0.9"/>' +
-        '<path d="M 30 22 C 24.4 22.4 18.4 26.4 14.6 31.6 C 11.4 35.8 9.2 40.8 8 45 L 52 45 C 50.8 40.8 48.6 35.8 45.4 31.6 C 41.6 26.4 35.6 22.4 30 22 Z" fill="#2e3133" stroke="#1b1d1f" stroke-width="1.2" stroke-linejoin="round"/>' +
-        '<path d="M 19.2 28.4 C 15.6 32.2 12.6 37.4 11.2 42" fill="none" stroke="rgba(255,255,255,0.20)" stroke-width="1.5" stroke-linecap="round"/>' +
-        '<ellipse cx="30" cy="45" rx="22" ry="3.1" fill="#3c4043" stroke="#1b1d1f" stroke-width="1"/>' +
-        '<g class="bt-pendant-bulb">' +
-            '<ellipse cx="30" cy="45.3" rx="18" ry="2.2" fill="#ffe6a8"/>' +
-            '<ellipse cx="30" cy="45.3" rx="10.5" ry="1.4" fill="#fff8df"/>' +
-        '</g>' +
+// PR #56: 바닥 러그 — 짜임 결이 살아 있는 직조 타원 러그(둥근 몸체 + 속 테두리 + 헤링본 결 + 양끝 술 + 접지 그림자).
+// 색은 CSS 변수(--bt-rug-*)로 분위기마다 바뀌고, id 를 쓰지 않아 내 책방·방문 책방 두 방에 겹쳐도 안전하다.
+function btRugSvg() {
+    // 헤링본(지그재그) 짜임 결 — 가운데 띠를 따라 가는 가느다란 실
+    let weave = 'M 28 26.2';
+    for (let i = 1; i <= 34; i++) weave += ' L ' + (28 + i * 8) + ' ' + (i % 2 === 0 ? 26.2 : 17.0);
+    // 양끝 술(fringe) — 반원 가장자리에서 바깥으로 부채꼴로 뻗는 술 올 (길이를 살짝씩 다르게)
+    let fringe = '';
+    for (let i = 0; i < 9; i++) {
+        const th = (-64 + i * 16) * Math.PI / 180;
+        const r0 = 15.2, r1 = 22.4 + (i % 2) * 0.9;
+        const x0 = 26 - r0 * Math.cos(th), y0 = 21.5 + r0 * Math.sin(th);
+        const x1 = 26 - r1 * Math.cos(th), y1 = 21.5 + r1 * Math.sin(th);
+        fringe += 'M ' + x0.toFixed(1) + ' ' + y0.toFixed(1) + ' L ' + x1.toFixed(1) + ' ' + y1.toFixed(1) + ' ';
+    }
+    return '<svg class="bt-rug-svg" viewBox="0 0 336 45" preserveAspectRatio="none" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">' +
+        // 바닥에 닿는 부드러운 그림자
+        '<ellipse class="bt-rug-shadow" cx="168" cy="37.4" rx="160" ry="5.4"/>' +
+        // 양끝 술 (오른쪽은 좌우 반전)
+        '<path class="bt-rug-fringe" d="' + fringe + '"/>' +
+        '<g transform="translate(336 0) scale(-1 1)"><path class="bt-rug-fringe" d="' + fringe + '"/></g>' +
+        // 러그 몸체(양끝 둥근 직사각형) + 윗면 하이라이트 + 아래쪽 접지 그늘
+        '<rect class="bt-rug-body" x="10" y="5.5" width="316" height="32" rx="16"/>' +
+        '<path class="bt-rug-hi" d="M 30 8.6 Q 168 7.2 306 8.6"/>' +
+        '<path class="bt-rug-shade" d="M 18 29.2 C 20 34 24.4 36.2 29.6 36.2 L 306.4 36.2 C 311.6 36.2 316 34 318 29.2 Z"/>' +
+        // 짜인 속 테두리 + 안쪽 결 필드
+        '<rect class="bt-rug-border" x="14.5" y="9.5" width="307" height="24" rx="12"/>' +
+        '<rect class="bt-rug-field" x="16.7" y="11.7" width="302.6" height="19.6" rx="9.8"/>' +
+        // 가는 꿰맴 점선 두 줄 + 헤링본 짜임 결
+        '<path class="bt-rug-stitch" d="M 24 14.5 L 312 14.5 M 24 28.7 L 312 28.7"/>' +
+        '<path class="bt-rug-weave" d="' + weave + '"/>' +
         '</svg>';
 }
 function btRoomMarkup() {
@@ -15795,11 +15810,8 @@ function btRoomMarkup() {
         '<svg class="bt-room-svg" viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">' + btRoomBackdropSvg() + '</svg>' +
         '<div class="bt-win"></div>' +
         '<div class="bt-shelf"></div>' +
-        '<div class="bt-rug" aria-hidden="true"></div>' +
+        '<div class="bt-rug" aria-hidden="true">' + btRugSvg() + '</div>' +
         '<div class="bt-props"></div>' +
-        '<div class="bt-pendant-halo" aria-hidden="true"></div>' +
-        '<div class="bt-pendant-cone" aria-hidden="true"></div>' +
-        '<div class="bt-pendant" aria-hidden="true">' + btPendantSvg() + '</div>' +
         '<div class="bt-room-shade" aria-hidden="true"></div>';
 }
 function btSetupRoom(el) {
@@ -15851,22 +15863,44 @@ function btWindowSvg(theme, rid) {
             '<circle class="bt-star-dot" cx="58" cy="64" r="1.2"/><circle class="bt-star-dot" cx="78" cy="56" r="1"/><circle class="bt-star-dot" cx="134" cy="68" r="1.3"/><circle class="bt-star-dot" cx="46" cy="82" r="1"/><circle class="bt-star-dot" cx="128" cy="84" r="1"/>' +
             '<path class="bt-hill bt-hill-night" d="M36 114 Q 76 104 112 112 Q 130 108 144 113 L 144 120 L 36 120 Z"/>';
     }
-    // 왼쪽 커튼(오른쪽은 좌우 반전으로 같은 모양)
+    // PR #56: 왼쪽 커튼(오른쪽은 좌우 반전으로 같은 모양)
+    //  — 위에서는 창 가장자리를 살짝 덮고, 끈(허리)에서 모였다가 아래로 부드럽게 퍼지는 겹겹 주름 드레이프.
+    //  — 창유리(36..144) 안쪽은 거의 가리지 않아 창밖 하늘·달·별이 그대로 보인다.
+    const cid = sid + '-ct';
     const curtain =
         '<g class="bt-curtain-g">' +
-            '<path class="bt-curtain-main" d="M12 9 L44 9 C42 27 38 45 35 58 C33 66 31 72 30 77 L30 82 C33 92 37 106 39 132 L11 132 C13 112 14 98 14 86 C14 78 13 68 12 56 C11 42 10 26 12 9 Z"/>' +
-            '<path class="bt-curtain-topsh" d="M12 9 L44 9 L43 15 L12.5 15 Z"/>' +
-            '<path class="bt-curtain-pleat" d="M20 13 C20 32 19 50 17 72"/>' +
-            '<path class="bt-curtain-pleat" d="M28 13 C27 32 25 52 21 72"/>' +
-            '<path class="bt-curtain-pleat" d="M36 13 C35 32 32 50 26 72"/>' +
-            '<path class="bt-curtain-pleat" d="M19 86 C20 100 22 116 24 130"/>' +
-            '<path class="bt-curtain-pleat" d="M28 86 C29 100 31 114 33 128"/>' +
-            '<rect class="bt-tie" x="11.5" y="74" width="22" height="9" rx="4.5"/>' +
-            '<rect class="bt-tie-hi" x="14" y="75.6" width="17" height="2.2" rx="1.1"/>' +
+            // 천 본체 — 분위기와 무관한 따뜻한 로즈클레이 그라데이션(바깥 그늘 → 안쪽 창빛)
+            '<path class="bt-curtain-main" fill="url(#' + cid + ')" d="M 10.6 9 L 43.4 9 C 43 22 41.4 36 38.8 50 C 37.2 59 35.4 66 34.2 72 C 33.5 75 33.7 78.4 34.8 81 C 36.4 90 38.6 108 40.6 124 C 41.2 130 41.7 133.6 42.2 137 C 32 140.4 17 140.4 7.2 137 C 8.6 116 10 96 11.2 82 C 11.6 79 11.6 75.4 11.4 72.8 C 11.8 66 11.2 56 10.8 44 C 10.3 32 10.3 19 10.6 9 Z"/>' +
+            // 막대 주머니 그늘 + 윗주름(핀치 플리트) 시작선
+            '<path class="bt-curtain-topsh" d="M 10.6 9 L 43.4 9 L 43.1 14.8 C 36.4 15.8 31 14.4 26.8 15.6 C 21.6 14.4 15.6 15.6 10.8 14.6 Z"/>' +
+            '<path class="bt-curtain-pinch" d="M 15.4 9.4 L 15.8 14.2 M 21.8 9.4 L 22 14.6 M 28.2 9.4 L 28 14.6 M 34.6 9.4 L 34.2 14.4 M 40.4 9.4 L 39.6 14.4"/>' +
+            // 허리 위 세로 주름 — 그늘(짙은 선)과 하이라이트(밝은 실) 교차
+            '<path class="bt-curtain-fold-sh" d="M 16.6 13 C 16 30 15 48 13.6 70.6 M 23.6 13 C 22.8 30 21.4 48 18.8 70.6 M 30.6 13 C 29.6 30 27.8 48 24 70.6 M 37.4 13 C 36.2 30 34 48 29 70.4"/>' +
+            '<path class="bt-curtain-fold-hi" d="M 19.8 13.4 C 19.2 30 17.8 48 15.8 69.4 M 27 13.4 C 26 30 24.2 48 21 69.4 M 33.8 13.4 C 32.6 30 30.6 48 26.6 67 M 40.2 13.4 C 39 30 36.6 48 31.6 66.8"/>' +
+            // 허리 아래로 퍼지는 주름
+            '<path class="bt-curtain-fold-sh" d="M 14.8 84.4 C 13.8 97 12.4 114 11.2 135.4 M 19.6 84.8 C 19.4 98 18.8 116 18 136.6 M 24.6 84.8 C 25.2 98 25.8 116 26.2 137 M 29.6 84.4 C 31 97 32.6 114 34 136.4"/>' +
+            '<path class="bt-curtain-fold-hi" d="M 17 84.6 C 16.4 97 15.2 114 14.4 135.6 M 22 85 C 22.2 98 22 116 22 136.6 M 27 84.8 C 28 98 29 116 30 136.6 M 32 84.2 C 33.6 97 35.4 114 37.2 135.6"/>' +
+            // 창빛이 안쪽 가장자리를 타고 비치는 따뜻한 번짐(반투명 천)
+            '<path class="bt-curtain-glow" fill="url(#' + cid + 'g)" d="M 43.4 9 C 43 22 41.4 36 38.8 50 C 37.2 59 35.4 66 34.2 72 C 33.5 75 33.7 78.4 34.8 81 C 36.4 90 38.6 108 40.6 124 C 41.2 130 41.7 133.6 42.2 137 L 38 137.6 C 37.4 132 36.8 126 35.8 118 C 33.8 104 31.8 91 30 82 C 29.2 78.8 29 75 29.6 71.4 C 30.8 63 32.6 56 34.4 48 C 36.8 37 38.4 24 39 9 Z"/>' +
+            // 끈(타이백) — 허리를 감싸는 황금빛 띠 + 매듭 + 늘어진 두 가닥 술
+            '<path class="bt-tie-tail" d="M 12.6 80.4 C 11.4 85.6 10.4 90.4 9.4 95.6 M 15.4 81.4 C 15.6 86.2 15.2 90.8 14.4 96.2"/>' +
+            '<path class="bt-tie" d="M 10.6 72.6 C 17 76.8 27.6 76.8 35.2 72.2 L 36 80.8 C 28 85 17 85 9.8 80.8 Z"/>' +
+            '<path class="bt-tie-hi" d="M 13 75.4 C 18 78 26 78 32.4 75.2"/>' +
+            '<ellipse class="bt-tie-knot" cx="13.2" cy="78.2" rx="3" ry="3.6"/>' +
         '</g>';
     return '<svg class="bt-win-svg" viewBox="0 0 180 154" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">' +
         '<defs><linearGradient id="' + sid + '" x1="0" y1="0" x2="0" y2="1">' +
             '<stop class="bt-sky-s1" offset="0"/><stop class="bt-sky-s2" offset="0.55"/><stop class="bt-sky-s3" offset="1"/>' +
+        '</linearGradient>' +
+        // PR #56: 커튼 천 그라데이션(바깥 그늘 → 안쪽 창빛) + 안쪽 가장자리 창빛 번짐
+        '<linearGradient id="' + cid + '" x1="0" y1="0" x2="1" y2="0">' +
+            '<stop offset="0" stop-color="#c48b6f"/><stop offset="0.2" stop-color="#e0b092"/>' +
+            '<stop offset="0.48" stop-color="#f0c8ab"/><stop offset="0.76" stop-color="#dea98b"/>' +
+            '<stop offset="1" stop-color="#f6d6b8"/>' +
+        '</linearGradient>' +
+        '<linearGradient id="' + cid + 'g" x1="0" y1="0" x2="1" y2="0">' +
+            '<stop offset="0" stop-color="#ffe6a8" stop-opacity="0"/><stop offset="0.55" stop-color="#ffe6a8" stop-opacity="0.16"/>' +
+            '<stop offset="1" stop-color="#fff1c8" stop-opacity="0.5"/>' +
         '</linearGradient></defs>' +
         // 창틀(바깥 나무 프레임)
         '<rect class="bt-win-frame" x="28" y="12" width="124" height="114" rx="4"/>' +
@@ -15888,10 +15922,13 @@ function btWindowSvg(theme, rid) {
         '<rect class="bt-sill-sh" x="23" y="128.5" width="134" height="4.5" rx="2.2"/>' +
         '<rect class="bt-sill" x="21" y="121.5" width="138" height="9.5" rx="3.5"/>' +
         '<rect class="bt-sill-hi" x="25" y="123" width="130" height="2.2" rx="1.1"/>' +
-        // 커튼 막대 + 양쪽 커튼
-        '<rect class="bt-rod" x="6" y="5.6" width="168" height="4" rx="2"/>' +
-        '<circle class="bt-rod-finial" cx="6" cy="7.6" r="4.2"/>' +
-        '<circle class="bt-rod-finial" cx="174" cy="7.6" r="4.2"/>' +
+        // PR #56: 다크 브론즈 커튼 막대(슬림 + 윗면 하이라이트) + 작은 구형 끝 장식 + 양쪽 커튼
+        '<rect class="bt-rod" x="4.6" y="5.9" width="170.8" height="3.4" rx="1.7"/>' +
+        '<rect class="bt-rod-hi" x="8" y="6.75" width="164" height="0.8" rx="0.4"/>' +
+        '<circle class="bt-rod-finial" cx="5.2" cy="7.6" r="4.1"/>' +
+        '<circle class="bt-rod-finial-hi" cx="4.1" cy="6.5" r="1.1"/>' +
+        '<circle class="bt-rod-finial" cx="174.8" cy="7.6" r="4.1"/>' +
+        '<circle class="bt-rod-finial-hi" cx="173.7" cy="6.5" r="1.1"/>' +
         curtain +
         '<g transform="translate(180 0) scale(-1 1)">' + curtain + '</g>' +
     '</svg>';
@@ -16445,6 +16482,17 @@ function btPlaceProp(el, id, pos) {
     el.style.right = 'auto';
     el.style.bottom = 'auto';
 }
+// PR #56: 소품 앞뒤 순서 — decor.props CSV 순서가 곧 겹침 순서(뒤 = 위). propsBox 자식들의 z-index 를 순서대로 다시 매긴다.
+function btApplyPropZOrder(propsBox, list) {
+    if (!propsBox || !propsBox.children) return;
+    const kids = propsBox.children;
+    for (let i = 0; i < kids.length; i++) {
+        const el = kids[i];
+        const id = (el && typeof el.getAttribute === 'function') ? el.getAttribute('data-prop') : null;
+        const idx = (list || []).indexOf(id);
+        if (idx >= 0 && el.style) el.style.zIndex = String(10 + idx);
+    }
+}
 // 꾸미기 모달이 열려 있을 때만 소품을 포인터(터치·마우스)로 끌어 옮긴다
 function btWirePropDrag(el, propId) {
     if (!el || typeof el.addEventListener !== 'function') return;
@@ -16458,6 +16506,14 @@ function btWirePropDrag(el, propId) {
         if (!rect || !rect.width || !rect.height) return;
         if (typeof ev.preventDefault === 'function') ev.preventDefault();
         if (typeof ev.stopPropagation === 'function') ev.stopPropagation();
+        // PR #56: 방금 잡은(또는 톡 탭한) 소품을 decor.props 맨 뒤로 올려 겹치는 소품들 중 가장 앞에 그린다
+        if (btDecorDraft) {
+            const frontList = btDecorPropsList(btDecorDraft).filter(x => x !== propId);
+            frontList.push(propId);
+            btDecorDraft.props = frontList.join(',');
+            const propsBox = roomEl.querySelector('.bt-props');
+            if (propsBox) btApplyPropZOrder(propsBox, frontList);
+        }
         const cur = (btDecorDraft && btDecorDraft.propPos && btDecorDraft.propPos[propId])
             ? btClampPropPos(propId, btDecorDraft.propPos[propId].x, btDecorDraft.propPos[propId].y)
             : btDefaultPropPos(propId);
@@ -16538,10 +16594,12 @@ function btApplyDecor(roomEl, decor) {
         if (typeof propsBox.getAttribute !== 'function' || propsBox.getAttribute('data-prop-sig') !== psig) {
             if (typeof propsBox.setAttribute === 'function') propsBox.setAttribute('data-prop-sig', psig);
             propsBox.innerHTML = '';
-            btDecorPropsList(d).forEach(p => {
+            btDecorPropsList(d).forEach((p, pi) => {
                 const el = btBuildPropEl(p);
                 if (!el) return;
                 btPlaceProp(el, p, d.propPos ? d.propPos[p] : null);
+                // PR #56: decor.props 순서가 곧 겹침 순서 — 뒤에 있을수록 위(z-index)
+                el.style.zIndex = String(10 + pi);
                 if (canDrag) btWirePropDrag(el, p);
                 propsBox.appendChild(el);
             });
@@ -16566,9 +16624,9 @@ function btBuildShelfSpine(book, opts) {
     // 1~2권뿐일 때는 조금 더 크게·가운데에 꽂아 휑해 보이지 않게 한다
     const tallMode = !!(opts && opts.tall);
     const heightPct = sparse ? (78 + (h % 17)) : (64 + (h % 29));
-    // PR #51: 세로형 4단 책장(한 칸 폭 ~29%)은 5권이 들어가도록 책등을 8~10px 로 조금 가늘게
+    // PR #51: 세로형 4단 책장은 책등을 조금 가늘게 / PR #56: 책장 폭이 29%→44% 로 넓어져 한 칸 8권·9~11px 로 조정
     const widthPx = tallMode
-        ? (sparse ? (10 + ((h >>> 6) % 3)) : (8 + ((h >>> 6) % 3)))
+        ? (sparse ? (11 + ((h >>> 6) % 3)) : (9 + ((h >>> 6) % 3)))
         : (sparse ? (12 + ((h >>> 6) % 3)) : (10 + ((h >>> 6) % 4)));
     el.style.background =
         'linear-gradient(90deg, rgba(255,255,255,0.20) 0%, rgba(255,255,255,0.06) 24%, rgba(255,255,255,0) 50%, rgba(0,0,0,0.24) 100%), ' +
@@ -16587,7 +16645,7 @@ function btBuildShelfSpine(book, opts) {
 
 // 내 책방·방문 화면 공용 책장 렌더러. container = .bt-shelf 요소
 // finishedBooks: 다 읽음 책 배열, decor: 꾸미기 설정(책장 나무색 + 형태), opts: { onSelect(book) } 선택
-// 책장 형태(PR #51): wide = 가로형 2단(기존 그대로, 한 칸 14권) / tall = 세로형 4단(한 칸 5권, 아래 칸부터 채움)
+// 책장 형태(PR #51): wide = 가로형 2단(기존 그대로, 한 칸 14권) / tall = 세로형 4단(PR #56 확대 후 한 칸 8권, 아래 칸부터 채움)
 function renderBookshelf(container, finishedBooks, decor, opts) {
     if (!container) return;
     const d = btNormalizeDecor(decor);
@@ -16607,7 +16665,7 @@ function renderBookshelf(container, finishedBooks, decor, opts) {
     }
     const bottom = tiers[tierCount - 1];
     const books = (finishedBooks || []).filter(b => b && b.title);
-    const perTier = tall ? 5 : 14;
+    const perTier = tall ? 8 : 14;
     if (!books.length) {
         // 다 읽은 책이 없으면 점선 자리만 살짝 (가운데 정렬)
         bottom.classList.add('bt-shelf-empty');
