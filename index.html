@@ -3224,7 +3224,7 @@ html[data-cute-mode="cute"] .bt-vbook-review { background: rgba(0,0,0,0.025); co
 }
 .bt-shelf[data-shelf-style="tall"] .bt-shelf-sparse { gap: 6px; }
 .bt-shelf[data-shelf-style="tall"] .bt-shelf-empty { gap: 5px; }
-/* 꾸미기 — 소품 16종 인라인 SVG 일러스트 */
+/* 꾸미기 — 소품 18종 인라인 SVG 일러스트 */
 .bt-props { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
 .bt-prop { position: absolute; pointer-events: none; }
 .bt-prop, .bt-prop * { box-sizing: border-box; }
@@ -14700,6 +14700,9 @@ Request a refund within 14 days of subscribing for a full refund and immediate c
         return !!(talkControls && talkControls.style.display !== 'none');
     }
     async function showEarly50PromoIfEligible() {
+        // PR #52: SHOW_PREVIEW_EARLY50_PERK(false)면 얼리50 프로모션 팝업을 아예 띄우지 않는다.
+        // (팝업 HTML·closeEarly50Promo·/early50-remaining·/claim-early-access 코드는 그대로 보존)
+        if (!SHOW_PREVIEW_EARLY50_PERK) return;
         if (early50PromoShown) return;
         // "로그인하고 혜택 받기" 팝업은 아직 로그인 안 한(또는 게스트인) 사람에게만 의미가 있음 —
         // 1번 화면이 이제 자동으로 재생/전환되면서, 실제로는 이미 로그인된 사람에게도 이 타이머가
@@ -14737,7 +14740,9 @@ Request a refund within 14 days of subscribing for a full refund and immediate c
         const titleEl = document.getElementById('welcome-modal-title');
         const descEl = document.getElementById('welcome-modal-desc');
         const btnEl = document.getElementById('welcome-modal-btn');
-        if (kind === 'early50') {
+        // PR #52: SHOW_PREVIEW_EARLY50_PERK(false)면 early50 으로 가입됐어도 혜택 문구 대신
+        // 책방에 어울리는 깔끔한 일반 환영 문구를 보여준다. (백엔드 grant 는 위 catch/호출 그대로)
+        if (kind === 'early50' && SHOW_PREVIEW_EARLY50_PERK) {
             titleEl.innerHTML = isKo
                 ? '<span style="margin-right:7px;">🎉</span>환영합니다!'
                 : '<span style="margin-right:7px;">🎉</span>Welcome!';
@@ -14746,9 +14751,9 @@ Request a refund within 14 days of subscribing for a full refund and immediate c
                 : "You've unlocked unlimited Pass access, exclusive to our first 50 members.<br><br>Enjoy conversations with no time limit for the next 30 days.";
             btnEl.textContent = isKo ? '바로 시작하기' : 'Start now';
         } else {
-            titleEl.textContent = isKo ? '준비는 끝났습니다.' : "You're all set.";
-            descEl.textContent = isKo ? '지금 바로 새로운 대화를 시작해보세요.' : 'Start a new conversation right now.';
-            btnEl.textContent = isKo ? '입장하기' : 'Enter';
+            titleEl.textContent = isKo ? '환영합니다!' : 'Welcome!';
+            descEl.textContent = isKo ? '책방 이름 짓고 독서 기록을 시작해 보세요.' : 'Name your bookroom and start logging your reads.';
+            btnEl.textContent = isKo ? '시작하기' : 'Get started';
         }
         document.getElementById('welcome-modal').classList.add('active');
     }
@@ -15124,7 +15129,10 @@ const BT_DECOR_PROPS = [
     { id: 'teddy', ico: '🧸', ko: '곰인형', en: 'Teddy bear' },
     { id: 'cushion', ico: '🪑', ko: '흔들의자', en: 'Rocking chair' },
     { id: 'maltese', ico: '🐶', ko: '말티즈', en: 'Maltese' },
-    { id: 'hamster', ico: '🐹', ko: '골든햄스터', en: 'Golden hamster' }
+    { id: 'hamster', ico: '🐹', ko: '골든햄스터', en: 'Golden hamster' },
+    // PR #52 신규 2종 — 화이트 게코(아이보리) & 까만 푸들
+    { id: 'gecko', ico: '🦎', ko: '화이트 게코', en: 'White gecko' },
+    { id: 'poodle', ico: '🐩', ko: '까만 푸들', en: 'Black poodle' }
 ];
 const BT_DECOR_DEFAULT = { mood: 'cream', wood: 'oak', window: 'day', props: 'lamp,plant' };
 // 소품마다 방 안에서 차지하는 상자 크기(w,h %)와 기본 자리(dx,dy %) — 드래그 위치는 decor.propPos[id] = { x, y }(%)
@@ -15147,7 +15155,11 @@ const BT_PROP_BOX = {
     cushion: { w: 23, h: 29, dx: 55, dy: 69 },
     // PR #50 신규 2종 — 말티즈는 러그 앞(스툴 앞쪽), 골든햄스터는 책장 위 왼쪽 빈 자리
     maltese: { w: 10, h: 15, dx: 47, dy: 82 },
-    hamster: { w: 7,  h: 9.5, dx: 14.5, dy: 25 }
+    hamster: { w: 7,  h: 9.5, dx: 14.5, dy: 25 },
+    // PR #52 신규 2종 — 화이트 게코는 가로형 책장 위 오른쪽(머그컵 78% 끝 ~ 스탠드 84% 앞, 책장 윗면 34%),
+    // 까만 푸들은 러그 위 말티즈 왼쪽(곰인형 38% 끝 ~ 말티즈 47% 앞)에 나란히 앉는다
+    gecko:   { w: 8.5, h: 9.5, dx: 78, dy: 24.5 },
+    poodle:  { w: 10.5, h: 15, dx: 37, dy: 81 }
 };
 // 책장 옆에 앉은 고양이 — 소품 칩 이모지(🐈)와 별개로 방 일러스트에 그리는 인라인 SVG
 const BT_CAT_SVG = '<svg class="bt-cat-svg" viewBox="0 0 64 96" width="100%" height="100%" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">' +
@@ -15827,7 +15839,7 @@ function btWindowSvg(theme, rid) {
     '</svg>';
 }
 
-// 소품 16종 인라인 SVG — 고양이는 BT_CAT_SVG, 나머지는 같은 플랫 에디토리얼 톤(#7b5e4c 외곽선·부드러운 그림자)
+// 소품 18종 인라인 SVG — 고양이는 BT_CAT_SVG, 나머지는 같은 플랫 에디토리얼 톤(#7b5e4c 외곽선·부드러운 그림자)
 function btPropSvg(kind) {
     const head = (vb) => '<svg class="bt-prop-svg" viewBox="' + vb + '" width="100%" height="100%" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">';
     if (kind === 'lamp') {
@@ -16240,6 +16252,121 @@ function btPropSvg(kind) {
             // 발
             '<ellipse cx="22.5" cy="60.2" rx="5.2" ry="2.7" fill="#f2c8b8" stroke="#7b5e4c" stroke-width="1.1"/>' +
             '<ellipse cx="41.5" cy="60.2" rx="5.2" ry="2.7" fill="#f2c8b8" stroke="#7b5e4c" stroke-width="1.1"/>' +
+            '</svg>';
+    }
+    if (kind === 'gecko') {
+        // PR #52 신규: 통통한 화이트(아이보리) 게코 — 크레스티드/레오파드 게코 느낌의 동글한 몸,
+        // 아이보리 몸(#fcf8f0)·크림 배(#f3e7d3)·펄 톤 작은 점무늬(#dfd4c6), #7b5e4c 외곽선,
+        // 크고 반짝이는 갈색 눈 + 하얀 캐치라이트, 웃는 입, 발그레 볼터치(#eab4a8), 동그랗게 말린 꼬리·작은 발가락
+        return head('0 0 72 60') +
+            '<ellipse cx="36" cy="56.8" rx="26.5" ry="2.9" fill="rgba(60,40,25,0.17)"/>' +
+            // 동그랗게 말린 꼬리 (왼쪽) — 외곽선 스트로크 → 아이보리 속 → 윤기 → 점무늬
+            '<path d="M 26 46 C 16 50.5 5.5 46 4.4 37 C 3.6 30 8.4 23.6 14.6 24.6 C 19.2 25.4 20.6 30.4 17.6 33.2 C 15.2 35.4 11.6 33.8 11.8 30.8" fill="none" stroke="#7b5e4c" stroke-width="8.6" stroke-linecap="round"/>' +
+            '<path d="M 26 46 C 16 50.5 5.5 46 4.4 37 C 3.6 30 8.4 23.6 14.6 24.6 C 19.2 25.4 20.6 30.4 17.6 33.2 C 15.2 35.4 11.6 33.8 11.8 30.8" fill="none" stroke="#f7f2e8" stroke-width="6" stroke-linecap="round"/>' +
+            '<path d="M 23.5 44.8 C 15.5 47.6 8.4 44 7 37.4" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="1.1" stroke-linecap="round"/>' +
+            '<circle cx="11" cy="46.6" r="1.3" fill="#dfd4c6"/>' +
+            '<circle cx="6.4" cy="38.4" r="1.1" fill="#dfd4c6"/>' +
+            '<circle cx="8" cy="30.2" r="1.1" fill="#dfd4c6"/>' +
+            '<circle cx="14.8" cy="25.8" r="1" fill="#dfd4c6"/>' +
+            // 통통한 몸통 (아이보리)
+            '<path d="M 38 21 C 52 21.5 61 31 61 42.5 C 61 52 52 58.5 40 59 C 27 59.5 16.5 54 15.5 44 C 14.5 32 25 21 38 21 Z" fill="#fcf8f0" stroke="#7b5e4c" stroke-width="1.6" stroke-linejoin="round"/>' +
+            // 크림 배 패치
+            '<path d="M 46 29 C 55 32.5 59.5 39.5 58 47 C 56.5 54 50 58.5 42.5 59 C 36 59.4 31.5 55.5 31.5 49.5 C 31.5 40.5 38 32.5 46 29 Z" fill="#f3e7d3"/>' +
+            // 등쪽 펄 톤 그늘
+            '<path d="M 16.5 43 C 16 33 26 23 39 21.5 C 30 25 23 31.5 21 39.5 C 19.5 46 21 52 25.5 56 C 19.5 52 17 47.5 16.5 43 Z" fill="#ece3d6"/>' +
+            // 몸통 점무늬
+            '<circle cx="20.5" cy="35" r="1.5" fill="#dfd4c6"/><circle cx="25.5" cy="29.5" r="1.1" fill="#dfd4c6"/><circle cx="19.5" cy="43" r="1.3" fill="#dfd4c6"/><circle cx="23" cy="49.5" r="1.1" fill="#dfd4c6"/><circle cx="28.5" cy="54.2" r="1.1" fill="#dfd4c6"/>' +
+            // 뒤쪽(왼) 발 — 발가락 먼저, 발바닥이 덮음
+            '<circle cx="21.6" cy="55.4" r="1.4" fill="#fcf8f0" stroke="#7b5e4c" stroke-width="1.1"/>' +
+            '<circle cx="24.2" cy="56.9" r="1.35" fill="#fcf8f0" stroke="#7b5e4c" stroke-width="1.1"/>' +
+            '<circle cx="27.6" cy="57" r="1.25" fill="#fcf8f0" stroke="#7b5e4c" stroke-width="1.1"/>' +
+            '<ellipse cx="27.4" cy="54.2" rx="5.4" ry="2.8" fill="#fcf8f0" stroke="#7b5e4c" stroke-width="1.3"/>' +
+            // 앞발 두 개 (가운데·오른쪽) + 동글 발가락
+            '<circle cx="43.4" cy="56.2" r="1.35" fill="#fcf8f0" stroke="#7b5e4c" stroke-width="1.1"/>' +
+            '<circle cx="41.2" cy="57.6" r="1.3" fill="#fcf8f0" stroke="#7b5e4c" stroke-width="1.1"/>' +
+            '<circle cx="37.4" cy="57.7" r="1.2" fill="#fcf8f0" stroke="#7b5e4c" stroke-width="1.1"/>' +
+            '<path d="M 33 47 C 37 48 40 51 41 54.5 L 35.5 56 C 34.5 53.8 33 52 31 50.6 Z" fill="#fcf8f0" stroke="#7b5e4c" stroke-width="1.4" stroke-linejoin="round"/>' +
+            '<ellipse cx="38.4" cy="55.4" rx="4.8" ry="2.6" fill="#fcf8f0" stroke="#7b5e4c" stroke-width="1.3"/>' +
+            '<circle cx="56.4" cy="56" r="1.35" fill="#fcf8f0" stroke="#7b5e4c" stroke-width="1.1"/>' +
+            '<circle cx="54.6" cy="57.6" r="1.3" fill="#fcf8f0" stroke="#7b5e4c" stroke-width="1.1"/>' +
+            '<circle cx="50.8" cy="57.7" r="1.2" fill="#fcf8f0" stroke="#7b5e4c" stroke-width="1.1"/>' +
+            '<path d="M 46 46.5 C 50 47.5 53.5 51 55 54.5 L 49.6 56.2 C 47.8 53.4 45.4 51.2 42.4 49.8 Z" fill="#fcf8f0" stroke="#7b5e4c" stroke-width="1.4" stroke-linejoin="round"/>' +
+            '<ellipse cx="51.6" cy="55.4" rx="4.8" ry="2.6" fill="#fcf8f0" stroke="#7b5e4c" stroke-width="1.3"/>' +
+            // 머리 (동글동글 큰 머리)
+            '<path d="M 22 18 C 21 8.5 30 2.5 41 2.5 C 52 2.5 61 8.5 60 18 C 59.5 24 53 28 41 28.4 C 29 28.8 22.5 24 22 18 Z" fill="#fcf8f0" stroke="#7b5e4c" stroke-width="1.6" stroke-linejoin="round"/>' +
+            // 머리 윗면 펄 톤 그늘 + 윤기
+            '<path d="M 22.5 16 C 23 8.5 31 3 41 3 C 31.5 5.2 26 10 25 16.5 Z" fill="#ece3d6" opacity="0.85"/>' +
+            '<path d="M 28.5 7.8 C 31.5 5.4 35.5 4.2 39.5 4" fill="none" stroke="rgba(255,255,255,0.95)" stroke-width="1.4" stroke-linecap="round"/>' +
+            // 머리 점무늬
+            '<circle cx="41.5" cy="5.6" r="1.1" fill="#dfd4c6"/><circle cx="24.2" cy="17.6" r="0.95" fill="#dfd4c6"/><circle cx="58.4" cy="18.4" r="0.95" fill="#dfd4c6"/><circle cx="35.6" cy="24.6" r="0.8" fill="#dfd4c6"/><circle cx="47.6" cy="24.8" r="0.8" fill="#dfd4c6"/>' +
+            // 큰 반짝이는 갈색 눈 + 하얀 캐치라이트
+            '<ellipse cx="32.5" cy="13.6" rx="6.4" ry="6.9" fill="#3e2e26"/>' +
+            '<ellipse cx="32.5" cy="15.9" rx="4.4" ry="3.8" fill="#7a5a44" opacity="0.55"/>' +
+            '<ellipse cx="32.5" cy="13.8" rx="4.3" ry="5.1" fill="#241a16"/>' +
+            '<circle cx="34.4" cy="11.3" r="2" fill="#fff"/>' +
+            '<circle cx="30.9" cy="15.9" r="0.85" fill="#fff" opacity="0.8"/>' +
+            '<ellipse cx="51" cy="13.3" rx="6.4" ry="6.9" fill="#3e2e26"/>' +
+            '<ellipse cx="51" cy="15.6" rx="4.4" ry="3.8" fill="#7a5a44" opacity="0.55"/>' +
+            '<ellipse cx="51" cy="13.5" rx="4.3" ry="5.1" fill="#241a16"/>' +
+            '<circle cx="52.9" cy="11" r="2" fill="#fff"/>' +
+            '<circle cx="49.4" cy="15.6" r="0.85" fill="#fff" opacity="0.8"/>' +
+            // 볼터치
+            '<ellipse cx="25.4" cy="22" rx="2.7" ry="1.8" fill="#eab4a8" opacity="0.8"/>' +
+            '<ellipse cx="57.4" cy="21.6" rx="2.4" ry="1.6" fill="#eab4a8" opacity="0.8"/>' +
+            // 콧구멍 두 개 + 웃는 입
+            '<circle cx="40" cy="21.2" r="0.65" fill="#a58a74"/><circle cx="44.5" cy="21.2" r="0.65" fill="#a58a74"/>' +
+            '<path d="M 30 21.8 C 34 27.5 48.5 27.5 52.5 21.4" fill="none" stroke="#7b5e4c" stroke-width="1.5" stroke-linecap="round"/>' +
+            '</svg>';
+    }
+    if (kind === 'poodle') {
+        // PR #52 신규: 복슬복슬 까만(차콜) 푸들 강아지 — 구름 같은 곱슬 털 실루엣, 축 늘어진 복슬 귀, 토피어리 같은 정수리 털,
+        // 반짝이는 까만 단추 눈·코, 발그레 볼터치, BOUNDLESS TALK 코랄(#D47B73) 리본, 복슬 꼬리.
+        // 02D 다크 바닥(#1e2138~#2c2f4a)에서도 실루엣이 또렷하게 읽히도록 모든 실루엣에 은은한 밝은 림(#e8e0d2)을 깔았다.
+        const pTail = 'M 62 78 C 67 77 70 72 68 67 C 72 64 78 66 79 71 C 83 71 84.5 76 81.5 80 C 82.5 84.5 78 87.5 74 86 C 71 88.8 65 88 63 84 Z';
+        const pBody = 'M 28 47 C 18 52 14 61 16.5 68 C 12.5 72 14 79 19.5 80.5 C 20 85.5 26.5 87 32 86.5 L 52 86.5 C 57.5 87 64 85.5 64.5 80.5 C 70 79 71.5 72 67.5 68 C 70 61 66 52 56 47 Z';
+        const pHead = 'M 22 36 C 11 35 8 25 14 19 C 11 11 19 5 27 8.5 C 30 2.5 40 2 45 6.5 C 51 1.5 61 4 62 10.5 C 71 8.5 77 16 73 23 C 79 28 77 37 68 38 C 66 44 58 46.5 51 43.5 C 46 47.5 35 47.5 30 43.5 C 26 41.5 23.5 39 22 36 Z';
+        const pTop = 'M 32 12 C 30 5 36 1.5 42 4 C 46 0.8 54 2.5 54 9 C 59 8.5 61 14.5 57 17.5 C 52 21 45 19.5 43 16.5 C 39 20 33 18.5 32 12 Z';
+        const pEarL = 'M 21 22 C 10 23 4 35 6 48 C 7.5 58 15 63 21 58 C 26 54 25.5 44 24 35 C 23.3 30 23 25.5 24.5 22 Z';
+        const pEarR = 'M 63 22 C 74 23 80 35 78 48 C 76.5 58 69 63 63 58 C 58 54 58.5 44 60 35 C 60.7 30 61 25.5 59.5 22 Z';
+        const rim = (d) => '<path d="' + d + '" fill="#33302f" stroke="#e8e0d2" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round"/>';
+        const fur = (d) => '<path d="' + d + '" fill="#33302f" stroke="#1f1c1b" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>';
+        const rimPaw = '<ellipse cx="31.5" cy="80.8" rx="7.6" ry="6" fill="#33302f" stroke="#e8e0d2" stroke-width="4.4"/>' +
+            '<ellipse cx="52.5" cy="80.8" rx="7.6" ry="6" fill="#33302f" stroke="#e8e0d2" stroke-width="4.4"/>';
+        const furPaw = '<ellipse cx="31.5" cy="80.8" rx="7.6" ry="6" fill="#33302f" stroke="#1f1c1b" stroke-width="1.5"/>' +
+            '<ellipse cx="52.5" cy="80.8" rx="7.6" ry="6" fill="#33302f" stroke="#1f1c1b" stroke-width="1.5"/>';
+        return head('0 0 84 90') +
+            '<ellipse cx="42" cy="86.6" rx="30" ry="3.2" fill="rgba(20,14,10,0.22)"/>' +
+            // 1) 림 레이어 — 실루엣 뒤에 밝은 테두리를 먼저 깐다 (다크 모드 대비)
+            rim(pTail) + rim(pBody) + rim(pHead) + rim(pTop) + rim(pEarL) + rim(pEarR) + rimPaw +
+            // 2) 털 레이어 — 차콜 털(#33302f) + 어두운 외곽선(#1f1c1b)
+            fur(pTail) + fur(pBody) + furPaw + fur(pHead) + fur(pTop) + fur(pEarL) + fur(pEarR) +
+            // 곱슬 털 결 하이라이트(#4a4543)
+            '<path d="M 27 14.5 q 3.5 -2.5 7 -1.5 M 50 12.5 q 4 0 6 2.5 M 35 7 q 3 -1.6 6 -.4 M 20 26 q 2.5 2 2.5 5" fill="none" stroke="#4a4543" stroke-width="1.6" stroke-linecap="round"/>' +
+            '<path d="M 12 36 q 4 4 3 10 M 72 36 q -4 4 -3 10 M 15 46 q 3 2 3 5 M 69 46 q -3 2 -3 5" fill="none" stroke="#4a4543" stroke-width="1.6" stroke-linecap="round"/>' +
+            '<path d="M 22 60 q 4 3 8 1 M 24 71 q 4 3 8 1 M 54 59 q 4 2.5 8 .5 M 52 70 q 4 3 8 1 M 38 68 q 4 2.5 8 .5" fill="none" stroke="#4a4543" stroke-width="1.6" stroke-linecap="round"/>' +
+            '<path d="M 72 72 q 4 2 4 6 M 68 79 q 3 1.5 4 4" fill="none" stroke="#4a4543" stroke-width="1.6" stroke-linecap="round"/>' +
+            // 3) 얼굴 — 살짝 밝은 주둥이(#3e3a38), 반짝이는 단추 눈, 까만 코, 웃는 입, 볼터치
+            '<ellipse cx="42" cy="32.2" rx="10.6" ry="8.2" fill="#3e3a38"/>' +
+            '<circle cx="33" cy="25.4" r="5.4" fill="#4b4643"/>' +
+            '<circle cx="51" cy="25.4" r="5.4" fill="#4b4643"/>' +
+            '<circle cx="33" cy="25.5" r="4.2" fill="#141211"/>' +
+            '<circle cx="51" cy="25.5" r="4.2" fill="#141211"/>' +
+            '<circle cx="34.7" cy="23.8" r="1.5" fill="#fff"/>' +
+            '<circle cx="52.7" cy="23.8" r="1.5" fill="#fff"/>' +
+            '<circle cx="31.6" cy="27.2" r="0.6" fill="#fff" opacity="0.75"/>' +
+            '<circle cx="49.6" cy="27.2" r="0.6" fill="#fff" opacity="0.75"/>' +
+            '<ellipse cx="25.6" cy="31.8" rx="4.2" ry="2.6" fill="#e59089" opacity="0.55"/>' +
+            '<ellipse cx="58.4" cy="31.8" rx="4.2" ry="2.6" fill="#e59089" opacity="0.55"/>' +
+            '<ellipse cx="42" cy="29.4" rx="3.4" ry="2.5" fill="#131111"/>' +
+            '<circle cx="41" cy="28.6" r="0.9" fill="#fff" opacity="0.7"/>' +
+            '<path d="M 42 31.8 L 42 33.6 M 42 33.6 C 42 35.8 39.6 37 37.6 36 M 42 33.6 C 42 35.8 44.4 37 46.4 36" fill="none" stroke="#141212" stroke-width="1.4" stroke-linecap="round"/>' +
+            // 4) 코랄 리본 목걸이 (#D47B73) — 말티즈·흔들의자 필로우와 같은 색
+            '<path d="M 27 44.5 Q 42 51.5 57 44.5" fill="none" stroke="#D47B73" stroke-width="3.6" stroke-linecap="round"/>' +
+            '<path d="M 42 49.5 L 32 44.3 L 32 54.8 Z" fill="#D47B73" stroke="#a85550" stroke-width="1" stroke-linejoin="round"/>' +
+            '<path d="M 42 49.5 L 52 44.3 L 52 54.8 Z" fill="#D47B73" stroke="#a85550" stroke-width="1" stroke-linejoin="round"/>' +
+            '<circle cx="42" cy="49.5" r="2.7" fill="#c4685f" stroke="#a85550" stroke-width="0.9"/>' +
+            // 발가락 선
+            '<path d="M 28.6 83 v 3.2 M 34.4 83 v 3.2 M 49.6 83 v 3.2 M 55.4 83 v 3.2" fill="none" stroke="#151313" stroke-width="1.1" stroke-linecap="round"/>' +
             '</svg>';
     }
     return '';
