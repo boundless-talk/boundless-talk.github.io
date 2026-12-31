@@ -1737,7 +1737,7 @@ app.get('/books/:isbn', async (req, res) => {
 //  PR #64: AI 취향 리포트 — POST /books/taste-summary
 //   · 입력은 책방의 공개 필드(책 제목·저자, 공개한 독후감)만 받는다. uid·닉네임·이메일·ISBN 은 받지 않는다.
 //   · 카카오 검색 캐시(표지·소개·출판사)는 AI 프롬프트에 넣지 않는다(카카오 약관: AI 입력 금지).
-//   · Gemini 2.0 Flash(기존 GEMINI_API_KEY) + 입력 해시(SHA-256) 인메모리 캐시(최대 500개 · 24시간)
+//   · Gemini 3.6 Flash(기존 GEMINI_API_KEY · gemini-2.0-flash 는 2026-06-01 종료) + 입력 해시(SHA-256) 인메모리 캐시(최대 500개 · 24시간)
 //     → 같은 책장을 다시 열면 Gemini 호출 0회(cached: true). DB 쓰기 0 · DB 규칙 변경 0.
 //   · 사용 한도: 기존 슬라이딩 윈도우(IP 한도 + 토큰이 있으면 uid 한도) + 서버 전체 일일 AI 상한(consumeAiDaily).
 // ══════════════════════════════════════════════════════════════════════
@@ -1750,8 +1750,10 @@ const TASTE_MAX_THEMES = 4;
 const TASTE_THEME_BOOKS_MAX = 6;
 const TASTE_CACHE_MAX = 500;
 const TASTE_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
-const TASTE_GEMINI_TIMEOUT_MS = 15000;
-const TASTE_GEMINI_URL = 'https://generativelanguage.googleapis.com/v1/models/gemini-2.0-flash:generateContent';
+const TASTE_GEMINI_TIMEOUT_MS = 20000;
+// gemini-2.0-flash 는 2026-06-01 에 종료됐다(Google 권장 대체 모델: gemini-3.6-flash · 신규 모델 문서 경로 v1beta).
+const TASTE_GEMINI_MODEL = 'gemini-3.6-flash';
+const TASTE_GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/models/' + TASTE_GEMINI_MODEL + ':generateContent';
 const _tasteCache = new Map(); // hash → { at, report }
 
 // 사용자 입력 문자열 정리 — HTML 태그·엔티티 제거(stripTags) + 남은 < > 제거, 공백 하나, 길이 제한
@@ -1917,12 +1919,16 @@ function normalizeTasteReport(parsed, books) {
     return { headline, sourceNote, themes };
 }
 
-// Gemini 2.0 Flash 호출 — 15초 타임아웃. 실패 원인은 서버 로그에만 남기고 응답에는 고정 문구만 내려준다.
+// Gemini 3.6 Flash 호출 — 20초 타임아웃. 실패 원인은 서버 로그에만 남기고 응답에는 고정 문구 + 안전한 reason 코드만 내려준다.
 async function tasteCallGemini(prompt) {
     let timer = null;
     try {
         const timeoutPromise = new Promise((resolve, reject) => {
-            timer = setTimeout(() => reject(new Error('gemini_timeout')), TASTE_GEMINI_TIMEOUT_MS);
+            timer = setTimeout(() => {
+                const err = new Error('gemini_timeout');
+                err.code = 'gemini_timeout';
+                reject(err);
+            }, TASTE_GEMINI_TIMEOUT_MS);
             if (timer && typeof timer.unref === 'function') timer.unref();
         });
         const call = fetch(TASTE_GEMINI_URL + '?key=' + encodeURIComponent(process.env.GEMINI_API_KEY), {
@@ -1930,16 +1936,24 @@ async function tasteCallGemini(prompt) {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 contents: [{ role: 'user', parts: [{ text: prompt }] }],
-                generationConfig: { temperature: 0.8, topP: 0.95, maxOutputTokens: 1024, responseMimeType: 'application/json' }
+                generationConfig: { temperature: 0.8, topP: 0.95, maxOutputTokens: 4096, responseMimeType: 'application/json' }
             })
         });
         const r = await Promise.race([call, timeoutPromise]);
-        if (!r || !r.ok) throw new Error('gemini_http_' + (r ? r.status : 'none'));
+        if (!r || !r.ok) {
+            const err = new Error('gemini_http_' + (r ? r.status : 'none'));
+            err.code = err.message;
+            throw err;
+        }
         const data = await r.json();
-        const text = data && data.candidates && data.candidates[0] && data.candidates[0].content
-            && data.candidates[0].content.parts && data.candidates[0].content.parts[0]
-            ? data.candidates[0].content.parts[0].text : '';
-        return String(text || '');
+        const parts = data && data.candidates && data.candidates[0] && data.candidates[0].content
+            && data.candidates[0].content.parts;
+        let text = '';
+        if (Array.isArray(parts)) {
+            // thinking 모델이 thought 파트를 섞어 보내도 답변 텍스트(thought !== true)만 이어 붙인다
+            parts.forEach(part => { if (part && part.thought !== true && typeof part.text === 'string' && part.text) text += part.text; });
+        }
+        return text;
     } finally {
         if (timer && typeof clearTimeout === 'function') clearTimeout(timer);
     }
@@ -1993,10 +2007,12 @@ app.post('/books/taste-summary', async (req, res) => {
         tasteCacheSet(cacheKey, report);
         res.json(Object.assign({}, report, { cached: false, bookCount: books.length }));
     } catch (e) {
-        const reason = String((e && e.message) || 'unknown').replace(/key=[^&\s]+/gi, 'key=***');
-        console.error('[taste-summary] gemini failed: ' + reason);
+        const code = String((e && e.code) || 'gemini_unknown');
+        const detail = String((e && e.message) || 'unknown').replace(/key=[^&\s]+/gi, 'key=***');
+        console.error('[taste-summary] gemini failed: ' + code + ' — ' + detail);
         res.status(502).json({
             error: 'ai_unavailable',
+            reason: code,
             message: lang === 'en' ? 'Could not load the taste report. Please try again in a moment.' : '취향 리포트를 잠시 불러오지 못했어요. 잠시 후 다시 시도해 주세요.'
         });
     }
