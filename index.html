@@ -2613,6 +2613,38 @@ html[data-cute-mode="cute"] .bt-tab.active { background: var(--accent-color); co
         radial-gradient(ellipse at 50% 50%, transparent 0 33%, var(--bt-rug-ring) 34% 36.5%, transparent 37.5% 48%, var(--bt-rug-ring) 49% 51%, transparent 52%),
         radial-gradient(ellipse at 50% 50%, var(--bt-rug) 0 70%, transparent 72%);
 }
+/* ── PR #53: 매트 블랙 펜던트 스포트라이트 + 따뜻한 빛줄기 ──
+   가로형(wide)은 방 중앙(50%), 세로형(tall)은 세로 책장 한가운데(54.5%)에 매달린다.
+   .bt-pendant-cone 은 전구(방 높이 ~13.4%)에서 아래로 퍼지는 원뿔형 빛 — mask 로 아래로 갈수록
+   부드럽게 사라져 책장·책등 글씨를 덮거나 잘리지 않는다. */
+.bt-pendant {
+    position: absolute; top: 0; left: var(--bt-spot-x, 50%); width: 14%;
+    transform: translateX(-50%); z-index: 6; pointer-events: none;
+}
+.bt-pendant-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.bt-pendant-bulb { filter: drop-shadow(0 0 3px rgba(255,226,150,0.9)); }
+.bt-room[data-shelf-style="tall"] { --bt-spot-x: 54.5%; }
+.bt-pendant-halo {
+    position: absolute; left: calc(var(--bt-spot-x, 50%) - 17%); top: -3%; width: 34%; height: 34%;
+    z-index: 4; pointer-events: none;
+    background: radial-gradient(closest-side, rgba(255,232,170,0.30) 0%, rgba(255,226,150,0.12) 46%, rgba(255,226,150,0) 100%);
+}
+.bt-pendant-cone {
+    position: absolute; left: 0; right: 0; top: 13.4%; height: 54%;
+    z-index: 5; pointer-events: none;
+    background: conic-gradient(from 180deg at var(--bt-spot-x, 50%) 0%,
+        rgba(255,226,150,0.40) 0deg, rgba(255,224,150,0.21) 11deg, rgba(255,220,140,0.07) 20deg, rgba(255,220,140,0) 28deg 332deg, rgba(255,220,140,0.07) 340deg, rgba(255,224,150,0.21) 349deg, rgba(255,226,150,0.40) 360deg);
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,0.84) 34%, rgba(0,0,0,0.30) 68%, rgba(0,0,0,0) 100%);
+    mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,0.84) 34%, rgba(0,0,0,0.30) 68%, rgba(0,0,0,0) 100%);
+    filter: blur(1.4px);
+}
+.bt-room[data-mood="dawn"] .bt-pendant-halo {
+    background: radial-gradient(closest-side, rgba(255,226,150,0.40) 0%, rgba(255,218,140,0.15) 48%, rgba(255,218,140,0) 100%);
+}
+.bt-room[data-mood="dawn"] .bt-pendant-cone {
+    background: conic-gradient(from 180deg at var(--bt-spot-x, 50%) 0%,
+        rgba(255,214,126,0.50) 0deg, rgba(255,212,124,0.26) 11deg, rgba(255,208,116,0.08) 20deg, rgba(255,208,116,0) 28deg 332deg, rgba(255,208,116,0.08) 340deg, rgba(255,212,124,0.26) 349deg, rgba(255,214,126,0.50) 360deg);
+}
 /* 창문 — 나무 창틀·창살·창턱·커튼·창밖이 모두 인라인 SVG */
 .bt-win { position: absolute; left: 3%; top: 1.8%; width: 33%; height: 36%; z-index: 2; pointer-events: none; }
 .bt-win svg { display: block; width: 100%; height: 100%; overflow: visible; }
@@ -2681,13 +2713,16 @@ html[data-cute-mode="cute"] .bt-tab.active { background: var(--accent-color); co
     padding: 10px 11px 12px; box-sizing: border-box;
     border-radius: 4px 4px 2px 2px;
     background:
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.045) 0 1px, rgba(0,0,0,0) 1px 6px, rgba(55,32,14,0.05) 6px 7px, rgba(0,0,0,0) 7px 12px),
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.03) 0 1px, rgba(0,0,0,0) 1px 4px),
         repeating-linear-gradient(90deg, var(--bt-wood-grain) 0 1px, rgba(0,0,0,0) 1px 7px),
         linear-gradient(90deg, var(--bt-wood-hi) 0%, var(--bt-wood) 12%, var(--bt-wood) 88%, var(--bt-wood-mid) 100%);
     box-shadow:
         inset 2px 0 0 rgba(255,255,255,0.18),
         inset -2px 0 0 rgba(0,0,0,0.14),
         inset 0 0 0 1px rgba(70,45,25,0.30),
-        0 7px 12px -4px var(--bt-shadow-contact);
+        0 3px 4px -1px rgba(30,18,8,0.26),
+        0 10px 15px -4px var(--bt-shadow-contact);
 }
 .bt-shelf::before {
     content: ""; position: absolute; left: -2.4%; right: -2.4%; top: -3.6%; height: 7.4%;
@@ -2709,12 +2744,14 @@ html[data-cute-mode="cute"] .bt-tab.active { background: var(--accent-color); co
     min-height: 0;
     border-radius: 2px;
     background:
-        linear-gradient(180deg, rgba(30,18,8,0.42) 0%, rgba(30,18,8,0.16) 18%, rgba(30,18,8,0.04) 42%, rgba(30,18,8,0) 100%),
+        repeating-linear-gradient(90deg, rgba(0,0,0,0.05) 0 1px, rgba(0,0,0,0) 1px 6px, rgba(255,255,255,0.035) 9px 10px, rgba(0,0,0,0) 10px 15px),
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.035) 0 1px, rgba(0,0,0,0) 1px 5px),
+        linear-gradient(180deg, rgba(30,18,8,0.34) 0%, rgba(30,18,8,0.12) 18%, rgba(30,18,8,0.03) 42%, rgba(30,18,8,0) 100%),
         linear-gradient(180deg, var(--bt-bay-hi) 0%, var(--bt-bay) 100%);
     box-shadow:
-        inset 0 8px 9px -5px rgba(25,14,6,0.55),
-        inset 6px 0 7px -5px rgba(25,14,6,0.5),
-        inset -6px 0 7px -5px rgba(25,14,6,0.5),
+        inset 0 8px 14px -4px rgba(20,12,6,0.42),
+        inset 6px 0 10px -6px rgba(20,12,6,0.28),
+        inset -6px 0 10px -6px rgba(20,12,6,0.28),
         inset 0 -2px 0 var(--bt-wood-dark),
         inset 0 1px 0 rgba(255,255,255,0.10);
 }
@@ -2726,7 +2763,7 @@ html[data-cute-mode="cute"] .bt-tab.active { background: var(--accent-color); co
     width: 13px;
     min-height: 22px;
     border-radius: 2.5px 2.5px 1px 1px;
-    box-shadow: inset -2px 0 0 rgba(0,0,0,0.20), inset 1px 0 0 rgba(255,255,255,0.26), 0 1px 1px rgba(20,12,5,0.25);
+    box-shadow: inset -2px 0 0 rgba(0,0,0,0.22), inset 1px 0 0 rgba(255,255,255,0.24), inset 0 1px 0 rgba(255,255,255,0.20), 0 2px 3px rgba(20,12,5,0.32);
     position: relative;
     overflow: hidden;
     cursor: default;
@@ -15735,6 +15772,21 @@ function btRoomBackdropSvg() {
         '</g>';
     return s;
 }
+// PR #53: 매트 블랙 돔 펜던트 — 천장 위에서 내려오는 전선 + 반구 돔 + 따뜻한 전구 입가.
+// id 를 쓰지 않아 내 책방·방문 책방 두 방에 겹쳐 그려도 안전하다.
+function btPendantSvg() {
+    return '<svg class="bt-pendant-svg" viewBox="0 0 60 58" width="100%" height="100%" preserveAspectRatio="xMidYMin meet" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">' +
+        '<line x1="30" y1="0" x2="30" y2="21" stroke="#24272a" stroke-width="1.8"/>' +
+        '<rect x="26.8" y="19.2" width="6.4" height="4.8" rx="1.5" fill="#2e3133" stroke="#1b1d1f" stroke-width="0.9"/>' +
+        '<path d="M 30 22 C 24.4 22.4 18.4 26.4 14.6 31.6 C 11.4 35.8 9.2 40.8 8 45 L 52 45 C 50.8 40.8 48.6 35.8 45.4 31.6 C 41.6 26.4 35.6 22.4 30 22 Z" fill="#2e3133" stroke="#1b1d1f" stroke-width="1.2" stroke-linejoin="round"/>' +
+        '<path d="M 19.2 28.4 C 15.6 32.2 12.6 37.4 11.2 42" fill="none" stroke="rgba(255,255,255,0.20)" stroke-width="1.5" stroke-linecap="round"/>' +
+        '<ellipse cx="30" cy="45" rx="22" ry="3.1" fill="#3c4043" stroke="#1b1d1f" stroke-width="1"/>' +
+        '<g class="bt-pendant-bulb">' +
+            '<ellipse cx="30" cy="45.3" rx="18" ry="2.2" fill="#ffe6a8"/>' +
+            '<ellipse cx="30" cy="45.3" rx="10.5" ry="1.4" fill="#fff8df"/>' +
+        '</g>' +
+        '</svg>';
+}
 function btRoomMarkup() {
     return '<div class="bt-room-bg" aria-hidden="true"></div>' +
         '<svg class="bt-room-svg" viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">' + btRoomBackdropSvg() + '</svg>' +
@@ -15742,6 +15794,9 @@ function btRoomMarkup() {
         '<div class="bt-shelf"></div>' +
         '<div class="bt-rug" aria-hidden="true"></div>' +
         '<div class="bt-props"></div>' +
+        '<div class="bt-pendant-halo" aria-hidden="true"></div>' +
+        '<div class="bt-pendant-cone" aria-hidden="true"></div>' +
+        '<div class="bt-pendant" aria-hidden="true">' + btPendantSvg() + '</div>' +
         '<div class="bt-room-shade" aria-hidden="true"></div>';
 }
 function btSetupRoom(el) {
@@ -16112,54 +16167,72 @@ function btPropSvg(kind) {
             '</svg>';
     }
     if (kind === 'cushion') {
-        // PR #51: 스툴/쿠션 → 아늑한 원목 흔들의자 (ID 'cushion' 유지 — 저장된 props·propPos 호환)
-        // 곡선 로커 러너 두 개 · 만들어진 다리 네 개 · 아치형 크레스트 레일과 5개 슬랫 등받이 ·
-        // 굽은 팔걸이 두 개 · 도톰한 크림 좌석 쿠션(#fbf7ef) · 기댄 코랄 스로우 필로우(#D47B73)
+        // PR #53: 흔들의자 3/4 옆모습 리드로 (ID 'cushion' 유지 — 저장된 props·propPos 호환)
+        // download/btalk-spotlight-shelf-mockup.png 무드 — 앞쪽(왼쪽)을 살짝 바라보는 3/4 측면:
+        //   · 바닥 타원 그림자 위에 나란히 놓인 곡선 로커 러너 2개 (앞·뒤 끝이 살짝 들린 곡선)
+        //   · 뒤로 ~13° 젖힌 등받이 기둥 2개 · 같은 각도로 정렬된 가는 슬랫(스핀들) 5개 · 아치형 크레스트 레일
+        //   · 좌판 앞·옆 나무 프레임(엷은 앞판 + 진한 옆판) · 다리 4개(먼 쪽은 진한 톤) · 가로 스트레처
+        //   · 도톰한 크림 좌석 쿠션(#fbf7ef)이 좌판 위에 단단히 · 코랄 스로우 필로우(#D47B73)가 등받이에 기대어 좌석에 놓임
+        //   · 굽은 원목 팔걸이 2개(먼 쪽은 뒤에, 가까운 쪽은 앞 기둥과 함께 앞으로 스크롤)
         return head('0 0 120 112') +
-            '<ellipse cx="60" cy="106.5" rx="47" ry="4.4" fill="rgba(60,40,25,0.18)"/>' +
-            // 먼 쪽(뒤) 로커 러너 + 먼 쪽 다리 (앞·뒤)
-            '<path d="M 26 83 C 42 100 94 101 116 83" fill="none" stroke="#7b5e4c" stroke-width="6.6" stroke-linecap="round"/>' +
-            '<path d="M 26 83 C 42 100 94 101 116 83" fill="none" stroke="#a97c52" stroke-width="4.2" stroke-linecap="round"/>' +
-            '<path d="M 26 66 L 29 88 M 95 68 L 104 92" fill="none" stroke="#7b5e4c" stroke-width="5.6" stroke-linecap="round"/>' +
-            '<path d="M 26 66 L 29 88 M 95 68 L 104 92" fill="none" stroke="#a97c52" stroke-width="3.4" stroke-linecap="round"/>' +
-            // 가까운 쪽 로커 러너 + 다리 (앞·뒤)
-            '<path d="M 4 86 C 22 106 76 108 102 88" fill="none" stroke="#7b5e4c" stroke-width="7.6" stroke-linecap="round"/>' +
-            '<path d="M 4 86 C 22 106 76 108 102 88" fill="none" stroke="#c99a6e" stroke-width="5" stroke-linecap="round"/>' +
-            '<path d="M 8 88 C 26 104 74 106 98 90" fill="none" stroke="rgba(255,255,255,0.30)" stroke-width="1.1" stroke-linecap="round"/>' +
-            '<path d="M 18 72 L 12 95 M 84 74 L 93 100" fill="none" stroke="#7b5e4c" stroke-width="6.4" stroke-linecap="round"/>' +
-            '<path d="M 18 72 L 12 95 M 84 74 L 93 100" fill="none" stroke="#c99a6e" stroke-width="4" stroke-linecap="round"/>' +
-            // 등받이 — 기둥 두 개 · 슬랫 다섯 개(살짝 뒤로 젖힘) · 아치형 크레스트 레일
-            '<path d="M 48 64 L 61 13 M 92 68 L 105 15" fill="none" stroke="#7b5e4c" stroke-width="7" stroke-linecap="round"/>' +
-            '<path d="M 48 64 L 61 13 M 92 68 L 105 15" fill="none" stroke="#c99a6e" stroke-width="4.6" stroke-linecap="round"/>' +
-            '<path d="M 54 63 L 66.5 19 M 62 64 L 74.5 19.5 M 70 65 L 82.5 20 M 78 66 L 90.5 20.5 M 86 67 L 98.5 21" fill="none" stroke="#7b5e4c" stroke-width="4.4" stroke-linecap="round"/>' +
-            '<path d="M 54 63 L 66.5 19 M 62 64 L 74.5 19.5 M 70 65 L 82.5 20 M 78 66 L 90.5 20.5 M 86 67 L 98.5 21" fill="none" stroke="#d6a97b" stroke-width="2.4" stroke-linecap="round"/>' +
-            '<path d="M 55 15 Q 83 1 110 15 L 110 25 Q 83 12 57 27 Z" fill="#c99a6e" stroke="#7b5e4c" stroke-width="1.6" stroke-linejoin="round"/>' +
-            '<path d="M 61 16 Q 83 6 105 16" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="1.3" stroke-linecap="round"/>' +
-            // 좌판 나무 프레임 + 도톰한 크림 쿠션
-            '<path d="M 6 69 L 99 73 Q 102 74 102 78 Q 102 82 98 82 L 10 78 Q 5 77 5 73 Z" fill="#b58555" stroke="#7b5e4c" stroke-width="1.5" stroke-linejoin="round"/>' +
-            '<path d="M 9 74 L 99 77" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.1" stroke-linecap="round"/>' +
-            '<path d="M 8 63 C 8 57 12 53 19 53 L 86 57 C 94 57 99 61 99 67 L 99 70 C 99 76 95 80 88 80 L 19 76 C 12 75 8 71 8 66 Z" fill="#fbf7ef"/>' +
-            '<path d="M 19 76 C 12 75 8 71 8 66 L 8 63 C 25 67 65 69 99 67 L 99 70 C 99 76 95 80 88 80 Z" fill="#e9dfcc"/>' +
-            '<path d="M 8 63 C 8 57 12 53 19 53 L 86 57 C 94 57 99 61 99 67 L 99 70 C 99 76 95 80 88 80 L 19 76 C 12 75 8 71 8 66 Z" fill="none" stroke="#7b5e4c" stroke-width="1.6" stroke-linejoin="round"/>' +
-            '<path d="M 9 62 C 12 57 17 55 24 55 L 82 58" fill="none" stroke="rgba(255,255,255,0.9)" stroke-width="1.6" stroke-linecap="round"/>' +
-            '<path d="M 16 72 C 38 75 68 76 94 74" fill="none" stroke="#d8cdb7" stroke-width="1.1" stroke-linecap="round"/>' +
-            // 먼 쪽(왼쪽) 팔걸이 — 등받이 왼 기둥에서 앞으로 굽어 내려온다
-            '<path d="M 53 43 C 40 40 22 39 12 41" fill="none" stroke="#7b5e4c" stroke-width="6.4" stroke-linecap="round"/>' +
-            '<path d="M 53 43 C 40 40 22 39 12 41" fill="none" stroke="#c99a6e" stroke-width="4" stroke-linecap="round"/>' +
-            '<path d="M 12 41 C 9 43 9 49 11 56 L 15 68" fill="none" stroke="#7b5e4c" stroke-width="6" stroke-linecap="round"/>' +
-            '<path d="M 12 41 C 9 43 9 49 11 56 L 15 68" fill="none" stroke="#c99a6e" stroke-width="3.6" stroke-linecap="round"/>' +
-            // 코랄 스로우 필로우 — 등받이에 기대어 놓음
-            '<g transform="rotate(-7 67 54)">' +
-            '<rect x="49" y="39" width="36" height="30" rx="6" fill="#D47B73" stroke="#a85550" stroke-width="1.4"/>' +
-            '<path d="M 55 44 C 61 47 71 47 80 44" fill="none" stroke="#e59a92" stroke-width="1.6" stroke-linecap="round" opacity="0.8"/>' +
-            '<path d="M 52 64 C 62 68 78 68 84 63" fill="none" stroke="#b85f58" stroke-width="1.8" stroke-linecap="round" opacity="0.65"/>' +
-            '<path d="M 56 46 C 60 52 60 58 56 62" fill="none" stroke="#e59a92" stroke-width="1.3" stroke-linecap="round" opacity="0.7"/>' +
+            '<ellipse cx="60" cy="105.2" rx="47" ry="4.3" fill="rgba(60,40,25,0.18)"/>' +
+            // 먼 쪽(뒤) 로커 러너
+            '<path d="M 28 89 C 34 98.5 58 102.5 78 96 C 88 92.6 96 86.6 101 79" fill="none" stroke="#7b5e4c" stroke-width="5.6" stroke-linecap="round"/>' +
+            '<path d="M 28 89 C 34 98.5 58 102.5 78 96 C 88 92.6 96 86.6 101 79" fill="none" stroke="#a97c52" stroke-width="3.2" stroke-linecap="round"/>' +
+            // 먼 쪽 다리 2개 + 스트레처
+            '<path d="M 29.5 63.5 L 34 94.3 M 74.5 60.5 L 86.3 93.2" fill="none" stroke="#7b5e4c" stroke-width="5.4" stroke-linecap="round"/>' +
+            '<path d="M 29.5 63.5 L 34 94.3 M 74.5 60.5 L 86.3 93.2" fill="none" stroke="#b58555" stroke-width="3" stroke-linecap="round"/>' +
+            '<path d="M 34.4 85.6 L 82 82" fill="none" stroke="#7b5e4c" stroke-width="4.2" stroke-linecap="round"/>' +
+            '<path d="M 34.4 85.6 L 82 82" fill="none" stroke="#b58555" stroke-width="2.2" stroke-linecap="round"/>' +
+            // 먼 쪽(왼) 등받이 기둥 — 뒤로 젖힘
+            '<path d="M 76 60 L 89 12.5" fill="none" stroke="#7b5e4c" stroke-width="6.2" stroke-linecap="round"/>' +
+            '<path d="M 76 60 L 89 12.5" fill="none" stroke="#b58555" stroke-width="3.4" stroke-linecap="round"/>' +
+            // 먼 쪽(왼) 팔걸이 + 앞 기둥 — 등받이 기둥에서 앞으로 굽어 내려와 좌판 앞 모서리로
+            '<path d="M 83.5 41.4 C 72 39.4 42 38.8 16 41.4" fill="none" stroke="#7b5e4c" stroke-width="5" stroke-linecap="round"/>' +
+            '<path d="M 83.5 41.4 C 72 39.4 42 38.8 16 41.4" fill="none" stroke="#b58555" stroke-width="2.8" stroke-linecap="round"/>' +
+            '<path d="M 16 41.4 C 12.4 42.6 11.4 46.4 12.4 51.6 L 17.8 64.5" fill="none" stroke="#7b5e4c" stroke-width="4.8" stroke-linecap="round"/>' +
+            '<path d="M 16 41.4 C 12.4 42.6 11.4 46.4 12.4 51.6 L 17.8 64.5" fill="none" stroke="#b58555" stroke-width="2.7" stroke-linecap="round"/>' +
+            // 등받이 슬랫(스핀들) 5개 — 가늘고 위가 좁은 쐐기꼴, 등받이 기울기와 나란히
+            '<path d="M 89.8 19.9 L 91.2 20.3 L 81.7 59.7 L 79.3 58.9 Z M 92.8 20.5 L 94.2 20.9 L 83.7 60.4 L 81.3 59.6 Z M 95.8 21.0 L 97.2 21.4 L 85.7 61.2 L 83.3 60.4 Z M 98.8 21.6 L 100.2 22.0 L 87.7 61.9 L 85.3 61.1 Z M 101.8 22.1 L 103.2 22.5 L 89.7 62.7 L 87.3 61.9 Z" fill="#cfa070" stroke="#7b5e4c" stroke-width="1.05" stroke-linejoin="round"/>' +
+            // 가까운 쪽(오른) 등받이 기둥
+            '<path d="M 92 66.5 L 106.6 17" fill="none" stroke="#7b5e4c" stroke-width="6.8" stroke-linecap="round"/>' +
+            '<path d="M 92 66.5 L 106.6 17" fill="none" stroke="#c99a6e" stroke-width="4" stroke-linecap="round"/>' +
+            '<path d="M 93.6 64 L 107.8 17.6" fill="none" stroke="rgba(255,255,255,0.24)" stroke-width="1.1" stroke-linecap="round"/>' +
+            // 아치형 크레스트 레일
+            '<path d="M 84.6 12.4 C 91 6.8 101 7 109.4 14.6 L 108.6 22.4 C 100.6 15.8 91.6 15.2 85.4 19.8 Z" fill="#c99a6e" stroke="#7b5e4c" stroke-width="1.5" stroke-linejoin="round"/>' +
+            '<path d="M 89 12.4 C 94 9 101.6 9.4 106.8 13.6" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="1.3" stroke-linecap="round"/>' +
+            // 가까운 쪽(앞) 로커 러너 — 먼 쪽 러너와 나란히(+12,+5) 놓인 곡선, 앞·뒤 끝이 살짝 들림
+            '<path d="M 40 94 C 46 103.5 70 107.5 90 101 C 100 98 108 92 113 84" fill="none" stroke="#7b5e4c" stroke-width="6.2" stroke-linecap="round"/>' +
+            '<path d="M 40 94 C 46 103.5 70 107.5 90 101 C 100 98 108 92 113 84" fill="none" stroke="#c99a6e" stroke-width="3.8" stroke-linecap="round"/>' +
+            '<path d="M 43.4 96.6 C 49.4 101.2 68 103.8 86 99.4" fill="none" stroke="rgba(255,255,255,0.30)" stroke-width="1.1" stroke-linecap="round"/>' +
+            // 가까운 쪽 다리 2개 + 스트레처
+            '<path d="M 45 67 L 50 100.6 M 89.5 64 L 99 97.6" fill="none" stroke="#7b5e4c" stroke-width="6.2" stroke-linecap="round"/>' +
+            '<path d="M 45 67 L 50 100.6 M 89.5 64 L 99 97.6" fill="none" stroke="#c99a6e" stroke-width="3.6" stroke-linecap="round"/>' +
+            '<path d="M 48.4 88 L 94.6 84.4" fill="none" stroke="#7b5e4c" stroke-width="4.4" stroke-linecap="round"/>' +
+            '<path d="M 48.4 88 L 94.6 84.4" fill="none" stroke="#c99a6e" stroke-width="2.4" stroke-linecap="round"/>' +
+            // 좌판 나무 프레임 — 앞판(밝음) + 옆판(그늘)
+            '<path d="M 19.5 65 L 44.5 73 L 45.5 81 L 21 73.2 Z" fill="#c99a6e" stroke="#7b5e4c" stroke-width="1.5" stroke-linejoin="round"/>' +
+            '<path d="M 44.5 73 L 92.5 66.2 L 92.5 74 L 45.5 81 Z" fill="#b58555" stroke="#7b5e4c" stroke-width="1.5" stroke-linejoin="round"/>' +
+            '<path d="M 22 67.2 L 43.4 74.2" fill="none" stroke="rgba(255,255,255,0.24)" stroke-width="1.1" stroke-linecap="round"/>' +
+            // 도톰한 크림 좌석 쿠션 — 옆면(그늘) 먼저, 윗면(#fbf7ef) 덮고, 하이라이트·주름선
+            '<path d="M 21.6 60.6 C 21 57.8 23.4 55.9 27 55.4 L 73.4 50.6 C 76.6 50.3 79.6 51.2 82.2 52.9 L 90.4 58.4 C 93.6 60.4 94.2 63.6 92.6 66 C 91.6 69.2 88.6 70.6 85 71.2 L 48 77.4 C 44.6 78 41.2 77.2 38.6 75.4 L 22.6 67.8 C 20.4 66.8 19.8 64.8 20.2 63 Z" fill="#e9dfcc" stroke="#7b5e4c" stroke-width="1.6" stroke-linejoin="round"/>' +
+            '<path d="M 21.6 60.6 C 21 57.8 23.4 55.9 27 55.4 L 73.4 50.6 C 76.6 50.3 79.6 51.2 82.2 52.9 L 90.4 58.4 C 92.8 59.9 93.2 62.4 91 63.4 L 48.8 70.2 C 45.8 70.7 43.2 70 40.6 68.6 L 24 61.8 C 22.2 61 21.6 60.6 21.6 60.6 Z" fill="#fbf7ef"/>' +
+            '<path d="M 25 60.4 C 29 58.8 36 58 44 56.8 L 72 53.2" fill="none" stroke="rgba(255,255,255,0.92)" stroke-width="1.6" stroke-linecap="round"/>' +
+            '<path d="M 25 66.4 C 31 69 36.6 71.2 41.6 72.8 C 60 71.4 78 68.8 91.4 66" fill="none" stroke="#d8cdb7" stroke-width="1.1" stroke-linecap="round"/>' +
+            // 코랄 스로우 필로우 — 등받이에 기대어 좌석 위에 자연스럽게 놓임
+            '<g transform="rotate(4 57 47)">' +
+            '<rect x="39" y="31" width="36" height="32" rx="8" fill="#D47B73" stroke="#a85550" stroke-width="1.4"/>' +
+            '<path d="M 46 36 C 52 33.4 62 33.2 69 35.6" fill="none" stroke="#e59a92" stroke-width="1.6" stroke-linecap="round" opacity="0.85"/>' +
+            '<path d="M 43 58 C 52 60.6 63 60 72 56.6" fill="none" stroke="#b85f58" stroke-width="1.8" stroke-linecap="round" opacity="0.7"/>' +
+            '<path d="M 44 40 C 42.4 46 42.8 52 45 57" fill="none" stroke="#b85f58" stroke-width="1.3" stroke-linecap="round" opacity="0.55"/>' +
+            '<path d="M 71 39 C 73 45 72.6 51 70.4 56" fill="none" stroke="#b85f58" stroke-width="1.3" stroke-linecap="round" opacity="0.55"/>' +
             '</g>' +
-            // 가까운 쪽(오른쪽) 팔걸이 — 등받이 오른 기둥에서 앞으로, 앞 기둥은 쿠션 앞을 지나 좌판까지
-            '<path d="M 98 46 C 88 44 72 43 64 45" fill="none" stroke="#7b5e4c" stroke-width="7" stroke-linecap="round"/>' +
-            '<path d="M 98 46 C 88 44 72 43 64 45" fill="none" stroke="#d6a97b" stroke-width="4.6" stroke-linecap="round"/>' +
-            '<path d="M 64 45 C 60 46 59 52 59 58 L 58 76" fill="none" stroke="#7b5e4c" stroke-width="6.6" stroke-linecap="round"/>' +
-            '<path d="M 64 45 C 60 46 59 52 59 58 L 58 76" fill="none" stroke="#d6a97b" stroke-width="4.2" stroke-linecap="round"/>' +
+            // 가까운 쪽(오른) 팔걸이 + 앞 기둥(스크롤) — 필로우 옆을 지나 좌석 앞으로
+            '<path d="M 98 47.2 C 89 45.2 71 44.8 60.4 47.4" fill="none" stroke="#7b5e4c" stroke-width="5.8" stroke-linecap="round"/>' +
+            '<path d="M 98 47.2 C 89 45.2 71 44.8 60.4 47.4" fill="none" stroke="#d6a97b" stroke-width="3.6" stroke-linecap="round"/>' +
+            '<path d="M 94 45.6 C 86 44.2 72 44 63 45.8" fill="none" stroke="rgba(255,255,255,0.24)" stroke-width="1" stroke-linecap="round"/>' +
+            '<path d="M 60.4 47.4 C 55.6 48.4 53.4 51.8 53.2 56.2 L 49.4 79.4" fill="none" stroke="#7b5e4c" stroke-width="5.4" stroke-linecap="round"/>' +
+            '<path d="M 60.4 47.4 C 55.6 48.4 53.4 51.8 53.2 56.2 L 49.4 79.4" fill="none" stroke="#d6a97b" stroke-width="3.3" stroke-linecap="round"/>' +
             '</svg>';
     }
     if (kind === 'maltese') {
@@ -16255,67 +16328,59 @@ function btPropSvg(kind) {
             '</svg>';
     }
     if (kind === 'gecko') {
-        // PR #52 신규: 통통한 화이트(아이보리) 게코 — 크레스티드/레오파드 게코 느낌의 동글한 몸,
-        // 아이보리 몸(#fcf8f0)·크림 배(#f3e7d3)·펄 톤 작은 점무늬(#dfd4c6), #7b5e4c 외곽선,
-        // 크고 반짝이는 갈색 눈 + 하얀 캐치라이트, 웃는 입, 발그레 볼터치(#eab4a8), 동그랗게 말린 꼬리·작은 발가락
+        // PR #53: 화이트(아이보리) 게코 리드로 — PR #52 의 넓적한 개구리형 머리·큰 눈·긴 웃는 입을 버리고
+        // 책장 위에 앉은 도마뱀(btalk-spotlight-shelf-mockup.png)처럼 옆 3/4 측면의 매끄러운 실루엣으로:
+        //   · 왼쪽을 살짝 바라보는 작고 가느다란 머리·뾰족한 주둥이, 자연스러운 크기의 짙은 갈색 반짝눈 하나
+        //   · 짧고 부드러운 미소 + 작은 콧구멍 + 연한 장미빛 볼터치(#eab4a8)
+        //   · 등 곡선이 매끄럽게 이어져 오른쪽으로 뻗어 내려가는 S 곡선 꼬리(끝으로 갈수록 가늘어짐)
+        //   · 바닥에 납작하게 놓인 작고 단정한 앞·뒤 발(발가락 3개씩)
+        //   · 아이보리 몸(#fcf8f0) · 크림 배(#f3e7d3) · 펄 톤 점무늬(#dfd4c6) · 등 그늘(#ece3d6) · #7b5e4c 외곽선
         return head('0 0 72 60') +
-            '<ellipse cx="36" cy="56.8" rx="26.5" ry="2.9" fill="rgba(60,40,25,0.17)"/>' +
-            // 동그랗게 말린 꼬리 (왼쪽) — 외곽선 스트로크 → 아이보리 속 → 윤기 → 점무늬
-            '<path d="M 26 46 C 16 50.5 5.5 46 4.4 37 C 3.6 30 8.4 23.6 14.6 24.6 C 19.2 25.4 20.6 30.4 17.6 33.2 C 15.2 35.4 11.6 33.8 11.8 30.8" fill="none" stroke="#7b5e4c" stroke-width="8.6" stroke-linecap="round"/>' +
-            '<path d="M 26 46 C 16 50.5 5.5 46 4.4 37 C 3.6 30 8.4 23.6 14.6 24.6 C 19.2 25.4 20.6 30.4 17.6 33.2 C 15.2 35.4 11.6 33.8 11.8 30.8" fill="none" stroke="#f7f2e8" stroke-width="6" stroke-linecap="round"/>' +
-            '<path d="M 23.5 44.8 C 15.5 47.6 8.4 44 7 37.4" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="1.1" stroke-linecap="round"/>' +
-            '<circle cx="11" cy="46.6" r="1.3" fill="#dfd4c6"/>' +
-            '<circle cx="6.4" cy="38.4" r="1.1" fill="#dfd4c6"/>' +
-            '<circle cx="8" cy="30.2" r="1.1" fill="#dfd4c6"/>' +
-            '<circle cx="14.8" cy="25.8" r="1" fill="#dfd4c6"/>' +
-            // 통통한 몸통 (아이보리)
-            '<path d="M 38 21 C 52 21.5 61 31 61 42.5 C 61 52 52 58.5 40 59 C 27 59.5 16.5 54 15.5 44 C 14.5 32 25 21 38 21 Z" fill="#fcf8f0" stroke="#7b5e4c" stroke-width="1.6" stroke-linejoin="round"/>' +
+            '<ellipse cx="36" cy="56.4" rx="25" ry="2.7" fill="rgba(60,40,25,0.17)"/>' +
+            // 꼬리 — 몸통 뒤에서 오른쪽으로 부드럽게 뻗어 내려가는 S 곡선
+            '<path d="M 48.6 39.4 C 54.6 37.2 61.4 38.8 65.2 43.8 C 67.8 47.4 68.6 52.2 65.4 56.6 C 66.2 52.4 64.6 49 61.4 46.8 C 58.2 44.6 53.8 44.8 50.2 46.4 Z" fill="#fcf8f0" stroke="#7b5e4c" stroke-width="1.4" stroke-linejoin="round"/>' +
+            '<path d="M 52 40.8 C 56.4 39.6 61 40.8 63.8 44.4" fill="none" stroke="rgba(255,255,255,0.9)" stroke-width="1.1" stroke-linecap="round"/>' +
+            '<circle cx="55.4" cy="42.6" r="0.95" fill="#dfd4c6"/><circle cx="60.2" cy="45.6" r="0.9" fill="#dfd4c6"/><circle cx="62.8" cy="50.6" r="0.8" fill="#dfd4c6"/>' +
+            // 몸통 — 머리부터 매끄럽게 이어지는 등 곡선과 둥근 엉덩이, 배는 바닥에 납작하게
+            '<path d="M 7.8 28.8 C 7.6 26.4 9.6 24.2 12.4 22.6 C 15.6 20.6 19.8 20.4 22.4 22.8 C 24.6 25 25.2 28.4 27.6 30.6 C 33 29.8 42.4 31.2 48.2 35.6 C 52.6 39.4 53.8 46.4 51.6 51.4 C 49.4 56.2 44 57.4 38 57.4 L 25.4 57.4 C 21 57.4 16.6 55.4 14.8 50.8 C 13.4 46.4 14 41.4 13.4 37.4 C 12.6 35.4 10.4 34.2 9.4 32.6 C 8.2 31.4 7.6 30.2 7.8 28.8 Z" fill="#fcf8f0" stroke="#7b5e4c" stroke-width="1.5" stroke-linejoin="round"/>' +
             // 크림 배 패치
-            '<path d="M 46 29 C 55 32.5 59.5 39.5 58 47 C 56.5 54 50 58.5 42.5 59 C 36 59.4 31.5 55.5 31.5 49.5 C 31.5 40.5 38 32.5 46 29 Z" fill="#f3e7d3"/>' +
+            '<path d="M 15 52 C 13.6 46.4 14.2 41.4 13.8 37.8 C 16.6 39.4 18.8 42.6 19.8 46.8 C 20.8 51 22.8 54.6 25.6 57.2 L 25.4 57.2 C 21 57.2 16.8 55.4 15 52 Z" fill="#f3e7d3"/>' +
+            '<path d="M 25.4 57.2 L 37.6 57.2 C 43.8 57.2 49 56.2 51.4 51.6 C 51.8 54.6 49.4 57.4 44 57.4 L 25.4 57.4 Z" fill="#f3e7d3" opacity="0.9"/>' +
             // 등쪽 펄 톤 그늘
-            '<path d="M 16.5 43 C 16 33 26 23 39 21.5 C 30 25 23 31.5 21 39.5 C 19.5 46 21 52 25.5 56 C 19.5 52 17 47.5 16.5 43 Z" fill="#ece3d6"/>' +
-            // 몸통 점무늬
-            '<circle cx="20.5" cy="35" r="1.5" fill="#dfd4c6"/><circle cx="25.5" cy="29.5" r="1.1" fill="#dfd4c6"/><circle cx="19.5" cy="43" r="1.3" fill="#dfd4c6"/><circle cx="23" cy="49.5" r="1.1" fill="#dfd4c6"/><circle cx="28.5" cy="54.2" r="1.1" fill="#dfd4c6"/>' +
-            // 뒤쪽(왼) 발 — 발가락 먼저, 발바닥이 덮음
-            '<circle cx="20.4" cy="55.4" r="1.35" fill="#fcf8f0" stroke="#7b5e4c" stroke-width="1.1"/>' +
-            '<circle cx="23" cy="56.9" r="1.3" fill="#fcf8f0" stroke="#7b5e4c" stroke-width="1.1"/>' +
-            '<circle cx="26.4" cy="57" r="1.2" fill="#fcf8f0" stroke="#7b5e4c" stroke-width="1.1"/>' +
-            '<ellipse cx="26.2" cy="54.2" rx="5.2" ry="2.7" fill="#fcf8f0" stroke="#7b5e4c" stroke-width="1.3"/>' +
-            // 앞발 두 개 (가운데·오른쪽) + 동글 발가락
-            '<circle cx="43.4" cy="56.2" r="1.35" fill="#fcf8f0" stroke="#7b5e4c" stroke-width="1.1"/>' +
-            '<circle cx="41.2" cy="57.6" r="1.3" fill="#fcf8f0" stroke="#7b5e4c" stroke-width="1.1"/>' +
-            '<circle cx="37.4" cy="57.7" r="1.2" fill="#fcf8f0" stroke="#7b5e4c" stroke-width="1.1"/>' +
-            '<path d="M 33 47 C 37 48 40 51 41 54.5 L 35.5 56 C 34.5 53.8 33 52 31 50.6 Z" fill="#fcf8f0" stroke="#7b5e4c" stroke-width="1.4" stroke-linejoin="round"/>' +
-            '<ellipse cx="38.4" cy="55.4" rx="4.8" ry="2.6" fill="#fcf8f0" stroke="#7b5e4c" stroke-width="1.3"/>' +
-            '<circle cx="56.4" cy="56" r="1.35" fill="#fcf8f0" stroke="#7b5e4c" stroke-width="1.1"/>' +
-            '<circle cx="54.6" cy="57.6" r="1.3" fill="#fcf8f0" stroke="#7b5e4c" stroke-width="1.1"/>' +
-            '<circle cx="50.8" cy="57.7" r="1.2" fill="#fcf8f0" stroke="#7b5e4c" stroke-width="1.1"/>' +
-            '<path d="M 46 46.5 C 50 47.5 53.5 51 55 54.5 L 49.6 56.2 C 47.8 53.4 45.4 51.2 42.4 49.8 Z" fill="#fcf8f0" stroke="#7b5e4c" stroke-width="1.4" stroke-linejoin="round"/>' +
-            '<ellipse cx="51.6" cy="55.4" rx="4.8" ry="2.6" fill="#fcf8f0" stroke="#7b5e4c" stroke-width="1.3"/>' +
-            // 머리 (동글동글 큰 머리)
-            '<path d="M 22 18 C 21 8.5 30 2.5 41 2.5 C 52 2.5 61 8.5 60 18 C 59.5 24 53 28 41 28.4 C 29 28.8 22.5 24 22 18 Z" fill="#fcf8f0" stroke="#7b5e4c" stroke-width="1.6" stroke-linejoin="round"/>' +
-            // 머리 윗면 펄 톤 그늘 + 윤기
-            '<path d="M 22.5 16 C 23 8.5 31 3 41 3 C 31.5 5.2 26 10 25 16.5 Z" fill="#ece3d6" opacity="0.85"/>' +
-            '<path d="M 28.5 7.8 C 31.5 5.4 35.5 4.2 39.5 4" fill="none" stroke="rgba(255,255,255,0.95)" stroke-width="1.4" stroke-linecap="round"/>' +
-            // 머리 점무늬
-            '<circle cx="41.5" cy="5.6" r="1.1" fill="#dfd4c6"/><circle cx="24.2" cy="17.6" r="0.95" fill="#dfd4c6"/><circle cx="58.4" cy="18.4" r="0.95" fill="#dfd4c6"/><circle cx="35.6" cy="24.6" r="0.8" fill="#dfd4c6"/><circle cx="47.6" cy="24.8" r="0.8" fill="#dfd4c6"/>' +
-            // 큰 반짝이는 갈색 눈 + 하얀 캐치라이트
-            '<ellipse cx="32.5" cy="13.6" rx="6.4" ry="6.9" fill="#3e2e26"/>' +
-            '<ellipse cx="32.5" cy="15.9" rx="4.4" ry="3.8" fill="#7a5a44" opacity="0.55"/>' +
-            '<ellipse cx="32.5" cy="13.8" rx="4.3" ry="5.1" fill="#241a16"/>' +
-            '<circle cx="34.4" cy="11.3" r="2" fill="#fff"/>' +
-            '<circle cx="30.9" cy="15.9" r="0.85" fill="#fff" opacity="0.8"/>' +
-            '<ellipse cx="51" cy="13.3" rx="6.4" ry="6.9" fill="#3e2e26"/>' +
-            '<ellipse cx="51" cy="15.6" rx="4.4" ry="3.8" fill="#7a5a44" opacity="0.55"/>' +
-            '<ellipse cx="51" cy="13.5" rx="4.3" ry="5.1" fill="#241a16"/>' +
-            '<circle cx="52.9" cy="11" r="2" fill="#fff"/>' +
-            '<circle cx="49.4" cy="15.6" r="0.85" fill="#fff" opacity="0.8"/>' +
-            // 볼터치
-            '<ellipse cx="25.4" cy="22" rx="2.7" ry="1.8" fill="#eab4a8" opacity="0.8"/>' +
-            '<ellipse cx="57.4" cy="21.6" rx="2.4" ry="1.6" fill="#eab4a8" opacity="0.8"/>' +
-            // 콧구멍 두 개 + 웃는 입
-            '<circle cx="40" cy="21.2" r="0.65" fill="#a58a74"/><circle cx="44.5" cy="21.2" r="0.65" fill="#a58a74"/>' +
-            '<path d="M 30 21.8 C 34 27.5 48.5 27.5 52.5 21.4" fill="none" stroke="#7b5e4c" stroke-width="1.5" stroke-linecap="round"/>' +
+            '<path d="M 27.6 30.8 C 33 30 42.2 31.4 47.8 35.6 C 43 33.6 34.6 32.6 28.8 33.6 Z" fill="#ece3d6"/>' +
+            // 점무늬
+            '<circle cx="30.4" cy="38.6" r="1.25" fill="#dfd4c6"/><circle cx="36.4" cy="35.6" r="1.4" fill="#dfd4c6"/><circle cx="42" cy="37.2" r="1.1" fill="#dfd4c6"/><circle cx="46" cy="41.4" r="1.2" fill="#dfd4c6"/><circle cx="38.6" cy="42.4" r="1" fill="#dfd4c6"/><circle cx="32.4" cy="44.4" r="1.05" fill="#dfd4c6"/><circle cx="44.6" cy="47.4" r="1" fill="#dfd4c6"/><circle cx="24" cy="26.6" r="0.9" fill="#dfd4c6"/><circle cx="18.2" cy="22.8" r="0.8" fill="#dfd4c6"/>' +
+            // 먼 쪽(뒤) 발 — 살짝 진한 크림, 몸 뒤에 작게
+            '<ellipse cx="29.6" cy="55.9" rx="3.2" ry="1.9" fill="#f3e7d3" stroke="#7b5e4c" stroke-width="1.1"/>' +
+            '<circle cx="26.8" cy="56.7" r="0.95" fill="#f3e7d3" stroke="#7b5e4c" stroke-width="0.9"/><circle cx="28.6" cy="57.6" r="0.95" fill="#f3e7d3" stroke="#7b5e4c" stroke-width="0.9"/>' +
+            '<ellipse cx="50.2" cy="55.9" rx="3" ry="1.8" fill="#f3e7d3" stroke="#7b5e4c" stroke-width="1.1"/>' +
+            // 앞다리 — 어깨에서 앞으로 굽어 내려와 발이 바닥에 납작하게
+            '<path d="M 26.6 45.8 C 25 48.8 23.6 51.4 22.8 53.8" fill="none" stroke="#7b5e4c" stroke-width="5.2" stroke-linecap="round"/>' +
+            '<path d="M 26.6 45.8 C 25 48.8 23.6 51.4 22.8 53.8" fill="none" stroke="#fcf8f0" stroke-width="3.2" stroke-linecap="round"/>' +
+            '<ellipse cx="22.6" cy="55.6" rx="3.6" ry="2.2" fill="#fcf8f0" stroke="#7b5e4c" stroke-width="1.2"/>' +
+            '<ellipse cx="19.2" cy="56.4" rx="1.05" ry="0.95" fill="#fcf8f0" stroke="#7b5e4c" stroke-width="0.9"/>' +
+            '<ellipse cx="20.8" cy="57.5" rx="1.05" ry="0.95" fill="#fcf8f0" stroke="#7b5e4c" stroke-width="0.9"/>' +
+            '<ellipse cx="23.2" cy="57.7" rx="1.05" ry="0.9" fill="#fcf8f0" stroke="#7b5e4c" stroke-width="0.9"/>' +
+            // 뒷다리 — 접힌 허벅지 곡선 + 발
+            '<path d="M 40.2 43.2 C 43.8 42 47.6 43.8 48.8 47.2 C 49.6 50.2 48.8 52.8 46.8 54.8" fill="none" stroke="#7b5e4c" stroke-width="1.2" stroke-linecap="round"/>' +
+            '<path d="M 46.4 46.4 C 48.2 48.6 48.4 51.4 46.2 54" fill="none" stroke="#7b5e4c" stroke-width="5" stroke-linecap="round"/>' +
+            '<path d="M 46.4 46.4 C 48.2 48.6 48.4 51.4 46.2 54" fill="none" stroke="#fcf8f0" stroke-width="3" stroke-linecap="round"/>' +
+            '<ellipse cx="43.4" cy="55.6" rx="3.5" ry="2.15" fill="#fcf8f0" stroke="#7b5e4c" stroke-width="1.2"/>' +
+            '<ellipse cx="40" cy="56.4" rx="1.05" ry="0.95" fill="#fcf8f0" stroke="#7b5e4c" stroke-width="0.9"/>' +
+            '<ellipse cx="41.6" cy="57.5" rx="1.05" ry="0.95" fill="#fcf8f0" stroke="#7b5e4c" stroke-width="0.9"/>' +
+            '<ellipse cx="44" cy="57.7" rx="1.05" ry="0.9" fill="#fcf8f0" stroke="#7b5e4c" stroke-width="0.9"/>' +
+            // 머리 윗면 윤기 + 귀 구멍
+            '<path d="M 12.8 22.8 C 15.4 21 18.8 20.8 21.4 22.4" fill="none" stroke="rgba(255,255,255,0.9)" stroke-width="1.1" stroke-linecap="round"/>' +
+            '<ellipse cx="21.6" cy="27.8" rx="0.75" ry="1.05" fill="#e4d8c8" stroke="#7b5e4c" stroke-width="0.6"/>' +
+            // 눈 — 머리 쪽에 자연스럽게 놓인 짙은 갈색 반짝눈
+            '<ellipse cx="16.4" cy="26" rx="3" ry="3.4" fill="#3e2e26"/>' +
+            '<ellipse cx="16.4" cy="26.6" rx="2" ry="2.5" fill="#241a16"/>' +
+            '<circle cx="17.6" cy="24.4" r="1.05" fill="#fff"/>' +
+            '<circle cx="15.4" cy="27.5" r="0.5" fill="#fff" opacity="0.8"/>' +
+            // 볼터치 + 콧구멍 + 짧고 부드러운 미소
+            '<ellipse cx="13.4" cy="29.8" rx="2.1" ry="1.4" fill="#eab4a8" opacity="0.55"/>' +
+            '<ellipse cx="9.3" cy="27.4" rx="0.5" ry="0.4" fill="#a58a74"/><ellipse cx="10.9" cy="27" rx="0.45" ry="0.35" fill="#a58a74"/>' +
+            '<path d="M 9.9 30.8 C 11.4 32.2 13.8 32.6 16.8 31.8" fill="none" stroke="#7b5e4c" stroke-width="1.05" stroke-linecap="round"/>' +
             '</svg>';
     }
     if (kind === 'poodle') {
@@ -16324,10 +16389,14 @@ function btPropSvg(kind) {
         // 02D 다크 바닥(#1e2138~#2c2f4a)에서도 실루엣이 또렷하게 읽히도록 모든 실루엣에 은은한 밝은 림(#e8e0d2)을 깔았다.
         const pTail = 'M 62 78 C 67 77 70 72 68 67 C 72 64 78 66 79 71 C 83 71 84.5 76 81.5 80 C 82.5 84.5 78 87.5 74 86 C 71 88.8 65 88 63 84 Z';
         const pBody = 'M 28 47 C 18 52 14 61 16.5 68 C 12.5 72 14 79 19.5 80.5 C 20 85.5 26.5 87 32 86.5 L 52 86.5 C 57.5 87 64 85.5 64.5 80.5 C 70 79 71.5 72 67.5 68 C 70 61 66 52 56 47 Z';
-        const pHead = 'M 22 36 C 11 35 8 25 14 19 C 11 11 19 5 27 8.5 C 30 2.5 40 2 45 6.5 C 51 1.5 61 4 62 10.5 C 71 8.5 77 16 73 23 C 79 28 77 37 68 38 C 66 44 58 46.5 51 43.5 C 46 47.5 35 47.5 30 43.5 C 26 41.5 23.5 39 22 36 Z';
-        const pTop = 'M 32 12 C 30 5 36 1.5 42 4 C 46 0.8 54 2.5 54 9 C 59 8.5 61 14.5 57 17.5 C 52 21 45 19.5 43 16.5 C 39 20 33 18.5 32 12 Z';
-        const pEarL = 'M 21 22 C 10 23 4 35 6 48 C 7.5 58 15 63 21 58 C 26 54 25.5 44 24 35 C 23.3 30 23 25.5 24.5 22 Z';
-        const pEarR = 'M 63 22 C 74 23 80 35 78 48 C 76.5 58 69 63 63 58 C 58 54 58.5 44 60 35 C 60.7 30 61 25.5 59.5 22 Z';
+        // PR #53: 귀 위치 수정 — 정수리 위 모서리(곰인형 귀처럼)에서 솟던 귀를 내려,
+        // 눈썹 높이 관자놀이에서 시작해 볼·턱선을 감싸며 어깨까지 자연스럽게 늘어지는
+        // 물결지는 푸들 귀(플로피 이어)로. 정수리는 매끄러운 곱슬 돔(별도 톱노트 제거).
+        const pHead = 'M 22 34 C 17.6 30.4 16.8 24.4 20.2 20.6 C 19.2 14.4 25.2 9.4 31.2 11.4 C 33.2 5.4 42 3.2 47 7.2 C 52.4 2.6 61.4 5.6 62.6 12.2 C 68.4 12 70.4 18.4 67.2 22.4 C 71.4 26 70.4 32.4 66 34.4 C 65.4 41.2 57.4 46 50 44.6 C 46.6 48.6 37.4 48.6 34 44.6 C 27.4 45.4 22 40.4 22 34 Z';
+        // 왼쪽 귀 — 관자놀이(y≈22)에서 시작해 바깥으로 부풀며 물결지고 아래 턱선·어깨(y≈60)까지 늘어짐
+        const pEarL = 'M 29 26 C 23 24.2 16.4 26.2 12.6 30.4 C 8.8 29.6 5.8 33 8 36.2 C 4 36.6 2.4 41.6 5.6 44.4 C 2.2 47.2 3 52.8 7.2 54 C 6.8 58.4 11.4 62 16.4 59.8 C 19 63 25.4 61.6 26.8 57.2 C 31 56.2 31.6 50.4 28.8 47.2 C 31.4 43 30.6 37 29.4 33.6 Z';
+        // 오른쪽 귀 — 왼쪽 귀를 x=42 축 대칭
+        const pEarR = 'M 55 26 C 61 24.2 67.6 26.2 71.4 30.4 C 75.2 29.6 78.2 33 76 36.2 C 80 36.6 81.6 41.6 78.4 44.4 C 81.8 47.2 81 52.8 76.8 54 C 77.2 58.4 72.6 62 67.6 59.8 C 65 63 58.6 61.6 57.2 57.2 C 53 56.2 52.4 50.4 55.2 47.2 C 52.6 43 53.4 37 54.6 33.6 Z';
         const rim = (d) => '<path d="' + d + '" fill="#33302f" stroke="#e8e0d2" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round"/>';
         const fur = (d) => '<path d="' + d + '" fill="#33302f" stroke="#1f1c1b" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>';
         const rimPaw = '<ellipse cx="31.5" cy="80.8" rx="7.6" ry="6" fill="#33302f" stroke="#e8e0d2" stroke-width="4.4"/>' +
@@ -16337,29 +16406,30 @@ function btPropSvg(kind) {
         return head('0 0 84 90') +
             '<ellipse cx="42" cy="86.6" rx="30" ry="3.2" fill="rgba(20,14,10,0.22)"/>' +
             // 1) 림 레이어 — 실루엣 뒤에 밝은 테두리를 먼저 깐다 (다크 모드 대비)
-            rim(pTail) + rim(pBody) + rim(pHead) + rim(pTop) + rim(pEarL) + rim(pEarR) + rimPaw +
-            // 2) 털 레이어 — 차콜 털(#33302f) + 어두운 외곽선(#1f1c1b)
-            fur(pTail) + fur(pBody) + furPaw + fur(pHead) + fur(pTop) + fur(pEarL) + fur(pEarR) +
-            // 곱슬 털 결 하이라이트(#4a4543)
-            '<path d="M 27 14.5 q 3.5 -2.5 7 -1.5 M 50 12.5 q 4 0 6 2.5 M 35 7 q 3 -1.6 6 -.4 M 20 26 q 2.5 2 2.5 5" fill="none" stroke="#4a4543" stroke-width="1.6" stroke-linecap="round"/>' +
-            '<path d="M 12 36 q 4 4 3 10 M 72 36 q -4 4 -3 10 M 15 46 q 3 2 3 5 M 69 46 q -3 2 -3 5" fill="none" stroke="#4a4543" stroke-width="1.6" stroke-linecap="round"/>' +
+            rim(pTail) + rim(pBody) + rimPaw + rim(pEarL) + rim(pEarR) + rim(pHead) +
+            // 2) 털 레이어 — 꼬리·몸통·앞발 다음 귀(머리 뒤) → 머리(귀 안쪽·이마를 덮음) 순서
+            fur(pTail) + fur(pBody) + furPaw + fur(pEarL) + fur(pEarR) + fur(pHead) +
+            // 곱슬 털 결 하이라이트(#4a4543) — 정수리 돔 · 귀 · 몸통
+            '<path d="M 27 15.5 q 3.5 -2.5 7 -1.5 M 50 13.5 q 4 0 6 2.5 M 35 8 q 3 -1.6 6 -.4 M 22 27 q 2.5 2 2.5 5" fill="none" stroke="#4a4543" stroke-width="1.6" stroke-linecap="round"/>' +
+            '<path d="M 14.6 37 q 3.6 2.4 2.2 6.6 M 12 46.4 q 3.6 2 3 6.4 M 16.4 54.6 q 2.8 1.4 4.6 .8" fill="none" stroke="#4a4543" stroke-width="1.6" stroke-linecap="round"/>' +
+            '<path d="M 69.4 37 q -3.6 2.4 -2.2 6.6 M 72 46.4 q -3.6 2 -3 6.4 M 67.6 54.6 q -2.8 1.4 -4.6 .8" fill="none" stroke="#4a4543" stroke-width="1.6" stroke-linecap="round"/>' +
             '<path d="M 22 60 q 4 3 8 1 M 24 71 q 4 3 8 1 M 54 59 q 4 2.5 8 .5 M 52 70 q 4 3 8 1 M 38 68 q 4 2.5 8 .5" fill="none" stroke="#4a4543" stroke-width="1.6" stroke-linecap="round"/>' +
             '<path d="M 72 72 q 4 2 4 6 M 68 79 q 3 1.5 4 4" fill="none" stroke="#4a4543" stroke-width="1.6" stroke-linecap="round"/>' +
             // 3) 얼굴 — 살짝 밝은 주둥이(#3e3a38), 반짝이는 단추 눈, 까만 코, 웃는 입, 볼터치
-            '<ellipse cx="42" cy="32.2" rx="10.6" ry="8.2" fill="#3e3a38"/>' +
-            '<circle cx="33" cy="25.4" r="5.4" fill="#4b4643"/>' +
-            '<circle cx="51" cy="25.4" r="5.4" fill="#4b4643"/>' +
-            '<circle cx="33" cy="25.5" r="4.2" fill="#141211"/>' +
-            '<circle cx="51" cy="25.5" r="4.2" fill="#141211"/>' +
-            '<circle cx="34.7" cy="23.8" r="1.5" fill="#fff"/>' +
-            '<circle cx="52.7" cy="23.8" r="1.5" fill="#fff"/>' +
-            '<circle cx="31.6" cy="27.2" r="0.6" fill="#fff" opacity="0.75"/>' +
-            '<circle cx="49.6" cy="27.2" r="0.6" fill="#fff" opacity="0.75"/>' +
-            '<ellipse cx="25.6" cy="31.8" rx="4.2" ry="2.6" fill="#e59089" opacity="0.55"/>' +
-            '<ellipse cx="58.4" cy="31.8" rx="4.2" ry="2.6" fill="#e59089" opacity="0.55"/>' +
-            '<ellipse cx="42" cy="29.4" rx="3.4" ry="2.5" fill="#131111"/>' +
-            '<circle cx="41" cy="28.6" r="0.9" fill="#fff" opacity="0.7"/>' +
-            '<path d="M 42 31.8 L 42 33.6 M 42 33.6 C 42 35.8 39.6 37 37.6 36 M 42 33.6 C 42 35.8 44.4 37 46.4 36" fill="none" stroke="#141212" stroke-width="1.4" stroke-linecap="round"/>' +
+            '<ellipse cx="42" cy="32.6" rx="10.4" ry="8.2" fill="#3e3a38"/>' +
+            '<circle cx="33.4" cy="27" r="5" fill="#4b4643"/>' +
+            '<circle cx="50.6" cy="27" r="5" fill="#4b4643"/>' +
+            '<circle cx="33.4" cy="27.1" r="3.9" fill="#141211"/>' +
+            '<circle cx="50.6" cy="27.1" r="3.9" fill="#141211"/>' +
+            '<circle cx="35" cy="25.4" r="1.4" fill="#fff"/>' +
+            '<circle cx="52.2" cy="25.4" r="1.4" fill="#fff"/>' +
+            '<circle cx="32" cy="28.7" r="0.55" fill="#fff" opacity="0.75"/>' +
+            '<circle cx="49.2" cy="28.7" r="0.55" fill="#fff" opacity="0.75"/>' +
+            '<ellipse cx="27.2" cy="34.2" rx="3.8" ry="2.4" fill="#e59089" opacity="0.55"/>' +
+            '<ellipse cx="56.8" cy="34.2" rx="3.8" ry="2.4" fill="#e59089" opacity="0.55"/>' +
+            '<ellipse cx="42" cy="31" rx="3.2" ry="2.3" fill="#131111"/>' +
+            '<circle cx="41.1" cy="30.2" r="0.85" fill="#fff" opacity="0.7"/>' +
+            '<path d="M 42 33.2 L 42 34.8 M 42 34.8 C 42 36.9 39.8 38 38 37.1 M 42 34.8 C 42 36.9 44.2 38 46 37.1" fill="none" stroke="#141212" stroke-width="1.4" stroke-linecap="round"/>' +
             // 4) 코랄 리본 목걸이 (#D47B73) — 말티즈·흔들의자 필로우와 같은 색
             '<path d="M 27 44.5 Q 42 51.5 57 44.5" fill="none" stroke="#D47B73" stroke-width="3.6" stroke-linecap="round"/>' +
             '<path d="M 42 49.5 L 32 44.3 L 32 54.8 Z" fill="#D47B73" stroke="#a85550" stroke-width="1" stroke-linejoin="round"/>' +
@@ -16554,8 +16624,8 @@ function btBuildShelfSpine(book, opts) {
         ? (sparse ? (10 + ((h >>> 6) % 3)) : (8 + ((h >>> 6) % 3)))
         : (sparse ? (12 + ((h >>> 6) % 3)) : (10 + ((h >>> 6) % 4)));
     el.style.background =
-        'linear-gradient(90deg, rgba(255,255,255,0.26) 0, rgba(255,255,255,0.05) 2px, rgba(0,0,0,0.05) 45%, rgba(0,0,0,0.24) 100%), ' +
-        'linear-gradient(180deg, rgba(255,255,255,0.16) 0, rgba(255,255,255,0) 12%, rgba(0,0,0,0) 86%, rgba(0,0,0,0.18) 100%), ' +
+        'linear-gradient(90deg, rgba(255,255,255,0.20) 0%, rgba(255,255,255,0.06) 24%, rgba(255,255,255,0) 50%, rgba(0,0,0,0.24) 100%), ' +
+        'linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0) 10%, rgba(0,0,0,0) 86%, rgba(0,0,0,0.22) 100%), ' +
         color;
     el.style.height = heightPct + '%';
     el.style.width = widthPx + 'px';
