@@ -3180,6 +3180,50 @@ html[data-cute-mode="cute"] .bt-vbook-review { background: rgba(0,0,0,0.025); co
     --bt-crown-hi: #ffffff; --bt-crown-mid: #efe9dd;
     --bt-bay: #ded7c9; --bt-bay-hi: #ebe5d9; --bt-dash: rgba(120,105,85,0.35);
 }
+/* 꾸미기 — 책장 형태 2종 (PR #51)
+   · 가로형(wide, 기본값): 위 .bt-shelf 규칙 그대로 — 2단 넓은 책장
+   · 세로형(tall, data-shelf-style="tall"): 창문(3%~36%) 오른쪽 옆에 서는 4단 북케이스.
+     왼쪽 40%·폭 29%·위 24%·아래 16%(방 높이 60%) — 높이는 top/bottom 으로 정하고
+     height 를 auto 로 풀어 4칸이 똑같이 나뉜다. 창틀(36%)·벽시계/액자(아래 20%)와 겹치지 않는다. */
+.bt-shelf[data-shelf-style="tall"] {
+    left: 40%; right: auto; width: 29%; top: 24%; bottom: 16%; height: auto;
+    gap: 4px;
+    padding: 9px 7px 10px;
+    border-radius: 3px 3px 2px 2px;
+}
+.bt-shelf[data-shelf-style="tall"]::before {
+    left: -6%; right: -6%; top: -3.2%; height: 5.4%;
+    border-radius: 3px 3px 2px 2px;
+}
+.bt-shelf[data-shelf-style="tall"]::after {
+    left: 4%; right: 4%; bottom: -2.4%; height: 3.6%;
+    border-radius: 0 0 3px 3px;
+}
+.bt-shelf[data-shelf-style="tall"] .bt-shelf-tier {
+    padding: 0 4px 3px;
+    gap: 2px;
+}
+.bt-shelf[data-shelf-style="tall"] .bt-spine {
+    min-height: 10px;
+    border-radius: 2px 2px 1px 1px;
+}
+.bt-shelf[data-shelf-style="tall"] .bt-spine-title {
+    font-size: 6.5px;
+    letter-spacing: 0;
+    padding: 4px 0;
+}
+.bt-shelf[data-shelf-style="tall"] .bt-spine-empty {
+    width: 7px;
+    min-height: 12px;
+}
+.bt-shelf[data-shelf-style="tall"] .bt-spine-more {
+    height: 34%;
+    margin-left: 1px;
+    padding: 0 2px;
+    font-size: 7px;
+}
+.bt-shelf[data-shelf-style="tall"] .bt-shelf-sparse { gap: 6px; }
+.bt-shelf[data-shelf-style="tall"] .bt-shelf-empty { gap: 5px; }
 /* 꾸미기 — 소품 16종 인라인 SVG 일러스트 */
 .bt-props { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
 .bt-prop { position: absolute; pointer-events: none; }
@@ -4381,6 +4425,10 @@ body.room-open #main-battery { display: none !important; }
             <div class="bt-decor-group">
                 <div class="bt-field-label" data-ko="책장 나무색" data-en="Shelf wood">책장 나무색</div>
                 <div class="bt-decor-chips" id="bt-decor-wood"></div>
+            </div>
+            <div class="bt-decor-group">
+                <div class="bt-field-label" data-ko="책장 형태" data-en="Shelf style">책장 형태</div>
+                <div class="bt-decor-chips" id="bt-decor-shelf-style"></div>
             </div>
             <div class="bt-decor-group">
                 <div class="bt-field-label" data-ko="창밖" data-en="Window">창밖</div>
@@ -15026,6 +15074,34 @@ const BT_DECOR_WOODS = [
     { id: 'walnut', sw: '#7c593b', ko: '월넛', en: 'Walnut' },
     { id: 'white', sw: '#f4f0e8', ko: '화이트', en: 'White' }
 ];
+// PR #51: 책장 형태 2종 — 가로형 2단(wide, 기본) / 세로형 4단(tall).
+// RTDB 규칙(publicBookrooms.decor.wood: string 이고 길이 ≤ 12)을 바꾸지 않기 위해 별도 키를 만들지 않고
+// wood 값에 '-tall' 접미사를 붙여 인코딩한다: oak-tall(8) · walnut-tall(11) · white-tall(10) — 모두 12자 이하.
+const BT_SHELF_STYLES = [
+    { id: 'wide', ico: '▭', ko: '가로형 (2단)', en: 'Wide (2-tier)' },
+    { id: 'tall', ico: '▯', ko: '세로형 (4단)', en: 'Tall (4-tier)' }
+];
+const BT_WOOD_TALL_SUFFIX = '-tall';
+// wood 문자열 → { color: 'oak'|'walnut'|'white', style: 'wide'|'tall' } (모르는 값은 기본 나무색·가로형)
+function btSplitWood(wood) {
+    const str = String(wood == null ? '' : wood);
+    const suf = BT_WOOD_TALL_SUFFIX;
+    const isTall = str.length > suf.length && str.slice(str.length - suf.length) === suf;
+    const base = isTall ? str.slice(0, str.length - suf.length) : str;
+    if (BT_DECOR_WOODS.some(x => x.id === base)) return { color: base, style: isTall ? 'tall' : 'wide' };
+    const dft = String(BT_DECOR_DEFAULT.wood || '');
+    return { color: BT_DECOR_WOODS.some(x => x.id === dft) ? dft : BT_DECOR_WOODS[0].id, style: 'wide' };
+}
+// { color, style } → wood 문자열 (세로형이면 '<color>-tall')
+function btJoinWood(color, style) {
+    const c = BT_DECOR_WOODS.some(x => x.id === color) ? color : BT_DECOR_WOODS[0].id;
+    return style === 'tall' ? (c + BT_WOOD_TALL_SUFFIX) : c;
+}
+// 책장 형태별 바닥 그림자 타원 (btRoomBackdropSvg 의 viewBox 400×300 좌표) — 가로형은 기존 값 그대로
+const BT_SHELF_SHADOWS = {
+    wide: { ambient: { cx: 200, cy: 238, rx: 172, ry: 44 }, contact: { cx: 200, cy: 266, rx: 150, ry: 9 } },
+    tall: { ambient: { cx: 218, cy: 232, rx: 104, ry: 26 }, contact: { cx: 218, cy: 251, rx: 66, ry: 5 } }
+};
 const BT_DECOR_WINDOWS = [
     { id: 'day', sw: '#cfe6f2', ko: '햇살 낮', en: 'Sunny day' },
     { id: 'sunset', sw: '#ffb37b', ko: '노을', en: 'Sunset' },
@@ -15046,7 +15122,7 @@ const BT_DECOR_PROPS = [
     { id: 'vinyl', ico: '📻', ko: '레코드/턴테이블', en: 'Turntable' },
     { id: 'globe', ico: '🌍', ko: '지구본', en: 'Globe' },
     { id: 'teddy', ico: '🧸', ko: '곰인형', en: 'Teddy bear' },
-    { id: 'cushion', ico: '🛋️', ko: '스툴/쿠션', en: 'Stool & cushion' },
+    { id: 'cushion', ico: '🪑', ko: '흔들의자', en: 'Rocking chair' },
     { id: 'maltese', ico: '🐶', ko: '말티즈', en: 'Maltese' },
     { id: 'hamster', ico: '🐹', ko: '골든햄스터', en: 'Golden hamster' }
 ];
@@ -15067,7 +15143,8 @@ const BT_PROP_BOX = {
     vinyl:   { w: 9,  h: 10, dx: 59, dy: 24 },
     globe:   { w: 12, h: 18, dx: 66, dy: 74 },
     teddy:   { w: 10, h: 16, dx: 28, dy: 77 },
-    cushion: { w: 18, h: 14, dx: 43, dy: 80 },
+    // PR #51: 스툴/쿠션 → 흔들의자 (ID 'cushion' 유지 — 저장된 props·propPos 호환). 러그 위 책장 앞쪽, 폭 22%·높이 27%
+    cushion: { w: 22, h: 27, dx: 50, dy: 71 },
     // PR #50 신규 2종 — 말티즈는 러그 앞(스툴 앞쪽), 골든햄스터는 책장 위 왼쪽 빈 자리
     maltese: { w: 10, h: 15, dx: 47, dy: 82 },
     hamster: { w: 7,  h: 9.5, dx: 14.5, dy: 25 }
@@ -15588,7 +15665,8 @@ function btNormalizeProps(v) {
 function btNormalizeDecor(d) {
     const src = (d && typeof d === 'object') ? d : {};
     const mood = BT_DECOR_MOODS.some(x => x.id === src.mood) ? src.mood : BT_DECOR_DEFAULT.mood;
-    const wood = BT_DECOR_WOODS.some(x => x.id === src.wood) ? src.wood : BT_DECOR_DEFAULT.wood;
+    // PR #51: 'oak' 같은 기본 나무색과 'oak-tall' 변형을 모두 받아 표준형(btJoinWood)으로 맞춘다
+    const wood = (function (w) { return btJoinWood(w.color, w.style); })(btSplitWood(src.wood));
     const win = BT_DECOR_WINDOWS.some(x => x.id === src.window) ? src.window : BT_DECOR_DEFAULT.window;
     const props = (src.props === undefined || src.props === null) ? BT_DECOR_DEFAULT.props : btNormalizeProps(src.props);
     const out = { mood, wood, window: win, props };
@@ -16022,21 +16100,54 @@ function btPropSvg(kind) {
             '</svg>';
     }
     if (kind === 'cushion') {
-        return head('0 0 96 56') +
-            '<ellipse cx="48" cy="52.5" rx="40" ry="3.6" fill="rgba(60,40,25,0.18)"/>' +
-            '<rect x="17" y="36" width="7.5" height="13" rx="2" fill="#8a6644" stroke="#7b5e4c" stroke-width="1.3"/>' +
-            '<rect x="71.5" y="36" width="7.5" height="13" rx="2" fill="#8a6644" stroke="#7b5e4c" stroke-width="1.3"/>' +
-            '<rect x="9" y="29" width="78" height="10" rx="4" fill="#b58c5a" stroke="#7b5e4c" stroke-width="1.5"/>' +
-            '<path d="M14 32.2 H 82" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.2" stroke-linecap="round"/>' +
-            '<path d="M12 30 C 12 14 26 6 48 6 C 70 6 84 14 84 30 Z" fill="#e8c57a" stroke="#7b5e4c" stroke-width="1.6" stroke-linejoin="round"/>' +
-            '<path d="M13 29 Q 48 33.5 83 29" fill="none" stroke="#c9a15c" stroke-width="1.4" stroke-linecap="round"/>' +
-            '<path d="M48 19 C 40 22 30 25 20 26.5 M48 19 C 56 22 66 25 76 26.5" fill="none" stroke="#c9a15c" stroke-width="1.1" stroke-linecap="round" opacity="0.85"/>' +
-            '<circle cx="48" cy="17" r="2.7" fill="#b58c5a" stroke="#7b5e4c" stroke-width="1"/>' +
-            '<circle cx="31" cy="18" r="1.3" fill="#f6efe4" opacity="0.85"/>' +
-            '<circle cx="65" cy="19" r="1.3" fill="#f6efe4" opacity="0.85"/>' +
-            '<circle cx="41" cy="11.5" r="1.1" fill="#f6efe4" opacity="0.85"/>' +
-            '<circle cx="56" cy="12" r="1.1" fill="#f6efe4" opacity="0.85"/>' +
-            '<path d="M22 15 C 26 10.5 32 8.6 38 8.4" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.6" stroke-linecap="round"/>' +
+        // PR #51: 스툴/쿠션 → 아늑한 원목 흔들의자 (ID 'cushion' 유지 — 저장된 props·propPos 호환)
+        // 곡선 로커 러너 두 개 · 만들어진 다리 네 개 · 아치형 크레스트 레일과 5개 슬랫 등받이 ·
+        // 굽은 팔걸이 두 개 · 도톰한 크림 좌석 쿠션(#fbf7ef) · 기댄 코랄 스로우 필로우(#D47B73)
+        return head('0 0 120 112') +
+            '<ellipse cx="60" cy="106.5" rx="47" ry="4.4" fill="rgba(60,40,25,0.18)"/>' +
+            // 먼 쪽(뒤) 로커 러너 + 먼 쪽 다리 (앞·뒤)
+            '<path d="M 26 83 C 42 100 94 101 116 83" fill="none" stroke="#7b5e4c" stroke-width="6.6" stroke-linecap="round"/>' +
+            '<path d="M 26 83 C 42 100 94 101 116 83" fill="none" stroke="#a97c52" stroke-width="4.2" stroke-linecap="round"/>' +
+            '<path d="M 26 66 L 29 88 M 95 68 L 104 92" fill="none" stroke="#7b5e4c" stroke-width="5.6" stroke-linecap="round"/>' +
+            '<path d="M 26 66 L 29 88 M 95 68 L 104 92" fill="none" stroke="#a97c52" stroke-width="3.4" stroke-linecap="round"/>' +
+            // 가까운 쪽 로커 러너 + 다리 (앞·뒤)
+            '<path d="M 4 86 C 22 106 76 108 102 88" fill="none" stroke="#7b5e4c" stroke-width="7.6" stroke-linecap="round"/>' +
+            '<path d="M 4 86 C 22 106 76 108 102 88" fill="none" stroke="#c99a6e" stroke-width="5" stroke-linecap="round"/>' +
+            '<path d="M 8 88 C 26 104 74 106 98 90" fill="none" stroke="rgba(255,255,255,0.30)" stroke-width="1.1" stroke-linecap="round"/>' +
+            '<path d="M 18 72 L 12 95 M 84 74 L 93 100" fill="none" stroke="#7b5e4c" stroke-width="6.4" stroke-linecap="round"/>' +
+            '<path d="M 18 72 L 12 95 M 84 74 L 93 100" fill="none" stroke="#c99a6e" stroke-width="4" stroke-linecap="round"/>' +
+            // 등받이 — 기둥 두 개 · 슬랫 다섯 개(살짝 뒤로 젖힘) · 아치형 크레스트 레일
+            '<path d="M 48 64 L 61 13 M 92 68 L 105 15" fill="none" stroke="#7b5e4c" stroke-width="7" stroke-linecap="round"/>' +
+            '<path d="M 48 64 L 61 13 M 92 68 L 105 15" fill="none" stroke="#c99a6e" stroke-width="4.6" stroke-linecap="round"/>' +
+            '<path d="M 54 63 L 66.5 19 M 62 64 L 74.5 19.5 M 70 65 L 82.5 20 M 78 66 L 90.5 20.5 M 86 67 L 98.5 21" fill="none" stroke="#7b5e4c" stroke-width="4.4" stroke-linecap="round"/>' +
+            '<path d="M 54 63 L 66.5 19 M 62 64 L 74.5 19.5 M 70 65 L 82.5 20 M 78 66 L 90.5 20.5 M 86 67 L 98.5 21" fill="none" stroke="#d6a97b" stroke-width="2.4" stroke-linecap="round"/>' +
+            '<path d="M 55 15 Q 83 1 110 15 L 110 25 Q 83 12 57 27 Z" fill="#c99a6e" stroke="#7b5e4c" stroke-width="1.6" stroke-linejoin="round"/>' +
+            '<path d="M 61 16 Q 83 6 105 16" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="1.3" stroke-linecap="round"/>' +
+            // 좌판 나무 프레임 + 도톰한 크림 쿠션
+            '<path d="M 6 69 L 99 73 Q 102 74 102 78 Q 102 82 98 82 L 10 78 Q 5 77 5 73 Z" fill="#b58555" stroke="#7b5e4c" stroke-width="1.5" stroke-linejoin="round"/>' +
+            '<path d="M 9 74 L 99 77" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.1" stroke-linecap="round"/>' +
+            '<path d="M 8 63 C 8 57 12 53 19 53 L 86 57 C 94 57 99 61 99 67 L 99 70 C 99 76 95 80 88 80 L 19 76 C 12 75 8 71 8 66 Z" fill="#fbf7ef"/>' +
+            '<path d="M 19 76 C 12 75 8 71 8 66 L 8 63 C 25 67 65 69 99 67 L 99 70 C 99 76 95 80 88 80 Z" fill="#e9dfcc"/>' +
+            '<path d="M 8 63 C 8 57 12 53 19 53 L 86 57 C 94 57 99 61 99 67 L 99 70 C 99 76 95 80 88 80 L 19 76 C 12 75 8 71 8 66 Z" fill="none" stroke="#7b5e4c" stroke-width="1.6" stroke-linejoin="round"/>' +
+            '<path d="M 9 62 C 12 57 17 55 24 55 L 82 58" fill="none" stroke="rgba(255,255,255,0.9)" stroke-width="1.6" stroke-linecap="round"/>' +
+            '<path d="M 16 72 C 38 75 68 76 94 74" fill="none" stroke="#d8cdb7" stroke-width="1.1" stroke-linecap="round"/>' +
+            // 먼 쪽(왼쪽) 팔걸이 — 등받이 왼 기둥에서 앞으로 굽어 내려온다
+            '<path d="M 53 43 C 40 40 22 39 12 41" fill="none" stroke="#7b5e4c" stroke-width="6.4" stroke-linecap="round"/>' +
+            '<path d="M 53 43 C 40 40 22 39 12 41" fill="none" stroke="#c99a6e" stroke-width="4" stroke-linecap="round"/>' +
+            '<path d="M 12 41 C 9 43 9 49 11 56 L 15 68" fill="none" stroke="#7b5e4c" stroke-width="6" stroke-linecap="round"/>' +
+            '<path d="M 12 41 C 9 43 9 49 11 56 L 15 68" fill="none" stroke="#c99a6e" stroke-width="3.6" stroke-linecap="round"/>' +
+            // 코랄 스로우 필로우 — 등받이에 기대어 놓음
+            '<g transform="rotate(-7 67 54)">' +
+            '<rect x="49" y="39" width="36" height="30" rx="6" fill="#D47B73" stroke="#a85550" stroke-width="1.4"/>' +
+            '<path d="M 55 44 C 61 47 71 47 80 44" fill="none" stroke="#e59a92" stroke-width="1.6" stroke-linecap="round" opacity="0.8"/>' +
+            '<path d="M 52 64 C 62 68 78 68 84 63" fill="none" stroke="#b85f58" stroke-width="1.8" stroke-linecap="round" opacity="0.65"/>' +
+            '<path d="M 56 46 C 60 52 60 58 56 62" fill="none" stroke="#e59a92" stroke-width="1.3" stroke-linecap="round" opacity="0.7"/>' +
+            '</g>' +
+            // 가까운 쪽(오른쪽) 팔걸이 — 등받이 오른 기둥에서 앞으로, 앞 기둥은 쿠션 앞을 지나 좌판까지
+            '<path d="M 98 46 C 88 44 72 43 64 45" fill="none" stroke="#7b5e4c" stroke-width="7" stroke-linecap="round"/>' +
+            '<path d="M 98 46 C 88 44 72 43 64 45" fill="none" stroke="#d6a97b" stroke-width="4.6" stroke-linecap="round"/>' +
+            '<path d="M 64 45 C 60 46 59 52 59 58 L 58 76" fill="none" stroke="#7b5e4c" stroke-width="6.6" stroke-linecap="round"/>' +
+            '<path d="M 64 45 C 60 46 59 52 59 58 L 58 76" fill="none" stroke="#d6a97b" stroke-width="4.2" stroke-linecap="round"/>' +
             '</svg>';
     }
     if (kind === 'maltese') {
@@ -16241,7 +16352,21 @@ function btWirePropDrag(el, propId) {
     });
 }
 
-// 방 일러스트에 분위기·창밖·소품(위치 포함)을 적용한다(책장 나무색은 renderBookshelf가 책장에 직접 설정).
+// 책장 형태(가로 wide / 세로 tall)를 방·책장 요소와 바닥 그림자에 반영한다 (PR #51).
+// .bt-shelf[data-wood="oak" ...] 색 규칙은 계속 쓰도록 data-wood 에는 나무색(접미사 없는 base)만 넣는다.
+function btApplyShelfStyle(roomEl, shelfEl, style) {
+    const st = style === 'tall' ? 'tall' : 'wide';
+    if (roomEl && typeof roomEl.setAttribute === 'function') roomEl.setAttribute('data-shelf-style', st);
+    if (shelfEl && typeof shelfEl.setAttribute === 'function') shelfEl.setAttribute('data-shelf-style', st);
+    if (!roomEl) return;
+    const sh = BT_SHELF_SHADOWS[st];
+    const amb = roomEl.querySelector('.bt-shelf-ambient');
+    const con = roomEl.querySelector('.bt-shelf-contact');
+    if (amb) { amb.setAttribute('cx', sh.ambient.cx); amb.setAttribute('cy', sh.ambient.cy); amb.setAttribute('rx', sh.ambient.rx); amb.setAttribute('ry', sh.ambient.ry); }
+    if (con) { con.setAttribute('cx', sh.contact.cx); con.setAttribute('cy', sh.contact.cy); con.setAttribute('rx', sh.contact.rx); con.setAttribute('ry', sh.contact.ry); }
+}
+
+// 방 일러스트에 분위기·창밖·소품(위치 포함)을 적용한다(책장 나무색·형태는 renderBookshelf가 책장에 직접 설정).
 function btApplyDecor(roomEl, decor) {
     if (!roomEl) return;
     const d = btNormalizeDecor(decor);
@@ -16258,7 +16383,10 @@ function btApplyDecor(roomEl, decor) {
         }
     }
     const shelf = roomEl.querySelector('.bt-shelf');
-    if (shelf) shelf.setAttribute('data-wood', d.wood);
+    const woodInfo = btSplitWood(d.wood);
+    roomEl.setAttribute('data-wood', woodInfo.color);
+    if (shelf) shelf.setAttribute('data-wood', woodInfo.color);
+    btApplyShelfStyle(roomEl, shelf, woodInfo.style);
     const propsBox = roomEl.querySelector('.bt-props');
     if (propsBox) {
         const canDrag = btDecorEditing && roomEl.id === 'bt-room-illustration';
@@ -16292,8 +16420,12 @@ function btBuildShelfSpine(book, opts) {
     const h = btHash32(seed);
     const color = BT_SPINE_PALETTE[btHash32(seed) % BT_SPINE_PALETTE.length];
     // 1~2권뿐일 때는 조금 더 크게·가운데에 꽂아 휑해 보이지 않게 한다
+    const tallMode = !!(opts && opts.tall);
     const heightPct = sparse ? (78 + (h % 17)) : (64 + (h % 29));
-    const widthPx = sparse ? (12 + ((h >>> 6) % 3)) : (10 + ((h >>> 6) % 4));
+    // PR #51: 세로형 4단 책장(한 칸 폭 ~29%)은 5권이 들어가도록 책등을 8~10px 로 조금 가늘게
+    const widthPx = tallMode
+        ? (sparse ? (10 + ((h >>> 6) % 3)) : (8 + ((h >>> 6) % 3)))
+        : (sparse ? (12 + ((h >>> 6) % 3)) : (10 + ((h >>> 6) % 4)));
     el.style.background =
         'linear-gradient(90deg, rgba(255,255,255,0.26) 0, rgba(255,255,255,0.05) 2px, rgba(0,0,0,0.05) 45%, rgba(0,0,0,0.24) 100%), ' +
         'linear-gradient(180deg, rgba(255,255,255,0.16) 0, rgba(255,255,255,0) 12%, rgba(0,0,0,0) 86%, rgba(0,0,0,0.18) 100%), ' +
@@ -16310,48 +16442,60 @@ function btBuildShelfSpine(book, opts) {
 }
 
 // 내 책방·방문 화면 공용 책장 렌더러. container = .bt-shelf 요소
-// finishedBooks: 다 읽음 책 배열, decor: 꾸미기 설정(책장 나무색), opts: { onSelect(book) } 선택
+// finishedBooks: 다 읽음 책 배열, decor: 꾸미기 설정(책장 나무색 + 형태), opts: { onSelect(book) } 선택
+// 책장 형태(PR #51): wide = 가로형 2단(기존 그대로, 한 칸 14권) / tall = 세로형 4단(한 칸 5권, 아래 칸부터 채움)
 function renderBookshelf(container, finishedBooks, decor, opts) {
     if (!container) return;
     const d = btNormalizeDecor(decor);
-    container.setAttribute('data-wood', d.wood);
+    const woodInfo = btSplitWood(d.wood);
+    const tall = woodInfo.style === 'tall';
+    container.setAttribute('data-wood', woodInfo.color);
+    container.setAttribute('data-shelf-style', woodInfo.style);
     container.innerHTML = '';
-    const upper = document.createElement('div');
-    upper.className = 'bt-shelf-tier';
-    const lower = document.createElement('div');
-    lower.className = 'bt-shelf-tier';
-    container.appendChild(upper);
-    container.appendChild(lower);
+    // tiers[0] = 맨 위 칸 … tiers[마지막] = 맨 아래 칸 (flex column)
+    const tierCount = tall ? 4 : 2;
+    const tiers = [];
+    for (let i = 0; i < tierCount; i++) {
+        const t = document.createElement('div');
+        t.className = 'bt-shelf-tier';
+        container.appendChild(t);
+        tiers.push(t);
+    }
+    const bottom = tiers[tierCount - 1];
     const books = (finishedBooks || []).filter(b => b && b.title);
-    const perTier = 14;
+    const perTier = tall ? 5 : 14;
     if (!books.length) {
         // 다 읽은 책이 없으면 점선 자리만 살짝 (가운데 정렬)
-        lower.classList.add('bt-shelf-empty');
+        bottom.classList.add('bt-shelf-empty');
         for (let i = 0; i < 5; i++) {
             const ph = document.createElement('div');
             ph.className = 'bt-spine-empty';
-            lower.appendChild(ph);
+            bottom.appendChild(ph);
         }
         return;
     }
     const sparse = books.length <= 2;
-    const spineOpts = sparse ? Object.assign({}, opts || {}, { sparse: true }) : opts;
+    const spineOpts = Object.assign({}, opts || {}, sparse ? { sparse: true } : {}, tall ? { tall: true } : {});
     if (books.length <= perTier) {
-        if (sparse) lower.classList.add('bt-shelf-sparse');
-        books.forEach(b => lower.appendChild(btBuildShelfSpine(b, spineOpts)));
+        if (sparse) bottom.classList.add('bt-shelf-sparse');
+        books.forEach(b => bottom.appendChild(btBuildShelfSpine(b, spineOpts)));
         return;
     }
-    const overflow = books.length > perTier * 2;
-    const capacity = overflow ? perTier * 2 - 1 : perTier * 2;
-    const visible = books.slice(0, capacity);
-    visible.slice(0, perTier).forEach(b => lower.appendChild(btBuildShelfSpine(b, spineOpts)));
-    visible.slice(perTier).forEach(b => upper.appendChild(btBuildShelfSpine(b, spineOpts)));
+    const capacity = perTier * tierCount;
+    const overflow = books.length > capacity;
+    const cap = overflow ? capacity - 1 : capacity;
+    const visible = books.slice(0, cap);
+    // 아래 칸부터 위로 차곡차곡 꽂는다
+    for (let i = 0; i < visible.length; i++) {
+        const ti = tierCount - 1 - Math.floor(i / perTier);
+        tiers[ti].appendChild(btBuildShelfSpine(visible[i], spineOpts));
+    }
     if (overflow) {
         const more = document.createElement('div');
         more.className = 'bt-spine-more';
-        more.textContent = '+' + (books.length - capacity);
+        more.textContent = '+' + (books.length - cap);
         more.title = btIsKo() ? `다 읽은 책 ${books.length}권` : `${books.length} finished books`;
-        upper.appendChild(more);
+        tiers[0].appendChild(more);
     }
 }
 
@@ -18049,8 +18193,10 @@ function btRenderDecorModal() {
             box.appendChild(btn);
         });
     };
+    const woodInfo = btSplitWood(d.wood);
     fill('bt-decor-mood', BT_DECOR_MOODS, it => d.mood === it.id, 'mood');
-    fill('bt-decor-wood', BT_DECOR_WOODS, it => d.wood === it.id, 'wood');
+    fill('bt-decor-wood', BT_DECOR_WOODS, it => woodInfo.color === it.id, 'wood');
+    fill('bt-decor-shelf-style', BT_SHELF_STYLES, it => woodInfo.style === it.id, 'shelfStyle');
     fill('bt-decor-window', BT_DECOR_WINDOWS, it => d.window === it.id, 'window');
     fill('bt-decor-props', BT_DECOR_PROPS, it => selectedProps.includes(it.id), 'props');
     if (btEl('bt-decor-props-count')) btEl('bt-decor-props-count').textContent = isKo ? (selectedProps.length + '개 선택') : (selectedProps.length + ' selected');
@@ -18069,11 +18215,21 @@ function btPickDecor(kind, id) {
             list.forEach(id => { if (btDecorDraft.propPos[id]) kept[id] = btDecorDraft.propPos[id]; });
             btDecorDraft.propPos = Object.keys(kept).length ? kept : null;
         }
+    } else if (kind === 'shelfStyle') {
+        // 책장 형태(wide/tall)는 wood 접미사로 인코딩 — 나무색은 그대로 두고 형태만 바꾼다
+        const wi = btSplitWood(btDecorDraft.wood);
+        btDecorDraft.wood = btJoinWood(wi.color, id);
+    } else if (kind === 'wood') {
+        // 나무색 칩은 색만 바꾸고, 고른 책장 형태(가로/세로)는 유지한다
+        const wi = btSplitWood(btDecorDraft.wood);
+        btDecorDraft.wood = btJoinWood(id, wi.style);
     } else {
         btDecorDraft[kind] = id;
     }
     btRenderDecorModal();
     btApplyHomeDecor();
+    // 책장 형태가 바뀌면 칸 수(2단 ↔ 4단)가 달라지므로 책장을 다시 그린다
+    if (kind === 'shelfStyle') btRenderShelfIllustration();
 }
 
 function btCancelDecor() {
