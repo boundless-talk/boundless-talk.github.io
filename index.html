@@ -15460,6 +15460,8 @@ function btReset() {
 
 // ── 화면 전환 ──
 function btShowHome() {
+    // 게스트는 내 책방(#bookhome-screen)이 없으니 빈 화면 대신 책방 탭으로 돌아간다
+    if (!btCanUseShelf()) { btCloseVisitor(false); return; }
     if (btVisitor) btCloseVisitor(true);
     const home = btEl('bookhome-screen');
     const discover = btEl('discover-screen');
@@ -15494,6 +15496,7 @@ function btSetBottom(which) {
 
 function btBottomTab(which) {
     if (which === 'home') {
+        if (!btCanUseShelf()) { btCloseVisitor(false); return; }
         btShowHome();
         btSwitchTab(btActiveTab || 'home');
     } else if (which === 'talk') {
@@ -15502,8 +15505,10 @@ function btBottomTab(which) {
         if (home) home.style.display = 'none';
         if (btEl('discover-screen')) btEl('discover-screen').style.display = 'block';
         const bar = btEl('bt-bottom-bar');
-        if (bar) { bar.style.display = 'flex'; }
-        document.body.classList.add('bt-bar-open');
+        // 게스트는 둘러보기 화면(#discover-screen)에서 하단 바를 쓰지 않는다(btHideHome 과 동일)
+        const showBar = btCanUseShelf();
+        if (bar) { bar.style.display = showBar ? 'flex' : 'none'; }
+        document.body.classList.toggle('bt-bar-open', showBar);
         document.body.classList.remove('bt-home-open');
         btSetBottom('talk');
         if (typeof renderDiscoGrid === 'function') renderDiscoGrid();
@@ -17623,7 +17628,9 @@ async function btDeleteBookmark(targetUid, entryId) {
 }
 
 async function btAddBookmark() {
-    if (!btVisitor || !btCanUseShelf() || !btUid) return;
+    if (!btVisitor) return;
+    // 게스트(로그인 전)는 책갈피를 남길 수 없으니 로그인 시트를 띄운다
+    if (!btCanUseShelf() || !btUid) { if (typeof openLoginSheet === 'function') openLoginSheet(); return; }
     const input = btEl('bt-bookmark-input');
     const text = (input ? input.value : '').trim().slice(0, 80);
     if (!text) { btToast(btIsKo() ? '한 줄 내용을 적어 주세요.' : 'Write a short note first.'); return; }
@@ -17651,7 +17658,7 @@ async function btAddBookmark() {
 //  Discover: 둘러볼 만한 책방 (읽기 전용 — publicBookrooms · publicShelves 공개 사본만 읽는다)
 //  · users/ · shelves/ · publicReviews/ 본문 · bookmarks/ · regulars/ · myRegulars/ 목록은 읽지 않는다
 //  · 0곳이면 섹션 자체를 숨긴다(가짜·더미 카드 없음) · 최신 updatedAt 순 최대 8장
-//  · 카드 클릭 → btVisit(uid) (게스트는 기존 가드가 로그인 시트) · UID는 DOM에 남기지 않는다
+//  · 카드 클릭 → btVisit(uid) (게스트도 읽기 전용으로 구경) · UID는 DOM에 남기지 않는다
 // ══════════════════════════════════════════════════════════════════════
 const DISCO_BOOKROOMS_MAX = 8;      // 보여줄 카드 수
 const DISCO_BOOKROOMS_TTL = 30000;  // 30초 안 재요청 금지(탭 왕복 시 중복 읽기 방지)
@@ -17850,10 +17857,24 @@ function btDiscoverBookroomMine() {
 }
 
 // ── 방문 화면 ──
+// PR #55: 로그인 전 게스트(익명 auth)도 남의 책방을 읽기 전용으로 구경할 수 있다.
+// 공개 사본(publicBookrooms·publicShelves·publicReviews)과 auth != null 읽기 노드만 읽고,
+// 단골 책방·책갈피처럼 쓰는 동작은 각 버튼에서 로그인 시트로 유도한다.
 function btVisit(uid) {
-    if (!btCanUseShelf() || !btUid) { if (typeof promptGuestLogin === 'function') promptGuestLogin(); return; }
     if (!uid) return;
-    if (uid === btUid) { btShowHome(); return; }
+    if (!auth.currentUser) {
+        // 익명 둘러보기 로그인이 아직 끝나기 전이면, 세션이 생긴 뒤 한 번만 다시 시도한다
+        if (typeof auth.onAuthStateChanged === 'function') {
+            const unsub = auth.onAuthStateChanged(u => {
+                if (typeof unsub === 'function') unsub();
+                if (u) btVisit(uid);
+                else if (typeof promptGuestLogin === 'function') promptGuestLogin();
+            });
+        } else if (typeof promptGuestLogin === 'function') promptGuestLogin();
+        return;
+    }
+    if (btCanUseShelf() && !btUid && typeof btInit === 'function') { try { btInit(); } catch (e) {} }
+    if (btUid && uid === btUid) { btShowHome(); return; }
     if (btVisitor) btCloseVisitor(true);
     btResetBookReadersPanel();
     const searchModal = btEl('bt-search-modal'); if (searchModal) searchModal.classList.remove('active');
@@ -17924,7 +17945,17 @@ function btCloseVisitor(silent) {
     btVisitor = null;
     const vs = btEl('bt-visitor-screen'); if (vs) vs.style.display = 'none';
     if (btListModalType === 'visitor-regulars' || btListModalType === 'visitor-myregulars') btCloseListModal();
-    if (!silent) btShowHome();
+    if (silent) return;
+    if (btCanUseShelf()) { btShowHome(); return; }
+    // 게스트(내 책방 없음): 보고 있던 #discover-screen 의 '책방' 탭으로 돌아간다
+    const home = btEl('bookhome-screen'); if (home) { home.classList.remove('bt-decor-open'); home.style.display = 'none'; }
+    const discover = btEl('discover-screen'); if (discover) discover.style.display = 'block';
+    const bar = btEl('bt-bottom-bar'); if (bar) bar.style.display = 'none';
+    document.body.classList.remove('bt-bar-open', 'bt-home-open');
+    if (typeof discoRefreshHaloTimer === 'function') discoRefreshHaloTimer();
+    if (typeof switchDiscoTab === 'function') switchDiscoTab('bookrooms');
+    if (typeof btLoadDiscoverBookrooms === 'function') btLoadDiscoverBookrooms();
+    window.scrollTo(0, 0);
 }
 
 function btVisitorTab(tab) {
@@ -18136,7 +18167,9 @@ async function btWriteRegular(targetUid, targetName, add) {
 }
 
 async function btToggleRegular() {
-    if (!btVisitor || !btCanUseShelf() || !btUid) return;
+    if (!btVisitor) return;
+    // 게스트(로그인 전)는 단골 책방으로 저장할 수 없으니 로그인 시트를 띄운다
+    if (!btCanUseShelf() || !btUid) { if (typeof openLoginSheet === 'function') openLoginSheet(); return; }
     const target = btVisitor.uid;
     if (target === btUid) return;
     const btn = btEl('bt-visitor-regular-btn');
