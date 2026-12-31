@@ -2607,21 +2607,26 @@ html[data-cute-mode="cute"] .bt-tab.active { background: var(--accent-color); co
 .bt-room-svg .bt-beams { filter: blur(1.4px); }
 .bt-room-svg .bt-beam-a { fill: var(--bt-beam-a); }
 .bt-room-svg .bt-beam-b { fill: var(--bt-beam-b); }
-/* 바닥 러그 (PR #56: 짜임 결이 살아 있는 직조 타원 러그 — 속 테두리·헤링본 결·양끝 술·접지 그림자)
+/* 바닥 러그 (PR #57: 마룻바닥 원근에 맞춘 사다리꼴 직조 러그 — 좁은 뒤·넓은 앞, 앞단 두께 립,
+   접지 그림자, 원근 헤링본 결·속 테두리·꿰맴 점선, 사선 가장자리를 따라 누운 술)
    .bt-rug 안의 인라인 SVG(btRugSvg)가 그리고, 색은 분위기(mood)마다 --bt-rug-* 변수로 바뀐다. */
 .bt-rug {
     position: absolute; left: 8%; right: 8%; bottom: 2%; height: 15%; z-index: 1;
     pointer-events: none;
 }
 .bt-rug-svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.bt-rug-shadow { fill: var(--bt-rug-shadow); filter: blur(1.6px); }
-.bt-rug-fringe { fill: none; stroke: var(--bt-rug-fringe); stroke-width: 1.5; stroke-linecap: round; opacity: 0.95; }
-.bt-rug-body { fill: var(--bt-rug-base); stroke: var(--bt-rug-edge); stroke-width: 1.2; }
+.bt-rug-shadow { fill: var(--bt-rug-shadow); filter: blur(2.1px); }
+.bt-rug-contact { fill: var(--bt-rug-shadow); filter: blur(0.9px); opacity: 0.85; }
+.bt-rug-fringe { fill: none; stroke: var(--bt-rug-fringe); stroke-width: 1.3; stroke-linecap: round; opacity: 0.95; }
+.bt-rug-fringe-sh { fill: none; stroke: var(--bt-rug-shadow); stroke-width: 2.1; stroke-linecap: round; opacity: 0.5; filter: blur(0.9px); }
+.bt-rug-lip { fill: var(--bt-rug-edge); }
+.bt-rug-lip-sh { fill: var(--bt-rug-shade); }
+.bt-rug-body { fill: var(--bt-rug-base); stroke: var(--bt-rug-edge); stroke-width: 1.1; stroke-linejoin: round; }
 .bt-rug-field { fill: var(--bt-rug-field); }
-.bt-rug-border { fill: none; stroke: var(--bt-rug-border); stroke-width: 1.2; stroke-linecap: round; }
-.bt-rug-stitch { fill: none; stroke: var(--bt-rug-line); stroke-width: 0.9; stroke-linecap: round; stroke-dasharray: 2.2 2.4; opacity: 0.9; }
-.bt-rug-weave { fill: none; stroke: var(--bt-rug-line); stroke-width: 1.15; stroke-linecap: round; stroke-linejoin: round; opacity: 0.85; }
-.bt-rug-hi { fill: none; stroke: var(--bt-rug-hi); stroke-width: 1.6; stroke-linecap: round; }
+.bt-rug-border { fill: none; stroke: var(--bt-rug-border); stroke-width: 1.15; stroke-linejoin: round; stroke-linecap: round; }
+.bt-rug-stitch { fill: none; stroke: var(--bt-rug-line); stroke-width: 0.85; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 2.0 2.2; opacity: 0.85; }
+.bt-rug-weave { fill: none; stroke: var(--bt-rug-line); stroke-width: 1.05; stroke-linecap: round; stroke-linejoin: round; opacity: 0.8; }
+.bt-rug-hi { fill: none; stroke: var(--bt-rug-hi); stroke-width: 1.5; stroke-linecap: round; }
 .bt-rug-shade { fill: var(--bt-rug-shade); }
 /* 창문 — 나무 창틀·창살·창턱·커튼·창밖이 모두 인라인 SVG */
 .bt-win { position: absolute; left: 3%; top: 1.8%; width: 33%; height: 36%; z-index: 2; pointer-events: none; }
@@ -15772,36 +15777,94 @@ function btRoomBackdropSvg() {
         '</g>';
     return s;
 }
-// PR #56: 바닥 러그 — 짜임 결이 살아 있는 직조 타원 러그(둥근 몸체 + 속 테두리 + 헤링본 결 + 양끝 술 + 접지 그림자).
+// PR #57: 바닥 러그 — 마룻바닥 원근에 맞춘 사다리꼴 직조 러그.
+// 뒤(책장 쪽)는 좁고 앞(보는 사람 쪽)은 넓은 원근 사다리꼴 + 앞단 직조 두께(립) + 접지 그림자,
+// 원근에 맞춰 뒤로 갈수록 좁아지는 속 테두리·꿰맴 점선·헤링본 결, 양옆 사선 가장자리를 따라 누운 술.
 // 색은 CSS 변수(--bt-rug-*)로 분위기마다 바뀌고, id 를 쓰지 않아 내 책방·방문 책방 두 방에 겹쳐도 안전하다.
 function btRugSvg() {
-    // 헤링본(지그재그) 짜임 결 — 가운데 띠를 따라 가는 가느다란 실
-    let weave = 'M 28 26.2';
-    for (let i = 1; i <= 34; i++) weave += ' L ' + (28 + i * 8) + ' ' + (i % 2 === 0 ? 26.2 : 17.0);
-    // 양끝 술(fringe) — 반원 가장자리에서 바깥으로 부채꼴로 뻗는 술 올 (길이를 살짝씩 다르게)
+    // 사다리꼴 바깥 몸체 — 뒤(y 4.4) x 62..274 (폭 212) / 앞(y 38) x 7..329 (폭 322), 중심 168
+    const BACK_Y = 4.4, FRONT_Y = 38, BX0 = 62, BX1 = 274, FX0 = 7, FX1 = 329;
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const edgeL = y => lerp(BX0, FX0, (y - BACK_Y) / (FRONT_Y - BACK_Y));
+    const edgeR = y => lerp(BX1, FX1, (y - BACK_Y) / (FRONT_Y - BACK_Y));
+    const f1 = n => n.toFixed(1);
+    // 높이 yBack..yFront 에서 좌우를 mBack..mFront 만큼 안쪽으로 들인 사다리꼴 한 붓 그리기
+    const insetPath = (yBack, yFront, mBack, mFront) => {
+        const lb = edgeL(yBack) + mBack, rb = edgeR(yBack) - mBack;
+        const lf = edgeL(yFront) + mFront, rf = edgeR(yFront) - mFront;
+        return 'M ' + f1(lb) + ' ' + f1(yBack) + ' L ' + f1(rb) + ' ' + f1(yBack) +
+            ' L ' + f1(rf) + ' ' + f1(yFront) + ' L ' + f1(lf) + ' ' + f1(yFront) + ' Z';
+    };
+    // 바깥 몸체 — 앞 모서리는 살짝 둥글게, 뒤 모서리는 작은 라운드
+    const body = 'M ' + f1(BX0 + 2.6) + ' ' + f1(BACK_Y) + ' Q ' + f1(BX0) + ' ' + f1(BACK_Y) + ' ' + f1(BX0 - 0.35) + ' ' + f1(BACK_Y + 2.4) +
+        ' L ' + f1(FX0 - 0.7) + ' ' + f1(FRONT_Y - 3.0) + ' Q ' + f1(FX0 - 1.1) + ' ' + f1(FRONT_Y) + ' ' + f1(FX0 + 3.6) + ' ' + f1(FRONT_Y) +
+        ' L ' + f1(FX1 - 3.6) + ' ' + f1(FRONT_Y) + ' Q ' + f1(FX1 + 1.1) + ' ' + f1(FRONT_Y) + ' ' + f1(FX1 + 0.7) + ' ' + f1(FRONT_Y - 3.0) +
+        ' L ' + f1(BX1 + 0.35) + ' ' + f1(BACK_Y + 2.4) + ' Q ' + f1(BX1) + ' ' + f1(BACK_Y) + ' ' + f1(BX1 - 2.6) + ' ' + f1(BACK_Y) + ' Z';
+    // 앞단 직조 두께(립) — 몸체 앞 가장자리(y 38) 아래로 2.9 만큼 보인다
+    const lipY = FRONT_Y + 2.9;
+    const lip = 'M ' + f1(FX0 - 0.2) + ' ' + f1(FRONT_Y - 2.4) + ' L ' + f1(FX1 + 0.2) + ' ' + f1(FRONT_Y - 2.4) +
+        ' L ' + f1(FX1 + 0.5) + ' ' + f1(FRONT_Y + 1.4) + ' Q ' + f1(FX1 - 1.2) + ' ' + f1(lipY) + ' ' + f1(FX1 - 4.6) + ' ' + f1(lipY) +
+        ' L ' + f1(FX0 + 4.6) + ' ' + f1(lipY) + ' Q ' + f1(FX0 + 1.2) + ' ' + f1(lipY) + ' ' + f1(FX0 - 0.5) + ' ' + f1(FRONT_Y + 1.4) + ' Z';
+    const lipSh = 'M ' + f1(FX0 + 2.4) + ' ' + f1(FRONT_Y + 1.6) + ' L ' + f1(FX1 - 2.4) + ' ' + f1(FRONT_Y + 1.6) +
+        ' Q ' + f1(FX1 - 1.6) + ' ' + f1(lipY) + ' ' + f1(FX1 - 4.6) + ' ' + f1(lipY) +
+        ' L ' + f1(FX0 + 4.6) + ' ' + f1(lipY) + ' Q ' + f1(FX0 + 1.6) + ' ' + f1(lipY) + ' ' + f1(FX0 + 2.4) + ' ' + f1(FRONT_Y + 1.6) + ' Z';
+    // 바닥 그림자 — 몸체 둘레보다 살짝 크고 아래로 내려앉은 부드러운 그림자 + 앞단 립 바로 아래 진한 접지 그림자
+    const amb = 'M ' + f1(BX0 - 2.6) + ' ' + f1(BACK_Y + 1.2) + ' L ' + f1(BX1 + 2.6) + ' ' + f1(BACK_Y + 1.2) +
+        ' L ' + f1(FX1 + 3.4) + ' ' + f1(FRONT_Y + 1.6) + ' L ' + f1(FX1 - 2.2) + ' ' + f1(FRONT_Y + 4.6) +
+        ' L ' + f1(FX0 + 2.2) + ' ' + f1(FRONT_Y + 4.6) + ' L ' + f1(FX0 - 3.4) + ' ' + f1(FRONT_Y + 1.6) + ' Z';
+    const contact = 'M ' + f1(FX0 + 1.0) + ' ' + f1(FRONT_Y + 0.6) + ' L ' + f1(FX1 - 1.0) + ' ' + f1(FRONT_Y + 0.6) +
+        ' L ' + f1(FX1 - 3.0) + ' ' + f1(FRONT_Y + 4.0) + ' L ' + f1(FX0 + 3.0) + ' ' + f1(FRONT_Y + 4.0) + ' Z';
+    // 양옆 사선 가장자리 술(fringe) — 뒤는 살짝 위, 앞으로 갈수록 살짝 아래로 부채꼴, 앞쪽일수록 조금 더 길다
     let fringe = '';
-    for (let i = 0; i < 9; i++) {
-        const th = (-64 + i * 16) * Math.PI / 180;
-        const r0 = 15.2, r1 = 22.4 + (i % 2) * 0.9;
-        const x0 = 26 - r0 * Math.cos(th), y0 = 21.5 + r0 * Math.sin(th);
-        const x1 = 26 - r1 * Math.cos(th), y1 = 21.5 + r1 * Math.sin(th);
-        fringe += 'M ' + x0.toFixed(1) + ' ' + y0.toFixed(1) + ' L ' + x1.toFixed(1) + ' ' + y1.toFixed(1) + ' ';
+    const FR_N = 12;
+    for (let i = 0; i < FR_N; i++) {
+        const t = i / (FR_N - 1);
+        const y = lerp(8.0, 36.0, t);
+        const x0 = edgeL(y) + 0.5;
+        const ang = (-15 + t * 32) * Math.PI / 180;
+        const len = 4.0 + t * 3.2 + (i % 2) * 0.45;
+        const x1 = x0 - Math.cos(ang) * len, y1 = y + Math.sin(ang) * len;
+        fringe += 'M ' + f1(x0) + ' ' + f1(y) + ' L ' + f1(x1) + ' ' + f1(y1) + ' ';
     }
+    // 원근 헤링본(셰브런) 짜임 결 — 뒤로 갈수록 폭·진폭이 좁아지며 뒤쪽 소실점(x 168)으로 모인다
+    let weave = '';
+    [0.12, 0.46, 0.78].forEach(t => {
+        const yMid = lerp(11.4, 29.0, t);
+        const amp = 2.0 + 3.0 * t;
+        const lx = edgeL(yMid) + lerp(6.2, 8.8, t) + 1.4;
+        const rx = edgeR(yMid) - lerp(6.2, 8.8, t) - 1.4;
+        const half = (rx - lx) / 16;
+        let x = lx, d = 'M ' + f1(lx) + ' ' + f1(yMid + amp);
+        for (let i = 0; i < 16; i++) {
+            x += half;
+            d += ' L ' + f1(x) + ' ' + f1(i % 2 === 0 ? yMid - amp : yMid + amp);
+        }
+        weave += d + ' ';
+    });
+    // 앞 안쪽 그늘 띠 + 오른쪽 안쪽 그늘 띠(창빛은 왼쪽 → 오른쪽이 살짝 그늘)
+    const shade = insetPath(30.4, 33.8, 4.7, 5.6) + ' ' +
+        'M ' + f1(edgeR(8.6) - 8.6) + ' 8.6 L ' + f1(edgeR(8.6) - 4.6) + ' 8.6 L ' + f1(edgeR(33.8) - 6.2) + ' 33.8 L ' + f1(edgeR(33.8) - 11.2) + ' 33.8 Z';
     return '<svg class="bt-rug-svg" viewBox="0 0 336 45" preserveAspectRatio="none" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">' +
-        // 바닥에 닿는 부드러운 그림자
-        '<ellipse class="bt-rug-shadow" cx="168" cy="37.4" rx="160" ry="5.4"/>' +
-        // 양끝 술 (오른쪽은 좌우 반전)
+        // 바닥 그림자(부드러운 바깥 그림자 + 앞단 립 아래 진한 접지 그림자)
+        '<path class="bt-rug-shadow" d="' + amb + '"/>' +
+        '<path class="bt-rug-contact" d="' + contact + '"/>' +
+        // 양옆 사선 가장자리 술 + 술 밑 그림자 (오른쪽은 좌우 반전)
+        '<path class="bt-rug-fringe-sh" d="' + fringe + '" transform="translate(0 1)"/>' +
+        '<g transform="translate(336 0) scale(-1 1)"><path class="bt-rug-fringe-sh" d="' + fringe + '" transform="translate(0 1)"/></g>' +
         '<path class="bt-rug-fringe" d="' + fringe + '"/>' +
         '<g transform="translate(336 0) scale(-1 1)"><path class="bt-rug-fringe" d="' + fringe + '"/></g>' +
-        // 러그 몸체(양끝 둥근 직사각형) + 윗면 하이라이트 + 아래쪽 접지 그늘
-        '<rect class="bt-rug-body" x="10" y="5.5" width="316" height="32" rx="16"/>' +
-        '<path class="bt-rug-hi" d="M 30 8.6 Q 168 7.2 306 8.6"/>' +
-        '<path class="bt-rug-shade" d="M 18 29.2 C 20 34 24.4 36.2 29.6 36.2 L 306.4 36.2 C 311.6 36.2 316 34 318 29.2 Z"/>' +
-        // 짜인 속 테두리 + 안쪽 결 필드
-        '<rect class="bt-rug-border" x="14.5" y="9.5" width="307" height="24" rx="12"/>' +
-        '<rect class="bt-rug-field" x="16.7" y="11.7" width="302.6" height="19.6" rx="9.8"/>' +
-        // 가는 꿰맴 점선 두 줄 + 헤링본 짜임 결
-        '<path class="bt-rug-stitch" d="M 24 14.5 L 312 14.5 M 24 28.7 L 312 28.7"/>' +
+        // 앞단 직조 두께(립)와 립 아래 그늘
+        '<path class="bt-rug-lip" d="' + lip + '"/>' +
+        '<path class="bt-rug-lip-sh" d="' + lipSh + '"/>' +
+        // 러그 몸체(원근 사다리꼴) + 뒤·앞 가장자리 하이라이트
+        '<path class="bt-rug-body" d="' + body + '"/>' +
+        '<path class="bt-rug-hi" d="M 68 6.2 Q 168 5.3 268 6.2 M 16 36.5 Q 168 37.1 320 36.5"/>' +
+        // 안쪽 결 필드 + 앞·오른쪽 그늘
+        '<path class="bt-rug-field" d="' + insetPath(8.2, 33.8, 3.8, 5.2) + '"/>' +
+        '<path class="bt-rug-shade" d="' + shade + '"/>' +
+        // 짜인 속 테두리 + 꿰맴 점선 두 겹 + 원근 헤링본 결
+        '<path class="bt-rug-border" d="' + insetPath(6.9, 35.4, 2.9, 4.1) + '"/>' +
+        '<path class="bt-rug-stitch" d="' + insetPath(9.5, 32.6, 5.0, 6.9) + ' ' + insetPath(10.7, 31.4, 5.8, 8.1) + '"/>' +
         '<path class="bt-rug-weave" d="' + weave + '"/>' +
         '</svg>';
 }
