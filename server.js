@@ -1486,9 +1486,11 @@ app.post('/delete-account', async (req, res) => {
 //
 //  키는 서버 환경변수(KAKAO_REST_API_KEY)에만 있고 클라이언트는 /books/* 만 호출한다.
 //
-//  저장 정책(카카오 운영정책·약관 준수): 표지(thumbnail)·소개(contents)·가격은 저장하지 않는다.
-//  서지정보(title/author/publisher/pubdate/isbn)만 두고 fetchedAt 기준 30일이 지나면 다시 받아
-//  최신으로 유지한다. 검색 결과의 재판매와 AI 입력은 금지이므로, bookTitle/bookIsbn 은
+//  저장 정책(카카오 운영정책·약관 준수): 가격(price/sale_price)은 저장하지 않는다.
+//  PR #60: 방문 책방 책 카드 → 상세 모달에 표지·간단 소개를 보여주기 위해
+//  thumbnail(https URL) · contents(태그 제거 후 600자)만 30일 캐시에 서지정보와 함께 둔다.
+//  서지정보(title/author/publisher/pubdate/isbn)와 함께 fetchedAt 기준 30일이 지나면 다시 받아
+//  최신으로 유지한다. 검색 결과의 재판매와 AI 입력은 금지이므로, 표지·소개를 포함한 책 정보는
 //  /transcribe·/summarize·/reportUser·/translate 등 어떤 AI 프롬프트에도 넣지 않는다.
 // ══════════════════════════════════════════════════════════════════════
 const BOOK_CACHE_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30일 지나면 카카오에서 다시 받아 갱신
@@ -1529,7 +1531,17 @@ function stripTags(s) {
         .trim();
 }
 
+// 카카오 표지(thumbnail)는 http/https URL 로 온다. http 는 https 로 올려 검증하고 500자까지만 둔다.
+//   javascript:/data: 같은 스킴·공백·따옴표·꺾쇠가 섞인 값은 버린다(빈 문자열).
+function normalizeKakaoThumbnail(raw) {
+    let u = String(raw || '').trim();
+    if (/^http:\/\//i.test(u)) u = 'https://' + u.slice(7);
+    if (!/^https:\/\/[^\s"\'<>]+$/i.test(u)) return '';
+    return u.slice(0, 500);
+}
+
 // 카카오 응답 1건 → 저장·응답용 최소 서지정보. ISBN이 없는 결과는 책장에 담을 수 없으므로 버린다.
+// PR #60: 표지(thumbnail)·간단 소개(contents)도 함께 담는다(가격은 담지 않는다).
 function normalizeKakaoBook(item) {
     const { isbn10, isbn13 } = normalizeIsbn(item.isbn);
     if (!isbn13) return null;
@@ -1544,6 +1556,8 @@ function normalizeKakaoBook(item) {
         authors,
         publisher: stripTags(item.publisher),
         pubdate: String(item.datetime || '').slice(0, 10),
+        contents: stripTags(item.contents || '').slice(0, 600),
+        thumbnail: normalizeKakaoThumbnail(item.thumbnail),
         source: 'kakao'
     };
 }
@@ -1570,6 +1584,7 @@ async function kakaoSearchBooks(query, page = 1, size = 20, target = null) {
 }
 
 // books/{isbn13} 캐시 쓰기. 이미 신선한(30일 이내) 캐시는 건드리지 않는다.
+// 단, PR #60 이전 캐시(contents·thumbnail 키가 없는 구 캐시)는 신선해도 새 카카오 값으로 한 번 채워 넣는다.
 async function cacheBooks(books) {
     if (!admin.apps.length || !books.length) return;
     try {
@@ -1580,7 +1595,9 @@ async function cacheBooks(books) {
         const updates = {};
         books.forEach(b => {
             const prev = cached[b.isbn13];
-            if (prev && prev.fetchedAt && now - prev.fetchedAt < BOOK_CACHE_TTL_MS) return;
+            const fresh = !!(prev && prev.fetchedAt && now - prev.fetchedAt < BOOK_CACHE_TTL_MS);
+            const legacy = !prev || typeof prev.contents === 'undefined' || typeof prev.thumbnail === 'undefined';
+            if (fresh && !legacy) return;
             updates[`books/${b.isbn13}`] = {
                 title: b.title,
                 author: b.author,
@@ -1589,6 +1606,8 @@ async function cacheBooks(books) {
                 pubdate: b.pubdate,
                 isbn10: b.isbn10 || null,
                 isbn13: b.isbn13,
+                contents: b.contents || '',
+                thumbnail: b.thumbnail || '',
                 source: b.source || 'kakao',
                 fetchedAt: now,
                 updatedAt: prev && prev.updatedAt ? prev.updatedAt : now
@@ -1602,9 +1621,12 @@ async function cacheBooks(books) {
 }
 
 // ISBN으로 단건 조회 — 캐시가 신선하면 카카오를 부르지 않는다(쿼터 절약).
+// PR #60: 캐시 응답에 contents·thumbnail 을 포함한다. 단, PR #60 이전 캐시(contents/thumbnail 없음)는
+// 신선해도 한 번 카카오에서 다시 받아 채우고, 그 재조회가 실패하면 기존 캐시로 조용히 폴백한다.
 async function getBookByIsbn(rawIsbn) {
     let { isbn10, isbn13 } = normalizeIsbn(rawIsbn);
     if (!isbn13 && !isbn10) return null;
+    let legacyCached = null;
     if (admin.apps.length) {
         try {
             const db = admin.database();
@@ -1615,7 +1637,11 @@ async function getBookByIsbn(rawIsbn) {
             if (isbn13) {
                 const cached = (await db.ref('books/' + isbn13).once('value')).val();
                 if (cached && cached.title && cached.fetchedAt && Date.now() - cached.fetchedAt < BOOK_CACHE_TTL_MS) {
-                    return { isbn13, isbn10: cached.isbn10 || isbn10, title: cached.title, author: cached.author || '', authors: cached.authors || [], publisher: cached.publisher || '', pubdate: cached.pubdate || '', source: cached.source || 'kakao', cached: true };
+                    if (typeof cached.contents !== 'undefined' && typeof cached.thumbnail !== 'undefined') {
+                        return { isbn13, isbn10: cached.isbn10 || isbn10, title: cached.title, author: cached.author || '', authors: cached.authors || [], publisher: cached.publisher || '', pubdate: cached.pubdate || '', contents: cached.contents || '', thumbnail: cached.thumbnail || '', source: cached.source || 'kakao', cached: true };
+                    }
+                    // 구 캐시 — 카카오 재조회가 실패하거나 결과가 없을 때 돌려줄 폴백
+                    legacyCached = { isbn13, isbn10: cached.isbn10 || isbn10, title: cached.title, author: cached.author || '', authors: cached.authors || [], publisher: cached.publisher || '', pubdate: cached.pubdate || '', contents: '', thumbnail: '', source: cached.source || 'kakao', cached: true };
                 }
             }
         } catch (e) {
@@ -1623,12 +1649,19 @@ async function getBookByIsbn(rawIsbn) {
         }
     }
     const query = isbn13 || isbn10;
-    const found = await kakaoSearchBooks(query, 1, 10, 'isbn');
+    let found;
+    try {
+        found = await kakaoSearchBooks(query, 1, 10, 'isbn');
+    } catch (e) {
+        if (legacyCached) return legacyCached;
+        throw e;
+    }
     const hit = found.find(b => (isbn13 && b.isbn13 === isbn13) || (isbn10 && b.isbn10 === isbn10)) || found[0] || null;
     if (hit) {
         await cacheBooks([hit]);
         return { ...hit, cached: false };
     }
+    if (legacyCached) return legacyCached;
     return null;
 }
 
