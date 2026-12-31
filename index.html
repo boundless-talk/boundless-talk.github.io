@@ -2812,6 +2812,28 @@ html[data-cute-mode="cute"] .bt-count { color: rgba(43,36,32,0.7); }
 #bt-shelf-count, #bt-visitor-shelf-count {
     letter-spacing: 0.12em; font-variant-numeric: tabular-nums; font-size: 11px; font-weight: 600;
 }
+/* ── PR #59: 책방 감성 칭호 배지 — 책 제목·저자 키워드 자동 분류(클라이언트 계산 · DB 무변경) ──
+   미니멀 갤러리 톤: 1px 헤어라인 필, Pretendard · 넓은 자간, 다크 #182026 / 라이트 #FAF8F4 */
+.bt-persona-line { display: flex; justify-content: center; margin: -6px 16px 14px; }
+.bt-persona-badge {
+    display: inline-block; max-width: 100%;
+    padding: 4px 11px 3px;
+    border: 1px solid rgba(255,255,255,0.16); border-radius: 999px;
+    background: #182026; color: #E3D7C8;
+    font-family: 'Pretendard Variable', 'Pretendard', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 10px; font-weight: 600; line-height: 1.2; letter-spacing: 0.16em;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+html[data-cute-mode="cute"] .bt-persona-badge { background: #FAF8F4; border-color: rgba(43,36,32,0.16); color: #2B2420; }
+.disco-bookroom-persona {
+    align-self: flex-start; display: inline-block; max-width: 100%;
+    padding: 3px 8px 2px;
+    border: 1px solid rgba(255,255,255,0.16); border-radius: 999px;
+    background: #182026; color: #E3D7C8;
+    font-size: 9px; font-weight: 600; line-height: 1.2; letter-spacing: 0.1em;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+html[data-cute-mode="cute"] .disco-bookroom-persona { background: #FAF8F4; border-color: rgba(43,36,32,0.16); color: #2B2420; }
 
 /* ── 섹션 ── */
 .bt-section-title {
@@ -4342,6 +4364,7 @@ body.room-open #main-battery { display: none !important; }
                 <div class="bt-room" id="bt-room-illustration"></div>
             </div>
             <div class="bt-count" id="bt-shelf-count">책장 · 00  |  완독 · 00</div>
+            <div class="bt-persona-line"><span class="bt-persona-badge" id="bt-own-persona" data-persona="prologue">프롤로그</span></div>
 
             <div class="bt-section-title">
                 <span data-ko="내 책장에 있는 책으로 열린 방" data-en="Tables open for your books">내 책장에 있는 책으로 열린 방</span>
@@ -4410,6 +4433,7 @@ body.room-open #main-battery { display: none !important; }
                 <div class="bt-room" id="bt-visitor-room"></div>
             </div>
             <div class="bt-count" id="bt-visitor-shelf-count"></div>
+            <div class="bt-persona-line"><span class="bt-persona-badge" id="bt-visitor-persona" data-persona="prologue"></span></div>
             <div class="bt-section-title">
                 <span data-ko="공개된 책" data-en="Public books">공개된 책</span>
             </div>
@@ -16973,6 +16997,120 @@ function btShelfBooks() {
         .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
 }
 
+// ══════════════════════════════════════════════════════════════════════
+// PR #59 — 책방 감성 칭호 배지 (제목·저자 키워드 자동 분류 · 클라이언트에서만 계산)
+//  · 이미 불러온 책장 배열(shelves · publicShelves)의 title·author 문자열만 읽는다 —
+//    RTDB 쓰기 0 · 규칙 변경 0 · API 호출 0 (기존 책방에 즉시 적용)
+//  · 0~2권 → 프롤로그 / 3권 이상 → 5개 장르 중 하나가 뚜렷하게 우세하면 그 칭호
+//      (최다 장르 ≥ 2권, 2위보다 엄격히 많음, 책방 전체의 35% 이상) → 아니면 경계 없는 독서가
+// ══════════════════════════════════════════════════════════════════════
+const BT_PERSONA_MIN_BOOKS = 3;     // 이 권수 미만은 '프롤로그'
+const BT_PERSONA_MIN_TOP = 2;       // 1위 장르가 최소 이만큼은 돼야 칭호를 받는다
+const BT_PERSONA_SHARE = 0.35;      // 1위 장르가 책방 전체(=책 수)에서 차지하는 최소 비율
+
+const BT_PERSONAS = {
+    prologue:   { id: 'prologue',   ko: '프롤로그',        en: 'Prologue' },
+    fiction:    { id: 'fiction',    ko: '서사 수집가',      en: 'Story Collector' },
+    humanities: { id: 'humanities', ko: '조용한 사색가',    en: 'Quiet Thinker' },
+    essay:      { id: 'essay',      ko: '문장 채집가',      en: 'Sentence Collector' },
+    business:   { id: 'business',   ko: '새벽 설계자',      en: 'Dawn Builder' },
+    science:    { id: 'science',    ko: '세계 관찰자',      en: 'World Observer' },
+    borderless: { id: 'borderless', ko: '경계 없는 독서가', en: 'Borderless Reader' }
+};
+const BT_PERSONA_GENRES = ['fiction', 'humanities', 'essay', 'business', 'science'];
+// 제목 표지 단어 우선순위 — '에세이·시' 표지(산문·시집·편지·일기…)를 먼저 본다: '김영하 산문' → 문장 채집가
+const BT_PERSONA_TITLE_ORDER = ['essay', 'fiction', 'humanities', 'business', 'science'];
+
+// 장르 사전 — t: 제목 키워드, a: 작가 키워드 (모두 소문자로 비교).
+//  · 제목 키워드를 먼저 보고(우선순위 BT_PERSONA_TITLE_ORDER), 제목에 단서가 없을 때만 작가를 본다.
+const BT_GENRE_LEXICON = {
+    essay: {
+        t: ['에세이', '시집', '산문', '수필', '편지', '일기', '어른의 어휘력', '어휘력', '에세이집', 'essay', 'essays', 'poems', 'poetry'],
+        a: ['나태주', '류시화', '윤동주', '김소월', '서정주', '백석', '정지용', '한용운', '김영랑', '허수경', '문태준', '안도현', '나희덕', '이슬아', '유선경', '백세희', '김제동']
+    },
+    fiction: {
+        t: ['소설', '장편', '단편', '추리', '미스터리', '판타지', '무협', '채식주의자', '작별하지 않는다', '소년이 온다', '그리스인 조르바', '데미안', '싯다르타', '아몬드', '1984', '동물농장', '멋진 신세계', '위대한 개츠비', '오만과 편견', '제인 에어', '폭풍의 언덕', '죄와 벌', '카라마조프가의 형제들', '안나 카레니나', '전쟁과 평화', '이방인', '페스트', '해변의 카프카', '노르웨이의 숲', '상실의 시대', '1q84', '백년의 고독', '인간 실격', '설국', '금각사', '가면산장 살인사건', '불편한 편의점', '달러구트 꿈 백화점', '호밀밭의 파수꾼', '노인과 바다', '작은 아씨들', 'novel', 'fiction', 'the vegetarian', 'almond', 'demian', 'animal farm'],
+        a: ['한강', '손원평', '김호연', '이미예', '김영하', '박완서', '황석영', '조정래', '김훈', '은희경', '김애란', '편혜영', '정유정', '정이현', '구병모', '천선란', '김초엽', '히가시노 게이고', '무라카미 하루키', '오쿠다 히데오', '미시마 유키오', '가와바타 야스나리', '다자이 오사무', '나쓰메 소세키', '헤르만 헤세', '헤세', '프란츠 카프카', '카프카', '조지 오웰', '올더스 헉슬리', '알베르 카뮈', '카뮈', '도스토옙스키', '톨스토이', '체호프', '제인 오스틴', '찰스 디킨스', '어니스트 헤밍웨이', '헤밍웨이', '스콧 피츠제럴드', '니코스 카잔차키스', '카잔차키스', '가브리엘 가르시아 마르케스', '이탈로 칼비노', '아이작 아시모프', 'han kang', 'george orwell', 'hermann hesse', 'albert camus', 'franz kafka', 'haruki murakami', 'keigo higashino']
+    },
+    humanities: {
+        t: ['철학', '인문', '사상', '윤리', '미학', '형이상학', '논어', '장자', '도덕경', '국가론', '순수이성비판', '존재와 시간', '자기 결정', '죽음의 수용소에서', '마흔에 읽는', '쇼펜하우어', '니체', '차라투스트라', '인간적인 너무나 인간적인', '권력에의 의지', '비극의 탄생', '선악의 저편', '도덕의 계보', '정의란 무엇인가', '정의론', '고독의 위로', 'philosophy', 'ethics'],
+        a: ['페터 비에리', '쇼펜하우어', '니체', '프리드리히 니체', '칸트', '임마누엘 칸트', '헤겔', '아리스토텔레스', '플라톤', '소크라테스', '칼 마르크스', '한나 아렌트', '미셸 푸코', '질 들뢰즈', '레비나스', '키르케고르', '스피노자', '데카르트', '장 자크 루소', '에리히 프롬', '빅터 프랭클', '알랭 드 보통', '마이클 샌델', '강신주', '채사장', '최진석', '김용옥', 'peter bieri', 'schopenhauer', 'nietzsche', 'victor frankl', 'immanuel kant', 'hannah arendt', 'michel foucault', 'michael sandel']
+    },
+    business: {
+        t: ['경제', '경영', '투자', '재테크', '주식', '창업', '스타트업', '마케팅', '리더십', '습관', '자기계발', '성공', '부의', '돈의', '재물', '월급', '연금', '노후', '생산성', '회계', '세무', '브랜딩', '협상', '타이탄의 도구들', '역행자', '아토믹 해빗', '아주 작은 습관', '원칙', '부자 아빠 가난한 아빠', '부의 속성', '돈의 속성', '성공하는 사람들의 7가지 습관', '좋은 기업을 넘어 위대한 기업으로', '린 스타트업', 'zero to one', 'atomic habits', 'the psychology of money', 'principles', 'business', 'self-help', 'investing', 'habit', 'money'],
+        a: ['레이 달리오', 'mj 드마코', '팀 페리스', '제임스 클리어', '자청', '김승호', '워런 버핏', '찰리 멍거', '피터 드러커', '짐 콜린스', '스티븐 코비', '로버트 기요사키', '모건 하우절', '벤저민 그레이엄', '하워드 막스', '피터 린치', '존 보글', '송희구', 'ray dalio', 'james clear', 'morgan housel', 'naval ravikant', 'stephen covey', 'peter drucker', 'jim collins', 'robert kiyosaki', 'benjamin graham', 'howard marks', 'peter lynch', 'john bogle']
+    },
+    science: {
+        t: ['과학', '역사', '문명', '우주', '물리', '화학', '생물', '진화', '유전자', '기후', '생태', '지리', '인류', '사회', '정치', '민주주의', '자본주의', '사피엔스', '호모 데우스', '넥서스', '코스모스', '물고기는 존재하지 않는다', '총, 균, 쇠', '이기적 유전자', '시간의 역사', '빅 히스토리', '국가는 왜 실패하는가', 'science', 'history', 'sapiens', 'homo deus', 'cosmos', 'nexus'],
+        a: ['유발 하라리', '하라리', '칼 세이건', '리처드 도킨스', '도킨스', '스티븐 호킹', '호킹', '재레드 다이아몬드', '다이아몬드', '루시 밀러', '리처드 파인만', '토머스 쿤', '레이첼 카슨', '제인 구달', '스티븐 핑커', '다니엘 카너먼', '최재천', '정재승', '김상욱', '이명현', '장대익', '이정모', '김범준', '심채경', 'yuval noah harari', 'harari', 'carl sagan', 'richard dawkins', 'jared diamond', 'steven pinker', 'daniel kahneman', 'rachel carson']
+    }
+};
+
+// 키워드 정규화 — 소문자 · 연속 공백 하나로
+function btNormLex(s) {
+    return String(s == null ? '' : s).toLowerCase().replace(/\s+/g, ' ').trim();
+}
+
+// 책 한 권({ title, author }) → 장르 id 하나 또는 null (제목 먼저, 없으면 작가)
+function btClassifyBookGenre(book) {
+    if (!book) return null;
+    const title = btNormLex(book.title);
+    const author = btNormLex(book.author);
+    if (!title) return null;
+    for (let i = 0; i < BT_PERSONA_TITLE_ORDER.length; i++) {
+        const g = BT_PERSONA_TITLE_ORDER[i];
+        const lex = BT_GENRE_LEXICON[g];
+        if (lex && lex.t && lex.t.some(k => title.indexOf(k) >= 0)) return g;
+    }
+    if (author) {
+        for (let i = 0; i < BT_PERSONA_GENRES.length; i++) {
+            const lex = BT_GENRE_LEXICON[BT_PERSONA_GENRES[i]];
+            if (lex && lex.a && lex.a.some(k => author.indexOf(k) >= 0)) return BT_PERSONA_GENRES[i];
+        }
+    }
+    return null;
+}
+
+// 책 배열 → 칭호 id ('prologue' | 'fiction' | 'humanities' | 'essay' | 'business' | 'science' | 'borderless')
+function btGetBookroomPersona(books) {
+    const list = (Array.isArray(books) ? books : []).filter(b => b && typeof b.title === 'string' && b.title.trim());
+    if (list.length < BT_PERSONA_MIN_BOOKS) return 'prologue';
+    const tally = {};
+    BT_PERSONA_GENRES.forEach(g => { tally[g] = 0; });
+    list.forEach(b => {
+        const g = btClassifyBookGenre(b);
+        if (g && tally[g] != null) tally[g]++;
+    });
+    let top = 0, topGenre = null, second = 0;
+    BT_PERSONA_GENRES.forEach(g => {
+        const n = tally[g];
+        if (n > top) { second = top; top = n; topGenre = g; }
+        else if (n > second) { second = n; }
+    });
+    if (!topGenre || top < BT_PERSONA_MIN_TOP) return 'borderless';
+    if (top <= second) return 'borderless';                       // 동률 → 우세 없음
+    if (top / list.length < BT_PERSONA_SHARE) return 'borderless'; // 35% 미만 → 어중간
+    return topGenre;
+}
+
+function btPersonaInfo(id) {
+    return BT_PERSONAS[id] || BT_PERSONAS.borderless;
+}
+
+// 표시 언어(btIsKo)에 맞춘 칭호 문구
+function btPersonaLabel(id) {
+    const p = btPersonaInfo(id);
+    return btIsKo() ? p.ko : p.en;
+}
+
+// 배지 DOM에 칭호를 적용 — 문구는 textContent로만 넣는다(사용자 입력이 섞여도 HTML로 해석되지 않음)
+function btApplyPersonaBadge(el, id) {
+    if (!el) return;
+    const p = btPersonaInfo(id);
+    el.textContent = btIsKo() ? p.ko : p.en;
+    if (typeof el.setAttribute === 'function') el.setAttribute('data-persona', p.id);
+}
+
 function btStars(rating10) {
     const r = Number(rating10) || 0;
     let out = '';
@@ -17016,6 +17154,7 @@ function btRenderCounts() {
         : `SHELF · ${shelfPad}  |  FINISHED · ${donePad}`;
     if (btEl('bt-shelf-count')) btEl('bt-shelf-count').textContent = label;
     if (btEl('bt-shelf-summary')) btEl('bt-shelf-summary').textContent = btIsKo() ? `${books.length}권` : `${books.length} ${books.length === 1 ? 'book' : 'books'}`;
+    btApplyPersonaBadge(btEl('bt-own-persona'), btGetBookroomPersona(books));
 }
 
 function btGetLiveRooms() {
@@ -17894,8 +18033,8 @@ async function btLoadDiscoverBookrooms(force) {
                     .map(isbn => shelf[isbn])
                     .filter(b => b && typeof b.title === 'string' && b.title.length > 0)
                     .sort((a, b) => (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0));
-                p.shelf = { count: books.length, titles: books.slice(0, 4).map(b => b.title) };
-            } catch (e) { p.shelf = { count: 0, titles: [] }; }
+                p.shelf = { count: books.length, titles: books.slice(0, 4).map(b => b.title), persona: btGetBookroomPersona(books) };
+            } catch (e) { p.shelf = { count: 0, titles: [], persona: 'prologue' }; }
         }));
         if (token !== discoBookroomsToken) return;
         discoBookroomsCache = list;
@@ -17981,6 +18120,7 @@ function btRenderDiscoverBookrooms() {
         const shelf = p.shelf || { count: 0, titles: [] };
         const titles = Array.isArray(shelf.titles) ? shelf.titles : [];
         const shelfCount = Math.max(0, Number(shelf.count) || 0);
+        const persona = btPersonaInfo(shelf.persona || 'prologue');
 
         const card = document.createElement('div');
         card.className = 'disco-bookroom-card';
@@ -18032,7 +18172,13 @@ function btRenderDiscoverBookrooms() {
         foot.appendChild(countEl);
         foot.appendChild(regBtn);
 
+        const personaEl = document.createElement('div');
+        personaEl.className = 'disco-bookroom-persona';
+        personaEl.setAttribute('data-persona', persona.id);
+        personaEl.textContent = isKo ? persona.ko : persona.en;
+
         card.appendChild(top);
+        card.appendChild(personaEl);
         card.appendChild(spines);
         card.appendChild(readingEl);
         card.appendChild(foot);
@@ -18281,6 +18427,7 @@ function btRenderVisitorShelf() {
             ? (btIsKo() ? `완독 · ${finishedNum}` : `FINISHED · ${finishedNum}`)
             : (btIsKo() ? '아직 공개된 다 읽은 책이 없어요.' : 'No public finished books yet.');
     }
+    btApplyPersonaBadge(btEl('bt-visitor-persona'), btGetBookroomPersona(books));
     btEnsureVisitorReviews(v);
     btRenderVisitorBookList(v);
 }
