@@ -2613,38 +2613,6 @@ html[data-cute-mode="cute"] .bt-tab.active { background: var(--accent-color); co
         radial-gradient(ellipse at 50% 50%, transparent 0 33%, var(--bt-rug-ring) 34% 36.5%, transparent 37.5% 48%, var(--bt-rug-ring) 49% 51%, transparent 52%),
         radial-gradient(ellipse at 50% 50%, var(--bt-rug) 0 70%, transparent 72%);
 }
-/* ── PR #53: 매트 블랙 펜던트 스포트라이트 + 따뜻한 빛줄기 ──
-   가로형(wide)은 방 중앙(50%), 세로형(tall)은 세로 책장 한가운데(54.5%)에 매달린다.
-   .bt-pendant-cone 은 전구(방 높이 ~13.4%)에서 아래로 퍼지는 원뿔형 빛 — mask 로 아래로 갈수록
-   부드럽게 사라져 책장·책등 글씨를 덮거나 잘리지 않는다. */
-.bt-pendant {
-    position: absolute; top: 0; left: var(--bt-spot-x, 50%); width: 14%;
-    transform: translateX(-50%); z-index: 6; pointer-events: none;
-}
-.bt-pendant-svg { display: block; width: 100%; height: auto; overflow: visible; }
-.bt-pendant-bulb { filter: drop-shadow(0 0 3px rgba(255,226,150,0.9)); }
-.bt-room[data-shelf-style="tall"] { --bt-spot-x: 54.5%; }
-.bt-pendant-halo {
-    position: absolute; left: calc(var(--bt-spot-x, 50%) - 17%); top: -3%; width: 34%; height: 34%;
-    z-index: 4; pointer-events: none;
-    background: radial-gradient(closest-side, rgba(255,232,170,0.30) 0%, rgba(255,226,150,0.12) 46%, rgba(255,226,150,0) 100%);
-}
-.bt-pendant-cone {
-    position: absolute; left: 0; right: 0; top: 13.4%; height: 54%;
-    z-index: 5; pointer-events: none;
-    background: conic-gradient(from 180deg at var(--bt-spot-x, 50%) 0%,
-        rgba(255,226,150,0.40) 0deg, rgba(255,224,150,0.21) 11deg, rgba(255,220,140,0.07) 20deg, rgba(255,220,140,0) 28deg 332deg, rgba(255,220,140,0.07) 340deg, rgba(255,224,150,0.21) 349deg, rgba(255,226,150,0.40) 360deg);
-    -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,0.84) 34%, rgba(0,0,0,0.30) 68%, rgba(0,0,0,0) 100%);
-    mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,0.84) 34%, rgba(0,0,0,0.30) 68%, rgba(0,0,0,0) 100%);
-    filter: blur(1.4px);
-}
-.bt-room[data-mood="dawn"] .bt-pendant-halo {
-    background: radial-gradient(closest-side, rgba(255,226,150,0.40) 0%, rgba(255,218,140,0.15) 48%, rgba(255,218,140,0) 100%);
-}
-.bt-room[data-mood="dawn"] .bt-pendant-cone {
-    background: conic-gradient(from 180deg at var(--bt-spot-x, 50%) 0%,
-        rgba(255,214,126,0.50) 0deg, rgba(255,212,124,0.26) 11deg, rgba(255,208,116,0.08) 20deg, rgba(255,208,116,0) 28deg 332deg, rgba(255,208,116,0.08) 340deg, rgba(255,212,124,0.26) 349deg, rgba(255,214,126,0.50) 360deg);
-}
 /* 창문 — 나무 창틀·창살·창턱·커튼·창밖이 모두 인라인 SVG */
 .bt-win { position: absolute; left: 3%; top: 1.8%; width: 33%; height: 36%; z-index: 2; pointer-events: none; }
 .bt-win svg { display: block; width: 100%; height: 100%; overflow: visible; }
@@ -15775,21 +15743,6 @@ function btRoomBackdropSvg() {
         '</g>';
     return s;
 }
-// PR #53: 매트 블랙 돔 펜던트 — 천장 위에서 내려오는 전선 + 반구 돔 + 따뜻한 전구 입가.
-// id 를 쓰지 않아 내 책방·방문 책방 두 방에 겹쳐 그려도 안전하다.
-function btPendantSvg() {
-    return '<svg class="bt-pendant-svg" viewBox="0 0 60 58" width="100%" height="100%" preserveAspectRatio="xMidYMin meet" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">' +
-        '<line x1="30" y1="0" x2="30" y2="21" stroke="#24272a" stroke-width="1.8"/>' +
-        '<rect x="26.8" y="19.2" width="6.4" height="4.8" rx="1.5" fill="#2e3133" stroke="#1b1d1f" stroke-width="0.9"/>' +
-        '<path d="M 30 22 C 24.4 22.4 18.4 26.4 14.6 31.6 C 11.4 35.8 9.2 40.8 8 45 L 52 45 C 50.8 40.8 48.6 35.8 45.4 31.6 C 41.6 26.4 35.6 22.4 30 22 Z" fill="#2e3133" stroke="#1b1d1f" stroke-width="1.2" stroke-linejoin="round"/>' +
-        '<path d="M 19.2 28.4 C 15.6 32.2 12.6 37.4 11.2 42" fill="none" stroke="rgba(255,255,255,0.20)" stroke-width="1.5" stroke-linecap="round"/>' +
-        '<ellipse cx="30" cy="45" rx="22" ry="3.1" fill="#3c4043" stroke="#1b1d1f" stroke-width="1"/>' +
-        '<g class="bt-pendant-bulb">' +
-            '<ellipse cx="30" cy="45.3" rx="18" ry="2.2" fill="#ffe6a8"/>' +
-            '<ellipse cx="30" cy="45.3" rx="10.5" ry="1.4" fill="#fff8df"/>' +
-        '</g>' +
-        '</svg>';
-}
 function btRoomMarkup() {
     return '<div class="bt-room-bg" aria-hidden="true"></div>' +
         '<svg class="bt-room-svg" viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">' + btRoomBackdropSvg() + '</svg>' +
@@ -15797,9 +15750,6 @@ function btRoomMarkup() {
         '<div class="bt-shelf"></div>' +
         '<div class="bt-rug" aria-hidden="true"></div>' +
         '<div class="bt-props"></div>' +
-        '<div class="bt-pendant-halo" aria-hidden="true"></div>' +
-        '<div class="bt-pendant-cone" aria-hidden="true"></div>' +
-        '<div class="bt-pendant" aria-hidden="true">' + btPendantSvg() + '</div>' +
         '<div class="bt-room-shade" aria-hidden="true"></div>';
 }
 function btSetupRoom(el) {
