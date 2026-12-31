@@ -2834,6 +2834,11 @@ html[data-cute-mode="cute"] .bt-persona-badge { background: #FAF8F4; border-colo
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 html[data-cute-mode="cute"] .disco-bookroom-persona { background: #FAF8F4; border-color: rgba(43,36,32,0.16); color: #2B2420; }
+/* ── PR #62: 책방 상단 헤더 카드 칭호 배지 — .bt-persona-badge 스타일 그대로, @닉네임 바로 아래 왼쪽 정렬 ──
+   홈·책장·책갈피 어느 탭에서도 항상 보인다. 같은 칭호가 한 화면에 두 번 나오지 않도록
+   기존 아래쪽 필(PR #59 #bt-own-persona · #bt-visitor-persona)은 헤더 필로 옮겨 숨긴다 — DOM·ID·문구는 그대로. */
+.bt-head-persona-row { display: flex; min-width: 0; margin-top: 7px; }
+#bt-panel-home > .bt-persona-line, #bt-visitor-panel-shelf > .bt-persona-line { display: none; }
 
 /* ── 섹션 ── */
 .bt-section-title {
@@ -4445,6 +4450,7 @@ body.room-open #main-battery { display: none !important; }
                 <div>
                     <div class="bt-room-name" id="bt-room-name">내 책방</div>
                     <div class="bt-nickname" id="bt-nickname">@</div>
+                    <div class="bt-head-persona-row"><span class="bt-persona-badge" id="bt-own-head-persona" data-persona="prologue">프롤로그</span></div>
                 </div>
                 <div class="bt-room-card-actions">
                     <button class="bt-search-plain-btn" id="bt-search-btn" onclick="btOpenSearchForRoom()" title="책으로 방 찾기" data-title-ko="책으로 방 찾기" data-title-en="Find a table by book">🔍</button>
@@ -4526,6 +4532,7 @@ body.room-open #main-battery { display: none !important; }
         <div class="bt-room-card">
             <div class="bt-room-name" id="bt-visitor-room-name"></div>
             <div class="bt-nickname" id="bt-visitor-nickname"></div>
+            <div class="bt-head-persona-row"><span class="bt-persona-badge" id="bt-visitor-head-persona" data-persona="prologue"></span></div>
             <div class="bt-reading">
                 <span class="bt-reading-label" data-ko="요즘 읽는 책" data-en="Currently reading">요즘 읽는 책</span>
                 <span class="bt-reading-title" id="bt-visitor-reading-title"></span>
@@ -17314,6 +17321,8 @@ function btRenderCounts() {
     if (btEl('bt-shelf-count')) btEl('bt-shelf-count').textContent = label;
     if (btEl('bt-shelf-summary')) btEl('bt-shelf-summary').textContent = btIsKo() ? `${books.length}권` : `${books.length} ${books.length === 1 ? 'book' : 'books'}`;
     btApplyPersonaBadge(btEl('bt-own-persona'), btGetBookroomPersona(books));
+    // PR #62: 상단 헤더 카드 배지도 같은 값으로 — btRefreshTexts → btRenderAll 경유로 언어 전환도 여기서 갱신
+    btApplyPersonaBadge(btEl('bt-own-head-persona'), btGetBookroomPersona(books));
 }
 
 function btGetLiveRooms() {
@@ -18885,6 +18894,8 @@ function btRenderVisitorShelf() {
             : (btIsKo() ? '아직 공개된 다 읽은 책이 없어요.' : 'No public finished books yet.');
     }
     btApplyPersonaBadge(btEl('bt-visitor-persona'), btGetBookroomPersona(books));
+    // PR #62: 방문 책방 상단 헤더 카드 배지 — 책장·책갈피 탭 어디서도 보임(btRefreshTexts → btRenderVisitor 경유)
+    btApplyPersonaBadge(btEl('bt-visitor-head-persona'), btGetBookroomPersona(books));
     btEnsureVisitorReviews(v);
     btRenderVisitorBookList(v);
 }
