@@ -4887,7 +4887,7 @@ body.room-open #main-battery { display: none !important; }
             <!-- 로그인 전 둘러보기(preview) 안내 바 — 첫 방문자도 로그인·약관 없이 방 목록부터 보게 하고,
                  실제로 대화에 참여할 때만 로그인(→약관→생년월일)으로 유도한다. 둘러보기 세션에서만 노출 -->
             <div id="preview-bar">
-                <div id="preview-bar-main"><span id="preview-bar-text">로그인 없이 둘러보는 중이에요 · 참여하려면 로그인</span><span id="preview-bar-perk" style="display:none;"></span></div>
+                <div id="preview-bar-main"><span id="preview-bar-text">지금은 둘러보기 모드예요</span><span id="preview-bar-perk" style="display:none;"></span></div>
                 <button id="preview-bar-login-btn" onclick="openLoginSheet()">로그인</button>
             </div>
 
@@ -4908,7 +4908,7 @@ body.room-open #main-battery { display: none !important; }
                     <label class="disco-filter"><input type="checkbox" id="disco-filter-sched" onchange="applyDiscoFilter('sched')"><span id="disco-filter-sched-label">시간지정</span></label>
                 </div>
                 <div class="disco-grid" id="disco-grid"></div>
-                <div class="disco-empty" id="disco-empty" style="display:none;">지금 열린 책산책이 없어요. 책을 골라 첫 방을 열어보세요!</div>
+                <div class="disco-empty" id="disco-empty" style="display:none;">지금은 조용한 시간이에요. 첫 책 대화를 열어 보세요.</div>
             </div>
 
             <!-- PR #44: 책방 전용 탭 — 공개 사본(publicBookrooms·publicShelves)만 읽는다. 0곳이면 안내 문구 + CTA(가짜 카드 없음) -->
@@ -6960,7 +6960,7 @@ body.room-open #main-battery { display: none !important; }
                     empty.innerHTML = '<span class="disco-loading-hourglass">⏳</span>' + waitLabel + '<span class="disco-loading-dots"><span>.</span><span>.</span><span>.</span></span>';
                 } else {
                     empty.textContent = totalRooms === 0
-                        ? (currentLang === 'ko' ? '아직 방이 없어요. 먼저 테이블을 만들어보세요!' : 'No tables yet. Start the first one!')
+                        ? (currentLang === 'ko' ? '지금은 조용한 시간이에요. 첫 책 대화를 열어 보세요.' : "It's quiet right now. Start the first book talk.")
                         : (currentLang === 'ko' ? '조건에 맞는 방이 없어요.' : 'No tables match your filters.');
                 }
             }
@@ -9180,8 +9180,8 @@ body.room-open #main-battery { display: none !important; }
         const textEl = document.getElementById('preview-bar-text');
         const btnEl = document.getElementById('preview-bar-login-btn');
         if (textEl) textEl.textContent = isKo
-            ? '로그인 없이 둘러보는 중이에요 · 참여하려면 로그인'
-            : "You're browsing as a guest · Log in to join";
+            ? '지금은 둘러보기 모드예요'
+            : "You're browsing as a guest";
         if (btnEl) btnEl.textContent = isKo ? '로그인' : 'Log in';
         bar.style.display = 'flex';
         // 로그인 전 화면에 뜨던 "선착순 50명" 안내를 팝업 대신 이 바에 한 줄로 붙여준다 (스위치가 꺼져 있으면 숨김)
