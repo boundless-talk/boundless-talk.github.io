@@ -691,6 +691,50 @@ select { background: #222D35; color: rgba(255,255,255,0.5); border: 1px solid rg
         html[data-cute-mode="cute"] .bt-verify-secondary { background: rgba(43,36,32,0.06) !important; color: #2B2420 !important; }
         html[data-cute-mode="cute"] .bt-verify-logout { color: rgba(43,36,32,0.35); }
 
+        /* ── PR #72: 앱 내 브라우저 안내 · 구글 로그인 오류 · '나중에 할게요' · 이메일 인증 안내 띠 ── */
+        .bt-inapp-notice {
+            display: flex; align-items: center; gap: 10px; width: 100%; box-sizing: border-box;
+            margin: 0 0 12px; padding: 9px 11px; text-align: left;
+            background: rgba(var(--accent-rgb), 0.06); border: 1px solid rgba(var(--accent-rgb), 0.22); border-radius: 8px;
+        }
+        .bt-inapp-notice-text { flex: 1 1 auto; min-width: 0; font-size: 11.5px; line-height: 1.5; color: rgba(255,255,255,0.68); word-break: keep-all; }
+        .bt-inapp-copy-btn {
+            flex: none; width: auto; margin: 0; padding: 6px 10px; border-radius: 6px;
+            border: 1px solid rgba(var(--accent-rgb), 0.35); background: transparent;
+            color: var(--accent-text); font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap;
+        }
+        .bt-inapp-copy-btn:active { opacity: 0.65; }
+        html[data-cute-mode="cute"] .bt-inapp-notice { background: rgba(43,36,32,0.035); border-color: rgba(43,36,32,0.12); }
+        html[data-cute-mode="cute"] .bt-inapp-notice-text { color: rgba(43,36,32,0.68); }
+        html[data-cute-mode="cute"] .bt-inapp-copy-btn { border-color: rgba(43,36,32,0.25); color: var(--accent-text); }
+
+        .bt-google-login-error { display: none; margin: -4px 0 10px; font-size: 11.5px; line-height: 1.5; color: #ff8a8a; text-align: center; word-break: keep-all; }
+        html[data-cute-mode="cute"] .bt-google-login-error { color: #B3261E; }
+
+        .bt-verify-later {
+            width: 100%; margin: 8px 0 0; padding: 9px 6px; background: transparent; border: none;
+            color: var(--accent-text); font-size: 12.5px; font-weight: 600; cursor: pointer;
+        }
+
+        /* 이메일 미인증 계정이 내 책방을 먼저 쓸 때 — 음성방 참여 직전에만 인증하도록 얇게 안내 */
+        #email-verify-banner {
+            display: none; align-items: center; gap: 8px; box-sizing: border-box;
+            margin: 8px 16px 2px; padding: 8px 10px 8px 12px;
+            background: #222D35; border: 1px solid rgba(255,255,255,0.08); border-radius: 10px;
+        }
+        #email-verify-banner-text { flex: 1 1 auto; min-width: 0; font-size: 11.5px; line-height: 1.45; color: rgba(255,255,255,0.68); word-break: keep-all; }
+        #email-verify-banner-actions { display: flex; align-items: center; gap: 4px; flex: none; }
+        .bt-vb-btn {
+            width: auto; margin: 0; padding: 5px 9px; border-radius: 6px; border: 1px solid rgba(var(--accent-rgb), 0.3);
+            background: transparent; color: var(--accent-text); font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap;
+        }
+        .bt-vb-btn:disabled { opacity: 0.4; cursor: default; }
+        #email-verify-banner-close { width: auto; margin: 0; padding: 4px 5px; background: transparent; border: none; color: rgba(255,255,255,0.35); font-size: 11px; line-height: 1; cursor: pointer; }
+        html[data-cute-mode="cute"] #email-verify-banner { background: #FFFFFF; border-color: rgba(43,36,32,0.1); }
+        html[data-cute-mode="cute"] #email-verify-banner-text { color: rgba(43,36,32,0.68); }
+        html[data-cute-mode="cute"] #email-verify-banner-close { color: rgba(43,36,32,0.35); }
+        html[data-cute-mode="cute"] .bt-vb-btn { border-color: rgba(43,36,32,0.22); color: var(--accent-text); }
+
         /* 비밀번호 찾기 버튼 스타일 */
 #find-pw-btn {
     background: transparent;
@@ -4439,6 +4483,11 @@ body.room-open #main-battery { display: none !important; }
         <div id="login-sheet" style="position:fixed; left:0; right:0; bottom:0; background:#222D35; border-radius:20px 20px 0 0; padding:14px 20px calc(22px + env(safe-area-inset-bottom, 0px)); transform:translateY(100%); transition:transform .32s cubic-bezier(.22,1,.36,1); box-shadow:0 -10px 40px rgba(0,0,0,0.4); max-width:480px; margin:0 auto; box-sizing:border-box;">
             <div style="width:36px; height:4px; border-radius:2px; background:rgba(255,255,255,0.15); margin:0 auto 16px;"></div>
             <div id="login-sheet-title" style="font-size:15px; font-weight:700; color:#fff; text-align:center; margin-bottom:16px;">로그인하고 계속하기</div>
+            <!-- PR #72: 인앱 브라우저 안내 — 로그인 바텀시트용 -->
+            <div id="inapp-browser-notice-sheet" class="bt-inapp-notice" style="display:none;">
+                <span class="bt-inapp-notice-text" id="inapp-browser-notice-sheet-text">앱 내 브라우저에서는 구글 로그인이 안 될 수 있어요. 오른쪽 위 메뉴에서 Safari·Chrome으로 열어 보세요.</span>
+                <button type="button" class="bt-inapp-copy-btn" id="inapp-browser-copy-sheet" onclick="btCopyPageLink(this)">링크 복사</button>
+            </div>
             <button id="login-sheet-google-btn" onclick="closeLoginSheet(); handleGoogleLoginClick();" style="width:100%; background-color:#fff; color:#1f1f1f; margin:0 0 10px 0; display:flex; align-items:center; justify-content:center; gap:10px; font-size:13.5px; padding:13px 14px; font-weight:700; border-radius:12px; border:none; cursor:pointer;">
                 <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.875 2.684-6.615z" fill="#4285F4"/>
@@ -4448,6 +4497,7 @@ body.room-open #main-battery { display: none !important; }
                 </svg>
                 <span id="login-sheet-google-text">Continue with Google</span>
             </button>
+            <div class="bt-google-login-error" id="google-login-error-sheet" role="alert"></div>
             <button id="login-sheet-email-signup-btn" onclick="closeLoginSheet(); handleEmailSignupClick();" style="width:100%; background-color:rgba(255,255,255,0.06); color:#F0EAE2; border:1px solid rgba(255,255,255,0.1); margin:0; font-size:13.5px; padding:13px 14px; font-weight:600; border-radius:12px; cursor:pointer;">
                 <span id="login-sheet-email-text">이메일로 회원가입</span>
             </button>
@@ -4479,6 +4529,11 @@ body.room-open #main-battery { display: none !important; }
             <button id="login-back-btn" onclick="backToIntroFromLogin()" style="position:fixed; top:calc(20px + env(safe-area-inset-top, 0px)); left:20px; z-index:150; width:44px; height:44px; background:none; border:none; color:rgba(255,255,255,0.7); padding:6px; display:flex; align-items:center; justify-content:center; font-size:20px; cursor:pointer; margin:0;">←</button>
 
             <div class="auth-btn-group">
+                <!-- PR #72: 인앱 브라우저(스레드·인스타그램·카톡 등)에서 구글 로그인이 막히는 경우를 미리 알린다 -->
+                <div id="inapp-browser-notice-view" class="bt-inapp-notice" style="display:none;">
+                    <span class="bt-inapp-notice-text" id="inapp-browser-notice-view-text">앱 내 브라우저에서는 구글 로그인이 안 될 수 있어요. 오른쪽 위 메뉴에서 Safari·Chrome으로 열어 보세요.</span>
+                    <button type="button" class="bt-inapp-copy-btn" id="inapp-browser-copy-view" onclick="btCopyPageLink(this)">링크 복사</button>
+                </div>
                 <button id="google-login-btn">
                     <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.875 2.684-6.615z" fill="#4285F4"/>
@@ -4488,6 +4543,7 @@ body.room-open #main-battery { display: none !important; }
                     </svg>
                     <span id="google-login-text">Continue with Google</span>
                 </button>
+                <div class="bt-google-login-error" id="google-login-error-view" role="alert"></div>
 
                 <button id="email-login-btn-main">✉️ 이메일로 계속하기</button>
 
@@ -4527,6 +4583,15 @@ body.room-open #main-battery { display: none !important; }
                 <img class="disco-navbar-logo app-logo-dark" src="logoboundlesstalk.png" alt="BOUNDLESS TALK">
                 <img class="disco-navbar-logo app-logo-cute" src="logoboundlesstalk.png" alt="BOUNDLESS TALK">
                 <span class="disco-navbar-word">BOUNDLESS TALK</span>
+            </div>
+        </div>
+        <!-- PR #72: 이메일 인증 전 계정도 내 책방을 바로 쓸 수 있고, 음성방 참여 직전에만 인증을 받는다 -->
+        <div id="email-verify-banner" role="status">
+            <span id="email-verify-banner-text">이메일 인증을 마치면 음성방에 참여할 수 있어요</span>
+            <div id="email-verify-banner-actions">
+                <button type="button" class="bt-vb-btn" id="email-verify-banner-check" onclick="btBannerCheckEmail()">인증 확인</button>
+                <button type="button" class="bt-vb-btn" id="email-verify-banner-resend" onclick="btBannerResendEmail()">재발송</button>
+                <button type="button" id="email-verify-banner-close" onclick="btDismissVerifyBanner()" aria-label="닫기">✕</button>
             </div>
         </div>
 
@@ -5220,17 +5285,18 @@ body.room-open #main-battery { display: none !important; }
 
             <div id="signup-step-1">
                 <input type="email" id="signup-email-input" placeholder="가입할 이메일 주소" style="margin-bottom:0;">
-                <input type="password" id="signup-pw-input" placeholder="비밀번호 (영문+숫자+특수문자)" style="margin-bottom:0; margin-top:10px;">
+                <input type="password" id="signup-pw-input" placeholder="비밀번호 (영문+숫자 8자 이상)" style="margin-bottom:0; margin-top:10px;">
                 <input type="password" id="signup-pw-confirm-input" placeholder="비밀번호 확인 (재입력)" style="margin-bottom:0; margin-top:10px;">
                 <div class="form-hint" id="pw-match-hint" style="margin-top:6px; min-height:16px;"></div>
-                <div class="form-hint" id="signup-hint-1" style="margin-top:2px;">가입하면 입력한 주소로 인증 메일을 보내 드려요.</div>
+                <div class="form-hint" id="signup-hint-1" style="margin-top:2px;">가입하면 바로 내 책방을 쓸 수 있어요. 음성방은 이메일 인증 후에 열려요.</div>
                 <button class="auth-submit-btn primary" id="email-signup-btn" style="margin-top:10px;" disabled>가입 완료</button>
             </div>
         </div>
     </div>
 
-    <!-- 이메일 인증 대기 화면 — 회원가입 직후와 '인증 전 이메일 로그인' 둘 다 여기로 온다.
-         인증을 끝내거나 로그아웃하기 전에는 닫히지 않는다(바깥 클릭으로도 닫히지 않음). -->
+    <!-- 이메일 인증 화면 — PR #72부터 가입 직후에 강제로 뜨지 않는다.
+         미인증 이메일 계정이 음성방에 참여하거나 방을 만들려 할 때(join-btn 게이트) 뜨고,
+         [나중에 할게요]로 닫으면 내 책방·책장은 그대로 쓸 수 있다(바깥 클릭으로는 닫히지 않음). -->
     <div class="modal-overlay" id="email-verify-modal">
         <div class="modal-content" style="max-width:340px;">
             <div class="bt-verify-title" id="email-verify-title">이메일 인증을 완료해 주세요</div>
@@ -5243,6 +5309,7 @@ body.room-open #main-battery { display: none !important; }
             </div>
             <button class="auth-submit-btn primary" id="email-verify-check-btn" style="margin-top:14px;">인증 완료 확인</button>
             <button class="auth-submit-btn bt-verify-secondary" id="email-verify-resend-btn">인증 메일 다시 보내기</button>
+            <button class="bt-verify-later" id="email-verify-later-btn">나중에 할게요</button>
             <button class="bt-verify-logout" id="email-verify-logout-btn">로그아웃</button>
         </div>
     </div>
@@ -8886,13 +8953,13 @@ body.room-open #main-battery { display: none !important; }
             loginBtnText: "Login",
             signupFormTitle: "Email Sign Up",
             signupEmailPlaceholder: "Email address to register",
-            signupHint1: "We will email a verification link to this address.",
-            signupPwPlaceholder: "Password (letter + number + special char)",
+            signupHint1: "Your bookroom opens right away. Voice rooms open after email verification.",
+            signupPwPlaceholder: "Password (8+ chars, letters & numbers)",
             signupPwConfirmPlaceholder: "Confirm Password (re-enter)",
             emailSignupBtnText: "Complete Sign Up",
             emailSignupBtnLoading: "Processing...",
             stepLabels: ["Your details", "Verify email"],
-            pwHintMin: "8+ chars with letter, number & special character (!@#$ etc.)",
+            pwHintMin: "8+ characters with both letters and numbers.",
             pwHintMismatch: "Passwords do not match.",
             pwHintMatch: "✓ Passwords match.",
             signupNeedEmail: "Please enter your email address.",
@@ -8910,9 +8977,13 @@ body.room-open #main-battery { display: none !important; }
             emailVerifyResendSent: "Verification email sent again. Check the spam folder too.",
             emailVerifyLogoutBtn: "Log out",
             emailVerifyNotYet: "Not verified yet. Please open the link in the email first.",
-            emailVerifyMailFailed: "Your account was created, but the verification email could not be sent. Please press [Resend Verification Email].",
+            emailVerifyMailFailed: "Your account was created, but the verification email could not be sent. Please press [Resend] to try again.",
             emailVerifyTooMany: "Too many email requests. Please try again in a little while.",
             emailVerifyError: "We could not check your verification. Please try again.",
+            emailVerifyLaterBtn: "Maybe later",
+            verifyBannerText: "Verify your email to join voice rooms",
+            verifyBannerCheck: "Verify",
+            verifyBannerResend: "Resend",
         introDesc: `Some conversations change you.<br>Where the most honest voices gather.`,
         introBtn: "Start listening",
         introHowBtn: "How it works",
@@ -9030,13 +9101,13 @@ body.room-open #main-battery { display: none !important; }
             loginBtnText: "로그인",
             signupFormTitle: "이메일 회원가입",
             signupEmailPlaceholder: "가입할 이메일 주소",
-            signupHint1: "가입하면 입력한 주소로 인증 메일을 보내 드려요.",
-            signupPwPlaceholder: "비밀번호 (영문+숫자+특수문자)",
+            signupHint1: "가입하면 바로 내 책방을 쓸 수 있어요. 음성방은 이메일 인증 후에 열려요.",
+            signupPwPlaceholder: "비밀번호 (영문+숫자 8자 이상)",
             signupPwConfirmPlaceholder: "비밀번호 확인 (재입력)",
             emailSignupBtnText: "가입 완료",
             emailSignupBtnLoading: "처리 중...",
             stepLabels: ["가입 정보", "메일 인증"],
-            pwHintMin: "영문+숫자+특수문자(!@#$ 등) 조합 8자 이상이어야 합니다.",
+            pwHintMin: "영문+숫자를 함께 넣어 8자 이상이어야 합니다.",
             pwHintMismatch: "비밀번호가 일치하지 않습니다.",
             pwHintMatch: "✓ 비밀번호가 일치합니다.",
             signupNeedEmail: "이메일을 입력해 주세요.",
@@ -9054,9 +9125,13 @@ body.room-open #main-battery { display: none !important; }
             emailVerifyResendSent: "인증 메일을 다시 보냈어요. 스팸함도 확인해 주세요.",
             emailVerifyLogoutBtn: "로그아웃",
             emailVerifyNotYet: "아직 인증이 확인되지 않았어요. 메일의 링크를 먼저 눌러 주세요.",
-            emailVerifyMailFailed: "계정은 만들어졌지만 인증 메일을 보내지 못했어요. [인증 메일 다시 보내기]를 눌러 주세요.",
+            emailVerifyMailFailed: "계정은 만들어졌지만 인증 메일을 보내지 못했어요. [재발송]을 눌러 다시 보내 주세요.",
             emailVerifyTooMany: "메일을 너무 많이 요청했어요. 잠시 후 다시 시도해 주세요.",
             emailVerifyError: "인증 상태를 확인하지 못했어요. 잠시 후 다시 시도해 주세요.",
+            emailVerifyLaterBtn: "나중에 할게요",
+            verifyBannerText: "이메일 인증을 마치면 음성방에 참여할 수 있어요",
+            verifyBannerCheck: "인증 확인",
+            verifyBannerResend: "재발송",
         introDesc: `어떤 대화는 당신을 변화시킵니다.<br>지금, 가장 솔직한 목소리들이 모이는 곳.`,
         introBtn: "시작하기",
         introHowBtn: "이용 방법",
@@ -9216,12 +9291,12 @@ body.room-open #main-battery { display: none !important; }
 
         if (user) {
             isGuest = user.isAnonymous;
-            // 이메일/비밀번호 계정인데 아직 메일 인증 전이면 서비스 화면을 열지 않고 인증 대기 화면으로
-            // 보낸다(재발송·인증 완료 확인·로그아웃만 가능). 익명(둘러보기)과 구글 로그인 계정은 해당 없음.
-            if (btIsEmailUnverified(user)) {
-                btShowEmailVerify(user);
-                return;
-            }
+            // PR #72: 이메일/비밀번호 계정이 아직 메일 인증 전이어도 내 책방·책장·취향 리포트는 바로 쓰게 한다.
+            //  · RTDB 규칙 파일은 email_verified 를 보지 않고 auth.uid 만 확인한다.
+            //  · 서버 EMAIL_VERIFY_GATE 는 authorizeUsage() 경유 음성·AI 엔드포인트에만 걸린다
+            //    (/books/search·/books/:isbn·/books/taste-summary 는 게이트 없음).
+            //  · 음성방 입장은 join-btn 핸들러가 막고 #email-verify-modal 을 띄운다 — 여기서는 얇은 안내 띠만.
+            btUpdateVerifyBanner();
             // 우리가 조용히 만든 익명 세션이면: 동의·생년월일 없이 방 목록부터 보여주는 둘러보기 상태
             isPreviewSession = isGuest && _previewSignInRequested && !_guestJustConsented;
             _previewFreshSession = isPreviewSession;
@@ -9713,6 +9788,7 @@ window.closeTopicInfoModal = closeTopicInfoModal;
         if (subBtn) subBtn.style.display = 'none';
 
         updatePreviewBar();
+        if (typeof btUpdateVerifyBanner === 'function') btUpdateVerifyBanner();
     }
 
     // presence 독립 함수 — onAuthStateChanged 타이밍과 분리하여 배포 환경에서도 안정적으로 동작
@@ -10049,6 +10125,9 @@ document.getElementById('part-title-label').innerText = lang.partLabel;
 
         // 실시간 비밀번호 검증 텍스트 갱신
         checkPwMatch();
+        // PR #72: 인앱 브라우저 안내 · 이메일 인증 안내 띠 문구 갱신
+        if (typeof btUpdateInAppNotice === 'function') btUpdateInAppNotice();
+        if (typeof btUpdateVerifyBanner === 'function') btUpdateVerifyBanner();
 
         if (!document.getElementById('badge-modal').classList.contains('active')) {
             document.getElementById('summary-headline').innerText = lang.aiLoading;
@@ -10059,6 +10138,107 @@ document.getElementById('part-title-label').innerText = lang.partLabel;
         if (typeof btUpdateRoomRoundUI === 'function') btUpdateRoomRoundUI();
         if (typeof btUpdateRoundReadyModal === 'function' && isJoined) btUpdateRoundReadyModal();
     }
+
+    // ── PR #72: 앱 내 브라우저 감지 + 구글 로그인 오류 표면화 ──
+    // 스레드(Barcelona)·인스타그램·페이스북(FBAN/FBAV)·카카오톡·라인·네이버 WebView 는 Google OAuth 를 막아
+    // (disallowed_useragent) 로그인이 조용히 실패한다. 로그인 화면·바텀시트에 한 줄 안내와 [링크 복사]를 띄운다.
+    function btIsInAppBrowser(ua) {
+        const s = String(ua || (typeof navigator !== 'undefined' && navigator.userAgent) || '');
+        return /Barcelona|Instagram|FBAN|FBAV|KAKAOTALK|(?:^|[^A-Za-z])Line[\/\s;)]|NAVER/.test(s);
+    }
+
+    function btUpdateInAppNotice() {
+        const show = btIsInAppBrowser();
+        const isKo = currentLang === 'ko';
+        const text = isKo
+            ? '앱 내 브라우저에서는 구글 로그인이 안 될 수 있어요. 오른쪽 위 메뉴에서 Safari·Chrome으로 열어 보세요.'
+            : 'Google sign-in may not work in this in-app browser. Open in Safari/Chrome from the menu.';
+        const copyLabel = isKo ? '링크 복사' : 'Copy link';
+        [['inapp-browser-notice-view', 'inapp-browser-notice-view-text', 'inapp-browser-copy-view'],
+         ['inapp-browser-notice-sheet', 'inapp-browser-notice-sheet-text', 'inapp-browser-copy-sheet']].forEach((ids) => {
+            const box = document.getElementById(ids[0]);
+            const t = document.getElementById(ids[1]);
+            const c = document.getElementById(ids[2]);
+            if (t) t.textContent = text;
+            if (c) c.textContent = copyLabel;
+            if (box) box.style.display = show ? 'flex' : 'none';
+        });
+    }
+
+    function btCopyPageLink() {
+        const url = (typeof location !== 'undefined' && location && location.href) || 'https://boundless-talk.github.io/';
+        const isKo = currentLang === 'ko';
+        const markCopied = () => {
+            ['inapp-browser-copy-view', 'inapp-browser-copy-sheet'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = isKo ? '복사됨 ✓' : 'Copied ✓';
+            });
+            setTimeout(() => { try { btUpdateInAppNotice(); } catch (e) {} }, 1800);
+        };
+        const fallbackCopy = () => {
+            let ok = false;
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = url;
+                ta.setAttribute('readonly', '');
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                if (typeof ta.select === 'function') ta.select();
+                ok = !!(document.execCommand && document.execCommand('copy'));
+                if (ta.parentNode && ta.parentNode.removeChild) ta.parentNode.removeChild(ta);
+            } catch (e) { ok = false; }
+            if (ok) markCopied();
+            else alert(isKo ? ('링크를 복사하지 못했어요. 주소를 복사해 Safari·Chrome에서 열어 주세요.\n' + url)
+                            : ('Could not copy the link. Please copy this address into Safari/Chrome.\n' + url));
+        };
+        try {
+            if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                navigator.clipboard.writeText(url).then(markCopied).catch(fallbackCopy);
+            } else {
+                fallbackCopy();
+            }
+        } catch (e) { fallbackCopy(); }
+    }
+
+    let btLastGoogleLoginError = '';
+    function btClearGoogleLoginError() {
+        btLastGoogleLoginError = '';
+        ['google-login-error-view', 'google-login-error-sheet'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) { el.textContent = ''; el.style.display = 'none'; }
+        });
+    }
+    function btShowGoogleLoginError(code) {
+        // 사용자가 팝업을 직접 닫은 것 — 오류로 보여 주지 않는다
+        if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return;
+        const isKo = currentLang === 'ko';
+        let msg;
+        if (code === 'auth/popup-blocked') {
+            msg = isKo
+                ? '구글 로그인 팝업이 차단됐어요. 팝업을 허용하거나, 앱 내 브라우저라면 오른쪽 위 메뉴에서 Safari·Chrome으로 열어 주세요.'
+                : 'The Google sign-in popup was blocked. Allow popups, or open in Safari/Chrome from the menu if you are in an app.';
+        } else if (code === 'auth/disallowed-useragent' || code === 'auth/operation-not-supported-in-this-environment') {
+            msg = isKo
+                ? '이 브라우저에서는 구글 로그인이 막혀 있어요. 오른쪽 위 메뉴에서 Safari·Chrome으로 열어 주세요.'
+                : "Google sign-in isn't supported in this browser. Open in Safari/Chrome from the menu.";
+        } else if (code === 'auth/unauthorized-domain') {
+            msg = isKo
+                ? '지금 주소에서는 구글 로그인을 쓸 수 없어요. 운영자에게 알려 주세요.'
+                : "Google sign-in isn't available on this address. Please let the operator know.";
+        } else {
+            msg = isKo
+                ? '구글 로그인에 실패했어요. 잠시 후 다시 시도해 주세요.' + (code ? ' (' + code + ')' : '')
+                : 'Google sign-in failed. Please try again in a moment.' + (code ? ' (' + code + ')' : '');
+        }
+        btLastGoogleLoginError = msg;
+        ['google-login-error-view', 'google-login-error-sheet'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) { el.textContent = msg; el.style.display = 'block'; }
+        });
+        alert(msg);
+    }
+    btUpdateInAppNotice();
 
     // 구글 로그인: 기본은 Popup 방식 (authDomain과 사이트 도메인이 달라도 안정적으로 동작).
     // Popup이 차단되는 인앱 브라우저(카카오, 인스타 등) WebView에서는 Redirect로 자동 전환.
@@ -10212,15 +10392,24 @@ document.getElementById('part-title-label').innerText = lang.partLabel;
     });
 
     // 구글 로그인 버튼(로그인 화면 + 바텀시트 둘 다 여기서 호출)
+    // PR #72: 실패를 console 에만 남기지 않고 alert + 인라인(#google-login-error-*)으로 알린다.
     function handleGoogleLoginClick() {
+        btClearGoogleLoginError();
         requireConsent(() => {
             auth.signInWithPopup(provider).catch((error) => {
-                if (error && (error.code === 'auth/popup-blocked' ||
-                              error.code === 'auth/operation-not-supported-in-this-environment' ||
-                              error.code === 'auth/popup-closed-by-user')) {
-                    auth.signInWithRedirect(provider).catch((e) => console.error(e));
+                const code = error && error.code;
+                if (code === 'auth/popup-blocked' ||
+                    code === 'auth/operation-not-supported-in-this-environment' ||
+                    code === 'auth/popup-closed-by-user') {
+                    // 팝업이 막히는 인앱 브라우저에서는 Redirect 로 자동 전환.
+                    // Redirect 도 막히면(구글 disallowed_useragent 등) 조용히 넘기지 말고 화면에 알린다.
+                    auth.signInWithRedirect(provider).catch((e) => {
+                        console.error('Redirect login error:', e);
+                        btShowGoogleLoginError((e && e.code) || code);
+                    });
                 } else {
                     console.error(error);
+                    btShowGoogleLoginError(code);
                 }
             });
         });
@@ -10231,6 +10420,7 @@ document.getElementById('part-title-label').innerText = lang.partLabel;
     auth.getRedirectResult().catch((error) => {
         if (error && error.code !== 'auth/no-current-user') {
             console.error('Redirect login error:', error);
+            btShowGoogleLoginError(error && error.code);
         }
     });
 
@@ -10372,6 +10562,7 @@ document.getElementById('part-title-label').innerText = lang.partLabel;
         const resendBtn = document.getElementById('email-verify-resend-btn');
         if (resendBtn && !resendBtn.disabled) resendBtn.innerText = lang.emailVerifyResendBtn;
         setText('email-verify-logout-btn', lang.emailVerifyLogoutBtn);
+        if (lang.emailVerifyLaterBtn) setText('email-verify-later-btn', lang.emailVerifyLaterBtn);
     }
 
     function btShowEmailVerify(user) {
@@ -10463,14 +10654,99 @@ document.getElementById('part-title-label').innerText = lang.partLabel;
         }
     });
 
-    // [로그아웃] — 인증을 그만두고 나갈 때의 유일한 출구
+    // [로그아웃] — 인증을 그만두고 나갈 때의 출구
     document.getElementById('email-verify-logout-btn').addEventListener('click', async () => {
         document.getElementById('email-verify-modal').classList.remove('active');
         if (emailVerifyTicker) { clearInterval(emailVerifyTicker); emailVerifyTicker = null; }
         try { await auth.signOut(); } catch (e) { console.error('signOut failed:', e && e.message); }
     });
 
-    // 비밀번호 실시간 확인
+    // [나중에 할게요] — PR #72: 음성방에 들어가려 할 때만 뜨는 안내이므로,
+    // 책방만 쓰려는 사람을 인증 화면에 가두지 않는다(로그인 상태 유지).
+    document.getElementById('email-verify-later-btn').addEventListener('click', () => {
+        const modal = document.getElementById('email-verify-modal');
+        if (modal) modal.classList.remove('active');
+        if (emailVerifyTicker) { clearInterval(emailVerifyTicker); emailVerifyTicker = null; }
+    });
+
+    // ── PR #72: 이메일 인증 전 계정용 — 내 책방 상단의 얇은 인증 안내 띠 ──
+    let btVerifyBannerDismissed = false;
+    let btVerifyBannerResendUntil = 0;
+
+    function btUpdateVerifyBanner() {
+        const banner = document.getElementById('email-verify-banner');
+        if (!banner) return;
+        const user = auth.currentUser;
+        const show = !!(user && btIsEmailUnverified(user)) && !btVerifyBannerDismissed;
+        banner.style.display = show ? 'flex' : 'none';
+        if (!show) return;
+        const lang = textData[currentLang] || textData.ko;
+        const isKo = currentLang === 'ko';
+        const t = document.getElementById('email-verify-banner-text');
+        if (t) t.textContent = lang.verifyBannerText || '';
+        const c = document.getElementById('email-verify-banner-check');
+        if (c) c.textContent = lang.verifyBannerCheck || '';
+        const r = document.getElementById('email-verify-banner-resend');
+        if (r) {
+            const left = Math.ceil((btVerifyBannerResendUntil - Date.now()) / 1000);
+            if (left > 0) {
+                r.disabled = true;
+                r.textContent = String(lang.emailVerifyResendCooldown || '{s}').replace('{s}', String(left));
+            } else {
+                r.disabled = false;
+                r.textContent = lang.verifyBannerResend || '';
+            }
+        }
+        const x = document.getElementById('email-verify-banner-close');
+        if (x) x.setAttribute('aria-label', isKo ? '닫기' : 'Close');
+    }
+
+    function btDismissVerifyBanner() {
+        btVerifyBannerDismissed = true;
+        btUpdateVerifyBanner();
+    }
+
+    async function btBannerCheckEmail() {
+        const lang = textData[currentLang] || textData.ko;
+        const user = auth.currentUser;
+        if (!user) return;
+        try {
+            await user.reload();
+            if (user.emailVerified !== true) { alert(lang.emailVerifyNotYet); return; }
+            try { await user.getIdToken(true); } catch (e) { console.warn('token refresh failed:', e && e.message); }
+            btEmailVerifiedGo();
+        } catch (e) {
+            alert(lang.emailVerifyError);
+        }
+    }
+
+    async function btBannerResendEmail() {
+        const lang = textData[currentLang] || textData.ko;
+        const user = auth.currentUser;
+        if (!user) return;
+        const btn = document.getElementById('email-verify-banner-resend');
+        if (btn && btn.disabled) return;
+        if (btn) btn.disabled = true;
+        try {
+            await user.sendEmailVerification({ url: EMAIL_VERIFY_CONTINUE_URL });
+            btVerifyBannerResendUntil = Date.now() + 60000;
+            alert(lang.emailVerifyResendSent);
+            btUpdateVerifyBanner();
+            setTimeout(() => { btVerifyBannerResendUntil = 0; btUpdateVerifyBanner(); }, 60000);
+        } catch (e) {
+            const code = e && e.code;
+            if (code === 'auth/too-many-requests') {
+                alert(lang.emailVerifyTooMany);
+                btVerifyBannerResendUntil = Date.now() + 60000;
+                setTimeout(() => { btVerifyBannerResendUntil = 0; btUpdateVerifyBanner(); }, 60000);
+            } else {
+                alert(lang.emailVerifyMailFailed);
+            }
+            btUpdateVerifyBanner();
+        }
+    }
+
+    // 비밀번호 실시간 확인 — PR #72: 특수문자 필수 해제(영문+숫자 8자 이상이면 충분 · Firebase 최소 6자보다는 안전하게 유지)
     function checkPwMatch() {
         const pw = document.getElementById('signup-pw-input').value;
         const pw2 = document.getElementById('signup-pw-confirm-input').value;
@@ -10478,10 +10754,16 @@ document.getElementById('part-title-label').innerText = lang.partLabel;
         const btn = document.getElementById('email-signup-btn');
         const lang = textData[currentLang];
 
-        const pwStrong = /^(?=.*[a-zA-Z])(?=.*[0-9])(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]).{8,}$/.test(pw);
-        if (!pw2) { hint.innerText = ""; btn.disabled = true; return; }
+        const pwStrong = /^(?=.*[a-zA-Z])(?=.*[0-9]).{8,}$/.test(pw);
         const hintDanger = document.documentElement.getAttribute('data-cute-mode') === 'cute' ? '#B3261E' : '#ff6b6b';
         const hintOk = document.documentElement.getAttribute('data-cute-mode') === 'cute' ? '#1E7B3C' : '#34c759';
+        if (!pw2) {
+            // 확인 칸을 누르기 전에도, 이미 입력한 비밀번호가 규칙에 못 미치면 바로 알려 준다
+            if (pw && !pwStrong) { hint.style.color = hintDanger; hint.innerText = lang.pwHintMin; }
+            else { hint.innerText = ""; }
+            btn.disabled = true;
+            return;
+        }
         if (!pwStrong) {
             hint.style.color = hintDanger;
             hint.innerText = lang.pwHintMin;
@@ -10509,6 +10791,7 @@ document.getElementById('part-title-label').innerText = lang.partLabel;
 
         if (!email) { alert(lang.signupNeedEmail); return; }
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { alert(lang.signupBadEmail); return; }
+        if (!/^(?=.*[a-zA-Z])(?=.*[0-9]).{8,}$/.test(pw)) { alert(lang.pwHintMin); return; }
         if (pw !== pw2) { alert(lang.pwHintMismatch); return; }
 
         btn.disabled = true;
@@ -10517,16 +10800,19 @@ document.getElementById('part-title-label').innerText = lang.partLabel;
         try {
             const cred = await auth.createUserWithEmailAndPassword(email, pw);
             const user = (cred && cred.user) || auth.currentUser;
+            // PR #72: 인증 화면을 강제로 띄우지 않는다 — 계정이 만들어지는 순간 onAuthStateChanged 가 돌아
+            // 내 책방이 바로 열리고(상단 인증 안내 띠), 음성방에 참여하려 할 때만 #email-verify-modal 이 뜬다.
+            // 가입 모달은 계정이 만들어지자마자 닫아, 그 위에 생년월일 모달이 겹쳐 보이지 않게 한다.
+            signupFormOpen = false;
+            document.getElementById('signup-modal').classList.remove('active');
+            showSignupStep(2);
+            btUpdateVerifyBanner();
             try {
                 await user.sendEmailVerification({ url: EMAIL_VERIFY_CONTINUE_URL });
             } catch (mailErr) {
                 mailFailed = true;
                 console.warn('sendEmailVerification failed:', mailErr && mailErr.code, mailErr && mailErr.message);
             }
-            signupFormOpen = false;
-            document.getElementById('signup-modal').classList.remove('active');
-            showSignupStep(2);
-            btShowEmailVerify(user);
             if (mailFailed) alert(lang.emailVerifyMailFailed);
         } catch (e) {
             const code = e && e.code;
@@ -14061,6 +14347,7 @@ function promptGuestLogin() {
 function openLoginSheet() {
     const overlay = document.getElementById('login-sheet-overlay');
     const sheet = document.getElementById('login-sheet');
+    if (typeof btUpdateInAppNotice === 'function') btUpdateInAppNotice();
     overlay.style.display = 'block';
     requestAnimationFrame(() => {
         overlay.style.opacity = '1';
