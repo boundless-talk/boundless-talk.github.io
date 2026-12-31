@@ -1750,7 +1750,7 @@ const TASTE_MAX_THEMES = 4;
 const TASTE_THEME_BOOKS_MAX = 6;
 const TASTE_CACHE_MAX = 500;
 const TASTE_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
-const TASTE_GEMINI_TIMEOUT_MS = 20000;
+const TASTE_GEMINI_TIMEOUT_MS = 30000;
 // gemini-2.0-flash 는 2026-06-01 에 종료됐다(Google 권장 대체 모델: gemini-3.6-flash · 신규 모델 문서 경로 v1beta).
 const TASTE_GEMINI_MODEL = 'gemini-3.6-flash';
 const TASTE_GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/models/' + TASTE_GEMINI_MODEL + ':generateContent';
@@ -1919,7 +1919,7 @@ function normalizeTasteReport(parsed, books) {
     return { headline, sourceNote, themes };
 }
 
-// Gemini 3.6 Flash 호출 — 20초 타임아웃. 실패 원인은 서버 로그에만 남기고 응답에는 고정 문구 + 안전한 reason 코드만 내려준다.
+// Gemini 3.6 Flash 호출 — 30초 타임아웃 · thinkingLevel low. 실패 원인은 서버 로그에만 남기고 응답에는 고정 문구 + 안전한 reason 코드만 내려준다.
 async function tasteCallGemini(prompt) {
     let timer = null;
     try {
@@ -1936,7 +1936,13 @@ async function tasteCallGemini(prompt) {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 contents: [{ role: 'user', parts: [{ text: prompt }] }],
-                generationConfig: { temperature: 0.8, topP: 0.95, maxOutputTokens: 4096, responseMimeType: 'application/json' }
+                // gemini-3.6-flash 는 temperature·topP 같은 샘플링 값을 무시하고, thinking 기본값이 medium(실측 18초+)이라
+                // 모달용 짧은 JSON 에는 low 로 낮춘다(지연·토큰 절약). maxOutputTokens 는 thinking 여유 포함.
+                generationConfig: {
+                    maxOutputTokens: 4096,
+                    responseMimeType: 'application/json',
+                    thinkingConfig: { thinkingLevel: 'low' }
+                }
             })
         });
         const r = await Promise.race([call, timeoutPromise]);
