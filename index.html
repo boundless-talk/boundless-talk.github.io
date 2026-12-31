@@ -18988,7 +18988,7 @@ function btRenderBookModalDetail() {
 // PR #64 — 칭호 배지 클릭 → AI 취향 리포트 모달 (#bt-taste-modal)
 //  · 입력: 내 책방은 내 책장의 제목·저자 + '독후감 공개'인 독후감만,
 //          방문 책방은 publicShelves(공개 책) + publicReviews(공개 독후감)만. uid·이메일은 보내지 않는다.
-//  · Render POST /books/taste-summary (Gemini 2.0 Flash + 서버 24h 캐시) — DB 쓰기 0 · DB 규칙 변경 0.
+//  · Render POST /books/taste-summary (Gemini 3.6 Flash + 서버 24h 캐시) — DB 쓰기 0 · DB 규칙 변경 0.
 //  · 0~2권(프롤로그)은 서버를 부르지 않고 안내 카드만. 모든 값은 textContent 로만 쓴다(XSS 안전).
 // ══════════════════════════════════════════════════════════════════════
 const BT_TASTE_MIN_BOOKS = 3;
