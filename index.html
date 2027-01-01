@@ -111,6 +111,46 @@
         body.room-open { overflow: hidden; overscroll-behavior-y: none; }
         body.intro-open { overflow: hidden; }
 
+        /* PR #84: 당겨서 새로고침(pull-to-refresh) 인디케이터 — 화면 맨 위에서 끌어내리는 동안만 보이는
+           1px 헤어라인 + 화살표(임계 통과 시 스피너). True Obsidian 다크 #E4D8C7 / #8F8E8A · 라이트 #2B2420 */
+        #bt-ptr {
+            position: fixed; top: 0; left: 0; right: 0; height: 44px;
+            display: flex; align-items: center; justify-content: center;
+            pointer-events: none; z-index: 99999;
+            opacity: 0; transition: opacity 0.16s ease;
+        }
+        #bt-ptr.on { opacity: 1; }
+        #bt-ptr .bt-ptr-line {
+            position: absolute; top: 0; left: 0; width: 100%; height: 1px;
+            background: #E4D8C7;
+            transform-origin: center top;
+            transform: scaleX(var(--bt-ptr-p, 0));
+            transition: transform 0.04s linear;
+        }
+        #bt-ptr .bt-ptr-arrow {
+            width: 7px; height: 7px; margin-top: 8px;
+            border-right: 1px solid #8F8E8A; border-bottom: 1px solid #8F8E8A;
+            transform: rotate(45deg);
+        }
+        #bt-ptr .bt-ptr-spin { display: none; }
+        #bt-ptr.ready .bt-ptr-line { transform: scaleX(1); }
+        #bt-ptr.ready .bt-ptr-arrow { display: none; }
+        #bt-ptr.ready .bt-ptr-spin {
+            display: block; width: 10px; height: 10px; margin-top: 8px;
+            border-radius: 50%;
+            border: 1px solid rgba(143,142,138,0.35);
+            border-top-color: #E4D8C7;
+            animation: bt-ptr-spin 0.7s linear infinite;
+        }
+        @keyframes bt-ptr-spin { to { transform: rotate(360deg); } }
+        html[data-cute-mode="cute"] #bt-ptr .bt-ptr-line { background: #2B2420; }
+        html[data-cute-mode="cute"] #bt-ptr .bt-ptr-arrow { border-color: #2B2420; }
+        html[data-cute-mode="cute"] #bt-ptr.ready .bt-ptr-spin { border-color: rgba(43,36,32,0.2); border-top-color: #2B2420; }
+        @media (prefers-reduced-motion: reduce) {
+            #bt-ptr, #bt-ptr .bt-ptr-line { transition: none; }
+            #bt-ptr.ready .bt-ptr-spin { animation: none; }
+        }
+
 
         /* ── 인트로 화면 ── */
 #intro-screen {
@@ -6234,36 +6274,84 @@ body.room-open #main-battery { display: none !important; }
     // 당겨서 새로고침(pull-to-refresh) — 안드로이드 크롬은 overscroll-behavior:auto만으로
     // 브라우저 기본 제스처가 뜨지만, iOS Safari/홈화면 PWA는 그 기능 자체가 아예 없어서
     // 직접 구현함. 로그인 상태로 앱을 오래 켜놔서 자정이 지나도 어제 예약방 등 오래된
-    // 데이터가 그대로 남아있는 문제를, 화면 맨 위에서 아래로 당기면 새로고침해서 해결하게 함
-    (function setupPullToRefresh() {
-        const THRESHOLD = 90; // px
+    // 데이터가 그대로 남아있는 문제를, 화면 맨 위에서 아래로 당기면 새로고침해서 해결하게 함.
+    // PR #84: 임계 72px · 상단 1px 헤어라인 인디케이터(화살표 → 임계 통과 시 스피너) ·
+    //  통화 중(room-open) · 모달/시트 · 책방 꾸미기(btDecorEditing) · 가로 스크롤(캐러셀) 안에서는 비활성
+    function btPtrBlocked() {
+        if (document.body && document.body.classList.contains('room-open')) return true;
+        if (typeof btDecorEditing !== 'undefined' && btDecorEditing) return true;
+        if (document.querySelector('.modal-overlay.active')) return true;
+        if (document.querySelector('.nickname-modal-overlay.active')) return true;
+        if (document.querySelector('.bt-modal-overlay.active')) return true;
+        const settingsOverlay = document.getElementById('settings-modal-overlay');
+        if (settingsOverlay && (settingsOverlay.classList.contains('open') || settingsOverlay.classList.contains('active'))) return true;
+        const loginSheet = document.getElementById('login-sheet-overlay');
+        if (loginSheet && loginSheet.style.display !== 'none') return true;
+        return false;
+    }
+    // 손가락이 가로로 스크롤되는 요소(칩 줄·캐러셀 등) 안에서 시작했으면 당겨서 새로고침을 끈다
+    function btPtrInHorizontalScroller(target) {
+        let el = target;
+        while (el && el.nodeType === 1) {
+            if (el.scrollWidth > el.clientWidth + 1) {
+                const cs = (typeof window.getComputedStyle === 'function') ? window.getComputedStyle(el) : null;
+                const ox = cs ? (cs.overflowX || cs.overflow || '') : '';
+                if (ox === 'auto' || ox === 'scroll') return true;
+            }
+            el = el.parentElement;
+        }
+        return false;
+    }
+    function setupPullToRefresh() {
+        const THRESHOLD = 72; // px — 이만큼 끌어내리면 놓을 때 새로고침
+        const ptrEl = document.getElementById('bt-ptr');
         let startY = null;
+        let startX = 0;
         let armed = false;
-        function overlayOpen() {
-            if (document.body.classList.contains('room-open')) return true;
-            if (document.querySelector('.modal-overlay.active, .nickname-modal-overlay.active')) return true;
-            const settingsOverlay = document.getElementById('settings-modal-overlay');
-            if (settingsOverlay && settingsOverlay.classList.contains('open')) return true;
-            const loginSheet = document.getElementById('login-sheet-overlay');
-            if (loginSheet && loginSheet.style.display !== 'none') return true;
-            return false;
+        function setIndicator(state, progress) {
+            if (!ptrEl || !ptrEl.classList) return;
+            ptrEl.classList.toggle('on', state !== 'off');
+            ptrEl.classList.toggle('ready', state === 'ready');
+            if (ptrEl.style && typeof ptrEl.style.setProperty === 'function') {
+                ptrEl.style.setProperty('--bt-ptr-p', String(state === 'off' ? 0 : progress));
+            }
+        }
+        function cancel() {
+            startY = null;
+            armed = false;
+            setIndicator('off', 0);
         }
         document.addEventListener('touchstart', (e) => {
-            if (window.scrollY > 0 || overlayOpen()) { startY = null; return; }
+            if (!e.touches || e.touches.length !== 1) { cancel(); return; }
+            if (window.scrollY > 0 || btPtrBlocked() || btPtrInHorizontalScroller(e.target)) { startY = null; return; }
             startY = e.touches[0].clientY;
+            startX = e.touches[0].clientX;
             armed = false;
         }, { passive: true });
         document.addEventListener('touchmove', (e) => {
-            if (startY === null) return;
-            if (overlayOpen()) { startY = null; return; }
-            if (window.scrollY === 0 && (e.touches[0].clientY - startY) > THRESHOLD) armed = true;
+            if (startY === null || !e.touches || !e.touches.length) return;
+            if (btPtrBlocked()) { cancel(); return; }
+            const dy = e.touches[0].clientY - startY;
+            const dx = e.touches[0].clientX - startX;
+            if (dy <= 0 || window.scrollY > 0 || Math.abs(dx) > dy) {
+                armed = false;
+                setIndicator('off', 0);
+                return;
+            }
+            const progress = Math.min(1, dy / THRESHOLD);
+            if (dy >= THRESHOLD) { armed = true; setIndicator('ready', 1); }
+            else if (dy > 8) { armed = false; setIndicator('on', progress); }
+            else { armed = false; setIndicator('off', 0); }
         }, { passive: true });
         document.addEventListener('touchend', () => {
-            if (armed) location.reload();
-            armed = false;
-            startY = null;
+            if (startY === null) return;
+            const fire = armed;
+            cancel();
+            if (fire) location.reload();
         }, { passive: true });
-    })();
+        document.addEventListener('touchcancel', cancel, { passive: true });
+    }
+    setupPullToRefresh();
 
     // 서비스 워커 등록 (앱 로드 시)
     if ('serviceWorker' in navigator) {
@@ -15876,6 +15964,13 @@ function showSuspendOverlay(until, reason, uid) {
   }
 </script>
 
+<!-- PR #84: 당겨서 새로고침(pull-to-refresh) 인디케이터 — 맨 위에서 끌어내리는 동안만 보인다 -->
+<div id="bt-ptr" aria-hidden="true">
+  <span class="bt-ptr-line"></span>
+  <span class="bt-ptr-arrow"></span>
+  <span class="bt-ptr-spin"></span>
+</div>
+
 <!-- PWA 설치 배너 (안드로이드/크롬) -->
 <div id="chrome-banner" style="display:none; position:fixed; top:0; left:0; width:100%; background:#141414; border-bottom:1px solid rgba(var(--accent-rgb),0.2); padding:10px 16px; z-index:9998; display:none; align-items:center; gap:10px;">
   <span style="font-size:18px;">🔵</span>
@@ -17854,9 +17949,12 @@ function btFetchPublicRoom(uid) {
 }
 
 function btShelfBooks() {
+    // PR #84: 정렬 기준을 updatedAt → createdAt(담은 순서, 최신이 위)으로 —
+    //  읽는 중/다 읽음/읽고 싶음 토글이 updatedAt 을 갱신해도 책 순서가 뒤집히지 않는다
+    //  (createdAt 이 없는 예전 책은 updatedAt 으로 fallback)
     return Object.keys(btShelf).map(isbn => Object.assign({ isbn13: isbn }, btShelf[isbn]))
         .filter(b => b && b.title)
-        .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+        .sort((a, b) => (b.createdAt || b.updatedAt || 0) - (a.createdAt || a.updatedAt || 0));
 }
 
 // ══════════════════════════════════════════════════════════════════════
@@ -18006,10 +18104,11 @@ function btRenderAll() {
 
 function btRenderCounts() {
     const books = btShelfBooks();
-    const year = new Date().getFullYear();
-    const doneThisYear = books.filter(b => b.status === 'done' && b.finishedAt && new Date(b.finishedAt).getFullYear() === year).length;
+    // PR #84: 연도(올해 완독) 필터 제거 — 해가 바뀌어도(2027-01-01) 다 읽은 책은 전부 완독으로 센다
+    //  (방문 책방 btRenderVisitorShelf 의 finished 와 같은 기준: status === 'done' 전체)
+    const doneAll = books.filter(b => b.status === 'done').length;
     const shelfPad = String(books.length).padStart(2, '0');
-    const donePad = String(doneThisYear).padStart(2, '0');
+    const donePad = String(doneAll).padStart(2, '0');
     const label = btIsKo()
         ? `책장 · ${shelfPad}  |  완독 · ${donePad}`
         : `SHELF · ${shelfPad}  |  FINISHED · ${donePad}`;
@@ -18063,9 +18162,10 @@ function btRenderLive() {
     if (!rooms.length) {
         const empty = document.createElement('div');
         empty.className = 'bt-empty';
-        empty.textContent = btIsKo()
-            ? '아직 내 책장에 있는 책으로 열린 방이 없어요. 책을 골라 첫 방을 열어 보세요.'
-            : 'No room is open for a book on your shelf yet. Pick a book and open the first one.';
+        // PR #84: 두 줄로 나눠 읽기 좋게 — '방이 없어요.' 뒤에서 줄바꿈(<br>)
+        empty.innerHTML = btIsKo()
+            ? '아직 내 책장에 있는 책으로 열린 방이 없어요.<br>책을 골라 첫 방을 열어 보세요.'
+            : 'No tables open for your books yet.<br>Pick a book to start the first one.';
         box.appendChild(empty);
         return;
     }
