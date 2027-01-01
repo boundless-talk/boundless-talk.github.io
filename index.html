@@ -16534,7 +16534,8 @@ function btSetBottom(which) {
 
 function btBottomTab(which) {
     if (which === 'home') {
-        if (!btCanUseShelf()) { btCloseVisitor(false); return; }
+        // 게스트(로그인 전)는 내 책방이 없으니 보고 있던 화면을 닫지 않고 로그인 시트로 유도한다 (PR #86)
+        if (!btCanUseShelf()) { if (typeof openLoginSheet === 'function') openLoginSheet(); return; }
         btShowHome();
         btSwitchTab(btActiveTab || 'home');
     } else if (which === 'talk') {
