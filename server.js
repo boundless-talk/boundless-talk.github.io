@@ -1756,6 +1756,8 @@ const TASTE_GEMINI_TIMEOUT_MS = 45000;
 const TASTE_GEMINI_MODEL = 'gemini-3.5-flash-lite';
 const TASTE_GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/models/' + TASTE_GEMINI_MODEL + ':generateContent';
 const _tasteCache = new Map(); // hash → { at, report }
+// PR #76: "나는 유독…" 문구 시절의 캐시를 즉시 무효화하고 새 프롬프트 결과만 쓰도록 캐시 키에 버전을 넣는다.
+const TASTE_CACHE_VERSION = 'v2';
 
 // 사용자 입력 문자열 정리 — HTML 태그·엔티티 제거(stripTags) + 남은 < > 제거, 공백 하나, 길이 제한
 function tasteCleanText(raw, maxLen) {
@@ -1790,7 +1792,7 @@ function tasteCacheKey(lang, books) {
         const ka = a.join('\u0001'), kb = b.join('\u0001');
         return ka < kb ? -1 : (ka > kb ? 1 : 0);
     });
-    const payload = lang + '\n' + JSON.stringify(rows);
+    const payload = TASTE_CACHE_VERSION + '\n' + lang + '\n' + JSON.stringify(rows);
     return crypto.createHash('sha256').update(payload, 'utf8').digest('hex');
 }
 
@@ -1832,7 +1834,7 @@ function buildTastePrompt(lang, books) {
             '- Write headline, sourceNote and every theme title in natural editorial ENGLISH, even though the shelf notes below are in Korean.',
             '- Use ONLY real book titles that appear in the list below. Never invent or translate a title — copy each title exactly as written (Korean titles stay Korean in "books" and inside quotes).',
             '- Do not list every book. Find the hidden thread that connects this shelf and these notes.',
-            '- headline: one memorable, quotable sentence in English (about 55-110 characters) with an observational, declarative tone, like "I seem to care unusually much about ___." No emojis, no hashtags, no surrounding quotes.',
+            '- headline: a concise, literary THIRD-PERSON portrait of this bookroom drawn from the actual books on this shelf, 6-12 English words (about 35-70 characters), in the mood of "A quiet shelf pondering humanity\'s future in an age of science" or "A room where wounded hearts rest a while". NEVER write first-person self-narration ("I seem to...", "I am drawn to..."), NEVER end with "I guess" / "it seems", NEVER use the template opening "humanity\'s ...", and NEVER reuse these examples - invent fresh wording for every shelf. Match what the listed books are actually about. No emojis, no hashtags, no surrounding quotes.',
             '- sourceNote: one short English line pointing to the evidence, e.g. "From notes on \'Book A\'" or "From a shelf of N books including \'Book A\' and \'Book B\'". Copy the book title exactly as listed. Under 80 characters.',
             '- themes: 2 to 4 distinct themes, each with an English title. Each theme is {"title":"a short, poetic English title (2-5 words)","books":["1-6 real titles copied exactly from the list"]}.',
             '- No generic praise ("likes diverse books"), no filler, no introduction, no explanation. Sharp, dry, editorial prose.',
@@ -1852,7 +1854,7 @@ function buildTastePrompt(lang, books) {
         '규칙:',
         '- 아래 목록에 있는 실제 책 제목만 쓴다. 목록에 없는 제목을 지어내거나 번역하지 마라.',
         '- 책을 전부 나열하지 말고, 책장과 독후감을 관통하는 숨은 결(취향)을 포착하라.',
-        '- headline: 누가 봐도 캡처해 공유하고 싶은 한 문장. "나는 유독 ~ 에 관심이 많은 것 같다." 같은 관찰·선언 톤으로 25~55자. 이모지·해시태그·감싸는 따옴표 금지.',
+        '- headline: 이 책방의 실제 책들을 읽고 느껴지는 결을 담은, 간결하고 문학적인 3인칭 책방 한 줄 평(15~32자). "○○하는 책방", "○○가 머무는 서가/골목"처럼 3인칭 시점으로 쓴다. 다음은 절대 금지: "나는 유독 …", "~것 같다"로 끝내기, "~마음이 쏠린다", "인간의 …"로 시작하기 같은 1인칭 자기서술·상투적 첫 문장. 매 책방마다 단어와 문장 구조를 새로 지어 서로 겹치지 않게 하라(아래 예시는 문체 참고용일 뿐 그대로 베끼지 마라). 예: "과학과 기술 발전 속 인류의 미래를 고심하는 책방", "상처 입은 마음이 머물다 가는 조용한 골목", "권력과 자유의 경계를 오래 묻는 서가". 이모지·해시태그·감싸는 따옴표 금지.',
         '- sourceNote: 근거를 짧게 가리키는 한 줄. 예: "『구의 증명』을 읽고 쓴 감상에서" 또는 "『책 A』, 『책 B』 등 N권의 책장에서". 30자 안팎. 책 제목은 아래 목록에 적힌 제목을 그대로 옮겨 적는다(줄여 쓰지 마라).',
         '- themes: 서로 다른 2~4개의 테마. 각 테마는 {"title":"짧고 시적인 제목(6~14자, 이모지 없음)","books":["목록에 있는 실제 책 제목만 1~6개 — 목록에 적힌 제목 그대로"]}.',
         '- "다양한 책을 좋아하십니다" 같은 상투적 칭찬·일반론, 서론, 설명, 부연 금지. 문장은 건조하고 날카롭게.',

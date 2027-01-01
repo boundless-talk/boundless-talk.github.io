@@ -33,7 +33,7 @@
     <script src="https://download.agora.io/sdk/release/AgoraRTC_N-4.18.0.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
     <link rel="manifest" href="manifest.json?v=4">
-    <meta name="theme-color" content="#182026">
+    <meta name="theme-color" content="#0B0B0B">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -48,33 +48,36 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 
     <style>
+        /* PR #76: 다크 기본 = A안 · 칠흑 갤러리(True Obsidian)
+           · 배경 #0B0B0B · 표면 #141414(호버 #1B1B1B/#1E1E1E) · 헤어라인 #2A2A2A · muted #8F8E8A · 베이지 #E4D8C7 · accent #C97B76
+           · 라이트(html[data-cute-mode="cute"], #FAF8F4 / #2B2420)는 100% 그대로다. */
         :root {
-            --bg-gradient: #182026;
-            --bg-color: #182026;
-            --surface-color: #222D35;
-            --border-color: #31404B;
-            --text-color: #F0EAE2;
-            --muted-color: #9AA8B3;
-            --accent-color: #E3D7C8;
-            --accent-rgb: 227,215,200;
-            --accent-hover: #F0E6D9;
-            --accent-light: #F7F0E7;
-            --accent-glow: rgba(227,215,200, 0.24);
-            --accent-ink: #182026;
-            --accent-ink-rgb: 24,32,38;
-            --accent-text: #E3D7C8;
-            --accent-text-rgb: 227,215,200;
-            --sub-color: #C8A7AC;
-            --sub-rgb: 200,167,172;
+            --bg-gradient: #0B0B0B;
+            --bg-color: #0B0B0B;
+            --surface-color: #141414;
+            --border-color: #2A2A2A;
+            --text-color: #E4D8C7;
+            --muted-color: #8F8E8A;
+            --accent-color: #E4D8C7;
+            --accent-rgb: 228,216,199;
+            --accent-hover: #EFE4D4;
+            --accent-light: #F3EADF;
+            --accent-glow: rgba(228,216,199, 0.24);
+            --accent-ink: #0B0B0B;
+            --accent-ink-rgb: 11,11,11;
+            --accent-text: #E4D8C7;
+            --accent-text-rgb: 228,216,199;
+            --sub-color: #C97B76;
+            --sub-rgb: 201,123,118;
             --sub-ink: #2D1D20;
-            --cta-bg: #E3D7C8;
-            --cta-bg-hover: #EDE4D8;
-            --cta-text: #182026;
+            --cta-bg: #E4D8C7;
+            --cta-bg-hover: #EFE4D4;
+            --cta-text: #0B0B0B;
             --danger-color: #ff3b30;
             --danger-glow: rgba(255, 59, 48, 0.2);
             --danger-text: #ff8080;
             --card-bg: rgba(255, 255, 255, 0.03);
-            --card-border: #31404B;
+            --card-border: #2A2A2A;
         }
 
         *, *::before, *::after {
@@ -83,12 +86,12 @@
         button, input, select, textarea { font-family: inherit; }
 
         html {
-            background: #182026;
+            background: #0B0B0B;
         }
         body {
             font-family: 'Pretendard Variable', 'Pretendard', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: #182026;
-            color: #F0EAE2;
+            background: #0B0B0B;
+            color: #E4D8C7;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -113,7 +116,7 @@
 #intro-screen {
     position: fixed;
     top: 0; left: 0; width: 100%; height: 100%;
-    background: #182026;
+    background: #0B0B0B;
     z-index: 5000;
     display: flex;
     flex-direction: column;
@@ -143,7 +146,7 @@
         font-weight: 700;
         letter-spacing: 8px;
         text-transform: uppercase;
-        color: #F0EAE2;
+        color: #E4D8C7;
             text-shadow: 0 0 30px rgba(var(--accent-rgb),0.55), 0 0 60px rgba(var(--accent-rgb),0.25), 0 2px 10px rgba(0,0,0,0.5);
             margin-bottom: 56px;
         }
@@ -190,7 +193,7 @@
         .intro-wordmark {
             position: relative;
             font-size: 30px; font-weight: 800; letter-spacing: -0.02em;
-            color: #F0EAE2;
+            color: #E4D8C7;
         }
         html[data-cute-mode="cute"] .intro-wordmark { color: #2B2420; }
         .app-logo-cute { display: none !important; }
@@ -248,7 +251,7 @@
             margin: 0;
         }
         .intro2-step p strong {
-        color: #F0EAE2;
+        color: #E4D8C7;
         font-weight: 600;
         }
         @keyframes fadeInIntro2 {
@@ -316,7 +319,7 @@
         #ban-overlay {
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
-            background: #182026;
+            background: #0B0B0B;
             z-index: 9999;
             display: none;
             flex-direction: column;
@@ -358,7 +361,7 @@
             width: 100%; max-width: 340px;
             max-height: calc(100vh - 40px); overflow-y: auto;
             box-sizing: border-box;
-            background: #222D35;
+            background: #141414;
             border: 1px solid rgba(255,255,255,0.09);
             border-radius: 18px; padding: 20px;
             box-shadow: 0 20px 60px rgba(0,0,0,0.5);
@@ -462,7 +465,7 @@
             margin-bottom: 16px;
         }
 
-        h2 { font-size: 30px; font-weight: 700; letter-spacing: 6px; margin-bottom: 10px; text-transform: uppercase; text-align: center; color: #F0EAE2; text-shadow: 0 0 30px rgba(var(--accent-rgb),0.5), 0 0 60px rgba(var(--accent-rgb),0.2); }
+        h2 { font-size: 30px; font-weight: 700; letter-spacing: 6px; margin-bottom: 10px; text-transform: uppercase; text-align: center; color: #E4D8C7; text-shadow: 0 0 30px rgba(var(--accent-rgb),0.5), 0 0 60px rgba(var(--accent-rgb),0.2); }
 
         .sub-title { font-size: 14px; color: rgba(255,255,255,0.6); text-align: center; margin-top: -4px; margin-bottom: 0; letter-spacing: 1px; }
 
@@ -493,7 +496,7 @@
 .consent-check-item input[type="checkbox"]:checked::after { content:'✓'; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); color:var(--accent-ink); font-size:7px; font-weight:700; }
 .consent-check-item-master { padding-bottom:14px; border-bottom:1px solid rgba(255,255,255,0.1); }
 .speech-style-badge { font-size:10px; padding:2px 7px; border-radius:10px; margin-left:5px; background:rgba(var(--accent-rgb),0.1); color: rgba(var(--accent-text-rgb),0.7); border:1px solid rgba(var(--accent-rgb),0.2); vertical-align:middle; white-space: nowrap; flex-shrink: 0; }
-select { background: #222D35; color: rgba(255,255,255,0.5); border: 1px solid rgba(255,255,255,0.08); padding: 3px 8px; border-radius: 6px; cursor: pointer; outline: none; font-size: 11px; }
+select { background: #141414; color: rgba(255,255,255,0.5); border: 1px solid rgba(255,255,255,0.08); padding: 3px 8px; border-radius: 6px; cursor: pointer; outline: none; font-size: 11px; }
         button { width: 100%; padding: 16px; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer; margin-bottom: 12px; border: none; transition: all 0.2s ease; }
 
         /* ── 인증 섹션 ── */
@@ -514,7 +517,7 @@ select { background: #222D35; color: rgba(255,255,255,0.5); border: 1px solid rg
             top: 50%; left: 50%;
             transform: translate(-50%, -50%);
             width: 600px; height: 600px;
-            background: radial-gradient(circle, rgba(227,215,200,.15), transparent 70%);
+            background: radial-gradient(circle, rgba(228,216,199,.15), transparent 70%);
             z-index: -1;
             pointer-events: none;
         }
@@ -556,7 +559,7 @@ select { background: #222D35; color: rgba(255,255,255,0.5); border: 1px solid rg
 
         #email-login-btn-main {
             background-color: rgba(255,255,255,0.06);
-            color: #F0EAE2;
+            color: #E4D8C7;
             border: 1px solid rgba(255,255,255,0.1);
             margin: 0 0 16px 0;
             font-size: 13.5px;
@@ -720,7 +723,7 @@ select { background: #222D35; color: rgba(255,255,255,0.5); border: 1px solid rg
         #email-verify-banner {
             display: none; align-items: center; gap: 8px; box-sizing: border-box;
             margin: 8px 16px 2px; padding: 8px 10px 8px 12px;
-            background: #222D35; border: 1px solid rgba(255,255,255,0.08); border-radius: 10px;
+            background: #141414; border: 1px solid rgba(255,255,255,0.08); border-radius: 10px;
         }
         #email-verify-banner-text { flex: 1 1 auto; min-width: 0; font-size: 11.5px; line-height: 1.45; color: rgba(255,255,255,0.68); word-break: keep-all; }
         #email-verify-banner-actions { display: flex; align-items: center; gap: 4px; flex: none; }
@@ -817,16 +820,16 @@ select { background: #222D35; color: rgba(255,255,255,0.5); border: 1px solid rg
         }
         .modal-overlay.active { opacity: 1; visibility: visible; }
         .tip-card {
-            background: #222D35;
+            background: #141414;
             border: 1px solid rgba(255,255,255,0.09);
         }
         .glass-card {
-            background: #222D35;
+            background: #141414;
             border: 1px solid rgba(255,255,255,0.09);
             box-shadow: 0 20px 60px rgba(0,0,0,0.5);
         }
         .modal-content {
-            background: #222D35;
+            background: #141414;
             border: 1px solid rgba(255,255,255,0.09);
             box-shadow: 0 30px 80px rgba(0,0,0,0.5);
             padding: 30px;
@@ -1012,7 +1015,7 @@ select { background: #222D35; color: rgba(255,255,255,0.5); border: 1px solid rg
         .ai-summary-box {
             background: rgba(var(--accent-rgb),0.03); border: 1px dashed rgba(var(--accent-rgb),0.2);
             border-radius: 12px; padding: 15px; margin-bottom: 20px;
-            text-align: left; font-size: 13px; line-height: 1.6; color: #F0EAE2;
+            text-align: left; font-size: 13px; line-height: 1.6; color: #E4D8C7;
         }
         .ai-summary-box strong { color: var(--accent-text); }
 
@@ -1023,7 +1026,7 @@ select { background: #222D35; color: rgba(255,255,255,0.5); border: 1px solid rg
         #mycircles-friends-panel { max-height: none; overflow: visible; margin-bottom: 0; }
         .target-btn {
             background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
-            color: #F0EAE2; padding: 12px; border-radius: 8px; text-align: left; font-size: 13.5px; cursor: pointer; transition: all 0.2s;
+            color: #E4D8C7; padding: 12px; border-radius: 8px; text-align: left; font-size: 13.5px; cursor: pointer; transition: all 0.2s;
             touch-action: manipulation; -webkit-tap-highlight-color: transparent;
         }
         .target-btn:hover { background: rgba(var(--accent-rgb),0.08); border-color: var(--accent-color); color: var(--accent-text); }
@@ -1032,7 +1035,7 @@ select { background: #222D35; color: rgba(255,255,255,0.5); border: 1px solid rg
         .badge-select-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
         .badge-vote-btn {
             background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1);
-            color: #F0EAE2; padding: 12px; border-radius: 8px; font-size: 14px;
+            color: #E4D8C7; padding: 12px; border-radius: 8px; font-size: 14px;
             text-align: center; cursor: pointer; transition: all 0.2s; width: 100%; margin: 0;
             touch-action: manipulation; -webkit-tap-highlight-color: transparent;
         }
@@ -1214,7 +1217,7 @@ select { background: #222D35; color: rgba(255,255,255,0.5); border: 1px solid rg
     margin-bottom: 8px;
 }
 .friend-info { display: flex; flex-direction: column; gap: 4px; }
-.friend-name { font-size: 13.5px; color: #F0EAE2; font-weight: 500; display: flex; align-items: center; gap: 6px; }
+.friend-name { font-size: 13.5px; color: #E4D8C7; font-weight: 500; display: flex; align-items: center; gap: 6px; }
 .friend-date { font-size: 11px; color: rgba(255,255,255,0.4); }
 .friends-empty-msg { padding: 20px; text-align: center; font-size: 13px; color: rgba(255,255,255,0.4); }
 .room-guest-tag {
@@ -1245,7 +1248,7 @@ color: var(--accent-ink);
 }
 .nickname-modal-overlay.active { opacity: 1; visibility: visible; }
 .nickname-modal-box {
-    background: #222D35;
+    background: #141414;
     border: 1px solid rgba(255,255,255,0.09);
     border-radius: 10px; padding: 28px 24px; width: 100%; max-width: 380px;
     box-shadow: 0 20px 60px rgba(0,0,0,0.5);
@@ -1258,7 +1261,7 @@ color: var(--accent-ink);
 .nickname-modal-box input {
     width: 100%; padding: 13px 16px; background: rgba(255,255,255,0.04);
     border: 1px solid rgba(255,255,255,0.12); border-radius: 10px;
-    color: #F0EAE2; font-size: 14px; margin-bottom: 14px;
+    color: #E4D8C7; font-size: 14px; margin-bottom: 14px;
 }
 .nickname-modal-box input:focus { border-color: var(--accent-color); outline: none; box-shadow: 0 0 12px var(--accent-glow); }
 .nickname-modal-actions { display: flex; gap: 10px; }
@@ -1293,7 +1296,7 @@ color: var(--accent-ink);
 .frb-nickname-row input {
     flex: 1; padding: 10px 13px; background: rgba(255,255,255,0.04);
     border: 1px solid rgba(255,255,255,0.12); border-radius: 8px;
-    color: #F0EAE2; font-size: 13px;
+    color: #E4D8C7; font-size: 13px;
 }
 .frb-nickname-row input:focus { border-color: var(--accent-color); outline: none; }
 .frb-actions { display: flex; gap: 8px; }
@@ -1337,7 +1340,7 @@ color: var(--accent-ink);
 border-color: var(--accent-color);
 background: rgba(var(--accent-rgb), 0.07);
 box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.18);
-color: #F0EAE2;
+color: #E4D8C7;
 }
 .part-item.speaking .animal-avatar { animation: pulse-avatar 0.6s ease infinite alternate; }
 @keyframes pulse-avatar {
@@ -1360,7 +1363,7 @@ color: #F0EAE2;
         #room-screen {
             position: fixed;
             inset: 0;
-            background: #182026;
+            background: #0B0B0B;
             z-index: 8000;
             display: flex;
             flex-direction: column;
@@ -1447,7 +1450,7 @@ color: #F0EAE2;
         }
         .room-top-bar {
             display: flex; align-items: center; justify-content: space-between; width: 100%; flex: none; min-height: 40px;
-            position: sticky; top: 0; z-index: 5; background: #182026; padding-bottom: 8px; margin-bottom: -8px;
+            position: sticky; top: 0; z-index: 5; background: #0B0B0B; padding-bottom: 8px; margin-bottom: -8px;
         }
         html[data-cute-mode="cute"] .room-top-bar { background: #FAF8F4; }
         .room-top-brand { display: flex; align-items: center; gap: 8px; }
@@ -1496,7 +1499,7 @@ color: #F0EAE2;
             display: none;
         }
         .convo-tip-box {
-            background: rgba(24,32,38,0.4);
+            background: rgba(11,11,11,0.4);
             backdrop-filter: blur(8px);
             -webkit-backdrop-filter: blur(8px);
             border: 1px solid rgba(255,255,255,0.08);
@@ -1509,7 +1512,7 @@ color: #F0EAE2;
             gap: 10px;
             transition: background 0.15s ease;
         }
-        .convo-tip-box:active { background: rgba(24,32,38,0.55); }
+        .convo-tip-box:active { background: rgba(11,11,11,0.55); }
         .convo-tip-icon { font-size: 15px; color: rgba(255,255,255,0.25); flex-shrink: 0; margin-top: 1px; }
         .convo-tip-inner { flex: 1; }
         .convo-tip-label { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: rgba(255,255,255,0.22); margin-bottom: 4px; }
@@ -1560,7 +1563,7 @@ color: #F0EAE2;
             font-size: 11.5px; font-weight: 600; color: rgba(255,255,255,0.75);
             text-align: center; width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
         }
-        .room-seat.speaking .room-seat-name { color: #F0EAE2; }
+        .room-seat.speaking .room-seat-name { color: #E4D8C7; }
         .room-seat-icons { display: flex; gap: 10px; }
         .room-seat-icon {
             font-size: 13px; color: rgba(255,255,255,0.35); cursor: pointer; transition: color 0.15s;
@@ -1684,7 +1687,7 @@ color: #F0EAE2;
             position: fixed; left: 50%; bottom: 86px; transform: translateX(-50%);
             z-index: 9990; display: none; align-items: center; gap: 10px;
             max-width: calc(100vw - 28px); padding: 10px 12px 10px 16px;
-            background: #222D35; border: 1px solid rgba(255,255,255,0.12); border-radius: 16px;
+            background: #141414; border: 1px solid rgba(255,255,255,0.12); border-radius: 16px;
             box-shadow: 0 18px 48px rgba(0,0,0,0.45); color: rgba(255,255,255,0.85);
             font-size: 12.5px; line-height: 1.45; word-break: keep-all;
         }
@@ -1728,7 +1731,7 @@ color: #F0EAE2;
             }
             #room-side-panel.open { opacity: 1; visibility: visible; }
             #room-side-panel .room-side-inner {
-                background: #222D35; border: 1px solid rgba(255,255,255,0.09); border-radius: 14px;
+                background: #141414; border: 1px solid rgba(255,255,255,0.09); border-radius: 14px;
                 box-shadow: 0 30px 80px rgba(0,0,0,0.5);
                 padding: 24px; width: 100%; max-width: 380px; max-height: 80vh; overflow-y: auto;
                 display: flex; flex-direction: column; gap: 16px; position: relative;
@@ -1865,7 +1868,7 @@ color: #F0EAE2;
         }
         /* ── Discover 화면 (시안 1a 충실 재현: 레드 액센트 + 다크 카드) ── */
         #discover-screen {
-            --dr: var(--accent-color); --dr-glow: rgba(var(--accent-rgb),.35); --dsurf: #222D35; --dbord: #31404B;
+            --dr: var(--accent-color); --dr-glow: rgba(var(--accent-rgb),.35); --dsurf: #141414; --dbord: #2A2A2A;
             width: 100%; display: flex; flex-direction: column; gap: 16px; margin-bottom: 24px; padding: 12px 0 150px;
         }
         #discover-tab-discover, #discover-tab-bookrooms, #discover-tab-trending, #discover-tab-scheduled, #discover-tab-mycircles {
@@ -1875,7 +1878,7 @@ color: #F0EAE2;
             position: fixed; left: 0; right: 0; bottom: 0;
             display: flex; justify-content: center; align-items: center; gap: 16px; flex-wrap: wrap;
             padding: 10px 20px max(10px, env(safe-area-inset-bottom)) 20px;
-            background: #182026;
+            background: #0B0B0B;
             border-top: 1px solid rgba(255,255,255,0.06);
             z-index: 40;
         }
@@ -1884,7 +1887,7 @@ color: #F0EAE2;
             position: fixed; left: 0; right: 0; bottom: 0;
             display: flex; justify-content: center; align-items: center; gap: 16px; flex-wrap: wrap;
             padding: 10px 20px max(10px, env(safe-area-inset-bottom)) 20px;
-            background: #182026;
+            background: #0B0B0B;
             border-top: 1px solid rgba(255,255,255,0.06);
             z-index: 40;
         }
@@ -1897,7 +1900,7 @@ color: #F0EAE2;
             display: flex; align-items: center; justify-content: space-between; gap: 10px;
             padding: 12px 4px 16px; margin: 20px -4px 4px; border-bottom: 1px solid var(--dbord);
             flex-wrap: wrap; row-gap: 10px;
-            position: sticky; top: 0; z-index: 30; background: #182026;
+            position: sticky; top: 0; z-index: 30; background: #0B0B0B;
         }
         /* 로고+워드마크 — guest/배터리/설정과 같은 줄, 같은 높이. lang-container처럼 absolute라
            페이지와 함께 스크롤되어 사라짐 (아래 disco-navbar가 sticky로 대신 남음) */
@@ -1906,11 +1909,11 @@ color: #F0EAE2;
             height: 40px; z-index: 25; display: flex; align-items: center; gap: 8px;
         }
         .disco-navbar-logo { width: 22px; height: 22px; flex: none; object-fit: contain; display: block; }
-        .disco-navbar-word { font-weight: 700; font-size: 14px; letter-spacing: -0.02em; color: #F0EAE2; }
+        .disco-navbar-word { font-weight: 700; font-size: 14px; letter-spacing: -0.02em; color: #E4D8C7; }
         .disco-navbar-links { display: flex; gap: 18px; font-size: 12.5px; font-weight: 500; color: rgba(255,255,255,0.5); flex: 1 1 auto; }
         .disco-navbar-links a { cursor: default; border-radius: 6px; padding: 4px 7px; margin: -4px -7px; transition: background 0.15s ease, color 0.15s ease; }
         .disco-navbar-links a:hover { background: rgba(var(--accent-rgb),0.08); color: var(--accent-text); }
-        .disco-navbar-links a.active { color: #F0EAE2; font-weight: 700; }
+        .disco-navbar-links a.active { color: #E4D8C7; font-weight: 700; }
         .footer-link-btn { background: transparent; border: none; cursor: pointer; text-decoration: underline; border-radius: 7px; transition: background 0.15s ease, color 0.15s ease; }
         .footer-link-btn:hover { background: rgba(var(--accent-rgb),0.08); color: var(--accent-text) !important; }
         .disco-navbar-cta {
@@ -1929,12 +1932,12 @@ color: #F0EAE2;
         html[data-cute-mode="cute"] #preview-bar-login-btn { color: var(--cta-text); }
         .disco-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--accent-text); margin-bottom: -6px; }
         .disco-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; position: relative; }
-        .disco-title { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; color: #F0EAE2; margin: 0; }
+        .disco-title { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; color: #E4D8C7; margin: 0; }
         .disco-live-count { font-size: 12px; color: rgba(255,255,255,0.4); white-space: nowrap; }
         .disco-search-row { display: flex; gap: 8px; }
         .disco-search-input {
             flex: 1; background: var(--dsurf); border: 1px solid var(--dbord); border-radius: 8px;
-            color: #F0EAE2; font-size: 13.5px; padding: 11px 14px; outline: none; transition: border-color 0.2s;
+            color: #E4D8C7; font-size: 13.5px; padding: 11px 14px; outline: none; transition: border-color 0.2s;
         }
         .disco-search-input:focus { border-color: var(--accent-color); box-shadow: 0 0 12px var(--dr-glow); }
         .disco-search-input::placeholder { color: rgba(255,255,255,0.3); }
@@ -2003,9 +2006,9 @@ color: #F0EAE2;
         .disco-card-cat { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.4); white-space: nowrap; flex-shrink: 0; }
         .disco-card-badges { display: flex; align-items: center; gap: 6px; flex-none; }
         .disco-pp-badge { font-size: 9.5px; font-weight: 800; letter-spacing: 0.04em; color: #ffd166; background: rgba(255,209,102,0.12); border: 1px solid rgba(255,209,102,0.35); border-radius: 8px; padding: 2px 6px; white-space: nowrap; cursor: pointer; flex-shrink: 0; -webkit-tap-highlight-color: transparent; }
-        .pp-info-tip { position: fixed; z-index: 500; background: #222D35; color: #F0EAE2; font-size: 11.5px; font-weight: 700; padding: 6px 10px; border-radius: 8px; white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,0.35); pointer-events: none; opacity: 0; visibility: hidden; transition: opacity 0.15s ease; }
+        .pp-info-tip { position: fixed; z-index: 500; background: #141414; color: #E4D8C7; font-size: 11.5px; font-weight: 700; padding: 6px 10px; border-radius: 8px; white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,0.35); pointer-events: none; opacity: 0; visibility: hidden; transition: opacity 0.15s ease; }
         .pp-info-tip.active { opacity: 1; visibility: visible; }
-        .pp-info-tip::after { content: ''; position: absolute; top: 100%; left: 50%; transform: translateX(-50%); border: 5px solid transparent; border-top-color: #222D35; }
+        .pp-info-tip::after { content: ''; position: absolute; top: 100%; left: 50%; transform: translateX(-50%); border: 5px solid transparent; border-top-color: #141414; }
         html[data-cute-mode="cute"] .pp-info-tip { background: #2B2420; color: #FFFFFF; }
         html[data-cute-mode="cute"] .pp-info-tip::after { border-top-color: #2B2420; }
         .disco-live-badge { display: flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 700; letter-spacing: .08em; color: var(--accent-text); }
@@ -2025,12 +2028,12 @@ color: #F0EAE2;
         /* ── 책산책 방 카드: A-3 소프트 헤일로 + 보이스 링(A안) + 대화 시간 배지 ── */
         .disco-halo-wrap { flex: none; width: 104px; height: 104px; display: flex; align-items: center; justify-content: center; }
         .disco-halo-svg { display: block; width: 104px; height: 104px; overflow: visible; }
-        .halo-ambient { fill: #252B31; }
-        .halo-table { fill: #222D35; stroke: #3B4954; stroke-width: 1; }
-        .halo-center { fill: #F0EAE2; font-size: 16px; font-weight: 700; letter-spacing: 0.01em; font-variant-numeric: tabular-nums; }
-        .halo-seat .seat-hollow { fill: #222D35; stroke: #3B4954; stroke-width: 1; }
-        .halo-seat .seat-ring { fill: rgba(227,215,200,0.10); stroke: #E3D7C8; stroke-width: 1; }
-        .halo-seat .seat-dot { fill: #E3D7C8; }
+        .halo-ambient { fill: #1E1E1E; }
+        .halo-table { fill: #141414; stroke: #3A3A3A; stroke-width: 1; }
+        .halo-center { fill: #E4D8C7; font-size: 16px; font-weight: 700; letter-spacing: 0.01em; font-variant-numeric: tabular-nums; }
+        .halo-seat .seat-hollow { fill: #141414; stroke: #3A3A3A; stroke-width: 1; }
+        .halo-seat .seat-ring { fill: rgba(228,216,199,0.10); stroke: #E4D8C7; stroke-width: 1; }
+        .halo-seat .seat-dot { fill: #E4D8C7; }
         .halo-seat.is-coral .seat-ring { fill: rgba(212,123,115,0.12); stroke: #D47B73; }
         .halo-seat.is-coral .seat-dot { fill: #D47B73; }
         .halo-seat .seat-ripple { fill: none; stroke: #D47B73; stroke-width: 1; opacity: 0.38; transform-box: fill-box; transform-origin: center; }
@@ -2057,7 +2060,7 @@ color: #F0EAE2;
         html[data-cute-mode="cute"] .disco-seat-pill.waiting { color: rgba(43,36,32,0.5); background: rgba(0,0,0,0.03); border-color: rgba(0,0,0,0.1); }
         html[data-cute-mode="cute"] .disco-seat-pill.active { color: #3F6B52; background: rgba(63,107,82,0.08); border-color: rgba(63,107,82,0.28); }
         .disco-card-title-wrap { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; min-width: 0; }
-        .disco-card-title { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.3; color: #F0EAE2; }
+        .disco-card-title { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.3; color: #E4D8C7; }
         .disco-card-bottom { display: flex; align-items: center; justify-content: space-between; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06); }
         .disco-occupancy { font-size: 12px; color: rgba(255,255,255,0.4); }
         .disco-occupancy-avatar { display: inline-block; margin-left: 5px; font-size: 13px; vertical-align: middle; }
@@ -2092,7 +2095,7 @@ color: #F0EAE2;
         .disco-bookrooms-head { align-items: center; text-align: left; }
         .disco-bookrooms-titles { min-width: 0; }
         #disco-bookrooms-eyebrow { margin-bottom: 4px; text-align: left; font-size: 10.5px; letter-spacing: .12em; opacity: .75; }
-        .disco-bookrooms-title { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; color: #F0EAE2; margin: 0; text-align: left; }
+        .disco-bookrooms-title { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; color: #E4D8C7; margin: 0; text-align: left; }
         .disco-bookrooms-mine { width: auto; margin: 0; padding: 5px 10px; flex: none; font-size: 11px; font-weight: 700; line-height: 1.2; white-space: nowrap;
             background: transparent; border: 1px solid rgba(var(--accent-rgb),.45); border-radius: 14px; color: var(--accent-text); cursor: pointer; }
         .disco-bookrooms-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
@@ -2105,7 +2108,7 @@ color: #F0EAE2;
         .disco-bookroom-av { width: 28px; height: 28px; flex: none; border-radius: 50%; display: flex; align-items: center; justify-content: center;
             background: rgba(var(--accent-rgb),.14); color: var(--accent-text); font-size: 12px; font-weight: 800; }
         .disco-bookroom-meta { min-width: 0; flex: 1 1 auto; }
-        .disco-bookroom-name { font-size: 13.5px; font-weight: 700; color: #F0EAE2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .disco-bookroom-name { font-size: 13.5px; font-weight: 700; color: #E4D8C7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .disco-bookroom-nick { font-size: 11px; color: rgba(255,255,255,0.45); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .disco-bookroom-spines { display: flex; align-items: flex-end; gap: 3px; height: 36px; padding-bottom: 3px; border-bottom: 1px solid var(--dbord); }
         .disco-bookroom-spine { width: 7px; border-radius: 1px; flex: none; }
@@ -2155,7 +2158,7 @@ color: #F0EAE2;
         .trending-row-item:hover .trending-topic { color: var(--accent-text); }
         .trending-rank { font-size: 15px; font-weight: 800; color: rgba(255,255,255,0.4); }
         .trending-rank-top { color: var(--accent-text); }
-        .trending-topic { font-size: 14px; font-weight: 600; color: #F0EAE2; transition: color 0.15s; }
+        .trending-topic { font-size: 14px; font-weight: 600; color: #E4D8C7; transition: color 0.15s; }
         .trending-category { font-size: 12px; color: rgba(255,255,255,0.45); text-align: right; }
         .trending-voices { font-size: 12px; color: rgba(255,255,255,0.45); text-align: right; }
         @media (max-width: 480px) {
@@ -2174,7 +2177,7 @@ color: #F0EAE2;
             background: none; border: none; cursor: pointer; padding: 10px 0; margin: 0; width: auto;
             font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.4); border-bottom: 2px solid transparent;
         }
-        .mycircles-subtab.active { color: #F0EAE2; font-weight: 700; border-bottom-color: var(--accent-color); }
+        .mycircles-subtab.active { color: #E4D8C7; font-weight: 700; border-bottom-color: var(--accent-color); }
         .mycircles-row {
             display: flex; align-items: center; gap: 14px; padding: 18px 0;
             border-bottom: 1px solid rgba(255,255,255,0.06);
@@ -2185,7 +2188,7 @@ color: #F0EAE2;
             font-size: 18px; background: rgba(var(--accent-rgb),0.12); border: 1px solid rgba(var(--accent-rgb),0.3);
         }
         .mycircles-row-mid { flex: 1; min-width: 0; }
-        .mycircles-row-title { font-size: 15px; font-weight: 700; color: #F0EAE2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .mycircles-row-title { font-size: 15px; font-weight: 700; color: #E4D8C7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .mycircles-row-meta { font-size: 12px; color: rgba(255,255,255,0.4); margin-top: 3px; }
         .mycircles-rejoin-btn {
             flex: none; width: auto; margin: 0; font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.5);
@@ -2196,17 +2199,17 @@ color: #F0EAE2;
 
         /* ── 방 만들기 모달 (같은 레드 액센트) ── */
         .disco-modal-box {
-            --dr: var(--accent-color); width: 100%; max-width: 340px; background: #222D35; border: 1px solid rgba(255,255,255,.09); border-radius: 10px; padding: 20px 20px 22px; box-shadow: 0 20px 60px rgba(0,0,0,.5);
+            --dr: var(--accent-color); width: 100%; max-width: 340px; background: #141414; border: 1px solid rgba(255,255,255,.09); border-radius: 10px; padding: 20px 20px 22px; box-shadow: 0 20px 60px rgba(0,0,0,.5);
             transform: scale(0.9) translateY(10px); opacity: 0;
             transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
         }
         .modal-overlay.active .disco-modal-box { transform: scale(1) translateY(0); opacity: 1; }
-        .disco-modal-title { font-size: 15px; font-weight: 700; color: #F0EAE2; margin-bottom: 14px; }
+        .disco-modal-title { font-size: 15px; font-weight: 700; color: #E4D8C7; margin-bottom: 14px; }
         .disco-modal-label { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(255,255,255,0.4); margin: 14px 0 7px; }
         .disco-modal-label:first-of-type { margin-top: 0; }
         .disco-modal-box input[type="text"] {
             width: 100%; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,.09); border-radius: 8px;
-            color: #F0EAE2; font-size: 13.5px; padding: 10px 12px; outline: none;
+            color: #E4D8C7; font-size: 13.5px; padding: 10px 12px; outline: none;
         }
         .disco-modal-box input[type="text"]:focus { border-color: var(--accent-color); }
         .disco-cat-grid { display: flex; flex-wrap: wrap; gap: 7px; }
@@ -2217,7 +2220,7 @@ color: #F0EAE2;
         .disco-when-selects { display: inline-flex; gap: 0; }
         .disco-when-selects select {
             background: rgba(255,255,255,0.08); border: none;
-            border-radius: 13px; color: #F0EAE2; font-size: 10.5px; font-weight: 700; padding: 5px 10px; outline: none;
+            border-radius: 13px; color: #E4D8C7; font-size: 10.5px; font-weight: 700; padding: 5px 10px; outline: none;
             cursor: pointer; color-scheme: dark; appearance: none; text-align: center;
         }
         #disco-create-when-hint { font-size: 11px; color: rgba(255,255,255,0.4); margin-top: 6px; }
@@ -2243,7 +2246,7 @@ color: #F0EAE2;
         }
         .subtitle-lang-row { display: none; align-items: center; gap: 6px; margin-top: 4px; width: 100%; justify-content: center; }
         .subtitle-lang-select {
-            background: #182026; color: rgba(255,255,255,0.5);
+            background: #0B0B0B; color: rgba(255,255,255,0.5);
             border: 1px solid rgba(255,255,255,0.08);
             padding: 3px 8px; border-radius: 6px; cursor: pointer;
             outline: none; font-size: 11px;
@@ -2346,11 +2349,19 @@ color: #F0EAE2;
 
         /* Dark/Cute 모드일 땐 '테마 색상' 스와치와 무관하게 포인트 컬러를 통일 (Dark=샌드, Cute=파우더 블루) */
         html[data-cute-mode="dark"] {
-            --accent-color: #E3D7C8 !important;
-            --accent-hover: #F0E6D9 !important;
-            --accent-light: #F7F0E7 !important;
-            --accent-rgb: 227,215,200 !important;
-            --accent-glow: rgba(227,215,200,0.24) !important;
+            /* PR #76: A안 · 칠흑 갤러리 — 순수 칠흑 + 뉴트럴 그레이 + 샌드 베이지 (푸른 기 0%) */
+            --bg-color: #0B0B0B;
+            --surface-color: #141414;
+            --border-color: #2A2A2A;
+            --text-color: #E4D8C7;
+            --muted-color: #8F8E8A;
+            --sub-color: #C97B76;
+            --sub-rgb: 201,123,118;
+            --accent-color: #E4D8C7 !important;
+            --accent-hover: #EFE4D4 !important;
+            --accent-light: #F3EADF !important;
+            --accent-rgb: 228,216,199 !important;
+            --accent-glow: rgba(228,216,199,0.24) !important;
         }
         html[data-cute-mode="cute"] {
             --bg-color: #FAF8F4;
@@ -2507,7 +2518,7 @@ color: #F0EAE2;
     margin: 0 auto;
     padding: 0 0 92px;
     box-sizing: border-box;
-    color: #F0EAE2;
+    color: #E4D8C7;
 }
 html[data-cute-mode="cute"] #bookhome-screen { color: #2B2420; }
 /* PR #49: 내 책방·남의 책방 화면이 열려 있을 때는 body·#main-container 위 여백(로그인 흐름에서 padding-top: 32px 인라인으로 들어옴)을 지워
@@ -2531,7 +2542,7 @@ body.bt-home-open #main-container { padding-top: 0 !important; }
     --bt-pad-x: 20px;
     padding: calc(env(safe-area-inset-top, 0px) + 29px) calc(56px + var(--bt-pad-x)) 10px calc(16px + var(--bt-pad-x));
     margin: 0 calc(var(--bt-pad-x) * -1);
-    background: #182026;
+    background: #0B0B0B;
     border-bottom: 1px solid rgba(255,255,255,0.06);
 }
 html[data-cute-mode="cute"] .bt-topbar { background: #FAF8F4; border-bottom: 1px solid rgba(43,36,32,0.08); }
@@ -2548,7 +2559,7 @@ html[data-cute-mode="cute"] .bt-topbar { background: #FAF8F4; border-bottom: 1px
     margin: 8px 16px 10px;
     padding: 14px 15px 13px;
     border-radius: 16px;
-    background: #222D35;
+    background: #141414;
     border: 1px solid rgba(255,255,255,0.07);
 }
 html[data-cute-mode="cute"] .bt-room-card { background: #FFFFFF; border-color: rgba(0,0,0,0.08); }
@@ -2801,6 +2812,7 @@ html[data-cute-mode="cute"] .bt-tab.active { background: var(--accent-color); co
     box-shadow: inset -2px 0 0 rgba(0,0,0,0.22), inset 1px 0 0 rgba(255,255,255,0.24), inset 0 1px 0 rgba(255,255,255,0.20), 0 2px 3px rgba(20,12,5,0.32);
     position: relative;
     overflow: hidden;
+    pointer-events: auto;
     cursor: default;
     transition: transform 0.15s ease;
 }
@@ -2814,24 +2826,28 @@ html[data-cute-mode="cute"] .bt-tab.active { background: var(--accent-color); co
 .bt-spine::after { bottom: 7%; }
 .bt-spine.clickable { cursor: pointer; }
 .bt-spine.clickable:hover { transform: translateY(-3px); }
+.bt-spine.clickable:active { transform: translateY(-1px) scale(0.98); }
+.bt-spine.clickable:focus-visible { outline: 1px solid rgba(228,216,199,0.7); outline-offset: 2px; }
 .bt-spine-more {
     flex: 0 0 auto; align-self: flex-end; height: 28%; margin-left: 2px;
     display: flex; align-items: center; justify-content: center;
     padding: 0 4px; border-radius: 3px; font-size: 8px; font-weight: 800;
     color: #fff; background: rgba(0,0,0,0.38);
 }
+/* PR #76: 책등 제목 글자를 아주 작게(6px) + 위아래 여백 최소화(2px) — 긴 제목이 덜 잘리게 */
 .bt-spine-title {
     position: absolute; inset: 0;
     display: flex; align-items: center; justify-content: center;
     writing-mode: vertical-rl;
     text-orientation: mixed;
-    font-size: 8px; font-weight: 700; letter-spacing: 0.02em;
+    font-size: 6px; font-weight: 700; line-height: 1.05; letter-spacing: 0;
     color: rgba(255,255,255,0.94);
     text-shadow: 0 1px 1px rgba(0,0,0,0.38);
-    padding: 7px 0;
+    padding: 2px 0;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    pointer-events: none;
 }
 .bt-spine-empty {
     flex: 0 0 auto; width: 12px; height: 68%; min-height: 22px;
@@ -2857,13 +2873,13 @@ html[data-cute-mode="cute"] .bt-count { color: rgba(43,36,32,0.7); }
     letter-spacing: 0.12em; font-variant-numeric: tabular-nums; font-size: 11px; font-weight: 600;
 }
 /* ── PR #59: 책방 감성 칭호 배지 — 책 제목·저자 키워드 자동 분류(클라이언트 계산 · DB 무변경) ──
-   미니멀 갤러리 톤: 1px 헤어라인 필, Pretendard · 넓은 자간, 다크 #182026 / 라이트 #FAF8F4 */
+   미니멀 갤러리 톤: 1px 헤어라인 필, Pretendard · 넓은 자간, 다크 #0B0B0B / 라이트 #FAF8F4 */
 .bt-persona-line { display: flex; justify-content: center; margin: -6px 16px 14px; }
 .bt-persona-badge {
     display: inline-block; max-width: 100%;
     padding: 4px 11px 3px;
     border: 1px solid rgba(255,255,255,0.16); border-radius: 999px;
-    background: #182026; color: #E3D7C8;
+    background: #0B0B0B; color: #E4D8C7;
     font-family: 'Pretendard Variable', 'Pretendard', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     font-size: 10px; font-weight: 600; line-height: 1.2; letter-spacing: 0.16em;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -2873,7 +2889,7 @@ html[data-cute-mode="cute"] .bt-persona-badge { background: #FAF8F4; border-colo
     align-self: flex-start; display: inline-block; max-width: 100%;
     padding: 3px 8px 2px;
     border: 1px solid rgba(255,255,255,0.16); border-radius: 999px;
-    background: #182026; color: #E3D7C8;
+    background: #0B0B0B; color: #E4D8C7;
     font-size: 9px; font-weight: 600; line-height: 1.2; letter-spacing: 0.1em;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
@@ -2909,7 +2925,7 @@ html[data-cute-mode="cute"] .bt-empty { background: rgba(0,0,0,0.02); border-col
 /* LIVE 카드 */
 .bt-live-card {
     margin: 0 16px 10px; padding: 12px 13px; border-radius: 14px;
-    background: #222D35; border: 1px solid rgba(255,255,255,0.08); cursor: pointer;
+    background: #141414; border: 1px solid rgba(255,255,255,0.08); cursor: pointer;
 }
 html[data-cute-mode="cute"] .bt-live-card { background: #FFFFFF; border-color: rgba(0,0,0,0.08); }
 .bt-live-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -2961,7 +2977,7 @@ html[data-cute-mode="cute"] .bt-shelf-toolbar { color: rgba(43,36,32,0.5); }
 }
 .bt-book-row {
     margin: 0 16px 9px; padding: 11px 12px; border-radius: 13px;
-    background: #222D35; border: 1px solid rgba(255,255,255,0.07);
+    background: #141414; border: 1px solid rgba(255,255,255,0.07);
 }
 html[data-cute-mode="cute"] .bt-book-row { background: #FFFFFF; border-color: rgba(0,0,0,0.07); }
 .bt-book-row-top { display: flex; gap: 10px; align-items: flex-start; }
@@ -2974,8 +2990,8 @@ html[data-cute-mode="cute"] .bt-book-author { color: rgba(43,36,32,0.45); }
 .bt-book-store-link {
     display: inline-flex; align-items: center; width: auto;
     margin-top: 10px; padding: 5px 10px; border-radius: 999px;
-    border: 1px solid rgba(227,215,200,0.30); background: transparent;
-    color: #E3D7C8; font-size: 11px; font-weight: 700; line-height: 1.2;
+    border: 1px solid rgba(228,216,199,0.30); background: transparent;
+    color: #E4D8C7; font-size: 11px; font-weight: 700; line-height: 1.2;
     text-decoration: none; cursor: pointer;
 }
 .bt-book-store-link:active { opacity: 0.65; }
@@ -3021,7 +3037,7 @@ html[data-cute-mode="cute"] .bt-review-preview { background: rgba(0,0,0,0.03); c
     display: flex; justify-content: space-around; align-items: center;
     max-width: 480px; margin: 0 auto;
     padding: 7px 6px calc(7px + env(safe-area-inset-bottom, 0px));
-    background: rgba(24,32,38,0.94);
+    background: rgba(11,11,11,0.94);
     border-top: 1px solid rgba(255,255,255,0.08);
     backdrop-filter: blur(14px);
     box-sizing: border-box;
@@ -3041,8 +3057,8 @@ html[data-cute-mode="cute"] .bt-bb { color: rgba(43,36,32,0.4); }
 /* ── 모달(책방 정보 편집 / 책 담기 / 책 고르기) ── */
 .bt-modal-box {
     width: calc(100% - 32px); max-width: 420px; max-height: 86vh; overflow-y: auto;
-    background: #222D35; border: 1px solid rgba(255,255,255,0.1); border-radius: 18px;
-    padding: 18px 18px 16px; box-sizing: border-box; color: #F0EAE2;
+    background: #141414; border: 1px solid rgba(255,255,255,0.1); border-radius: 18px;
+    padding: 18px 18px 16px; box-sizing: border-box; color: #E4D8C7;
 }
 html[data-cute-mode="cute"] .bt-modal-box { background: #FFFFFF; color: #2B2420; border-color: rgba(0,0,0,0.1); }
 .bt-modal-title { font-size: 15px; font-weight: 800; margin-bottom: 12px; }
@@ -3127,7 +3143,7 @@ html[data-cute-mode="cute"] .bt-star-picker button { color: rgba(0,0,0,0.15); }
    ══════════════════════════════════════════════════════════════════════ */
 #bt-visitor-screen {
     display: none; width: 100%; max-width: 480px; margin: 0 auto;
-    padding: 0 0 92px; box-sizing: border-box; color: #F0EAE2;
+    padding: 0 0 92px; box-sizing: border-box; color: #E4D8C7;
 }
 html[data-cute-mode="cute"] #bt-visitor-screen { color: #2B2420; }
 .bt-room-tools { display: flex; justify-content: flex-end; margin-bottom: 6px; }
@@ -3160,27 +3176,35 @@ html[data-cute-mode="cute"] .bt-chip { border-color: rgba(0,0,0,0.1); background
 html[data-cute-mode="cute"] .bt-filter-chip { border-color: rgba(0,0,0,0.12); background: rgba(0,0,0,0.03); color: rgba(43,36,32,0.6); }
 html[data-cute-mode="cute"] .bt-filter-chip.active { border-color: var(--accent-color); background: rgba(var(--accent-rgb),0.12); color: var(--accent-text); }
 
-/* 방문 화면 상단 바 · 단골 버튼 */
+/* 방문 화면 상단 바 · 단골 버튼 — PR #76: 테두리·배경 없는 미니멀 텍스트 버튼(탭 영역 min-height 36px) */
 .bt-visitor-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 16px 4px; }
 .bt-back-btn {
-    flex: 0 0 auto; width: auto; margin: 0; padding: 6px 10px; border-radius: 10px;
-    border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.05);
-    color: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+    flex: 0 0 auto; width: auto; margin: 0; padding: 8px 4px; min-height: 36px; border-radius: 0;
+    border: none; background: transparent; box-shadow: none;
+    color: inherit; font-size: 12.5px; font-weight: 600; letter-spacing: 0.01em; cursor: pointer;
+    transition: opacity 0.15s ease;
 }
-html[data-cute-mode="cute"] .bt-back-btn { border-color: rgba(0,0,0,0.12); background: rgba(0,0,0,0.03); }
+.bt-back-btn:hover { opacity: 0.6; }
+.bt-back-btn:active { opacity: 0.45; }
+.bt-back-btn:focus-visible { outline: 1px solid rgba(var(--accent-rgb),0.6); outline-offset: 2px; }
+html[data-cute-mode="cute"] .bt-back-btn { border-color: transparent; background: transparent; }
 .bt-regular-btn {
-    flex: 0 0 auto; width: auto; margin: 0; padding: 7px 12px; border-radius: 10px;
-    border: 1px solid rgba(var(--accent-rgb),0.5); background: rgba(var(--accent-rgb),0.1);
-    color: var(--accent-text); font-size: 12px; font-weight: 800; cursor: pointer;
+    flex: 0 0 auto; width: auto; margin: 0; padding: 8px 4px; min-height: 36px; border-radius: 0;
+    border: none; background: transparent; box-shadow: none;
+    color: var(--accent-text); font-size: 12.5px; font-weight: 600; letter-spacing: 0.01em; cursor: pointer;
+    transition: opacity 0.15s ease;
 }
-.bt-regular-btn.on { background: rgba(var(--accent-rgb),0.22); }
+.bt-regular-btn:hover { opacity: 0.65; }
+.bt-regular-btn:active { opacity: 0.5; }
+.bt-regular-btn:focus-visible { outline: 1px solid rgba(var(--accent-rgb),0.6); outline-offset: 2px; }
+.bt-regular-btn.on { background: transparent; }
 .bt-regular-btn:disabled { opacity: 0.6; }
 
 /* 방문 화면 — 공개된 책·독후감 목록 */
 #bt-visitor-book-list { margin: 0 0 16px; }
 .bt-vbook {
     margin: 0 16px 9px; padding: 11px 12px; border-radius: 13px;
-    background: #222D35; border: 1px solid rgba(255,255,255,0.07);
+    background: #141414; border: 1px solid rgba(255,255,255,0.07);
 }
 html[data-cute-mode="cute"] .bt-vbook { background: #FFFFFF; border-color: rgba(0,0,0,0.07); }
 .bt-vbook-top { display: flex; gap: 10px; align-items: flex-start; }
@@ -3207,7 +3231,7 @@ html[data-cute-mode="cute"] .bt-vbook-badge { border-color: rgba(0,0,0,0.12); ba
 html[data-cute-mode="cute"] .bt-vbook-review { background: rgba(0,0,0,0.025); color: rgba(43,36,32,0.66); }
 
 /* ── PR #60: 방문 책방 책 카드 클릭 → 책 상세 모달(읽기 전용 · DB 쓰기 0) ──
-   미니멀 갤러리 톤: 1px 헤어라인 · Pretendard · 넓은 자간, 다크 #182026 / 라이트 #FAF8F4 */
+   미니멀 갤러리 톤: 1px 헤어라인 · Pretendard · 넓은 자간, 다크 #0B0B0B / 라이트 #FAF8F4 */
 .bt-vbook { cursor: pointer; transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease; }
 .bt-vbook:hover { border-color: rgba(var(--accent-rgb),0.45); }
 html[data-cute-mode="cute"] .bt-vbook:hover { border-color: rgba(35,54,71,0.3); }
@@ -3216,11 +3240,11 @@ html[data-cute-mode="cute"] .bt-vbook:hover { border-color: rgba(35,54,71,0.3); 
 #bt-book-detail-modal { z-index: 10200; }
 .bt-modal-box.bt-bd-box {
     width: calc(100% - 32px); max-width: 420px; max-height: 86vh; overflow-y: auto;
-    background: #182026; border: 1px solid rgba(255,255,255,0.12); border-radius: 18px;
-    padding: 20px 18px 16px; color: #F0EAE2; box-shadow: none;
+    background: #141414; border: 1px solid #2A2A2A; border-radius: 18px;
+    padding: 20px 18px 16px; color: #E4D8C7; box-shadow: none;
 }
 html[data-cute-mode="cute"] .bt-modal-box.bt-bd-box { background: #FAF8F4; border-color: rgba(43,36,32,0.12); color: #2B2420; }
-html[data-cute-mode="dark"] .bt-modal-box.bt-bd-box { background: #182026; border-color: rgba(255,255,255,0.12); color: #F0EAE2; }
+html[data-cute-mode="dark"] .bt-modal-box.bt-bd-box { background: #141414; border-color: #2A2A2A; color: #E4D8C7; }
 .bt-bd-head { display: flex; gap: 14px; align-items: flex-start; }
 .bt-bd-cover {
     position: relative; flex: 0 0 auto; width: 84px; height: 120px; border-radius: 4px; overflow: hidden;
@@ -3319,25 +3343,25 @@ html[data-cute-mode="cute"] .bt-om-about.is-empty { color: rgba(43,36,32,0.45); 
 .bt-om-more:focus-visible { outline: 1px solid rgba(var(--accent-rgb),0.7); outline-offset: 2px; }
 
 /* ── PR #73: 첫 화면 AI 취향 리포트 미니 티저 배너 → 예시 리포트 모달 ──
-   라이트 #FAF8F4 / #2B2420 · 다크 #182026 / #E3D7C8 · 1px 헤어라인 · 그림자/그라데이션 없음. */
+   라이트 #FAF8F4 / #2B2420 · 다크 #0B0B0B / #E4D8C7 · 1px 헤어라인 · 그림자/그라데이션 없음. */
 .disco-taste-teaser {
     display: flex; flex-direction: column; align-items: flex-start; gap: 5px;
     width: 100%; margin: 0; padding: 14px 16px 13px; border-radius: 4px;
-    background: #182026; border: 1px solid rgba(255,255,255,0.14);
-    color: #E3D7C8; text-align: left; cursor: pointer;
+    background: #141414; border: 1px solid #2A2A2A;
+    color: #E4D8C7; text-align: left; cursor: pointer;
     font-family: 'Pretendard Variable', 'Pretendard', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     transition: border-color 0.15s ease;
 }
 html[data-cute-mode="cute"] .disco-taste-teaser { background: #FAF8F4; border-color: rgba(43,36,32,0.14); color: #2B2420; }
-.disco-taste-teaser:hover { border-color: rgba(227,215,200,0.5); }
+.disco-taste-teaser:hover { border-color: rgba(228,216,199,0.5); }
 html[data-cute-mode="cute"] .disco-taste-teaser:hover { border-color: rgba(43,36,32,0.42); }
 .disco-taste-teaser:active { transform: scale(0.995); }
-.disco-taste-teaser:focus-visible { outline: 1px solid rgba(227,215,200,0.6); outline-offset: 2px; }
+.disco-taste-teaser:focus-visible { outline: 1px solid rgba(228,216,199,0.6); outline-offset: 2px; }
 html[data-cute-mode="cute"] .disco-taste-teaser:focus-visible { outline-color: rgba(43,36,32,0.55); }
-.disco-taste-teaser-eyebrow { font-size: 10px; font-weight: 700; line-height: 1.3; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(227,215,200,0.55); }
+.disco-taste-teaser-eyebrow { font-size: 10px; font-weight: 700; line-height: 1.3; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(228,216,199,0.55); }
 html[data-cute-mode="cute"] .disco-taste-teaser-eyebrow { color: rgba(43,36,32,0.5); }
 .disco-taste-teaser-copy { font-size: 13.5px; font-weight: 700; line-height: 1.5; letter-spacing: -0.005em; word-break: keep-all; overflow-wrap: anywhere; color: inherit; }
-.disco-taste-teaser-cta { margin-top: 3px; font-size: 11.5px; font-weight: 700; line-height: 1.4; letter-spacing: 0.04em; color: rgba(227,215,200,0.8); }
+.disco-taste-teaser-cta { margin-top: 3px; font-size: 11.5px; font-weight: 700; line-height: 1.4; letter-spacing: 0.04em; color: rgba(228,216,199,0.8); }
 html[data-cute-mode="cute"] .disco-taste-teaser-cta { color: rgba(43,36,32,0.72); }
 .disco-taste-teaser:hover .disco-taste-teaser-cta { text-decoration: underline; }
 /* 예시(티저) 모드에서만 보이는 전환 버튼 — #bt-taste-modal 카드 안, 서명 아래 */
@@ -3355,15 +3379,15 @@ html[data-cute-mode="cute"] .bt-taste-sample-cta:focus-visible { outline-color: 
 /* ── PR #75: 독서 취향 카드 — 조용하고 따뜻한 미니멀 리디자인 (#bt-taste-modal) ──
    IMG_3909 참조 레이아웃에서 벗어나 사이트 톤(Pretendard · 1px 헤어라인 · 넓은 자간 · 넉넉한 여백)으로.
    팔레트  라이트 #FAF8F4 / #2B2420 / muted #7A6F66 / hairline rgba(43,36,32,0.12) / accent #9B4A46
-           다크   #182026 / #E3D7C8 / muted #9BA3A8 / hairline rgba(227,215,200,0.14) / accent #C97B76
+           다크   #141414 / #E4D8C7 / muted #8F8E8A / hairline #2A2A2A / accent #A89F94 (PR #76 True Obsidian)
    구성   ① 마이크로 헤더(∞ READING TASTE · {name}의 취향 + 헤어라인) ② 2px 세로 인용선 헤드라인 + 근거 한 줄
           ③ 01/02/03 번호 2단 테마 인덱스 ④ 조용한 서명 푸터. 번호는 ::before 카운터만 쓴다(새 DOM·JS 0). */
 #bt-taste-modal { z-index: 10300; }
 .bt-taste-frame {
-    --taste-ink: #E3D7C8;
-    --taste-muted: #9BA3A8;
-    --taste-line: rgba(227,215,200,0.14);
-    --taste-accent: #C97B76;
+    --taste-ink: #E4D8C7;
+    --taste-muted: #8F8E8A;
+    --taste-line: #2A2A2A;
+    --taste-accent: #A89F94;
     display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; max-width: 420px;
     font-family: 'Pretendard Variable', 'Pretendard', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
@@ -3376,12 +3400,12 @@ html[data-cute-mode="cute"] .bt-taste-frame {
 .bt-taste-card {
     width: 100%; box-sizing: border-box; max-height: 80vh; overflow-y: auto;
     padding: 24px 26px 22px; border-radius: 4px;
-    background: #182026; border: 1px solid var(--taste-line); color: #E3D7C8;
+    background: #141414; border: 1px solid var(--taste-line); color: #E4D8C7;
     box-shadow: none; text-align: left;
     font-family: inherit;
 }
 html[data-cute-mode="cute"] .bt-taste-card { background: #FAF8F4; border-color: rgba(43,36,32,0.12); color: #2B2420; }
-html[data-cute-mode="dark"] .bt-taste-card { background: #182026; border-color: rgba(227,215,200,0.14); color: #E3D7C8; }
+html[data-cute-mode="dark"] .bt-taste-card { background: #141414; border-color: #2A2A2A; color: #E4D8C7; }
 /* ① 마이크로 헤더 — 왼쪽 ∞ + READING TASTE · 오른쪽 {name}의 취향 · 아래 1px 헤어라인 */
 .bt-taste-top {
     display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px;
@@ -3444,16 +3468,16 @@ html[data-cute-mode="dark"] .bt-taste-card { background: #182026; border-color: 
 }
 .bt-taste-close {
     flex: 0 0 auto; width: auto; margin: 0; padding: 8px 20px; border-radius: 999px;
-    background: #182026; color: #E3D7C8; border: 1px solid rgba(227,215,200,0.16);
+    background: #141414; color: #E4D8C7; border: 1px solid #2A2A2A;
     font-family: 'Pretendard Variable', 'Pretendard', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     font-size: 11.5px; font-weight: 500; line-height: 1.2; letter-spacing: 0.12em; cursor: pointer;
     transition: border-color 0.15s ease, transform 0.1s ease;
 }
 html[data-cute-mode="cute"] .bt-taste-close { background: #FAF8F4; color: #2B2420; border-color: rgba(43,36,32,0.16); }
-.bt-taste-close:hover { border-color: rgba(227,215,200,0.36); }
+.bt-taste-close:hover { border-color: #3A3A3A; }
 html[data-cute-mode="cute"] .bt-taste-close:hover { border-color: rgba(43,36,32,0.36); }
 .bt-taste-close:active { transform: scale(0.97); }
-.bt-taste-close:focus-visible { outline: 1px solid rgba(227,215,200,0.6); outline-offset: 2px; }
+.bt-taste-close:focus-visible { outline: 1px solid rgba(228,216,199,0.6); outline-offset: 2px; }
 html[data-cute-mode="cute"] .bt-taste-close:focus-visible { outline-color: rgba(43,36,32,0.55); }
 .bt-taste-skeleton { display: flex; flex-direction: column; gap: 10px; padding: 22px 0 2px; }
 .bt-taste-skeleton span { display: block; height: 16px; border-radius: 2px; background: var(--taste-line); animation: btTastePulse 1.3s ease-in-out infinite; }
@@ -3473,7 +3497,7 @@ html[data-cute-mode="cute"] .bt-taste-close:focus-visible { outline-color: rgba(
 }
 .bt-taste-retry:hover { border-color: var(--taste-muted); }
 .bt-taste-retry:active { transform: scale(0.97); }
-.bt-taste-retry:focus-visible { outline: 1px solid rgba(227,215,200,0.6); outline-offset: 2px; }
+.bt-taste-retry:focus-visible { outline: 1px solid rgba(228,216,199,0.6); outline-offset: 2px; }
 html[data-cute-mode="cute"] .bt-taste-retry:focus-visible { outline-color: rgba(43,36,32,0.55); }
 
 /* 꾸미기 — 분위기(벽지) 4종 */
@@ -3610,9 +3634,11 @@ html[data-cute-mode="cute"] .bt-taste-retry:focus-visible { outline-color: rgba(
     border-radius: 2px 2px 1px 1px;
 }
 .bt-shelf[data-shelf-style="tall"] .bt-spine-title {
-    font-size: 6.5px;
+    /* PR #76: 세로형 4단 책장도 더 작게 */
+    font-size: 5.5px;
+    line-height: 1.05;
     letter-spacing: 0;
-    padding: 4px 0;
+    padding: 2px 0;
 }
 .bt-shelf[data-shelf-style="tall"] .bt-spine-empty {
     width: 7px;
@@ -3695,7 +3721,7 @@ html[data-cute-mode="cute"] .bt-taste-retry:focus-visible { outline-color: rgba(
 /* 수정 = 차분한 강조색(다크 샌드 / 라이트 파우더 블루) */
 .bt-bookmark-edit-btn {
     width: 56px; min-width: 56px;
-    background: rgba(227,215,200,0.16); color: #E3D7C8;
+    background: rgba(228,216,199,0.16); color: #E4D8C7;
     box-shadow: inset -1px 0 0 rgba(0,0,0,0.22);
 }
 html[data-cute-mode="cute"] .bt-bookmark-edit-btn { background: #DCEAF5; color: #233647; box-shadow: inset -1px 0 0 rgba(35,54,71,0.14); }
@@ -3712,7 +3738,7 @@ html[data-cute-mode="cute"] .bt-bookmark-del { background: #B3261E; color: #FFFF
 .bt-bookmark-swipe.dragging .bt-bookmark-front { transition: none; cursor: grabbing; }
 .bt-bookmark-item {
     padding: 10px 12px; border-radius: 12px;
-    background: #222D35; border: 1px solid #31404B;
+    background: #141414; border: 1px solid #2A2A2A;
 }
 html[data-cute-mode="cute"] .bt-bookmark-item { background: #FFFFFF; border-color: rgba(0,0,0,0.07); }
 .bt-bookmark-text { font-size: 12.5px; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
@@ -3743,7 +3769,7 @@ html[data-cute-mode="cute"] .bt-bookmark-meta { color: rgba(43,36,32,0.45); }
 .bt-modal-box .bt-bookmark-author:active { opacity: 0.6; }
 html[data-cute-mode="dark"] #bookhome-screen .bt-bookmark-author,
 html[data-cute-mode="dark"] #bt-visitor-screen .bt-bookmark-author,
-html[data-cute-mode="dark"] .bt-modal-box .bt-bookmark-author { color: #E3D7C8; }
+html[data-cute-mode="dark"] .bt-modal-box .bt-bookmark-author { color: #E4D8C7; }
 html[data-cute-mode="cute"] #bookhome-screen .bt-bookmark-author,
 html[data-cute-mode="cute"] #bt-visitor-screen .bt-bookmark-author,
 html[data-cute-mode="cute"] .bt-modal-box .bt-bookmark-author { color: #233647; }
@@ -3751,8 +3777,8 @@ html[data-cute-mode="cute"] .bt-modal-box .bt-bookmark-author { color: #233647; 
 .bt-bookmark-edit-form { display: flex; flex-direction: column; gap: 7px; }
 .bt-bookmark-edit-input {
     width: 100%; min-height: 54px; padding: 8px 10px; border-radius: 9px;
-    border: 1px solid rgba(255,255,255,0.14); background: #182026;
-    color: #F0EAE2; font-family: inherit; font-size: 12.5px; line-height: 1.5;
+    border: 1px solid rgba(255,255,255,0.14); background: #0B0B0B;
+    color: #E4D8C7; font-family: inherit; font-size: 12.5px; line-height: 1.5;
     resize: none; outline: none; box-sizing: border-box;
 }
 .bt-bookmark-edit-input:focus { border-color: var(--accent-color); box-shadow: 0 0 0 2px rgba(var(--accent-rgb),0.2); }
@@ -3866,7 +3892,7 @@ html[data-cute-mode="cute"] #bt-decor-modal .bt-modal-box::before { background: 
     z-index: 2;
     margin: 8px -16px 0;
     padding: 8px 16px calc(12px + env(safe-area-inset-bottom, 0px));
-    background: #222D35;
+    background: #141414;
     border-top: 1px solid rgba(255,255,255,0.07);
 }
 html[data-cute-mode="cute"] #bt-decor-modal .bt-modal-actions {
@@ -3956,13 +3982,13 @@ body.room-open #main-battery { display: none !important; }
            가독성·대비 보정 블록 (스타일시트 맨 끝 — 같은 우선순위에서 마지막에 적용)
            · 라이트: 배경 #FAF8F4 · 카드 #FFFFFF · 테두리 #E8E3DC · 포인트 #BBD5EA(글씨 #233647)
              · 서브 칩 #F6E3A1(글씨 #4B3B14) · 주요 버튼 #2B2420(글씨 #FAF8F4) · 본문 #2B2420 · 보조 #7A716B
-           · 다크: 배경 #182026 · 카드 #222D35 · 테두리 #31404B · 포인트 #E3D7C8 · 서브 #C8A7AC
-             · 주요 버튼 #E3D7C8(글씨 #182026) · 본문 #F0EAE2 · 보조 #9AA8B3
+           · 다크: 배경 #0B0B0B · 카드 #141414 · 테두리 #2A2A2A · 포인트 #E4D8C7 · 서브 #C8A7AC
+             · 주요 버튼 #E4D8C7(글씨 #0B0B0B) · 본문 #E4D8C7 · 보조 #8F8E8A
            ══════════════════════════════════════════════════════════════════════ */
 
         /* ── 다크(딥 슬레이트 & 샌드): 표면·테두리·보조 글씨 ── */
         html[data-cute-mode="dark"] body { background: var(--bg-color); color: var(--text-color); }
-        html[data-cute-mode="dark"] .bt-topbar { background: #182026; border-bottom: 1px solid rgba(255,255,255,0.06); }
+        html[data-cute-mode="dark"] .bt-topbar { background: #0B0B0B; border-bottom: 1px solid rgba(255,255,255,0.06); }
         html[data-cute-mode="dark"] .bt-room-card,
         html[data-cute-mode="dark"] .bt-live-card,
         html[data-cute-mode="dark"] .bt-review-item,
@@ -3979,7 +4005,7 @@ body.room-open #main-battery { display: none !important; }
         html[data-cute-mode="dark"] .nickname-modal-box {
             background: var(--surface-color); border-color: var(--border-color); color: var(--text-color);
         }
-        html[data-cute-mode="dark"] .bt-bottom-bar { background: rgba(24,32,38,0.95); border-top-color: var(--border-color); }
+        html[data-cute-mode="dark"] .bt-bottom-bar { background: rgba(11,11,11,0.95); border-top-color: var(--border-color); }
         html[data-cute-mode="dark"] .bt-tabs,
         html[data-cute-mode="dark"] .bt-seg,
         html[data-cute-mode="dark"] .disco-seg-toggle,
@@ -4046,18 +4072,20 @@ body.room-open #main-battery { display: none !important; }
         html[data-cute-mode="dark"] .disco-chip.active,
         html[data-cute-mode="dark"] .disco-seg-opt.active,
         html[data-cute-mode="dark"] .lang-pill.active,
-        html[data-cute-mode="dark"] .cute-mode-seg.on,
-        html[data-cute-mode="dark"] .bt-regular-btn.on {
+        html[data-cute-mode="dark"] .cute-mode-seg.on {
             background: var(--accent-color); border-color: var(--accent-color); color: var(--accent-ink);
         }
-        html[data-cute-mode="dark"] .bt-filter-chip.active .bt-chip-n,
-        html[data-cute-mode="dark"] .bt-regular-btn.on { color: var(--accent-ink); opacity: 1; }
+        html[data-cute-mode="dark"] .bt-filter-chip.active .bt-chip-n { color: var(--accent-ink); opacity: 1; }
+        /* PR #76: 방문 책방 '단골 책방' 버튼은 다크에서도 테두리·배경 없는 텍스트 버튼 유지 */
+        html[data-cute-mode="dark"] .bt-regular-btn,
+        html[data-cute-mode="dark"] .bt-regular-btn.on {
+            background: transparent; border: none; color: var(--accent-text); opacity: 1;
+        }
         html[data-cute-mode="dark"] .bt-picked-book {
             color: var(--text-color); background: rgba(var(--accent-rgb),0.18); border-color: rgba(var(--accent-rgb),0.6);
         }
         html[data-cute-mode="dark"] .bt-add-btn,
-        html[data-cute-mode="dark"] .bt-readers-btn,
-        html[data-cute-mode="dark"] .bt-regular-btn {
+        html[data-cute-mode="dark"] .bt-readers-btn {
             background: rgba(var(--accent-rgb),0.18); border-color: rgba(var(--accent-rgb),0.7); color: var(--accent-text);
         }
         html[data-cute-mode="dark"] .disco-trending-tag { border-color: rgba(var(--accent-rgb),0.7); }
@@ -4175,12 +4203,15 @@ body.room-open #main-battery { display: none !important; }
         html[data-cute-mode="cute"] .disco-chip.active,
         html[data-cute-mode="cute"] .disco-seg-opt.active,
         html[data-cute-mode="cute"] .lang-pill.active,
-        html[data-cute-mode="cute"] .cute-mode-seg.on,
-        html[data-cute-mode="cute"] .bt-regular-btn.on {
+        html[data-cute-mode="cute"] .cute-mode-seg.on {
             background: var(--accent-color); border-color: var(--accent-color); color: var(--accent-ink);
         }
-        html[data-cute-mode="cute"] .bt-filter-chip.active .bt-chip-n,
-        html[data-cute-mode="cute"] .bt-regular-btn.on { color: var(--accent-ink); opacity: 1; }
+        html[data-cute-mode="cute"] .bt-filter-chip.active .bt-chip-n { color: var(--accent-ink); opacity: 1; }
+        /* PR #76: 방문 책방 '단골 책방' 버튼은 라이트에서도 테두리·배경 없는 텍스트 버튼 유지 */
+        html[data-cute-mode="cute"] .bt-regular-btn,
+        html[data-cute-mode="cute"] .bt-regular-btn.on {
+            background: transparent; border: none; color: var(--accent-text); opacity: 1;
+        }
         /* 다 읽음 = 버터 옐로 보조 강조 */
         html[data-cute-mode="cute"] .bt-filter-chip[data-filter="done"].active,
         html[data-cute-mode="cute"] .bt-status-btn[data-status="done"].active,
@@ -4193,8 +4224,7 @@ body.room-open #main-battery { display: none !important; }
         }
         html[data-cute-mode="cute"] .bt-picked-book .bt-section-more { color: rgba(35,54,71,0.75); }
         html[data-cute-mode="cute"] .bt-add-btn,
-        html[data-cute-mode="cute"] .bt-readers-btn,
-        html[data-cute-mode="cute"] .bt-regular-btn {
+        html[data-cute-mode="cute"] .bt-readers-btn {
             background: rgba(var(--accent-rgb),0.32); border-color: var(--accent-color); color: var(--accent-text);
         }
         html[data-cute-mode="cute"] .bt-enter-btn:disabled,
@@ -4355,7 +4385,7 @@ body.room-open #main-battery { display: none !important; }
         #subtab-battery, #subtab-friends { display: none !important; }
         .mycircles-subtabs { margin-bottom: 0; }
         .mycircles-subtab { letter-spacing: .02em; }
-        .mycircles-subtab.active { border-bottom-color: #E3D7C8; }
+        .mycircles-subtab.active { border-bottom-color: #E4D8C7; }
         html[data-cute-mode="cute"] .mycircles-subtab.active { color: #2B2420; border-bottom-color: #2B2420; }
         .mycircles-row-icon { color: var(--accent-text); }
         html[data-cute-mode="cute"] .mycircles-row-icon { color: #2B2420; background: #FFFFFF; border-color: #E3DDD4; }
@@ -4368,7 +4398,7 @@ body.room-open #main-battery { display: none !important; }
 <body class="intro-open">
     <script>document.documentElement.setAttribute('data-cute-mode', localStorage.getItem('btalk_cute_mode') === 'cute' ? 'cute' : 'dark');</script>
 
-    <div id="invite-banner" style="display:none; position:fixed; bottom:30px; left:50%; transform:translateX(-50%); background:rgba(13,14,18,0.95); border:1px solid rgba(var(--accent-rgb),0.4); border-radius:16px; padding:18px 24px; z-index:9999; text-align:center; min-width:280px;">
+    <div id="invite-banner" style="display:none; position:fixed; bottom:30px; left:50%; transform:translateX(-50%); background:rgba(11,11,11,0.97); border:1px solid rgba(var(--accent-rgb),0.4); border-radius:16px; padding:18px 24px; z-index:9999; text-align:center; min-width:280px;">
     <div id="invite-text" style="font-size:14px; color:#fff; margin-bottom:14px;">북친이 대화를 요청했어요! 🎉</div>
     <div style="display:flex; gap:10px; justify-content:center;">
         <button onclick="respondInvite('accepted')" style="background:rgba(var(--accent-rgb),0.15); border:1px solid rgba(var(--accent-rgb),0.5); color: var(--accent-text); border-radius:20px; padding:8px 22px; cursor:pointer; font-size:13px;">좋아</button>
@@ -4401,7 +4431,7 @@ body.room-open #main-battery { display: none !important; }
 
     <!-- 24시간 정지 오버레이 -->
     <div id="suspend-overlay" style="position:fixed; top:0; left:0; width:100%; height:100%;
-        background:#0d0e12; z-index:9998; display:none; flex-direction:column;
+        background:#0B0B0B; z-index:9998; display:none; flex-direction:column;
         align-items:center; justify-content:center; text-align:center; padding:30px;">
         <h1 style="font-size:36px; color:#ff9500; margin-bottom:15px; letter-spacing:2px;">⏸ 일시 정지</h1>
         <p id="suspend-desc" style="font-size:15px; color:#a0aec0; max-width:460px; line-height:1.7;"></p>
@@ -4550,7 +4580,7 @@ body.room-open #main-battery { display: none !important; }
 
     <!-- 로그인 바텀시트: 게스트가 앱 사용 중(3번화면)에 잠긴 기능을 눌렀을 때, 현재 화면은 유지한 채 아래에서 올라옴 -->
     <div id="login-sheet-overlay" onclick="if(event.target===this) closeLoginSheet()" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.55); z-index:9900; opacity:0; transition:opacity .25s ease;">
-        <div id="login-sheet" style="position:fixed; left:0; right:0; bottom:0; background:#222D35; border-radius:20px 20px 0 0; padding:14px 20px calc(22px + env(safe-area-inset-bottom, 0px)); transform:translateY(100%); transition:transform .32s cubic-bezier(.22,1,.36,1); box-shadow:0 -10px 40px rgba(0,0,0,0.4); max-width:480px; margin:0 auto; box-sizing:border-box;">
+        <div id="login-sheet" style="position:fixed; left:0; right:0; bottom:0; background:#141414; border-radius:20px 20px 0 0; padding:14px 20px calc(22px + env(safe-area-inset-bottom, 0px)); transform:translateY(100%); transition:transform .32s cubic-bezier(.22,1,.36,1); box-shadow:0 -10px 40px rgba(0,0,0,0.4); max-width:480px; margin:0 auto; box-sizing:border-box;">
             <div style="width:36px; height:4px; border-radius:2px; background:rgba(255,255,255,0.15); margin:0 auto 16px;"></div>
             <div id="login-sheet-title" style="font-size:15px; font-weight:700; color:#fff; text-align:center; margin-bottom:16px;">로그인하고 계속하기</div>
             <!-- PR #72: 인앱 브라우저 안내 — 로그인 바텀시트용 -->
@@ -4568,7 +4598,7 @@ body.room-open #main-battery { display: none !important; }
                 <span id="login-sheet-google-text">Continue with Google</span>
             </button>
             <div class="bt-google-login-error" id="google-login-error-sheet" role="alert"></div>
-            <button id="login-sheet-email-signup-btn" onclick="closeLoginSheet(); handleEmailSignupClick();" style="width:100%; background-color:rgba(255,255,255,0.06); color:#F0EAE2; border:1px solid rgba(255,255,255,0.1); margin:0; font-size:13.5px; padding:13px 14px; font-weight:600; border-radius:12px; cursor:pointer;">
+            <button id="login-sheet-email-signup-btn" onclick="closeLoginSheet(); handleEmailSignupClick();" style="width:100%; background-color:rgba(255,255,255,0.06); color:#E4D8C7; border:1px solid rgba(255,255,255,0.1); margin:0; font-size:13.5px; padding:13px 14px; font-weight:600; border-radius:12px; cursor:pointer;">
                 <span id="login-sheet-email-text">이메일로 회원가입</span>
             </button>
         </div>
@@ -4747,7 +4777,7 @@ body.room-open #main-battery { display: none !important; }
         </div>
         <div class="bt-visitor-bar">
             <button class="bt-back-btn" onclick="btCloseVisitor()" data-ko="← 돌아가기" data-en="← Back">← 돌아가기</button>
-            <button class="bt-regular-btn" id="bt-visitor-regular-btn" onclick="btToggleRegular()" aria-pressed="false">단골 책방 추가</button>
+            <button class="bt-regular-btn" id="bt-visitor-regular-btn" onclick="btToggleRegular()" aria-pressed="false">+ 단골 책방 추가</button>
         </div>
         <div class="bt-room-card">
             <div class="bt-room-name" id="bt-visitor-room-name"></div>
@@ -5023,9 +5053,9 @@ body.room-open #main-battery { display: none !important; }
             </div>
             <div class="disco-navbar">
                 <div class="disco-navbar-links">
-                    <a class="active" id="nav-tab-discover" onclick="switchDiscoTab('discover')">책산책</a><a id="nav-tab-bookrooms" onclick="switchDiscoTab('bookrooms')">책방</a><a id="nav-tab-trending" onclick="switchDiscoTab('trending')">인기</a><a id="nav-tab-mycircles" onclick="switchDiscoTab('mycircles')">내 기록</a>
+                    <a id="nav-tab-discover" onclick="switchDiscoTab('discover')">책산책</a><a class="active" id="nav-tab-bookrooms" onclick="switchDiscoTab('bookrooms')">책방</a><a id="nav-tab-trending" onclick="switchDiscoTab('trending')">인기</a><a id="nav-tab-mycircles" onclick="switchDiscoTab('mycircles')">내 기록</a>
                 </div>
-                <button class="disco-navbar-cta" id="disco-navbar-cta-btn" onclick="openDiscoCreateModal()">시작하기</button>
+                <button class="disco-navbar-cta" id="disco-navbar-cta-btn" onclick="openDiscoCreateModal()" style="display:none;">시작하기</button>
             </div>
 
             <!-- 로그인 전 둘러보기(preview) 안내 바 — 첫 방문자도 로그인·약관 없이 방 목록부터 보게 하고,
@@ -5035,7 +5065,7 @@ body.room-open #main-battery { display: none !important; }
                 <button id="preview-bar-login-btn" onclick="openLoginSheet()">로그인</button>
             </div>
 
-            <div id="discover-tab-discover">
+            <div id="discover-tab-discover" style="display:none;">
                 <div class="disco-eyebrow-row">
                     <div class="disco-eyebrow" id="disco-eyebrow">One Topic. Four Seats.</div>
                     <!-- 방이 하나도 없어 보여도 "아무도 없나?" 하는 불안감을 줄여주는 오늘 방문자 수 -->
@@ -5051,18 +5081,18 @@ body.room-open #main-battery { display: none !important; }
                     <label class="disco-filter"><input type="checkbox" id="disco-filter-live" onchange="applyDiscoFilter('live')"><span id="disco-filter-live-label">실시간</span></label>
                     <label class="disco-filter"><input type="checkbox" id="disco-filter-sched" onchange="applyDiscoFilter('sched')"><span id="disco-filter-sched-label">시간지정</span></label>
                 </div>
-                <!-- PR #73: 첫 화면 AI 취향 리포트 미니 티저 — 누르면 예시 리포트 모달(서버·API 호출 0 · DB 쓰기 0) -->
-                <button type="button" class="disco-taste-teaser" id="disco-taste-teaser" onclick="btOpenTasteSample()" aria-haspopup="dialog" aria-controls="bt-taste-modal">
-                    <span class="disco-taste-teaser-eyebrow" id="disco-taste-teaser-eyebrow">독서 취향 리포트</span>
-                    <span class="disco-taste-teaser-copy" id="disco-taste-teaser-copy">읽은 책 3권만 넣으면 내 독서 취향을 한 장으로 정리해 드려요</span>
-                    <span class="disco-taste-teaser-cta" id="disco-taste-teaser-cta">예시 보기 →</span>
-                </button>
                 <div class="disco-grid" id="disco-grid"></div>
                 <div class="disco-empty" id="disco-empty" style="display:none;">지금은 조용한 시간이에요. 첫 책 대화를 열어 보세요.</div>
             </div>
 
             <!-- PR #44: 책방 전용 탭 — 공개 사본(publicBookrooms·publicShelves)만 읽는다. 0곳이면 안내 문구 + CTA(가짜 카드 없음) -->
-            <div id="discover-tab-bookrooms" style="display:none;">
+            <!-- PR #76: 첫 진입 기본 탭 = 책방. 독서 취향 리포트 미니 티저(PR #73)도 책방 탭 맨 위로 옮겨 바로 보이게 한다 -->
+            <div id="discover-tab-bookrooms">
+                <button type="button" class="disco-taste-teaser" id="disco-taste-teaser" onclick="btOpenTasteSample()" aria-haspopup="dialog" aria-controls="bt-taste-modal">
+                    <span class="disco-taste-teaser-eyebrow" id="disco-taste-teaser-eyebrow">독서 취향 리포트</span>
+                    <span class="disco-taste-teaser-copy" id="disco-taste-teaser-copy">읽은 책 3권만 넣으면 내 독서 취향을 한 장으로 정리해 드려요</span>
+                    <span class="disco-taste-teaser-cta" id="disco-taste-teaser-cta">예시 보기 →</span>
+                </button>
                 <section id="disco-bookrooms" style="display:none;" aria-labelledby="disco-bookrooms-title">
                     <div class="disco-head disco-bookrooms-head">
                         <div class="disco-bookrooms-titles">
@@ -5236,7 +5266,7 @@ body.room-open #main-battery { display: none !important; }
 </div>
 
 <div id="more-topics-modal" class="modal-overlay" onclick="if(event.target===this) closeMoreTopicsModal()">
-    <div style="width:100%; max-width:320px; background:#222D35; border:1px solid rgba(255,255,255,0.09); border-radius:10px; padding:16px; box-shadow:0 20px 60px rgba(0,0,0,0.5); position:relative;">
+    <div style="width:100%; max-width:320px; background:#141414; border:1px solid rgba(255,255,255,0.09); border-radius:10px; padding:16px; box-shadow:0 20px 60px rgba(0,0,0,0.5); position:relative;">
         <span onclick="closeMoreTopicsModal()" style="position:absolute; top:14px; right:16px; color:rgba(255,255,255,0.35); font-size:16px; cursor:pointer;">✕</span>
         <div style="font-size:14px; font-weight:700; color:#fff; margin-bottom:2px;" id="more-topics-title">지금 대화 중인 주제</div>
         <div style="font-size:11px; color:rgba(255,255,255,0.4); margin-bottom:16px;" id="more-topics-sub">눌러서 바로 참여해보세요</div>
@@ -5259,7 +5289,7 @@ body.room-open #main-battery { display: none !important; }
         <!-- 주제 추천 안내 팝업 (설정 모달과 동일한 톤: 그라데이션 테두리 + 카드형 섹션) -->
         <div class="modal-overlay" id="topic-info-modal" onclick="if(event.target===this) closeTopicInfoModal()">
             <div id="topic-info-box" style="position:relative; width:400px; max-width:92vw; max-height:80vh; overflow-y:auto; text-align:left;
-                background:#222D35;
+                background:#141414;
                 border:1px solid rgba(255,255,255,0.09); border-radius:10px; padding:20px 22px 22px; box-shadow:0 20px 60px rgba(0,0,0,0.5);">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
                     <div id="topic-info-title" style="font-size:15px; font-weight:700; color:#fff;">대화 주제가 고민되신다면</div>
@@ -5352,8 +5382,8 @@ body.room-open #main-battery { display: none !important; }
             </div>
             <!-- 생년월일 입력처럼 스크롤(휠)로 골라서 조합하는 방식 -->
             <div style="display:flex; gap:8px; margin-bottom:20px;">
-                <select id="join-nick-color-select" style="flex:1; padding:12px 8px; background:#222D35; border:1px solid rgba(255,255,255,0.15); border-radius:12px; color:#fff; font-size:14px; outline:none; cursor:pointer; color-scheme:dark;"></select>
-                <select id="join-nick-animal-select" style="flex:1; padding:12px 8px; background:#222D35; border:1px solid rgba(255,255,255,0.15); border-radius:12px; color:#fff; font-size:14px; outline:none; cursor:pointer; color-scheme:dark;"></select>
+                <select id="join-nick-color-select" style="flex:1; padding:12px 8px; background:#141414; border:1px solid rgba(255,255,255,0.15); border-radius:12px; color:#fff; font-size:14px; outline:none; cursor:pointer; color-scheme:dark;"></select>
+                <select id="join-nick-animal-select" style="flex:1; padding:12px 8px; background:#141414; border:1px solid rgba(255,255,255,0.15); border-radius:12px; color:#fff; font-size:14px; outline:none; cursor:pointer; color-scheme:dark;"></select>
             </div>
             <button id="join-nick-confirm-btn" class="intro2-start-btn" style="margin:0;" disabled>Continue</button>
         </div>
@@ -5521,7 +5551,7 @@ body.room-open #main-battery { display: none !important; }
                     <div class="battery-modal-body"><div class="battery-modal-fill" id="battery-status-fill" style="width:0%"></div></div>
                     <div class="battery-modal-nub"></div>
                 </div>
-                <div id="battery-status-pct" style="font-size:30px; font-weight:800; color:#F0EAE2;">0%</div>
+                <div id="battery-status-pct" style="font-size:30px; font-weight:800; color:#E4D8C7;">0%</div>
             </div>
             <p id="battery-status-desc" style="font-size:12px; color:rgba(255,255,255,0.4); text-align:center; margin:0 0 4px;">매일 1%씩 감소돼요. 대화 중 번개(⚡)를 받으면 충전돼요.</p>
             <div class="nickname-modal-actions">
@@ -5694,9 +5724,9 @@ body.room-open #main-battery { display: none !important; }
             <h3 id="dob-title" style="font-size:17px; margin-bottom:6px; letter-spacing:0.5px;">Enter your date of birth</h3>
             <p id="dob-subtitle" style="font-size:12px; color:rgba(255,255,255,0.4); margin-bottom:22px;">B-TALK is for users 18 and older.</p>
             <div style="display:flex; gap:8px; margin-bottom:16px;">
-                <select id="dob-year" style="flex:2; padding:12px 8px; background:#222D35; border:1px solid rgba(255,255,255,0.15); border-radius:12px; color:#fff; font-size:14px; outline:none; cursor:pointer; color-scheme:dark;"></select>
-                <select id="dob-month" style="flex:1.5; padding:12px 8px; background:#222D35; border:1px solid rgba(255,255,255,0.15); border-radius:12px; color:#fff; font-size:14px; outline:none; cursor:pointer; color-scheme:dark;"></select>
-                <select id="dob-day" style="flex:1.5; padding:12px 8px; background:#222D35; border:1px solid rgba(255,255,255,0.15); border-radius:12px; color:#fff; font-size:14px; outline:none; cursor:pointer; color-scheme:dark;"></select>
+                <select id="dob-year" style="flex:2; padding:12px 8px; background:#141414; border:1px solid rgba(255,255,255,0.15); border-radius:12px; color:#fff; font-size:14px; outline:none; cursor:pointer; color-scheme:dark;"></select>
+                <select id="dob-month" style="flex:1.5; padding:12px 8px; background:#141414; border:1px solid rgba(255,255,255,0.15); border-radius:12px; color:#fff; font-size:14px; outline:none; cursor:pointer; color-scheme:dark;"></select>
+                <select id="dob-day" style="flex:1.5; padding:12px 8px; background:#141414; border:1px solid rgba(255,255,255,0.15); border-radius:12px; color:#fff; font-size:14px; outline:none; cursor:pointer; color-scheme:dark;"></select>
             </div>
             <button id="dob-confirm-btn" class="intro2-start-btn" onclick="confirmDob()">Confirm</button>
         </div>
@@ -5752,7 +5782,7 @@ body.room-open #main-battery { display: none !important; }
     </div>
 
     <!-- 6분 경고 배너 -->
-    <div id="free-time-banner" style="display:none; position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); z-index:9000; background:rgba(20,20,35,0.95); border:1px solid rgba(255,255,255,0.12); border-radius:20px; padding:12px 24px; font-size:13px; color:rgba(255,255,255,0.8); white-space:nowrap; text-align:center;">
+    <div id="free-time-banner" style="display:none; position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); z-index:9000; background:rgba(16,16,16,0.96); border:1px solid rgba(255,255,255,0.12); border-radius:20px; padding:12px 24px; font-size:13px; color:rgba(255,255,255,0.8); white-space:nowrap; text-align:center;">
         <span id="free-time-banner-text">🎁 첫 20분은 무료입니다. 마음껏 대화를 즐겨보세요.</span>
     </div>
 
@@ -6175,7 +6205,7 @@ body.room-open #main-battery { display: none !important; }
     function applyCuteMode(mode) {
         document.documentElement.setAttribute('data-cute-mode', mode);
         const themeColorMeta = document.querySelector('meta[name="theme-color"]');
-        if (themeColorMeta) themeColorMeta.setAttribute('content', mode === 'cute' ? '#FAF8F4' : '#182026');
+        if (themeColorMeta) themeColorMeta.setAttribute('content', mode === 'cute' ? '#FAF8F4' : '#0B0B0B');
         const d = document.getElementById('cute-mode-seg-dark');
         const c = document.getElementById('cute-mode-seg-cute');
         if (d) d.classList.toggle('on', mode === 'dark');
@@ -9436,13 +9466,11 @@ body.room-open #main-battery { display: none !important; }
                     _scheduledTabDefaultApplied = true;
                     switchDiscoTab('scheduled');
                 } else {
-                    // Discover는 HTML상 처음부터 활성 탭이라 switchDiscoTab('discover')를 거치지 않았고,
-                    // 그래서 로그인 직후엔 activeTopics 리스너가 아직 못 돌았거나 시간지정/빈 방 목록
-                    // (fetchScheduledRoomsV2)을 못 받아온 채로 비어 보이다가, 다른 탭에 갔다 돌아와야만
-                    // (그때 switchDiscoTab이 다시 렌더를 트리거해서) 방이 보이던 버그의 원인 — 여기서 바로 채워준다.
+                    // PR #76: 첫 진입 기본 탭 = 책방(Bookrooms) — 살아 있는 책방과 독서 취향 리포트 티저를 먼저 보여준다.
+                    // switchDiscoTab 이 책방 패널 표시 · 하단 [시작하기] 숨김 · publicBookrooms 로드까지 함께 처리한다.
+                    switchDiscoTab('bookrooms');
                     renderDiscoGrid();
                     fetchScheduledRoomsV2();
-                    if (typeof btLoadDiscoverBookrooms === 'function') btLoadDiscoverBookrooms();
                 }
                 const titleBlock = document.getElementById('title-block');
                 if (titleBlock) titleBlock.style.display = 'none';
@@ -10455,26 +10483,20 @@ document.getElementById('part-title-label').innerText = lang.partLabel;
         if (pendingDobCancelAction) { pendingDobCancelAction(); pendingDobCancelAction = null; }
     }
 
-    // 게스트 로그인 — 구글/이메일 로그인과 동일하게 클릭 즉시 동의+생년월일을 확인받고,
-    // 완료된 후에야 익명 계정을 생성함 (동의 취소 시 계정이 남아 재시도가 막히는 걸 방지).
-    // 단, 게스트는 같은 기기를 여러 사람이 돌려가며 쓸 수 있으므로(로그인해서 넘어가는 게 아니라
-    // 매번 새로운 익명 세션) localStorage 동의 캐시를 건너뛰고(forceShow) 매번 약관 모달을 다시 띄움
-    document.getElementById('guest-login-btn').addEventListener('click', () => {
-        requireConsent(() => {
-            requireDob(async (dobVal) => {
-                try {
-                    _guestJustConsented = true;
-                    const cred = await auth.signInAnonymously();
-                    if (cred && cred.user) {
-                        await database.ref('users/' + cred.user.uid + '/dob').set(dobVal);
-                    }
-                } catch (e) {
-                    _guestJustConsented = false;
-                    console.error(e);
-                    alert(currentLang === 'ko' ? '게스트 로그인에 실패했습니다.' : 'Guest login failed.');
-                }
-            });
-        }, true);
+    // 게스트로 계속하기(읽기 전용 둘러보기) — PR #76: 약관 동의·생년월일 확인 없이 바로 익명 세션으로 입장한다.
+    // · 게스트는 책방 생성 · 책 담기 · 음성방 참여 · 책갈피/단골 쓰기가 전부 isGuest 게이트로 막혀 있고(각 동작에서 로그인 유도),
+    //   구경만 하는 읽기 전용이라 requireConsent/requireDob 를 거치지 않는다. 생년월일도 받지 않는다(users/{uid}/dob 쓰기 0).
+    // · requireConsent·requireDob 는 구글/이메일 로그인·가입·음성방 입장 경로에 그대로 남아 있다(무변경).
+    // · _guestJustConsented = true 는 onAuthStateChanged 에서 "확인 절차를 건너뛴 게스트 입장"을 표시하는 기존 플래그.
+    document.getElementById('guest-login-btn').addEventListener('click', async () => {
+        try {
+            _guestJustConsented = true;
+            await auth.signInAnonymously();
+        } catch (e) {
+            _guestJustConsented = false;
+            console.error(e);
+            alert(currentLang === 'ko' ? '게스트 로그인에 실패했습니다.' : 'Guest login failed.');
+        }
     });
 
     // 구글 로그인 버튼(로그인 화면 + 바텀시트 둘 다 여기서 호출)
@@ -14027,7 +14049,7 @@ database.ref('activeTopics/' + safeAgoraChannelId).on('value', snap => {
         if (!toast) {
             toast = document.createElement('div');
             toast.id = 'badge-toast';
-            toast.style.cssText = 'position:fixed;bottom:120px;left:50%;transform:translateX(-50%);background:rgba(20,18,32,0.97);border:1px solid rgba(255,255,255,0.15);color:#fff;font-size:13px;padding:10px 18px;border-radius:20px;z-index:99999;white-space:nowrap;text-align:center;pointer-events:none;transition:opacity 0.3s;';
+            toast.style.cssText = 'position:fixed;bottom:120px;left:50%;transform:translateX(-50%);background:rgba(16,16,16,0.97);border:1px solid rgba(255,255,255,0.15);color:#fff;font-size:13px;padding:10px 18px;border-radius:20px;z-index:99999;white-space:nowrap;text-align:center;pointer-events:none;transition:opacity 0.3s;';
             document.body.appendChild(toast);
         }
         toast.innerHTML = msg;
@@ -14611,7 +14633,7 @@ async function loadSettingsMyPage() {
                 document.getElementById('settings-time-value').style.color = 'var(--accent-color)';
             } else {
                 const isCute = document.documentElement.getAttribute('data-cute-mode') === 'cute';
-                document.getElementById('settings-time-value').style.color = isCute ? '#233647' : '#F0EAE2';
+                document.getElementById('settings-time-value').style.color = isCute ? '#233647' : '#E4D8C7';
             }
         } catch(e) { console.warn('settings time load failed:', e); }
     }
@@ -15675,14 +15697,14 @@ function showSuspendOverlay(until, reason, uid) {
 </script>
 
 <!-- PWA 설치 배너 (안드로이드/크롬) -->
-<div id="chrome-banner" style="display:none; position:fixed; top:0; left:0; width:100%; background:#1a1d26; border-bottom:1px solid rgba(var(--accent-rgb),0.2); padding:10px 16px; z-index:9998; display:none; align-items:center; gap:10px;">
+<div id="chrome-banner" style="display:none; position:fixed; top:0; left:0; width:100%; background:#141414; border-bottom:1px solid rgba(var(--accent-rgb),0.2); padding:10px 16px; z-index:9998; display:none; align-items:center; gap:10px;">
   <span style="font-size:18px;">🔵</span>
   <span style="flex:1; font-size:12px; color:rgba(255,255,255,0.7); line-height:1.5;">홈화면 추가는 <strong style="color: var(--accent-text);">Chrome</strong>을 권장해요. 삼성 브라우저는 보안 경고가 뜰 수 있어요.</span>
   <button onclick="openInChrome()" style="background:rgba(var(--accent-rgb),0.15); border:1px solid rgba(var(--accent-rgb),0.4); color: var(--accent-text); font-size:11px; font-weight:700; cursor:pointer; padding:6px 10px; border-radius:8px; width:auto; margin:0; flex-shrink:0; white-space:nowrap;">Chrome으로 열기</button>
   <button onclick="document.getElementById('chrome-banner').style.display='none'" style="background:transparent; border:none; color:rgba(255,255,255,0.3); font-size:16px; cursor:pointer; padding:0; margin:0; width:auto; flex-shrink:0;">✕</button>
 </div>
 
-<div id="pwa-banner" style="display:none; position:fixed; bottom:24px; left:50%; transform:translateX(-50%); width:calc(100% - 32px); max-width:400px; background:#161920; border:1px solid rgba(var(--accent-rgb),0.25); border-radius:16px; padding:16px 18px; z-index:9999; box-shadow:0 8px 30px rgba(0,0,0,0.5);">
+<div id="pwa-banner" style="display:none; position:fixed; bottom:24px; left:50%; transform:translateX(-50%); width:calc(100% - 32px); max-width:400px; background:#141414; border:1px solid rgba(var(--accent-rgb),0.25); border-radius:16px; padding:16px 18px; z-index:9999; box-shadow:0 8px 30px rgba(0,0,0,0.5);">
   <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">
     <div style="flex:1;">
       <div id="pwa-title" style="font-size:14px; font-weight:600; color:#fff; margin-bottom:5px; line-height:1.4;">홈 화면에 추가하고 앱처럼 이용하세요</div>
@@ -15697,7 +15719,7 @@ function showSuspendOverlay(until, reason, uid) {
 </div>
 
 <!-- iOS Safari 안내 배너 -->
-<div id="ios-banner" style="display:none; position:fixed; bottom:24px; left:50%; transform:translateX(-50%); width:calc(100% - 32px); max-width:400px; background:#161920; border:1px solid rgba(var(--accent-rgb),0.25); border-radius:16px; padding:16px 18px; z-index:9999; box-shadow:0 8px 30px rgba(0,0,0,0.5);">
+<div id="ios-banner" style="display:none; position:fixed; bottom:24px; left:50%; transform:translateX(-50%); width:calc(100% - 32px); max-width:400px; background:#141414; border:1px solid rgba(var(--accent-rgb),0.25); border-radius:16px; padding:16px 18px; z-index:9999; box-shadow:0 8px 30px rgba(0,0,0,0.5);">
   <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">
     <div style="flex:1;">
       <div id="ios-title" style="font-size:14px; font-weight:600; color:#fff; margin-bottom:5px; line-height:1.4;">첫 화면에서 바로,<br>놓치는 알림 없이.</div>
@@ -17447,7 +17469,19 @@ function btBuildShelfSpine(book, opts) {
     label.className = 'bt-spine-title';
     label.textContent = book.title || '';
     el.appendChild(label);
-    if (clickable) el.onclick = () => opts.onSelect(book);
+    if (clickable) {
+        // PR #76: 책등도 버튼처럼 — 클릭 · Enter · Space 로 그 책의 상세/관리 모달을 연다
+        el.setAttribute('role', 'button');
+        el.setAttribute('tabindex', '0');
+        el.setAttribute('aria-label', book.title || '');
+        el.onclick = () => opts.onSelect(book);
+        el.onkeydown = (e) => {
+            if (e && (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar')) {
+                if (e.preventDefault) e.preventDefault();
+                opts.onSelect(book);
+            }
+        };
+    }
     return el;
 }
 
@@ -19419,8 +19453,10 @@ function btTasteSignature(books) {
     return books.map(b => [b.title || '', b.author || '', b.review || ''].join('\u001f')).sort().join('\u001e');
 }
 
+// PR #76: 옛 "나는 유독…" 문구 시절의 응답이 섞이지 않도록 캐시 버전을 키에 넣는다(서버 tasteCacheKey 의 v2 와 동일).
+const BT_TASTE_CACHE_VERSION = 'v2';
 function btTasteKey(isOwn, uid, lang, books) {
-    return (isOwn ? 'own' : 'visitor') + '|' + String(uid || '') + '|' + lang + '|' + books.length + '|' + btTasteSignature(books);
+    return BT_TASTE_CACHE_VERSION + '|' + (isOwn ? 'own' : 'visitor') + '|' + String(uid || '') + '|' + lang + '|' + books.length + '|' + btTasteSignature(books);
 }
 
 // 서버 응답 검증 — headline 필수, themes 1~4개 { title, books[] } 만 남긴다
@@ -19618,7 +19654,7 @@ function btRenderTasteModal() {
 const BT_TASTE_SAMPLE = {
     ko: {
         label: '예시 · 조용한 사색가의 취향',
-        headline: '나는 유독 인간이 스스로를 정의하고 구속하는 방식에 깊이 파고드는 것 같다',
+        headline: '과학과 기술 발전 속 인류의 미래를 고심하는 책방',
         sourceNote: '『빅터 프랭클의 죽음의 수용소에서』와 『삶의 격』 등을 관통하는 기록에서',
         themes: [
             { title: '실존과 주체성의 탐구', books: ['그리스인 조르바', '빅터 프랭클의 죽음의 수용소에서', '삶의 격'] },
@@ -19630,7 +19666,7 @@ const BT_TASTE_SAMPLE = {
     },
     en: {
         label: 'Example · Quiet Thinker',
-        headline: 'I seem to dig deeper than most into how human beings define and confine themselves',
+        headline: "A quiet shelf pondering humanity's future in an age of science",
         sourceNote: 'From notes running through "Man\'s Search for Meaning" and "The Dignity of Life"',
         themes: [
             { title: 'The Search for Existence and Selfhood', books: ['Zorba the Greek', 'Man\'s Search for Meaning', 'The Dignity of Life'] },
@@ -19682,7 +19718,8 @@ function btRenderVisitorShelf() {
     const shelfEl = roomEl.querySelector('.bt-shelf');
     const books = btVisitorBookList(v);
     const finished = books.filter(b => b.status === 'done');
-    renderBookshelf(shelfEl, finished, v.profile && v.profile.decor, null);
+    // PR #76: 방문 책방 책등 클릭 → 읽기 전용 책 상세 모달(#bt-book-detail-modal)
+    renderBookshelf(shelfEl, finished, v.profile && v.profile.decor, { onSelect: (b) => btOpenBookDetail(b.isbn13) });
     const cnt = btEl('bt-visitor-shelf-count');
     if (cnt) {
         const finishedNum = String(finished.length).padStart(2, '0');
@@ -19718,7 +19755,8 @@ function btRenderVisitorRegularBtn() {
     if (!btn) return;
     const isReg = !!(btVisitor && btVisitor.regulars && btVisitor.regulars[btUid]);
     btn.classList.toggle('on', isReg);
-    btn.textContent = isReg ? (btIsKo() ? '단골 책방 ✓' : 'Favorite ✓') : (btIsKo() ? '단골 책방 추가' : 'Add favorite');
+    // PR #76: 테두리 없는 미니멀 텍스트 버튼 — '+ 단골 책방 추가' / '✓ 단골 책방' (EN: '+ Follow' / '✓ Following')
+    btn.textContent = isReg ? (btIsKo() ? '✓ 단골 책방' : '✓ Following') : (btIsKo() ? '+ 단골 책방 추가' : '+ Follow');
     btn.setAttribute('aria-pressed', isReg ? 'true' : 'false');
 }
 
