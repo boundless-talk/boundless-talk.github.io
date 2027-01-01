@@ -1561,9 +1561,12 @@ color: #E4D8C7;
         }
         .room-seat.speaking .speaking-bar { opacity: 1; }
         .room-seat.speaking .animal-avatar { display: none; }
+        /* PR #82: 긴 책방주인 이름(예: 밤샘독서가3961 (나))의 '(나)' 가 잘리지 않게 최대 2줄까지 줄바꿈 */
         .room-seat-name {
-            font-size: 11.5px; font-weight: 600; color: rgba(255,255,255,0.75);
-            text-align: center; width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+            font-size: 11px; font-weight: 600; line-height: 1.3; color: rgba(255,255,255,0.75);
+            text-align: center; width: 100%; white-space: normal;
+            display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+            overflow: hidden; word-break: break-word; overflow-wrap: anywhere;
         }
         .room-seat.speaking .room-seat-name { color: #E4D8C7; }
         .room-seat-icons { display: flex; gap: 10px; }
@@ -3009,6 +3012,25 @@ html[data-cute-mode="cute"] .bt-shelf-toolbar { color: rgba(43,36,32,0.5); }
 html[data-cute-mode="cute"] .bt-book-row { background: #FFFFFF; border-color: rgba(0,0,0,0.07); }
 .bt-book-row-top { display: flex; gap: 10px; align-items: flex-start; }
 .bt-mini-spine { flex: 0 0 auto; width: 12px; height: 46px; border-radius: 2px; box-shadow: inset -2px 0 0 rgba(0,0,0,0.18); }
+/* ── PR #82: 책 카드 미니 표지 — 실제 표지(thumbnail)가 로드되면 책등 색 위로 페이드 인,
+   받기 전·표지 없음·로드 실패에는 아래 책등 색(.bt-mini-spine)이 그대로 보인다 ── */
+.bt-mini-cover {
+    position: relative; flex: 0 0 auto; display: block; width: 38px; height: 54px;
+    border-radius: 3px; overflow: hidden;
+}
+.bt-mini-cover .bt-mini-spine {
+    display: block; width: 100%; height: 100%; border-radius: 3px; box-sizing: border-box;
+}
+.bt-mini-cover-img {
+    position: absolute; top: 0; left: 0; display: block; width: 100%; height: 100%;
+    object-fit: cover; border-radius: 3px; opacity: 0; transition: opacity 0.18s ease;
+}
+.bt-mini-cover.has-cover .bt-mini-cover-img { opacity: 1; }
+.bt-mini-cover.has-cover::after {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; border-radius: 3px;
+    pointer-events: none; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.12);
+}
+html[data-cute-mode="cute"] .bt-mini-cover.has-cover::after { box-shadow: inset 0 0 0 1px rgba(43,36,32,0.12); }
 .bt-book-meta { flex: 1 1 auto; min-width: 0; }
 .bt-book-title { font-size: 13px; font-weight: 800; line-height: 1.35; word-break: keep-all; }
 .bt-book-author { margin-top: 2px; font-size: 11px; color: rgba(255,255,255,0.42); }
@@ -18151,9 +18173,8 @@ function btRenderShelfTab() {
     books.forEach(book => {
         const row = document.createElement('div');
         row.className = 'bt-book-row';
-        const spine = document.createElement('div');
-        spine.className = 'bt-mini-spine';
-        spine.style.background = btSpineColor(book.title);
+        // PR #82: 색깔 책등 스트립 → 실제 표지 미니 커버(로딩 전·표지 없음·실패 시 책등 색 그대로)
+        const spine = btMiniCoverWrap(book.title, book.isbn13);
 
         const meta = document.createElement('div');
         meta.className = 'bt-book-meta';
@@ -18204,6 +18225,7 @@ function btRenderShelfTab() {
         row.onclick = () => btOpenBookModal(book.isbn13);
         box.appendChild(row);
     });
+    btHydrateMiniCovers(box);
 }
 
 // ── 책 한 권 관리 모달 ──
@@ -19202,7 +19224,7 @@ function btRenderVisitorBookList(v) {
         card.setAttribute('aria-label', (btIsKo() ? '책 상세 보기: ' : 'Book details: ') + String(b.title || ''));
         card.innerHTML =
             '<div class="bt-vbook-top">' +
-                '<div class="bt-mini-spine" style="background:' + btSpineColor(b.title) + '"></div>' +
+                btMiniCoverHtml(b.title, b.isbn13) +
                 '<div class="bt-vbook-meta">' +
                     '<div class="bt-vbook-title">' + btEscape(b.title) + '</div>' +
                     (author ? '<div class="bt-vbook-author">' + btEscape(author) + '</div>' : '') +
@@ -19219,6 +19241,7 @@ function btRenderVisitorBookList(v) {
         });
         box.appendChild(card);
     });
+    btHydrateMiniCovers(box);
 }
 
 // ── PR #60: 방문 책방 책 카드 → 책 상세 모달(읽기 전용 · DB 쓰기 0) ──
@@ -19271,6 +19294,7 @@ function btFetchBookDetail(isbn13) {
         })
         .then(r => {
             if (btBookDetailState && btBookDetailState.isbn13 === key) btRenderBookDetail();
+            btRefreshMiniCovers(key);
             return r;
         });
     return entry.promise;
@@ -19401,6 +19425,123 @@ function btRenderBookDetail() {
         notice.textContent = btAffiliateNotice();
         notice.style.display = BT_AFFILIATE_CONFIG.enabled ? '' : 'none';
     }
+}
+
+// ── PR #82: 책 카드 미니 표지(공개된 책 · 내 책장 목록) — DB 쓰기 0 · DB 규칙·server.js 무변경 ──
+// PR #60 의 GET /books/:isbn(btBookDetailCache)을 그대로 재사용한다(추가 엔드포인트 0).
+// 표지를 받기 전·표지 없음·로드 실패에는 카드 안의 책등 색(.bt-mini-spine)이 그대로 보인다.
+const btMiniCoverQueue = [];       // 아직 안 받아 온 isbn13 대기열
+const btMiniCoverQueued = {};      // isbn13 → true (같은 책 중복 요청 방지)
+let btMiniCoverActive = 0;         // 동시에 받는 표지 요청 수
+const BT_MINI_COVER_CONCURRENCY = 4;
+
+// 카드 안 미니 표지 자리(38×54) — 안쪽에 기존 책등 색 스트립을 폴백으로 둔다
+function btMiniCoverHtml(title, isbn13) {
+    return '<span class="bt-mini-cover" data-isbn="' + btEscape(String(isbn13 || '')) + '">' +
+        '<span class="bt-mini-spine" style="background:' + btSpineColor(title) + '"></span>' +
+        '</span>';
+}
+
+function btMiniCoverWrap(title, isbn13) {
+    const wrap = document.createElement('span');
+    wrap.className = 'bt-mini-cover';
+    const isbn = String(isbn13 || '');
+    wrap.dataset.isbn = isbn;
+    if (typeof wrap.setAttribute === 'function') wrap.setAttribute('data-isbn', isbn);
+    const spine = document.createElement('span');
+    spine.className = 'bt-mini-spine';
+    spine.style.background = btSpineColor(title);
+    wrap.appendChild(spine);
+    return wrap;
+}
+
+// 실제 표지 이미지 — loading="lazy" · alt=""(제목 옆 장식) · 로드 성공 때만 페이드 인, 실패하면 책등 색 폴백
+function btMiniCoverSetImage(el, url) {
+    if (!el || !url) return;
+    if (el._btCoverUrl === url || el._btCoverFailed === url) return;
+    let img = el._btCoverImg || (typeof el.querySelector === 'function' ? el.querySelector('.bt-mini-cover-img') : null);
+    if (!img) {
+        img = document.createElement('img');
+        img.className = 'bt-mini-cover-img';
+        img.alt = '';
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        if (typeof img.setAttribute === 'function') {
+            img.setAttribute('alt', '');
+            img.setAttribute('loading', 'lazy');
+            img.setAttribute('decoding', 'async');
+            img.setAttribute('referrerpolicy', 'no-referrer');
+        }
+        img.onload = function() { el.classList.add('has-cover'); };
+        img.onerror = function() {
+            el._btCoverFailed = url;
+            el._btCoverImg = null;
+            el.classList.remove('has-cover');
+            if (img.parentNode && typeof img.parentNode.removeChild === 'function') img.parentNode.removeChild(img);
+        };
+        el._btCoverImg = img;
+        el.appendChild(img);
+    }
+    el._btCoverUrl = url;
+    img.src = url;
+}
+
+function btMiniCoverEnqueue(isbn) {
+    if (!isbn || btMiniCoverQueued[isbn]) return;
+    btMiniCoverQueued[isbn] = true;
+    btMiniCoverQueue[btMiniCoverQueue.length] = isbn;
+    btMiniCoverPump();
+}
+
+function btMiniCoverPump() {
+    while (btMiniCoverActive < BT_MINI_COVER_CONCURRENCY && btMiniCoverQueue.length) {
+        const isbn = btMiniCoverQueue.shift();
+        btMiniCoverActive++;
+        Promise.resolve()
+            .then(() => btFetchBookDetail(isbn))
+            .then(btMiniCoverSettled, btMiniCoverSettled);
+    }
+}
+
+function btMiniCoverSettled() {
+    btMiniCoverActive = Math.max(0, btMiniCoverActive - 1);
+    btMiniCoverPump();
+}
+
+// 카드 한 장의 미니 표지 채우기 — 캐시에 표지가 있으면 바로, 없으면 조용히 미리 받아 온다.
+// 받기 실패('fail')한 책은 다시 요청하지 않고 책등 색 폴백을 유지한다(상세 모달을 열면 그때 재시도).
+function btMiniCoverApply(el) {
+    if (!el) return;
+    const isbn = String((el.dataset && el.dataset.isbn) || (el.getAttribute && el.getAttribute('data-isbn')) || '');
+    if (!isbn) return;
+    const cache = btBookDetailCache[isbn];
+    if (cache && cache.state === 'ok') {
+        const url = btBookDetailSafeThumbUrl(cache.book && cache.book.thumbnail);
+        if (url) btMiniCoverSetImage(el, url);
+        return;
+    }
+    if (cache && cache.state === 'fail') return;
+    if (!cache) btMiniCoverEnqueue(isbn);
+}
+
+// 렌더된 카드 목록의 미니 표지 자리를 한 번에 채운다(재렌더 반복해도 캐시는 재요청 0)
+function btHydrateMiniCovers(root) {
+    if (!root || typeof root.querySelectorAll !== 'function') return;
+    const nodes = root.querySelectorAll('.bt-mini-cover');
+    Array.prototype.forEach.call(nodes, el => btMiniCoverApply(el));
+}
+
+// GET /books/:isbn 이 끝나면(성공·실패 모두) 화면의 같은 책 미니 표지를 갱신한다
+function btRefreshMiniCovers(isbn) {
+    if (!isbn) return;
+    const cache = btBookDetailCache[isbn];
+    const url = (cache && cache.state === 'ok' && cache.book) ? btBookDetailSafeThumbUrl(cache.book.thumbnail) : '';
+    if (!url) return;
+    const nodes = (typeof document.querySelectorAll === 'function') ? document.querySelectorAll('.bt-mini-cover') : [];
+    Array.prototype.forEach.call(nodes, el => {
+        const k = String((el.dataset && el.dataset.isbn) || (el.getAttribute && el.getAttribute('data-isbn')) || '');
+        if (k === isbn) btMiniCoverSetImage(el, url);
+    });
 }
 
 // ── PR #61: 내 책방 책 관리 모달(#bt-book-modal) 표지·간단 소개 ──
