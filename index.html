@@ -4409,6 +4409,22 @@ body.room-open #main-battery { display: none !important; }
             padding: 8px 4px 18px;
         }
 
+        /* ══════════════════════════════════════════════════════════════════
+           PR #79 — 「나의 독서 취향」 티저 테두리·박스 배경 제거 (다크/라이트)
+           · .disco-taste-teaser 의 1px 박스 테두리 · #141414/#FAF8F4 배경 · 모서리 제거 → 페이지 배경 위 글자만
+           · 왼쪽 시작선을 아래 BOOKROOMS / 둘러볼 만한 책방과 맞춤(가로 padding 0) · 아래로 1px 헤어라인 하나만
+           ══════════════════════════════════════════════════════════════════ */
+        .disco-taste-teaser,
+        html[data-cute-mode="dark"] .disco-taste-teaser,
+        html[data-cute-mode="cute"] .disco-taste-teaser {
+            background: transparent; border: none; box-shadow: none; border-radius: 0;
+            padding: 8px 0 16px;
+            border-bottom: 1px solid rgba(228,216,199,0.14);
+        }
+        html[data-cute-mode="cute"] .disco-taste-teaser { border-bottom-color: rgba(43,36,32,0.12); }
+        .disco-taste-teaser:hover { border-bottom-color: rgba(228,216,199,0.32); }
+        html[data-cute-mode="cute"] .disco-taste-teaser:hover { border-bottom-color: rgba(43,36,32,0.28); }
+
     </style>
 </head>
 <body class="intro-open">
@@ -5105,9 +5121,9 @@ body.room-open #main-battery { display: none !important; }
             <!-- PR #76: 첫 진입 기본 탭 = 책방. 독서 취향 리포트 미니 티저(PR #73)도 책방 탭 맨 위로 옮겨 바로 보이게 한다 -->
             <div id="discover-tab-bookrooms">
                 <button type="button" class="disco-taste-teaser" id="disco-taste-teaser" onclick="btOpenTasteSample()" aria-haspopup="dialog" aria-controls="bt-taste-modal">
-                    <span class="disco-taste-teaser-eyebrow" id="disco-taste-teaser-eyebrow">독서 취향 리포트</span>
+                    <span class="disco-taste-teaser-eyebrow" id="disco-taste-teaser-eyebrow">나의 독서 취향</span>
                     <span class="disco-taste-teaser-copy" id="disco-taste-teaser-copy">읽은 책 3권만 넣으면 내 독서 취향을 한 장으로 정리해 드려요</span>
-                    <span class="disco-taste-teaser-cta" id="disco-taste-teaser-cta">예시 보기 →</span>
+                    <span class="disco-taste-teaser-cta" id="disco-taste-teaser-cta">둘러보기 →</span>
                 </button>
                 <section id="disco-bookrooms" style="display:none;" aria-labelledby="disco-bookrooms-title">
                     <div class="disco-head disco-bookrooms-head">
@@ -19635,7 +19651,7 @@ function btRenderTasteModal() {
         setText('bt-taste-loading-text', isKo ? '책장의 결을 읽고 있어요...' : 'Reading the grain of your shelf...');
     } else if (st.status === 'empty') {
         const left = Math.max(0, BT_TASTE_MIN_BOOKS - st.bookCount);
-        setText('bt-taste-empty-headline', isKo ? '책 3권이 모이면 독서 취향 리포트가 열려요.' : 'The reading taste report opens once three books gather.');
+        setText('bt-taste-empty-headline', isKo ? '책 3권이 모이면 나의 독서 취향이 열려요.' : 'Add 3 books to see your reading taste.');
         setText('bt-taste-empty-sub', isKo
             ? '지금 책장에는 ' + st.bookCount + '권 · ' + left + '권만 더 담으면 열려요.'
             : st.bookCount + ' of 3 books on the shelf. Add ' + left + ' more to open it.');
@@ -19721,9 +19737,9 @@ function btTasteSampleCta() {
 function btApplyTasteTeaserLang() {
     const isKo = btIsKo();
     const set = (id, text) => { const el = btEl(id); if (el) el.textContent = text; };
-    set('disco-taste-teaser-eyebrow', isKo ? '독서 취향 리포트' : 'READING TASTE');
+    set('disco-taste-teaser-eyebrow', isKo ? '나의 독서 취향' : 'MY READING TASTE');
     set('disco-taste-teaser-copy', isKo ? '읽은 책 3권만 넣으면 내 독서 취향을 한 장으로 정리해 드려요' : 'Add 3 books to get a one-page portrait of your reading taste');
-    set('disco-taste-teaser-cta', isKo ? '예시 보기 →' : 'See example →');
+    set('disco-taste-teaser-cta', isKo ? '둘러보기 →' : 'Take a look →');
 }
 
 function btRenderVisitorShelf() {
