@@ -1405,16 +1405,18 @@ color: #E4D8C7;
             line-height: 1.3;
         }
         .room-topic-header {
-            display: flex; flex-direction: column; align-items: flex-start; gap: 5px;
+            display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
             text-align: left;
             flex: none;
         }
         .room-topic-header-row { display: flex; align-items: center; gap: 6px; width: 100%; }
         .room-topic-header .room-topic-display { font-size: 19px; word-break: keep-all; overflow-wrap: anywhere; }
         /* 책으로 연 방: 책 제목 아래 서브라인(방장이 적은 한 줄) — 없으면 display:none 이라 여백 0 */
+        /* PR #81: 제목과 서브라인은 붙이고(gap 4px), 서브라인 아래로 좌석 원까지 여백(margin-bottom 20px) */
         .room-topic-sub {
             display: none;
-            margin-top: 6px;
+            margin-top: 0;
+            margin-bottom: 20px;
             font-size: 16px;
             font-weight: 600;
             letter-spacing: 0.01em;
@@ -1587,6 +1589,10 @@ color: #E4D8C7;
         .avatar-icon { display: inline-block; vertical-align: middle; line-height: 1; }
         .avatar-icon-lg { font-size: 26px; }
         .avatar-icon-sm { font-size: 15px; }
+        /* PR #81: 동물 아바타 없이 책방주인 이름으로 입장한 참가자는 이름 첫 글자 배지로 표시 */
+        .avatar-initial { display: inline-block; vertical-align: middle; line-height: 1; font-weight: 800; letter-spacing: 0; }
+        .avatar-initial-lg { font-size: 24px; }
+        .avatar-initial-sm { font-size: 14px; }
 
         /* ── 하단 컨트롤 (PR #33 A안 · 틴더 트리오: 원형 3버튼 + 작은 라벨) ── */
         .room-bottom-controls {
@@ -1658,7 +1664,11 @@ color: #E4D8C7;
             background: var(--cta-bg); border-color: transparent; color: var(--cta-text);
             box-shadow: 0 8px 22px var(--accent-glow);
         }
-        .room-start-round-btn .room-trio-circle-main svg { width: 26px; height: 26px; margin-left: 2px; }
+        .room-start-round-btn .room-trio-circle-main .room-start-round-text {
+            display: block;
+            font-size: 15px; font-weight: 800; line-height: 1;
+            letter-spacing: 0.02em;
+        }
         .room-start-round-btn:hover:not(:disabled) .room-trio-circle-main { background: var(--cta-bg-hover); }
         .room-start-round-btn:active:not(:disabled) .room-trio-circle-main { transform: scale(0.97); }
         .room-start-round-btn:disabled { cursor: not-allowed; color: var(--muted-color); }
@@ -2061,6 +2071,22 @@ color: #E4D8C7;
         html[data-cute-mode="cute"] .disco-seat-pill.active { color: #3F6B52; background: rgba(63,107,82,0.08); border-color: rgba(63,107,82,0.28); }
         .disco-card-title-wrap { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; min-width: 0; }
         .disco-card-title { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.3; color: #E4D8C7; }
+        /* PR #81: 카드 제목(책 제목) 아래 방장이 적은 한 줄(첫 질문) — 2줄까지만, 비면 아예 안 그린다 */
+        .disco-card-sub {
+            margin: 0;
+            max-width: 100%;
+            font-size: 12.5px;
+            font-weight: 500;
+            line-height: 1.45;
+            color: var(--muted-color);
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            word-break: keep-all;
+            overflow-wrap: anywhere;
+        }
         .disco-card-bottom { display: flex; align-items: center; justify-content: space-between; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06); }
         .disco-occupancy { font-size: 12px; color: rgba(255,255,255,0.4); }
         .disco-occupancy-avatar { display: inline-block; margin-left: 5px; font-size: 13px; vertical-align: middle; }
@@ -5699,7 +5725,7 @@ body.room-open #main-battery { display: none !important; }
         </div>
 
         <div class="room-bottom-controls">
-            <button class="room-start-round-btn" id="room-start-round-btn" type="button" style="display:none;" title="대화 시작" aria-label="대화 시작"><span class="room-trio-circle room-trio-circle-main" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6a.9.9 0 0 0 1.37.77l11.1-6.8a.9.9 0 0 0 0-1.54L9.37 4.43A.9.9 0 0 0 8 5.2Z"/></svg></span><span class="room-trio-label" id="room-start-round-label">대화 시작</span></button>
+            <button class="room-start-round-btn" id="room-start-round-btn" type="button" style="display:none;" title="시작" aria-label="시작"><span class="room-trio-circle room-trio-circle-main" aria-hidden="true"><span class="room-start-round-text" id="room-start-round-text">시작</span></span></button>
             <button class="room-ctrl-btn room-trio-mic" id="room-mic-btn" type="button" title="마이크 끄기" aria-label="마이크 끄기"><span class="room-trio-circle" aria-hidden="true"><svg class="room-ico-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg><svg class="room-ico-slash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="4" x2="20" y2="20"/></svg></span><span class="room-trio-label" id="room-mic-label">마이크</span></button>
             <button class="room-ctrl-btn room-ctrl-leave" id="room-leave-btn-circle" type="button" title="나가기" aria-label="나가기"><span class="room-trio-circle" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg></span><span class="room-trio-label" id="room-leave-label">나가기</span></button>
         </div>
@@ -6418,9 +6444,28 @@ body.room-open #main-battery { display: none !important; }
     let uidToAvatarColor = {}; // Firebase UID → 상대가 고른 색상 key
     // sizeClass는 px를 인라인으로 박지 않고 CSS 클래스로 넘겨서, 데스크톱 브레이크포인트에서
     // room-seat-avatar가 커질 때 아이콘도 CSS만으로 같이 커지게 함
-    function avatarIconHtml(emoji, colorKey, sizeClass) {
+    // PR #81: 이름 첫 글자 배지 — 색깔·동물을 고르지 않고 들어온 참가자의 아바타
+    function avatarInitialChar(name) {
+        const s = String(name == null ? '' : name).trim();
+        if (!s) return '?';
+        const ch = Array.from(s)[0];
+        return ch ? ch.toUpperCase() : '?';
+    }
+    function avatarInitialHtml(name, sizeClass) {
+        const ch = avatarInitialChar(name).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        return `<span class="avatar-initial avatar-initial-${sizeClass || 'lg'}">${ch}</span>`;
+    }
+    function avatarBadgeText(emoji, name) {
+        const em = String(emoji == null ? '' : emoji).trim();
+        if (em && em !== '👋') return em;
+        return avatarInitialChar(name);
+    }
+    function avatarIconHtml(emoji, colorKey, sizeClass, name) {
+        const em = String(emoji == null ? '' : emoji).trim();
+        // 동물 이모지가 없거나 예전 기본값('👋')이면 이름 첫 글자 배지로 — undefined/NaN 없이 항상 그려진다
+        if (!em || em === '👋') return avatarInitialHtml(name, sizeClass);
         const filter = AVATAR_COLOR_FILTERS[colorKey] || 'none';
-        return `<span class="avatar-icon avatar-icon-${sizeClass}" style="filter:${filter};">${emoji}</span>`;
+        return `<span class="avatar-icon avatar-icon-${sizeClass}" style="filter:${filter};">${em}</span>`;
     }
 
     // ── 핑퐁 모드 상태 ──
@@ -6767,6 +6812,17 @@ body.room-open #main-battery { display: none !important; }
         title.className = 'disco-card-title';
         title.textContent = room.topic;
         titleWrap.appendChild(title);
+        // PR #81: 방 안 헤더의 서브라인(방장이 적은 첫 질문)을 카드 제목 아래에도 — 비었거나 제목과 같으면 생략
+        {
+            const q = String((room && room.question) || '').trim();
+            const norm = (s) => String(s || '').replace(/\s+/g, ' ').trim().toLowerCase();
+            if (q && norm(q) !== norm(room.topic)) {
+                const sub = document.createElement('p');
+                sub.className = 'disco-card-sub';
+                sub.textContent = q;
+                titleWrap.appendChild(sub);
+            }
+        }
         mid.appendChild(titleWrap);
         card.appendChild(mid);
 
@@ -6993,6 +7049,17 @@ body.room-open #main-battery { display: none !important; }
         title.className = 'disco-card-title';
         title.textContent = room.title;
         titleWrap.appendChild(title);
+        // PR #81: 실시간 카드와 동일하게 방장 한 줄(question)을 제목 아래 서브라인으로 — 비면 생략
+        {
+            const q = String((room && room.question) || '').trim();
+            const norm = (s) => String(s || '').replace(/\s+/g, ' ').trim().toLowerCase();
+            if (q && norm(q) !== norm(room.title)) {
+                const sub = document.createElement('p');
+                sub.className = 'disco-card-sub';
+                sub.textContent = q;
+                titleWrap.appendChild(sub);
+            }
+        }
         mid.appendChild(titleWrap);
         card.appendChild(mid);
 
@@ -7222,12 +7289,9 @@ body.room-open #main-battery { display: none !important; }
         // 다른 채널로 새고 서로 연결이 안 되는 일이 없도록 그대로 직행
         pendingDirectChannelId = room.channelId;
         pendingRoomsRoomId = room.roomId || null;
-        // 닉네임을 이미 확정한 상태면 모달 없이 바로 연결을 시도하는데, 토큰 서버가 콜드 스타트
-        // 중이면 화면 전환 없이 몇 초~수십 초 아무 반응이 없어 보일 수 있어서, 눌렀다는 걸
-        // 바로 알려주는 피드백을 준다(닉네임 모달이 뜨는 경우엔 모달 자체가 피드백이라 상관없음)
-        if (nicknameConfirmed) {
-            showBadgeToast(currentLang === 'ko' ? '입장 중이에요...' : 'Joining...');
-        }
+        // PR #81: 닉네임 모달이 없어져 누르는 즉시 연결을 시도하므로, 토큰 서버가 콜드 스타트
+        // 중이어도 반응이 없어 보이지 않게 눌렀다는 피드백 토스트를 항상 보여준다
+        showBadgeToast(currentLang === 'ko' ? '입장 중이에요...' : 'Joining...');
         document.getElementById('join-btn').click();
     }
 
@@ -7650,10 +7714,10 @@ body.room-open #main-battery { display: none !important; }
             const unsupported = isPingpong || _roomIsPrivate || /_pp$/.test(safeAgoraChannelId || '');
             const show = !!(isJoined && isRoomHost && notTalking && !unsupported);
             btn.style.display = show ? 'inline-flex' : 'none';
-            // PR #33: 버튼 안에 아이콘 SVG가 있으니 textContent 로 덮지 않고 라벨 span·title·aria-label 만 갱신
+            // PR #81: 가운데 원 안 '시작' 텍스트(세모 아이콘·아래 라벨 제거) — 텍스트 span·title·aria-label 만 갱신
             const startLbl = textData[currentLang].roomStartLabel;
-            const startLblEl = document.getElementById('room-start-round-label');
-            if (startLblEl) startLblEl.textContent = startLbl;
+            const startTxtEl = document.getElementById('room-start-round-text');
+            if (startTxtEl) startTxtEl.textContent = startLbl;
             const canStart = show && !(rd && rd.status === 'check') && roomParticipants.length >= 1;
             btn.disabled = !canStart;
             const tip = (show && roomParticipants.length < 1)
@@ -9333,7 +9397,7 @@ body.room-open #main-battery { display: none !important; }
         convoTipHint: "탭하면 다음 팁 →",
         roomPartTitle: "참여자",
         roomLeaveBtn: "나가기",
-        roomStartLabel: "대화 시작",
+        roomStartLabel: "시작",
         roomMicLabel: "마이크",
         roomReportBtn: "신고",
         talkTipsBtn: "대화 팁",
@@ -11174,6 +11238,26 @@ document.getElementById('part-title-label').innerText = lang.partLabel;
     }
 
 // 7. Agora RTC 소통 엔진 핵심 제어 로직
+    // PR #81 — 음성방 표시 이름을 내 책방주인 이름(users/{uid}/bookroom.nickname)에서 가져온다.
+    // 1) 이미 불러온 책방 프로필 → 2) 아직이면 RTDB에서 한 번 읽기 → 3) displayName → 4) 기본 이름
+    async function btResolveRoomDisplayName() {
+        const isKo = (typeof currentLang !== 'undefined' && currentLang === 'ko');
+        const user = auth.currentUser;
+        let nick = (typeof btProfile !== 'undefined' && btProfile && btProfile.nickname) ? String(btProfile.nickname).trim() : '';
+        if (!nick && user && !user.isAnonymous) {
+            try {
+                const snap = await database.ref('users/' + user.uid + '/bookroom/nickname').once('value');
+                nick = String((snap && snap.val && snap.val()) || '').trim();
+            } catch (e) { /* 오프라인·권한 오류 → 아래 폴백 */ }
+        }
+        if (!nick && user && user.displayName) nick = String(user.displayName).trim();
+        if (!nick && typeof btDefaultNickname === 'function') {
+            try { nick = String(btDefaultNickname() || '').trim(); } catch (e) {}
+        }
+        if (!nick) nick = isKo ? '독서가' : 'Reader';
+        return nick.slice(0, 20);
+    }
+
     document.getElementById('join-btn').onclick = async function() {
         // 게스트는 방 만들기/참여하기 모두 막고 로그인을 유도함 — 여러 진입 경로가
         // 결국 다 이 핸들러로 모이므로 여기서 최종적으로 한 번 더 막아둠
@@ -11195,23 +11279,21 @@ document.getElementById('part-title-label').innerText = lang.partLabel;
             return;
         }
 
-        // 닉네임(색깔+동물 선택) 모달 표시 (닉네임 미확정 시)
-        if (!nicknameConfirmed) {
-            const modal = document.getElementById('join-nickname-modal');
-            const titleEl = document.getElementById('join-nick-title');
-            const descEl = document.getElementById('join-nick-desc');
-            const btnEl = document.getElementById('join-nick-confirm-btn');
-            const isKo = currentLang === 'ko';
-            titleEl.textContent = isKo ? '색깔과 동물을 골라주세요' : 'Pick a color and an animal';
-            descEl.textContent = isKo ? '대화 상대에게 보여질 이름과 아바타가 됩니다.' : 'This becomes your name and avatar in the conversation.';
-            btnEl.textContent = isKo ? '계속' : 'Continue';
-            renderJoinNickPickers();
-            modal.classList.add('active');
-            return;
-        }
-
+        // PR #81: '색깔과 동물을 골라주세요' 모달(#join-nickname-modal)은 건너뛰고,
+        // 내 책방주인 이름(닉네임)을 음성방 표시 이름으로 그대로 쓴다.
+        const needsNameResolve = !nicknameConfirmed;
         nicknameConfirmed = false;
         isJoining = true;
+        if (needsNameResolve) {
+            try {
+                myNickname = await btResolveRoomDisplayName();
+            } catch (e) {
+                myNickname = (currentLang === 'ko') ? '독서가' : 'Reader';
+            }
+            // 동물 아바타를 고르지 않으므로 비워 둔다 — 좌석·자막은 이름 첫 글자 배지로 그린다
+            myAvatarEmoji = '';
+            myAvatarColor = '';
+        }
 
         const maxPeople = 4;
         document.getElementById('join-btn').disabled = true;
@@ -12022,8 +12104,9 @@ database.ref('activeTopics/' + safeAgoraChannelId).on('value', snap => {
                 : (uidToNickname[uid] || 'User');
             const isGuestUser = (!isMe && uidToIsGuest[uid]) || (isMe && isGuest);
 
+            const avatarName = isMe ? (myNickname || baseName) : baseName;
             item.innerHTML = `
-                <div class="pp-relay-avatar ${isSpeaking ? 'speaking' : ''} ${isGuestUser ? 'guest' : ''}">${avatarIconHtml(avatarEmoji, avatarColor, 'sm')}</div>
+                <div class="pp-relay-avatar ${isSpeaking ? 'speaking' : ''} ${isGuestUser ? 'guest' : ''}">${avatarIconHtml(avatarEmoji, avatarColor, 'sm', avatarName)}</div>
                 <div class="pp-relay-name ${isSpeaking ? 'speaking' : ''}">${baseName}</div>`;
             bar.appendChild(item);
         });
@@ -12590,21 +12673,23 @@ database.ref('activeTopics/' + safeAgoraChannelId).on('value', snap => {
         item.dataset.uid = uid;
         item.dataset.original = original;
 
+        const selfBadge = avatarBadgeText(myAvatarEmoji, nickname);
+        const otherBadge = avatarBadgeText(uidToAvatarEmoji[uid], nickname);
         if (isSelf) {
             item.innerHTML =
-                '<div class="subtitle-speaker">' + myAvatarEmoji + ' ' + nickname
+                '<div class="subtitle-speaker">' + selfBadge + ' ' + nickname
                 + (currentLang === 'ko' ? ' (나)' : ' (me)') + '</div>'
                 + '<div class="subtitle-self-text">' + original + '</div>';
         } else if (!isSubscribed) {
             const lockedLabel = currentLang === 'ko' ? '🔒 번역 보기 (패스권)' : '🔒 View translation (Pass)';
             item.innerHTML =
-                '<div class="subtitle-speaker">' + (uidToAvatarEmoji[uid] || '👋') + ' ' + nickname + '</div>'
+                '<div class="subtitle-speaker">' + otherBadge + ' ' + nickname + '</div>'
                 + '<div class="subtitle-original">' + original + '</div>'
                 + '<div class="subtitle-translated subtitle-locked" onclick="openMainPayModal()">' + lockedLabel + '</div>';
         } else {
             const showOriginal = translated && original !== translated;
             item.innerHTML =
-                '<div class="subtitle-speaker">' + (uidToAvatarEmoji[uid] || '👋') + ' ' + nickname + '</div>'
+                '<div class="subtitle-speaker">' + otherBadge + ' ' + nickname + '</div>'
                 + (showOriginal ? '<div class="subtitle-original">' + original + '</div>' : '')
                 + '<div class="subtitle-translated">' + (translated || '<span class="subtitle-loading">...</span>') + '</div>';
         }
@@ -12651,7 +12736,7 @@ database.ref('activeTopics/' + safeAgoraChannelId).on('value', snap => {
             // 게스트도 색깔+동물 아바타를 고르므로 더 이상 "guest" 텍스트로 대체하지 않음.
             // 대화방에서는 배터리(대화 충전량) 표시를 하지 않는다 — 내부 계산·결제 로직은 그대로
             meEl.innerHTML = `
-                <div class="room-seat-avatar"><span class="animal-avatar">${avatarIconHtml(myAvatarEmoji, myAvatarColor, 'lg')}</span><span class="speaking-bar"><span></span><span></span><span></span><span></span></span></div>
+                <div class="room-seat-avatar"><span class="animal-avatar">${avatarIconHtml(myAvatarEmoji, myAvatarColor, 'lg', displayName)}</span><span class="speaking-bar"><span></span><span></span><span></span><span></span></span></div>
                 <div class="room-seat-name">${displayName} ${meLabel}</div>
                 <div class="pp-seat-timer" id="pp-seat-timer-me"></div>`;
             list.appendChild(meEl);
@@ -12666,7 +12751,7 @@ database.ref('activeTopics/' + safeAgoraChannelId).on('value', snap => {
             const avatarEmoji = uidToAvatarEmoji[fbUid] || uidToAvatarEmoji[uid] || '👋';
             const avatarColor = uidToAvatarColor[fbUid] || uidToAvatarColor[uid] || 'gray';
             el.innerHTML = `
-                <div class="room-seat-avatar"><span class="animal-avatar">${avatarIconHtml(avatarEmoji, avatarColor, 'lg')}</span><span class="speaking-bar"><span></span><span></span><span></span><span></span></span></div>
+                <div class="room-seat-avatar"><span class="animal-avatar">${avatarIconHtml(avatarEmoji, avatarColor, 'lg', nickname)}</span><span class="speaking-bar"><span></span><span></span><span></span><span></span></span></div>
                 <div class="room-seat-name">${nickname}</div>
                 <div class="pp-seat-timer" id="pp-seat-timer-${uid}"></div>
                 <div class="room-seat-icons">
@@ -12802,7 +12887,7 @@ database.ref('activeTopics/' + safeAgoraChannelId).on('value', snap => {
             btn.className = "target-btn";
             btn.dataset.uid = uid;
             const nickname = uidToNickname[uid] || `User ${index + 1}`;
-            btn.innerText = `${uidToAvatarEmoji[uid] || '👋'} ${nickname}`;
+            btn.innerText = `${avatarBadgeText(uidToAvatarEmoji[uid], nickname)} ${nickname}`;
             btn.onclick = () => {
                 document.querySelectorAll('#report-target-container .target-btn').forEach(b => b.classList.remove('selected'));
                 btn.classList.add('selected');
@@ -12863,8 +12948,8 @@ database.ref('activeTopics/' + safeAgoraChannelId).on('value', snap => {
         const isKo = currentLang === 'ko';
         const micLbl = document.getElementById('room-mic-label');
         if (micLbl) micLbl.textContent = lang.roomMicLabel;
-        const startLbl = document.getElementById('room-start-round-label');
-        if (startLbl) startLbl.textContent = lang.roomStartLabel;
+        const startTxt = document.getElementById('room-start-round-text');
+        if (startTxt) startTxt.textContent = lang.roomStartLabel;
         const leaveLbl = document.getElementById('room-leave-label');
         if (leaveLbl) leaveLbl.textContent = lang.roomLeaveBtn;
         const micBtn = document.getElementById('room-mic-btn');
@@ -13919,7 +14004,7 @@ database.ref('activeTopics/' + safeAgoraChannelId).on('value', snap => {
             btn.className = "target-btn";
             btn.dataset.uid = uid;
             const nickname = uidToNickname[uid] || `User ${index + 1}`;
-            btn.innerText = `${uidToAvatarEmoji[uid] || '👋'} ${nickname}`;
+            btn.innerText = `${avatarBadgeText(uidToAvatarEmoji[uid], nickname)} ${nickname}`;
             btn.addEventListener('pointerdown', () => {
                 document.querySelectorAll('#vote-target-container .target-btn').forEach(b => b.classList.remove('selected'));
                 btn.classList.add('selected');
