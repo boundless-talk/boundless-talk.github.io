@@ -2838,12 +2838,13 @@ html[data-cute-mode="cute"] .bt-tab.active { background: var(--accent-color); co
 .bt-spine-title {
     position: absolute; inset: 0;
     display: flex; align-items: center; justify-content: center;
+    justify-content: safe center; /* PR #77: 아주 긴 제목은 가운데 잘림 대신 앞글자부터 읽히게(뒤만 잘림) */
     writing-mode: vertical-rl;
     text-orientation: mixed;
-    font-size: 6px; font-weight: 700; line-height: 1.05; letter-spacing: 0;
+    font-size: 5.5px; font-weight: 700; line-height: 1.05; letter-spacing: 0;
     color: rgba(255,255,255,0.94);
     text-shadow: 0 1px 1px rgba(0,0,0,0.38);
-    padding: 2px 0;
+    padding: 1px 0;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -3634,11 +3635,11 @@ html[data-cute-mode="cute"] .bt-taste-retry:focus-visible { outline-color: rgba(
     border-radius: 2px 2px 1px 1px;
 }
 .bt-shelf[data-shelf-style="tall"] .bt-spine-title {
-    /* PR #76: 세로형 4단 책장도 더 작게 */
-    font-size: 5.5px;
+    /* PR #76: 세로형 4단 책장도 더 작게 / PR #77: 5px · padding 1px 0 */
+    font-size: 5px;
     line-height: 1.05;
     letter-spacing: 0;
-    padding: 2px 0;
+    padding: 1px 0;
 }
 .bt-shelf[data-shelf-style="tall"] .bt-spine-empty {
     width: 7px;
