@@ -1126,9 +1126,14 @@ select { background: #141414; color: rgba(255,255,255,0.5); border: 1px solid rg
         /* ── 대화방(Room) 화면: 큐트 모드 ── */
         html[data-cute-mode="cute"] #room-screen { background: #FAF8F4; }
         html[data-cute-mode="cute"] .room-header-label { color: rgba(43,36,32,0.4); }
-        html[data-cute-mode="cute"] #room-part-list::before { border-color: rgba(var(--accent-rgb),0.3); }
+        /* PR #83: 라이트 테마 동심원 궤도 — 고리 두 겹 rgba(43,36,32,0.10) · 은은한 블루/베이지 헤일로 */
+        html[data-cute-mode="cute"] #room-part-list::before,
+        html[data-cute-mode="cute"] #room-part-list::after { border-color: rgba(43,36,32,0.10); }
+        html[data-cute-mode="cute"] .room-participants-section::before {
+            background: radial-gradient(circle, rgba(35,54,71,0.07) 0%, rgba(201,186,164,0.10) 55%, transparent 72%);
+        }
         html[data-cute-mode="cute"] .room-seat-avatar {
-            background: #FFFFFF; border-color: rgba(var(--accent-rgb),0.35); box-shadow: 0 8px 20px rgba(var(--accent-ink-rgb),0.1);
+            background: #FFFFFF; border-color: var(--accent-ink); box-shadow: none;
         }
         html[data-cute-mode="cute"] .room-seat.speaking .room-seat-avatar {
             border-color: var(--accent-color);
@@ -1145,6 +1150,8 @@ select { background: #141414; color: rgba(255,255,255,0.5); border: 1px solid rg
         html[data-cute-mode="cute"] .room-guest-tag { background: rgba(0,0,0,0.05); border-color: rgba(0,0,0,0.15); color: rgba(43,36,32,0.5); }
         html[data-cute-mode="cute"] .friends-empty-msg { color: rgba(43,36,32,0.4); }
         html[data-cute-mode="cute"] .subtitle-toggle-btn { color: rgba(43,36,32,0.55); }
+        html[data-cute-mode="cute"] .subtitle-toggle-btn:hover,
+        html[data-cute-mode="cute"] .subtitle-toggle-btn.on { color: #233647; }
         html[data-cute-mode="cute"] .subtitle-lang-select { background: #FFFFFF; color: rgba(43,36,32,0.6); border-color: rgba(0,0,0,0.1); }
         html[data-cute-mode="cute"] .subtitle-arrow { color: rgba(43,36,32,0.35); }
         html[data-cute-mode="cute"] .subtitle-item { background: rgba(0,0,0,0.03); border-color: rgba(0,0,0,0.08); }
@@ -1165,8 +1172,8 @@ select { background: #141414; color: rgba(255,255,255,0.5); border: 1px solid rg
         html[data-cute-mode="cute"] .pp-reaction-btn { background: rgba(0,0,0,0.04); border-color: rgba(0,0,0,0.08); }
         html[data-cute-mode="cute"] .pp-reaction-btn:active { background: rgba(0,0,0,0.1); }
         html[data-cute-mode="cute"] .pp-reaction-btn:disabled:active { background: rgba(0,0,0,0.04); }
-        html[data-cute-mode="cute"] .room-seat-avatar-empty { border-color: rgba(var(--accent-rgb),0.4); color: rgba(var(--accent-text-rgb),0.45); }
-        html[data-cute-mode="cute"] .room-seat-open .room-seat-name { color: rgba(43,36,32,0.4); }
+        html[data-cute-mode="cute"] .room-seat-avatar-empty { border: 1px solid rgba(43,36,32,0.14); background: rgba(255,255,255,0.7); color: rgba(43,36,32,0.5); }
+        html[data-cute-mode="cute"] .room-seat-open .room-seat-name { color: rgba(43,36,32,0.5); }
         html[data-cute-mode="cute"] #room-side-panel { border-left-color: rgba(0,0,0,0.06); }
         html[data-cute-mode="cute"] #room-side-panel .room-side-inner { background: #FFFFFF; border-color: rgba(0,0,0,0.06); box-shadow: 0 30px 80px rgba(var(--accent-ink-rgb),0.2); }
         html[data-cute-mode="cute"] .icebreaker-box { background: rgba(43,36,32,0.06); border-color: rgba(var(--accent-rgb),0.25); }
@@ -1526,8 +1533,31 @@ color: #E4D8C7;
             position: relative;
             width: 256px; height: 256px;
         }
+        /* PR #83: 동심원 궤도(Concentric Minimal Orbit) — 점선 고리 → 1px 솔리드 헤어라인 두 겹
+           바깥 고리에 4좌석, 안쪽 고리(41%)는 중앙 — 색은 라이트 테마 블록에서 덮어쓴다 */
         #room-part-list::before {
-            content: ''; position: absolute; inset: 0; border: 1px dashed rgba(255,255,255,0.12); border-radius: 50%;
+            content: ''; position: absolute; inset: 0; border: 1px solid #2A2A2A; border-radius: 50%;
+            pointer-events: none;
+        }
+        #room-part-list::after {
+            content: ''; position: absolute; inset: 29.5%; border: 1px solid #2A2A2A; border-radius: 50%;
+            pointer-events: none;
+        }
+        /* 안쪽 고리 안의 소프트 브리딩 헤일로 — 아주 천천히 숨 쉰다(reduced-motion 이면 정지) */
+        .room-participants-section::before {
+            content: ''; position: absolute; left: 50%; top: 50%;
+            width: 58%; height: 58%; border-radius: 50%;
+            transform: translate(-50%, -50%);
+            background: radial-gradient(circle, rgba(228,216,199,0.09) 0%, rgba(228,216,199,0.02) 55%, transparent 72%);
+            animation: room-orbit-breathe 5.6s ease-in-out infinite;
+            pointer-events: none;
+        }
+        @keyframes room-orbit-breathe {
+            0%, 100% { opacity: 0.55; transform: translate(-50%, -50%) scale(0.96); }
+            50% { opacity: 1; transform: translate(-50%, -50%) scale(1.03); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .room-participants-section::before { animation: none; opacity: 1; transform: translate(-50%, -50%); }
         }
         .room-seat, .room-seat.speaking {
             position: absolute;
@@ -1540,15 +1570,16 @@ color: #E4D8C7;
         .room-seat:nth-child(2) { top: 50%; right: 0; transform: translate(50%, -50%); }
         .room-seat:nth-child(3) { bottom: 0; left: 50%; transform: translate(-50%, 50%); }
         .room-seat:nth-child(4) { top: 50%; left: 0; transform: translate(-50%, -50%); }
+        /* PR #83: 찬 자리 — 매트 다크 #141414 · 1px 웜 샌드 헤어라인 #E4D8C7 (라이트는 흰 원 + accent-ink) */
         .room-seat-avatar {
             position: relative;
             width: 62px; height: 62px; border-radius: 50%;
-            background: rgba(255,255,255,0.06); border: 2px solid rgba(255,255,255,0.2);
+            background: #141414; border: 1px solid #E4D8C7;
             display: flex; align-items: center; justify-content: center; gap: 3px;
             font-size: 26px; line-height: 1;
         }
         .room-seat.speaking .room-seat-avatar {
-            background: rgba(var(--accent-rgb),0.12); border-color: var(--accent-color);
+            border-color: var(--accent-color);
             animation: speaking-glow-pulse 1.6s ease-in-out infinite;
         }
         @keyframes speaking-glow-pulse {
@@ -1574,13 +1605,14 @@ color: #E4D8C7;
             font-size: 13px; color: rgba(255,255,255,0.35); cursor: pointer; transition: color 0.15s;
         }
         .room-seat-icon:hover { color: var(--accent-text); }
+        /* PR #83: 빈 자리 — 점선 원 → 1px 솔리드 #2A2A2A · 매트 #141414 · 최소 '+' 아이콘 · muted #8F8E8A */
         .room-seat-avatar-empty {
             width: 62px; height: 62px; border-radius: 50%;
-            border: 2px dashed rgba(255,255,255,0.2); background: none;
+            border: 1px solid #2A2A2A; background: #141414;
             display: flex; align-items: center; justify-content: center;
-            font-size: 20px; color: rgba(255,255,255,0.25);
+            font-size: 20px; color: #8F8E8A;
         }
-        .room-seat-open .room-seat-name { color: rgba(255,255,255,0.32); font-weight: 500; }
+        .room-seat-open .room-seat-name { color: #8F8E8A; font-weight: 500; }
         .room-seat-closed .room-seat-avatar-empty { border-style: solid; border-color: rgba(255,255,255,0.1); color: rgba(255,255,255,0.15); }
         .room-seat-closed .room-seat-name { color: rgba(255,255,255,0.2); font-weight: 500; }
         .room-seat-host-toggle { cursor: pointer; transition: opacity 0.15s; }
@@ -1667,10 +1699,11 @@ color: #E4D8C7;
             background: var(--cta-bg); border-color: transparent; color: var(--cta-text);
             box-shadow: 0 8px 22px var(--accent-glow);
         }
+        /* PR #83: 시작 텍스트 — 편집숍 감각의 500 웨이트 · 14px · 넓은 자간 */
         .room-start-round-btn .room-trio-circle-main .room-start-round-text {
             display: block;
-            font-size: 15px; font-weight: 800; line-height: 1;
-            letter-spacing: 0.02em;
+            font-size: 14px; font-weight: 500; line-height: 1;
+            letter-spacing: 0.04em;
         }
         .room-start-round-btn:hover:not(:disabled) .room-trio-circle-main { background: var(--cta-bg-hover); }
         .room-start-round-btn:active:not(:disabled) .room-trio-circle-main { transform: scale(0.97); }
@@ -2263,16 +2296,24 @@ color: #E4D8C7;
 
         /* ── 번역 자막 ── */
         .subtitle-section { width: 100%; max-width: 520px; padding: 0 4px; }
-        .subtitle-ctrl { display: flex; align-items: center; gap: 8px; padding: 12px 0 6px; flex-wrap: wrap; }
+        .subtitle-ctrl { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 0 6px; flex-wrap: wrap; }
+        /* PR #83: 번역 토글 — 박스 테두리·배경 없이 가운데 정렬된 인라인 버튼 (말풍선 아이콘 + 번역) */
         .subtitle-toggle-btn {
-            font-size: 12px; font-weight: 600; padding: 6px 14px; border-radius: 20px;
-            border: 1px solid rgba(var(--accent-rgb),0.3); background: transparent;
-            color: rgba(255,255,255,0.5); cursor: pointer; transition: all 0.2s;
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            font-size: 12px; font-weight: 500; letter-spacing: 0.02em;
+            padding: 6px 4px; border-radius: 0;
+            border: none; background: transparent; box-shadow: none;
+            color: #8F8E8A; cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+            transition: color 0.2s ease, opacity 0.2s ease;
         }
-        .subtitle-toggle-btn.on {
-            background: rgba(var(--accent-rgb),0.12); border-color: var(--accent-color);
-            color: var(--accent-text);
+        .subtitle-toggle-btn::before {
+            content: ''; width: 13px; height: 13px; flex: 0 0 auto; background-color: currentColor;
+            -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M21%2011.5a8.38%208.38%200%200%201-.9%203.8%208.5%208.5%200%200%201-7.6%204.7%208.38%208.38%200%200%201-3.8-.9L3%2021l1.9-5.7a8.38%208.38%200%200%201-.9-3.8%208.5%208.5%200%200%201%204.7-7.6%208.38%208.38%200%200%201%203.8-.9h.5a8.48%208.48%200%200%201%208%208v.5z%27%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M21%2011.5a8.38%208.38%200%200%201-.9%203.8%208.5%208.5%200%200%201-7.6%204.7%208.38%208.38%200%200%201-3.8-.9L3%2021l1.9-5.7a8.38%208.38%200%200%201-.9-3.8%208.5%208.5%200%200%201%204.7-7.6%208.38%208.38%200%200%201%203.8-.9h.5a8.48%208.48%200%200%201%208%208v.5z%27%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;
         }
+        .subtitle-toggle-btn:hover { color: #E4D8C7; }
+        .subtitle-toggle-btn.on { background: transparent; border: none; color: #E4D8C7; }
         .subtitle-lang-row { display: none; align-items: center; gap: 6px; margin-top: 4px; width: 100%; justify-content: center; }
         .subtitle-lang-select {
             background: #0B0B0B; color: rgba(255,255,255,0.5);
@@ -4285,7 +4326,7 @@ body.room-open #main-battery { display: none !important; }
         }
         html[data-cute-mode="cute"] .disco-trending-tag { border-color: var(--accent-color); }
         /* 통화방(라이트) 트리오 색 보정은 시트 맨 끝 PR #33 블록에 있다 */
-        html[data-cute-mode="cute"] .room-seat-avatar-empty { border-color: rgba(35,54,71,0.35); color: rgba(35,54,71,0.45); }
+        html[data-cute-mode="cute"] .room-seat-avatar-empty { border-color: rgba(43,36,32,0.14); color: rgba(43,36,32,0.5); }
         html[data-cute-mode="cute"] .room-seat.speaking .room-seat-avatar { border-color: var(--accent-ink); }
         html[data-cute-mode="cute"] .bt-seat-dot { background: #E8E3DC; }
         html[data-cute-mode="cute"] .bt-seat-dot.on { background: var(--accent-ink); box-shadow: none; }
@@ -5721,7 +5762,7 @@ body.room-open #main-battery { display: none !important; }
 
             <div class="subtitle-section" id="subtitle-section">
                 <div class="subtitle-ctrl">
-                    <button class="subtitle-toggle-btn" id="subtitle-toggle-btn" onclick="toggleSubtitles()">💬 번역</button>
+                    <button class="subtitle-toggle-btn" id="subtitle-toggle-btn" onclick="toggleSubtitles()">번역</button>
                     <div class="subtitle-lang-row" id="subtitle-lang-row">
                         <select class="subtitle-lang-select" id="my-lang-select">
                             <option value="ko">한국어</option>
@@ -10315,9 +10356,9 @@ document.getElementById('part-title-label').innerText = lang.partLabel;
         const stBtn = document.getElementById('subtitle-toggle-btn');
         if (stBtn) {
             if (subtitlesEnabled) {
-                stBtn.textContent = currentLang === 'ko' ? '💬 번역 켜짐 ●' : '💬 Translate ON ●';
+                stBtn.textContent = currentLang === 'ko' ? '번역 켜짐 ●' : 'Translate ON ●';
             } else {
-                stBtn.textContent = currentLang === 'ko' ? '💬 번역' : '💬 Translate';
+                stBtn.textContent = currentLang === 'ko' ? '번역' : 'Translate';
             }
         }
 
@@ -12041,7 +12082,7 @@ database.ref('activeTopics/' + safeAgoraChannelId).on('value', snap => {
         stopSubtitleListener();
         subtitlesEnabled = false;
         document.getElementById('subtitle-toggle-btn').classList.remove('on');
-        document.getElementById('subtitle-toggle-btn').textContent = currentLang === 'ko' ? '💬 번역' : '💬 Translate';
+        document.getElementById('subtitle-toggle-btn').textContent = currentLang === 'ko' ? '번역' : 'Translate';
         document.getElementById('subtitle-lang-row').style.display = 'none';
         document.getElementById('subtitle-list').style.display = 'none';
         document.getElementById('subtitle-list').innerHTML = '';
@@ -12437,13 +12478,13 @@ database.ref('activeTopics/' + safeAgoraChannelId).on('value', snap => {
             mySubtitleLang = document.getElementById('my-lang-select').value;
             targetSubtitleLang = document.getElementById('target-lang-select').value;
             btn.classList.add('on');
-            btn.textContent = isKo ? '💬 자막 켜짐 ●' : '💬 Translate ON ●';
+            btn.textContent = isKo ? '자막 켜짐 ●' : 'Translate ON ●';
             langRow.style.display = 'flex';
             list.style.display = 'flex';
             listenSubtitles();
         } else {
             btn.classList.remove('on');
-            btn.textContent = currentLang === 'ko' ? '💬 번역' : '💬 Translate';
+            btn.textContent = currentLang === 'ko' ? '번역' : 'Translate';
             langRow.style.display = 'none';
             list.style.display = 'none';
             stopSubtitleListener();
