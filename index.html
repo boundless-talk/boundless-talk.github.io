@@ -3291,8 +3291,18 @@ html[data-cute-mode="cute"] #bt-visitor-screen { color: #2B2420; }
 #bt-visitor-screen.bt-visitor-swiping { transition: none; }
 @media (prefers-reduced-motion: reduce) { #bt-visitor-screen { transition: none; } }
 .bt-room-tools { display: flex; justify-content: flex-end; margin-bottom: 6px; }
-#bookhome-screen .bt-room-tools button,
-#bt-visitor-screen .bt-room-tools button { padding: 5px 10px; font-size: 11px; }
+/* PR #89: '책방 꾸미기' 필 버튼 → 테두리·배경 없는 모노라인 슬라이더(──○──) + '꾸미기' (EN Customize).
+   PR #88 의 '⌕ 책방 찾기' 와 같은 인라인 미니멀 톤 — 15×15 아이콘 · 12px/600 · 다크/라이트 색 */
+.bt-decor-btn { width: auto; margin: 0; margin-right: -2px; padding: 6px 2px 6px 6px; flex: none; display: inline-flex; align-items: center; gap: 5px;
+    background: transparent; border: none; border-radius: 0; box-shadow: none; color: rgba(228,216,199,.7);
+    font-size: 12px; font-weight: 600; letter-spacing: .01em; line-height: 1.2; white-space: nowrap; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; transition: color .15s; }
+.bt-decor-btn:hover, .bt-decor-btn:active { color: #E4D8C7; }
+.bt-decor-btn:focus-visible { outline: 1px solid rgba(var(--accent-rgb),.55); outline-offset: 2px; border-radius: 4px; }
+.bt-sliders-ico { display: block; flex: none; width: 15px; height: 15px; }
+html[data-cute-mode="cute"] .bt-decor-btn { color: rgba(43,36,32,.6); }
+html[data-cute-mode="cute"] .bt-decor-btn:hover,
+html[data-cute-mode="cute"] .bt-decor-btn:active { color: #2B2420; }
 
 /* 통계 칩 */
 .bt-chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 11px; }
@@ -3321,7 +3331,7 @@ html[data-cute-mode="cute"] .bt-filter-chip { border-color: rgba(0,0,0,0.12); ba
 html[data-cute-mode="cute"] .bt-filter-chip.active { border-color: var(--accent-color); background: rgba(var(--accent-rgb),0.12); color: var(--accent-text); }
 
 /* 방문 화면 상단 바 · 단골 버튼 — PR #76: 테두리·배경 없는 미니멀 텍스트 버튼(탭 영역 min-height 36px) */
-.bt-visitor-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 16px 4px; }
+.bt-visitor-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 2px 16px 0; padding-bottom: 0; }
 .bt-back-btn {
     flex: 0 0 auto; width: auto; margin: 0; padding: 8px 4px; min-height: 36px; border-radius: 0;
     border: none; background: transparent; box-shadow: none;
@@ -3333,19 +3343,22 @@ html[data-cute-mode="cute"] .bt-filter-chip.active { border-color: var(--accent-
 .bt-back-btn:focus-visible { outline: 1px solid rgba(var(--accent-rgb),0.6); outline-offset: 2px; }
 html[data-cute-mode="cute"] .bt-back-btn { border-color: transparent; background: transparent; }
 /* PR #87: 방문 책방(#bt-visitor-screen) 뒤로가기 — 텍스트 대신 미니멀 < 셰브론(20px · stroke 1.5 · currentColor).
-   테두리·배경 없는 투명 버튼, 터치 영역 36×36, 왼쪽 글자 시작선(20px)에 맞춘다 */
+   테두리·배경 없는 투명 버튼, 터치 영역 36×36, 왼쪽 글자 시작선(20px)에 맞춘다
+   PR #89: 뒤로가기 버튼이 너무 큰 공간을 차지 → 28×28 · padding 2px 4px 2px 0 · margin-left -4px · 셰브론 18×18 */
 #bt-visitor-screen .bt-back-btn {
     display: inline-flex; align-items: center; justify-content: center;
-    min-width: 36px; min-height: 36px; padding: 8px; margin-left: -8px;
+    min-width: 28px; min-height: 28px; padding: 2px 4px 2px 0; margin-left: -4px;
     border: none; background: transparent; box-shadow: none; color: inherit;
 }
-#bt-visitor-screen .bt-back-btn .bt-back-chevron { display: block; width: 20px; height: 20px; }
+#bt-visitor-screen .bt-back-btn .bt-back-chevron { display: block; width: 18px; height: 18px; }
 .bt-regular-btn {
     flex: 0 0 auto; width: auto; margin: 0; padding: 8px 4px; min-height: 36px; border-radius: 0;
     border: none; background: transparent; box-shadow: none;
     color: var(--accent-text); font-size: 12.5px; font-weight: 600; letter-spacing: 0.01em; cursor: pointer;
     transition: opacity 0.15s ease;
 }
+/* PR #89: 방문 화면 상단 바를 뒤로가기 버튼(28px) 높이에 맞춰 납작하게 — 단골 책방 버튼도 같은 28px 터치 영역 */
+#bt-visitor-screen .bt-visitor-bar .bt-regular-btn { min-height: 28px; padding: 4px 4px; }
 .bt-regular-btn:hover { opacity: 0.65; }
 .bt-regular-btn:active { opacity: 0.5; }
 .bt-regular-btn:focus-visible { outline: 1px solid rgba(var(--accent-rgb),0.6); outline-offset: 2px; }
@@ -4557,6 +4570,13 @@ body.room-open #main-battery { display: none !important; }
             background: transparent; border: none; box-shadow: none;
             padding: 8px 4px 18px;
         }
+        /* PR #89: 내 책방 상단 여유 — 상단 바 헤어라인 ↔ 프로필 제목 사이 +16px (8px → 24px).
+           방문 책방은 위 8px 그대로 둔다 */
+        #bookhome-screen .bt-room-card,
+        html[data-cute-mode="dark"] #bookhome-screen .bt-room-card,
+        html[data-cute-mode="cute"] #bookhome-screen .bt-room-card {
+            padding-top: 24px;
+        }
 
         /* ══════════════════════════════════════════════════════════════════
            PR #79 — 「나의 독서 취향」 티저 테두리·박스 배경 제거 (다크/라이트)
@@ -4907,7 +4927,7 @@ body.room-open #main-battery { display: none !important; }
         <div id="bt-panel-home">
             <div class="bt-room-wrap">
                 <div class="bt-room-tools">
-                    <button class="bt-mini-btn" onclick="btOpenDecorModal()" data-ko="책방 꾸미기" data-en="Decorate">책방 꾸미기</button>
+                    <button type="button" class="bt-decor-btn" id="bt-decor-btn" onclick="btOpenDecorModal()"><svg class="bt-sliders-ico" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.2 8h6.1"/><circle cx="13.8" cy="8" r="2.4"/><path d="M18.3 8h2.5"/><path d="M3.2 16h2.5"/><circle cx="10.2" cy="16" r="2.4"/><path d="M14.7 16h6.1"/></svg><span class="bt-decor-btn-label" id="bt-decor-btn-label" data-ko="꾸미기" data-en="Customize">꾸미기</span></button>
                 </div>
                 <div class="bt-room" id="bt-room-illustration"></div>
             </div>
@@ -4956,7 +4976,7 @@ body.room-open #main-battery { display: none !important; }
             </div>
         </div>
         <div class="bt-visitor-bar">
-            <button class="bt-back-btn" onclick="btCloseVisitor()" aria-label="돌아가기" data-aria-ko="돌아가기" data-aria-en="Back"><svg class="bt-back-chevron" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 5 8 12l7 7"/></svg></button>
+            <button class="bt-back-btn" onclick="btCloseVisitor()" aria-label="돌아가기" data-aria-ko="돌아가기" data-aria-en="Back"><svg class="bt-back-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 5 8 12l7 7"/></svg></button>
             <button class="bt-regular-btn" id="bt-visitor-regular-btn" onclick="btToggleRegular()" aria-pressed="false">+ 단골 책방 추가</button>
         </div>
         <div class="bt-room-card">
@@ -16464,6 +16484,8 @@ let btSocialRefs = [];
 let btPublicSynced = false;    // 이번 세션에서 publicBookrooms 자동 동기화를 했는지
 let btListModalType = null;    // regulars | myregulars | bookmarks | visitor-regulars | visitor-myregulars
 let btVisitor = null;          // 방문 중인 책방 상태 { uid, profile, shelf, regulars, myRegulars, bookmarks, refs }
+// PR #89: 방문 화면을 닫으면 돌아갈 곳 — { screen: 'home' } | { screen: 'discover', tab: 'bookrooms' | 'discover' | 'trending' | 'mycircles' }
+let btVisitorReturnTo = null;
 let btVisitorTabName = 'shelf';
 let btDecorEditing = false;    // 꾸미기 모달에서 미리보기 중인지
 let btDecorDraft = null;
@@ -16627,6 +16649,7 @@ function btInit() {
 
 function btReset() {
     if (btVisitor) btCloseVisitor(true);
+    btVisitorReturnTo = null;
     if (btSocialRefs && btSocialRefs.length) {
         btSocialRefs.forEach(r => { try { r.off(); } catch (e) {} });
     }
@@ -19311,6 +19334,21 @@ function btDiscoverBookroomMine() {
 }
 
 // ── 방문 화면 ──
+// PR #89: 방문 화면을 닫았을 때 돌아갈 곳을 기억한다 — 방문 화면 밖에서 btVisit 이 불릴 때의 화면 기준.
+//   · 내 책방(#bookhome-screen)이 보이던 중 → { screen: 'home' }
+//   · 둘러보기(#discover-screen)가 보이던 중 → { screen: 'discover', tab: 보고 있던 탭(책방·책산책·인기·내 기록) }
+//   · 판단할 수 없으면 회원 → 내 책방, 게스트 → 책방 탭
+function btCaptureVisitorReturn() {
+    const home = btEl('bookhome-screen');
+    if ((document.body && document.body.classList && document.body.classList.contains('bt-home-open')) ||
+        (home && home.style && home.style.display === 'block')) return { screen: 'home' };
+    const discover = btEl('discover-screen');
+    if (discover && discover.style && discover.style.display !== 'none') {
+        const tab = (typeof btDiscoCurrentTab === 'function' && btDiscoCurrentTab()) || 'bookrooms';
+        return { screen: 'discover', tab: tab };
+    }
+    return btCanUseShelf() ? { screen: 'home' } : { screen: 'discover', tab: 'bookrooms' };
+}
 // PR #55: 로그인 전 게스트(익명 auth)도 남의 책방을 읽기 전용으로 구경할 수 있다.
 // 공개 사본(publicBookrooms·publicShelves·publicReviews)과 auth != null 읽기 노드만 읽고,
 // 단골 책방·책갈피처럼 쓰는 동작은 각 버튼에서 로그인 시트로 유도한다.
@@ -19329,6 +19367,8 @@ function btVisit(uid) {
     }
     if (btCanUseShelf() && !btUid && typeof btInit === 'function') { try { btInit(); } catch (e) {} }
     if (btUid && uid === btUid) { btShowHome(); return; }
+    // PR #89: 방문 화면 밖에서 새로 들어올 때만 출발지를 기록한다 — 방문 화면 안에서 다른 책방으로 옮겨 다닐 때는 원래 출발지 유지
+    if (!btVisitor) btVisitorReturnTo = btCaptureVisitorReturn();
     if (btVisitor) btCloseVisitor(true);
     btResetBookReadersPanel();
     const searchModal = btEl('bt-search-modal'); if (searchModal) searchModal.classList.remove('active');
@@ -19403,6 +19443,25 @@ function btCloseVisitor(silent) {
     const vs = btEl('bt-visitor-screen'); if (vs) vs.style.display = 'none';
     if (btListModalType === 'visitor-regulars' || btListModalType === 'visitor-myregulars') btCloseListModal();
     if (silent) return;
+    // PR #89: 방문 화면은 연 곳으로 돌아간다 — 책방 탭에서 열었으면 회원도 내 책방이 아니라 그 탭으로, 내 책방에서 열었으면 내 책방으로
+    const back = btVisitorReturnTo;
+    btVisitorReturnTo = null;
+    if (back && back.screen === 'discover') {
+        const home = btEl('bookhome-screen'); if (home) { home.classList.remove('bt-decor-open'); home.style.display = 'none'; }
+        const discover = btEl('discover-screen'); if (discover) discover.style.display = 'block';
+        const member = btCanUseShelf();
+        const bar = btEl('bt-bottom-bar'); if (bar) bar.style.display = member ? 'flex' : 'none';
+        if (document.body && document.body.classList) {
+            document.body.classList.remove('bt-home-open');
+            if (member) document.body.classList.add('bt-bar-open'); else document.body.classList.remove('bt-bar-open');
+        }
+        btSetBottom('talk');
+        if (typeof discoRefreshHaloTimer === 'function') discoRefreshHaloTimer();
+        if (typeof switchDiscoTab === 'function') switchDiscoTab(back.tab || 'bookrooms');
+        if (typeof btLoadDiscoverBookrooms === 'function') btLoadDiscoverBookrooms();
+        window.scrollTo(0, 0);
+        return;
+    }
     if (btCanUseShelf()) { btShowHome(); return; }
     // 게스트(내 책방 없음): 보고 있던 #discover-screen 의 '책방' 탭으로 돌아간다
     const home = btEl('bookhome-screen'); if (home) { home.classList.remove('bt-decor-open'); home.style.display = 'none'; }
