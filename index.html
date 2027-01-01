@@ -3342,104 +3342,138 @@ html[data-cute-mode="cute"] .disco-taste-teaser-cta { color: rgba(43,36,32,0.72)
 .disco-taste-teaser:hover .disco-taste-teaser-cta { text-decoration: underline; }
 /* 예시(티저) 모드에서만 보이는 전환 버튼 — #bt-taste-modal 카드 안, 서명 아래 */
 .bt-taste-sample-cta {
-    display: inline-block; width: auto; margin: 16px 0 0; padding: 10px 18px; border-radius: 999px;
-    background: transparent; border: 1px solid rgba(227,215,200,0.36); color: inherit;
-    font-family: inherit; font-size: 12.5px; font-weight: 700; line-height: 1.2; letter-spacing: 0.02em;
+    display: inline-block; width: auto; margin: 14px 0 0; padding: 9px 16px; border-radius: 999px;
+    background: transparent; border: 1px solid var(--taste-line); color: inherit;
+    font-family: inherit; font-size: 11.5px; font-weight: 500; line-height: 1.2; letter-spacing: 0.04em;
     cursor: pointer; transition: border-color 0.15s ease, transform 0.1s ease;
 }
-html[data-cute-mode="cute"] .bt-taste-sample-cta { border-color: rgba(43,36,32,0.3); }
-.bt-taste-sample-cta:hover { border-color: rgba(227,215,200,0.7); }
-html[data-cute-mode="cute"] .bt-taste-sample-cta:hover { border-color: rgba(43,36,32,0.6); }
+.bt-taste-sample-cta:hover { border-color: var(--taste-muted); }
 .bt-taste-sample-cta:active { transform: scale(0.97); }
 .bt-taste-sample-cta:focus-visible { outline: 1px solid rgba(255,255,255,0.6); outline-offset: 2px; }
 html[data-cute-mode="cute"] .bt-taste-sample-cta:focus-visible { outline-color: rgba(43,36,32,0.55); }
 
-/* ── PR #64: 칭호 배지 클릭 → AI 취향 리포트 모달 (#bt-taste-modal) ──
-   IMG_3909 스레드 캡처 스타일 에디토리얼 카드 — 라이트 #FAF8F4 / #2B2420 · 다크 #182026 / #E3D7C8.
-   헤어라인 구분선 · 넉넉한 여백 · 1px 테두리도 최소로. 닫기 버튼은 카드 바깥에 둔다. */
+/* ── PR #75: 독서 취향 카드 — 조용하고 따뜻한 미니멀 리디자인 (#bt-taste-modal) ──
+   IMG_3909 참조 레이아웃에서 벗어나 사이트 톤(Pretendard · 1px 헤어라인 · 넓은 자간 · 넉넉한 여백)으로.
+   팔레트  라이트 #FAF8F4 / #2B2420 / muted #7A6F66 / hairline rgba(43,36,32,0.12) / accent #9B4A46
+           다크   #182026 / #E3D7C8 / muted #9BA3A8 / hairline rgba(227,215,200,0.14) / accent #C97B76
+   구성   ① 마이크로 헤더(∞ READING TASTE · {name}의 취향 + 헤어라인) ② 2px 세로 인용선 헤드라인 + 근거 한 줄
+          ③ 01/02/03 번호 2단 테마 인덱스 ④ 조용한 서명 푸터. 번호는 ::before 카운터만 쓴다(새 DOM·JS 0). */
 #bt-taste-modal { z-index: 10300; }
-.bt-taste-frame { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; max-width: 420px; }
-.bt-taste-card {
-    width: 100%; box-sizing: border-box; max-height: 80vh; overflow-y: auto;
-    padding: 30px 26px 24px; border-radius: 4px;
-    background: #182026; border: 1px solid rgba(255,255,255,0.12); color: #E3D7C8;
-    box-shadow: none; text-align: left;
+.bt-taste-frame {
+    --taste-ink: #E3D7C8;
+    --taste-muted: #9BA3A8;
+    --taste-line: rgba(227,215,200,0.14);
+    --taste-accent: #C97B76;
+    display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; max-width: 420px;
     font-family: 'Pretendard Variable', 'Pretendard', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
-html[data-cute-mode="cute"] .bt-taste-card { background: #FAF8F4; border-color: rgba(43,36,32,0.12); color: #2B2420; }
-html[data-cute-mode="dark"] .bt-taste-card { background: #182026; border-color: rgba(255,255,255,0.12); color: #E3D7C8; }
-.bt-taste-eyebrow {
-    font-size: 12px; font-weight: 700; line-height: 1.3; letter-spacing: 0.04em;
-    color: rgba(227,215,200,0.62); margin-bottom: 12px;
+html[data-cute-mode="cute"] .bt-taste-frame {
+    --taste-ink: #2B2420;
+    --taste-muted: #7A6F66;
+    --taste-line: rgba(43,36,32,0.12);
+    --taste-accent: #9B4A46;
 }
-html[data-cute-mode="cute"] .bt-taste-eyebrow { color: rgba(43,36,32,0.6); }
+.bt-taste-card {
+    width: 100%; box-sizing: border-box; max-height: 80vh; overflow-y: auto;
+    padding: 24px 26px 22px; border-radius: 4px;
+    background: #182026; border: 1px solid var(--taste-line); color: #E3D7C8;
+    box-shadow: none; text-align: left;
+    font-family: inherit;
+}
+html[data-cute-mode="cute"] .bt-taste-card { background: #FAF8F4; border-color: rgba(43,36,32,0.12); color: #2B2420; }
+html[data-cute-mode="dark"] .bt-taste-card { background: #182026; border-color: rgba(227,215,200,0.14); color: #E3D7C8; }
+/* ① 마이크로 헤더 — 왼쪽 ∞ + READING TASTE · 오른쪽 {name}의 취향 · 아래 1px 헤어라인 */
+.bt-taste-top {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px;
+    padding-bottom: 12px; border-bottom: 1px solid var(--taste-line);
+}
+.bt-taste-mark { font-size: 14px; font-weight: 500; line-height: 1; letter-spacing: 0; color: var(--taste-accent); }
+.bt-taste-kicker {
+    font-size: 10px; font-weight: 600; line-height: 1.2; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--taste-muted);
+}
+.bt-taste-eyebrow {
+    margin-left: auto; font-size: 11px; font-weight: 500; line-height: 1.4; letter-spacing: 0.02em;
+    color: var(--taste-muted); text-align: right; word-break: keep-all; overflow-wrap: anywhere;
+}
+/* ② 헤드라인 — 가느다란 2px 세로 인용선 + 한 톤 낮춘 600 굵기, 근거는 그 아래 정렬 */
 .bt-taste-headline {
-    font-size: 23px; font-weight: 800; line-height: 1.38; letter-spacing: -0.015em;
+    margin-top: 22px; padding-left: 14px; border-left: 2px solid var(--taste-accent);
+    font-size: 19px; font-weight: 600; line-height: 1.5; letter-spacing: -0.01em;
     word-break: keep-all; overflow-wrap: anywhere; color: inherit;
 }
 .bt-taste-source {
-    margin-top: 10px; font-size: 12px; line-height: 1.5; letter-spacing: 0.01em;
-    color: rgba(227,215,200,0.52); word-break: keep-all;
+    margin-top: 10px; padding-left: 16px;
+    font-size: 12px; font-weight: 400; line-height: 1.55; letter-spacing: 0.01em;
+    color: var(--taste-muted); word-break: keep-all; overflow-wrap: anywhere;
 }
-html[data-cute-mode="cute"] .bt-taste-source { color: rgba(43,36,32,0.55); }
-.bt-taste-themes { margin-top: 22px; border-top: 1px solid rgba(255,255,255,0.12); }
-html[data-cute-mode="cute"] .bt-taste-themes { border-top-color: rgba(43,36,32,0.12); }
-.bt-taste-theme { padding: 14px 0 13px; border-bottom: 1px solid rgba(255,255,255,0.12); }
-html[data-cute-mode="cute"] .bt-taste-theme { border-bottom-color: rgba(43,36,32,0.12); }
-.bt-taste-theme:last-child { border-bottom: none; padding-bottom: 2px; }
+/* ③ 01 / 02 / 03 번호 2단 테마 인덱스 — 왼쪽 24px 번호 열 · 오른쪽 제목+책 · 행 사이 1px 헤어라인 */
+.bt-taste-themes { margin-top: 20px; counter-reset: btTasteIdx; }
+.bt-taste-theme {
+    display: grid; grid-template-columns: 24px minmax(0, 1fr); align-items: start;
+    counter-increment: btTasteIdx;
+    padding: 15px 0 14px; border-bottom: 1px solid var(--taste-line);
+}
+.bt-taste-theme:first-child { padding-top: 2px; }
+.bt-taste-theme:last-child { border-bottom: none; padding-bottom: 0; }
+.bt-taste-theme::before {
+    content: counter(btTasteIdx, decimal-leading-zero);
+    grid-column: 1; grid-row: 1 / span 2; padding-top: 3px;
+    font-size: 11px; font-weight: 600; line-height: 1.4; letter-spacing: 0.06em;
+    font-variant-numeric: tabular-nums; font-feature-settings: 'tnum' 1;
+    color: var(--taste-accent);
+}
 .bt-taste-theme-title {
-    font-size: 15px; font-weight: 800; line-height: 1.4; letter-spacing: -0.005em;
+    grid-column: 2; grid-row: 1;
+    font-size: 13.5px; font-weight: 600; line-height: 1.5; letter-spacing: -0.005em;
     word-break: keep-all; overflow-wrap: anywhere;
 }
 .bt-taste-theme-books {
-    margin-top: 4px; font-size: 12.5px; line-height: 1.6; font-weight: 500;
-    color: rgba(227,215,200,0.56); word-break: keep-all; overflow-wrap: anywhere;
+    grid-column: 2; grid-row: 2; margin-top: 3px;
+    font-size: 12px; font-weight: 400; line-height: 1.55; letter-spacing: 0.005em;
+    color: var(--taste-muted); word-break: keep-all; overflow-wrap: anywhere;
 }
-html[data-cute-mode="cute"] .bt-taste-theme-books { color: rgba(43,36,32,0.58); }
+/* ④ 조용한 푸터 — 위 1px 헤어라인 + 넓은 자간 서명 (+ 예시 모드 전환 버튼) */
+.bt-taste-foot {
+    display: flex; flex-direction: column; align-items: flex-start;
+    margin-top: 22px; padding-top: 13px; border-top: 1px solid var(--taste-line);
+}
 .bt-taste-sign {
-    margin-top: 22px; font-size: 9px; font-weight: 600; line-height: 1.4;
-    letter-spacing: 0.22em; text-transform: uppercase;
-    color: rgba(227,215,200,0.4);
+    font-size: 10px; font-weight: 500; line-height: 1.4; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--taste-muted);
 }
-html[data-cute-mode="cute"] .bt-taste-sign { color: rgba(43,36,32,0.42); }
 .bt-taste-close {
-    flex: 0 0 auto; width: auto; margin: 0; padding: 9px 22px; border-radius: 999px;
-    background: #182026; color: #E3D7C8; border: 1px solid rgba(255,255,255,0.16);
+    flex: 0 0 auto; width: auto; margin: 0; padding: 8px 20px; border-radius: 999px;
+    background: #182026; color: #E3D7C8; border: 1px solid rgba(227,215,200,0.16);
     font-family: 'Pretendard Variable', 'Pretendard', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    font-size: 12px; font-weight: 600; line-height: 1.2; letter-spacing: 0.1em; cursor: pointer;
+    font-size: 11.5px; font-weight: 500; line-height: 1.2; letter-spacing: 0.12em; cursor: pointer;
     transition: border-color 0.15s ease, transform 0.1s ease;
 }
 html[data-cute-mode="cute"] .bt-taste-close { background: #FAF8F4; color: #2B2420; border-color: rgba(43,36,32,0.16); }
-.bt-taste-close:hover { border-color: rgba(255,255,255,0.36); }
+.bt-taste-close:hover { border-color: rgba(227,215,200,0.36); }
 html[data-cute-mode="cute"] .bt-taste-close:hover { border-color: rgba(43,36,32,0.36); }
 .bt-taste-close:active { transform: scale(0.97); }
-.bt-taste-close:focus-visible { outline: 1px solid rgba(255,255,255,0.6); outline-offset: 2px; }
+.bt-taste-close:focus-visible { outline: 1px solid rgba(227,215,200,0.6); outline-offset: 2px; }
 html[data-cute-mode="cute"] .bt-taste-close:focus-visible { outline-color: rgba(43,36,32,0.55); }
-.bt-taste-skeleton { display: flex; flex-direction: column; gap: 9px; padding: 4px 0 2px; }
-.bt-taste-skeleton span { display: block; height: 22px; border-radius: 4px; background: rgba(255,255,255,0.1); animation: btTastePulse 1.3s ease-in-out infinite; }
-.bt-taste-skeleton .s1 { width: 94%; }
-.bt-taste-skeleton .s2 { width: 72%; }
-.bt-taste-skeleton .s3 { width: 46%; }
-html[data-cute-mode="cute"] .bt-taste-skeleton span { background: rgba(43,36,32,0.1); }
+.bt-taste-skeleton { display: flex; flex-direction: column; gap: 10px; padding: 22px 0 2px; }
+.bt-taste-skeleton span { display: block; height: 16px; border-radius: 2px; background: var(--taste-line); animation: btTastePulse 1.3s ease-in-out infinite; }
+.bt-taste-skeleton .s1 { width: 92%; height: 22px; }
+.bt-taste-skeleton .s2 { width: 66%; }
+.bt-taste-skeleton .s3 { width: 40%; }
 @keyframes btTastePulse { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .bt-taste-skeleton span { animation: none; opacity: 0.6; } }
-.bt-taste-loading-text { margin-top: 8px; font-size: 12px; line-height: 1.5; color: rgba(227,215,200,0.55); }
-html[data-cute-mode="cute"] .bt-taste-loading-text { color: rgba(43,36,32,0.55); }
-.bt-taste-empty-headline { font-size: 20px; line-height: 1.42; }
-.bt-taste-empty-sub { margin-top: 10px; font-size: 12.5px; line-height: 1.6; color: rgba(227,215,200,0.55); word-break: keep-all; }
-html[data-cute-mode="cute"] .bt-taste-empty-sub { color: rgba(43,36,32,0.56); }
-.bt-taste-error-text { font-size: 14px; font-weight: 600; line-height: 1.55; word-break: keep-all; }
+.bt-taste-loading-text { margin-top: 6px; padding-left: 16px; font-size: 12px; line-height: 1.55; color: var(--taste-muted); }
+.bt-taste-empty-sub { margin-top: 10px; padding-left: 16px; font-size: 12.5px; line-height: 1.6; color: var(--taste-muted); word-break: keep-all; }
+.bt-taste-error-text { padding-left: 14px; border-left: 2px solid var(--taste-accent); font-size: 14px; font-weight: 500; line-height: 1.55; word-break: keep-all; }
 .bt-taste-retry {
-    width: auto; margin: 14px 0 0; padding: 8px 18px; border-radius: 999px;
-    background: transparent; color: inherit; border: 1px solid rgba(227,215,200,0.3);
-    font-family: inherit; font-size: 12px; font-weight: 600; line-height: 1.2; letter-spacing: 0.06em; cursor: pointer;
+    width: auto; margin: 14px 0 0 14px; padding: 8px 18px; border-radius: 999px;
+    background: transparent; color: inherit; border: 1px solid var(--taste-line);
+    font-family: inherit; font-size: 11.5px; font-weight: 500; line-height: 1.2; letter-spacing: 0.08em; cursor: pointer;
     transition: border-color 0.15s ease, transform 0.1s ease;
 }
-html[data-cute-mode="cute"] .bt-taste-retry { border-color: rgba(43,36,32,0.28); }
-.bt-taste-retry:hover { border-color: rgba(227,215,200,0.6); }
-html[data-cute-mode="cute"] .bt-taste-retry:hover { border-color: rgba(43,36,32,0.55); }
+.bt-taste-retry:hover { border-color: var(--taste-muted); }
 .bt-taste-retry:active { transform: scale(0.97); }
-.bt-taste-retry:focus-visible { outline: 1px solid rgba(255,255,255,0.6); outline-offset: 2px; }
+.bt-taste-retry:focus-visible { outline: 1px solid rgba(227,215,200,0.6); outline-offset: 2px; }
 html[data-cute-mode="cute"] .bt-taste-retry:focus-visible { outline-color: rgba(43,36,32,0.55); }
 
 /* 꾸미기 — 분위기(벽지) 4종 */
@@ -4937,19 +4971,24 @@ body.room-open #main-battery { display: none !important; }
         </div>
     </div>
 
-    <!-- PR #64: 칭호 배지 클릭 → AI 취향 리포트 모달 (IMG_3909 에디토리얼 카드 · DB 쓰기 0) -->
+    <!-- PR #75: 칭호 배지 클릭 → 독서 취향 카드 (#bt-taste-modal · 조용하고 따뜻한 미니멀 카드 · DB 쓰기 0) -->
     <div class="modal-overlay" id="bt-taste-modal" onclick="if(event.target===this) btCloseTasteReport()">
         <div class="bt-taste-frame">
             <div class="bt-taste-card" role="dialog" aria-modal="true" aria-labelledby="bt-taste-eyebrow bt-taste-headline bt-taste-empty-headline">
-                <div class="bt-taste-eyebrow" id="bt-taste-eyebrow"></div>
-                <!-- 로딩 — 차분한 에디토리얼 스켈레톤 -->
+                <!-- ① 마이크로 헤더 — ∞ READING TASTE · {name}의 취향 -->
+                <div class="bt-taste-top">
+                    <span class="bt-taste-mark" aria-hidden="true">∞</span>
+                    <span class="bt-taste-kicker">READING TASTE</span>
+                    <span class="bt-taste-eyebrow" id="bt-taste-eyebrow"></span>
+                </div>
+                <!-- 로딩 — 잔잔한 스켈레톤 -->
                 <div class="bt-taste-skeleton" id="bt-taste-loading" aria-hidden="true" style="display:none;">
                     <span class="s1"></span>
                     <span class="s2"></span>
                     <span class="s3"></span>
                     <div class="bt-taste-loading-text" id="bt-taste-loading-text"></div>
                 </div>
-                <!-- 성공 — 한 줄 취향 선언 · 근거 한 줄 · 헤어라인으로 나뉜 테마 2~4개 -->
+                <!-- 성공 — 인용선 헤드라인 · 근거 한 줄 · 01/02/03 번호 테마 인덱스 -->
                 <div id="bt-taste-report" style="display:none;">
                     <div class="bt-taste-headline" id="bt-taste-headline"></div>
                     <div class="bt-taste-source" id="bt-taste-source"></div>
@@ -4965,9 +5004,11 @@ body.room-open #main-battery { display: none !important; }
                     <div class="bt-taste-error-text" id="bt-taste-error-text"></div>
                     <button type="button" class="bt-taste-retry" id="bt-taste-retry" onclick="btRetryTasteReport()">다시 시도</button>
                 </div>
-                <div class="bt-taste-sign" id="bt-taste-sign"></div>
-                <!-- PR #73: 예시(티저) 모드에서만 보이는 전환 버튼 — 실제 책방 리포트에서는 숨김 -->
-                <button type="button" class="bt-taste-sample-cta" id="bt-taste-sample-cta" onclick="btTasteSampleCta()" style="display:none;"></button>
+                <!-- ④ 조용한 푸터 — 헤어라인 아래 서명 · 예시 모드 전환 버튼 -->
+                <div class="bt-taste-foot">
+                    <div class="bt-taste-sign" id="bt-taste-sign"></div>
+                    <button type="button" class="bt-taste-sample-cta" id="bt-taste-sample-cta" onclick="btTasteSampleCta()" style="display:none;"></button>
+                </div>
             </div>
             <button type="button" class="bt-taste-close" id="bt-taste-close" onclick="btCloseTasteReport()">닫기</button>
         </div>
