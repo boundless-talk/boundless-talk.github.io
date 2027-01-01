@@ -5122,7 +5122,7 @@ body.room-open #main-battery { display: none !important; }
             <div id="discover-tab-bookrooms">
                 <button type="button" class="disco-taste-teaser" id="disco-taste-teaser" onclick="btOpenTasteSample()" aria-haspopup="dialog" aria-controls="bt-taste-modal">
                     <span class="disco-taste-teaser-eyebrow" id="disco-taste-teaser-eyebrow">나의 독서 취향</span>
-                    <span class="disco-taste-teaser-copy" id="disco-taste-teaser-copy">읽은 책 3권만 넣으면 내 독서 취향을 한 장으로 정리해 드려요</span>
+                    <span class="disco-taste-teaser-copy" id="disco-taste-teaser-copy">읽은 책 3권만 넣어보세요! 취향을 정리해 드려요.</span>
                     <span class="disco-taste-teaser-cta" id="disco-taste-teaser-cta">둘러보기 →</span>
                 </button>
                 <section id="disco-bookrooms" style="display:none;" aria-labelledby="disco-bookrooms-title">
@@ -19738,7 +19738,7 @@ function btApplyTasteTeaserLang() {
     const isKo = btIsKo();
     const set = (id, text) => { const el = btEl(id); if (el) el.textContent = text; };
     set('disco-taste-teaser-eyebrow', isKo ? '나의 독서 취향' : 'MY READING TASTE');
-    set('disco-taste-teaser-copy', isKo ? '읽은 책 3권만 넣으면 내 독서 취향을 한 장으로 정리해 드려요' : 'Add 3 books to get a one-page portrait of your reading taste');
+    set('disco-taste-teaser-copy', isKo ? '읽은 책 3권만 넣어보세요! 취향을 정리해 드려요.' : 'Add 3 books you\'ve read! We\'ll capture your taste.');
     set('disco-taste-teaser-cta', isKo ? '둘러보기 →' : 'Take a look →');
 }
 
