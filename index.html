@@ -3278,6 +3278,10 @@ html[data-cute-mode="cute"] .bt-star-picker button { color: rgba(0,0,0,0.15); }
     padding: 0 0 92px; box-sizing: border-box; color: #E4D8C7;
 }
 html[data-cute-mode="cute"] #bt-visitor-screen { color: #2B2420; }
+/* PR #87: 왼쪽 가장자리 뒤로가기 스와이프 중에만 translateX 넛지 — 놓으면 제자리로 돌아온다 */
+#bt-visitor-screen { transition: transform 0.2s cubic-bezier(.22,1,.36,1); }
+#bt-visitor-screen.bt-visitor-swiping { transition: none; }
+@media (prefers-reduced-motion: reduce) { #bt-visitor-screen { transition: none; } }
 .bt-room-tools { display: flex; justify-content: flex-end; margin-bottom: 6px; }
 #bookhome-screen .bt-room-tools button,
 #bt-visitor-screen .bt-room-tools button { padding: 5px 10px; font-size: 11px; }
@@ -3320,6 +3324,14 @@ html[data-cute-mode="cute"] .bt-filter-chip.active { border-color: var(--accent-
 .bt-back-btn:active { opacity: 0.45; }
 .bt-back-btn:focus-visible { outline: 1px solid rgba(var(--accent-rgb),0.6); outline-offset: 2px; }
 html[data-cute-mode="cute"] .bt-back-btn { border-color: transparent; background: transparent; }
+/* PR #87: 방문 책방(#bt-visitor-screen) 뒤로가기 — 텍스트 대신 미니멀 < 셰브론(20px · stroke 1.5 · currentColor).
+   테두리·배경 없는 투명 버튼, 터치 영역 36×36, 왼쪽 글자 시작선(20px)에 맞춘다 */
+#bt-visitor-screen .bt-back-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 36px; min-height: 36px; padding: 8px; margin-left: -8px;
+    border: none; background: transparent; box-shadow: none; color: inherit;
+}
+#bt-visitor-screen .bt-back-btn .bt-back-chevron { display: block; width: 20px; height: 20px; }
 .bt-regular-btn {
     flex: 0 0 auto; width: auto; margin: 0; padding: 8px 4px; min-height: 36px; border-radius: 0;
     border: none; background: transparent; box-shadow: none;
@@ -4937,7 +4949,7 @@ body.room-open #main-battery { display: none !important; }
             </div>
         </div>
         <div class="bt-visitor-bar">
-            <button class="bt-back-btn" onclick="btCloseVisitor()" data-ko="← 돌아가기" data-en="← Back">← 돌아가기</button>
+            <button class="bt-back-btn" onclick="btCloseVisitor()" aria-label="돌아가기" data-aria-ko="돌아가기" data-aria-en="Back"><svg class="bt-back-chevron" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 5 8 12l7 7"/></svg></button>
             <button class="bt-regular-btn" id="bt-visitor-regular-btn" onclick="btToggleRegular()" aria-pressed="false">+ 단골 책방 추가</button>
         </div>
         <div class="bt-room-card">
@@ -6352,6 +6364,134 @@ body.room-open #main-battery { display: none !important; }
         document.addEventListener('touchcancel', cancel, { passive: true });
     }
     setupPullToRefresh();
+
+    // ══════════════════════════════════════════════════════════════════
+    // PR #87: 모바일 스와이프 내비게이션 (passive 터치 리스너만 사용 — 세로 스크롤 유지)
+    //  ① #bt-visitor-screen 왼쪽 가장자리(x ≤ 32px)에서 오른쪽으로 → btCloseVisitor()
+    //     (dx ≥ 70px · dx > |dy| × 1.4 · 드래그 중엔 화면을 살짝 translateX 넛지)
+    //  ② #discover-screen 가로 스와이프 → 책산책 ↔ 책방 ↔ 인기 ↔ 내 기록(끝에서 멈춤, 순환 없음)
+    //     (|dx| ≥ 65px · |dx| > |dy| × 1.6 · 왼쪽 가장자리 24px · 가로 스크롤 요소 안은 무시)
+    //  · 통화 중(room-open) · 모달/시트 · 꾸미기(btDecorEditing) · 입력 중 · 인트로/로그인 화면에선 비활성
+    // ══════════════════════════════════════════════════════════════════
+    function btSwipeBlocked() {
+        if (typeof btPtrBlocked === 'function' && btPtrBlocked()) return true;
+        if (document.body && document.body.classList && document.body.classList.contains('intro-open')) return true;
+        const intro = document.getElementById('intro-screen');
+        if (intro && intro.style && intro.style.display && intro.style.display !== 'none') return true;
+        const ae = document.activeElement;
+        if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.isContentEditable)) return true;
+        return false;
+    }
+    function btSwipeVisitorVisible() {
+        const vs = document.getElementById('bt-visitor-screen');
+        if (!vs || !vs.style) return false;
+        if (!vs.style.display || vs.style.display === 'none') return false;
+        if (typeof btVisitor !== 'undefined' && !btVisitor) return false;
+        return true;
+    }
+    function btSwipeDiscoverVisible() {
+        const tc = document.getElementById('talk-controls');
+        if (tc && tc.style && tc.style.display === 'none') return false;
+        const ds = document.getElementById('discover-screen');
+        if (!ds) return false;
+        if (ds.style && ds.style.display === 'none') return false;
+        if (btSwipeVisitorVisible()) return false;
+        const home = document.getElementById('bookhome-screen');
+        if (home && home.style && home.style.display === 'block') return false;
+        return true;
+    }
+    // UI 에 보이는 순서: 책산책 → 책방 → 인기 → 내 기록 ('scheduled' 는 하단 링크 없는 레거시 탭)
+    function btDiscoSwipeOrder() { return ['discover', 'bookrooms', 'trending', 'mycircles']; }
+    function btDiscoCurrentTab() {
+        const order = btDiscoSwipeOrder();
+        for (let i = 0; i < order.length; i++) {
+            const panel = document.getElementById('discover-tab-' + order[i]);
+            if (panel && panel.style && panel.style.display !== 'none') return order[i];
+        }
+        return null;
+    }
+    function setupBtSwipeNav() {
+        const BACK_EDGE = 32;   // 방문 화면 뒤로가기 — 왼쪽 가장자리 시작 영역(px)
+        const BACK_MIN_DX = 70; // 뒤로가기 최소 이동 거리(px)
+        const BACK_SLOPE = 1.4; // dx > |dy| × 1.4
+        const TAB_EDGE = 24;    // Discover — iOS 시스템 뒤로가기 제스처 영역(px)
+        const TAB_MIN_DX = 65;  // 탭 이동 최소 이동 거리(px)
+        const TAB_SLOPE = 1.6;  // |dx| > |dy| × 1.6
+        let mode = null;        // 'back' | 'tabs' | null
+        let startX = 0, startY = 0, lastX = 0, lastY = 0;
+        function resetNudge() {
+            const vs = document.getElementById('bt-visitor-screen');
+            if (!vs) return;
+            if (vs.classList) vs.classList.remove('bt-visitor-swiping');
+            if (vs.style) vs.style.transform = '';
+        }
+        document.addEventListener('touchstart', (e) => {
+            mode = null;
+            if (!e || !e.touches || e.touches.length !== 1) return;
+            if (btSwipeBlocked()) return;
+            const x = e.touches[0].clientX, y = e.touches[0].clientY;
+            lastX = x; lastY = y;
+            if (btSwipeVisitorVisible()) {
+                if (x <= BACK_EDGE) { mode = 'back'; startX = x; startY = y; }
+                return;
+            }
+            if (!btSwipeDiscoverVisible()) return;
+            if (x <= TAB_EDGE) return;
+            if (typeof btPtrInHorizontalScroller === 'function' && btPtrInHorizontalScroller(e.target)) return;
+            mode = 'tabs'; startX = x; startY = y;
+        }, { passive: true });
+        document.addEventListener('touchmove', (e) => {
+            if (!mode) return;
+            if (!e || !e.touches || e.touches.length !== 1) { mode = null; resetNudge(); return; }
+            if (btSwipeBlocked()) { mode = null; resetNudge(); return; }
+            const x = e.touches[0].clientX, y = e.touches[0].clientY;
+            lastX = x; lastY = y;
+            if (mode === 'back') {
+                const dx = x - startX, dy = y - startY;
+                const vs = document.getElementById('bt-visitor-screen');
+                if (vs && vs.style && dx > 0 && dx > Math.abs(dy)) {
+                    if (vs.classList) vs.classList.add('bt-visitor-swiping');
+                    vs.style.transform = 'translateX(' + Math.min(dx * 0.4, 72) + 'px)';
+                } else {
+                    resetNudge();
+                }
+            }
+        }, { passive: true });
+        document.addEventListener('touchend', (e) => {
+            if (!mode) return;
+            const m = mode;
+            mode = null;
+            const ct = (e && e.changedTouches && e.changedTouches.length) ? e.changedTouches[0] : null;
+            const x = ct ? ct.clientX : lastX;
+            const y = ct ? ct.clientY : lastY;
+            const dx = x - startX, dy = y - startY;
+            if (m === 'back') {
+                resetNudge();
+                if (dx >= BACK_MIN_DX && dx > Math.abs(dy) * BACK_SLOPE) {
+                    if (typeof btCloseVisitor === 'function') btCloseVisitor();
+                }
+                return;
+            }
+            if (m === 'tabs') {
+                if (btSwipeBlocked()) return;
+                if (Math.abs(dx) >= TAB_MIN_DX && Math.abs(dx) > Math.abs(dy) * TAB_SLOPE) {
+                    const order = btDiscoSwipeOrder();
+                    const cur = btDiscoCurrentTab();
+                    const i = order.indexOf(cur);
+                    if (i < 0) return;
+                    const next = dx < 0 ? i + 1 : i - 1; // 왼쪽 스와이프 = 다음 탭 · 오른쪽 = 이전 탭
+                    if (next >= 0 && next < order.length && typeof switchDiscoTab === 'function') {
+                        switchDiscoTab(order[next]);
+                    }
+                }
+            }
+        }, { passive: true });
+        document.addEventListener('touchcancel', () => {
+            if (mode === 'back') resetNudge();
+            mode = null;
+        }, { passive: true });
+    }
+    setupBtSwipeNav();
 
     // 서비스 워커 등록 (앱 로드 시)
     if ('serviceWorker' in navigator) {
@@ -20917,6 +21057,11 @@ function btApplyStaticLang() {
         document.querySelectorAll(scope + ' [data-ko]').forEach(el => {
             const v = isKo ? el.getAttribute('data-ko') : el.getAttribute('data-en');
             if (v != null) el.textContent = v;
+        });
+        // PR #87: < 셰브론처럼 텍스트 대신 아이콘을 가진 버튼은 textContent 를 덮어쓰지 않고 aria-label 만 바꾼다
+        document.querySelectorAll(scope + ' [data-aria-ko]').forEach(el => {
+            const v = isKo ? el.getAttribute('data-aria-ko') : el.getAttribute('data-aria-en');
+            if (v != null) el.setAttribute('aria-label', v);
         });
         document.querySelectorAll(scope + ' [data-ph-ko]').forEach(el => {
             const v = isKo ? el.getAttribute('data-ph-ko') : el.getAttribute('data-ph-en');
