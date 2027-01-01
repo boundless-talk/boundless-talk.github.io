@@ -2198,8 +2198,17 @@ color: #E4D8C7;
         .disco-bookrooms-titles { min-width: 0; }
         #disco-bookrooms-eyebrow { margin-bottom: 4px; text-align: left; font-size: 10.5px; letter-spacing: .12em; opacity: .75; }
         .disco-bookrooms-title { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; color: #E4D8C7; margin: 0; text-align: left; }
-        .disco-bookrooms-mine { width: auto; margin: 0; padding: 5px 10px; flex: none; font-size: 11px; font-weight: 700; line-height: 1.2; white-space: nowrap;
-            background: transparent; border: 1px solid rgba(var(--accent-rgb),.45); border-radius: 14px; color: var(--accent-text); cursor: pointer; }
+        /* PR #88: 중복 '내 책방' 버튼 자리 — 테두리·배경 없는 얇은 돋보기(15×15 · stroke 1.6) + '책방 찾기' */
+        .disco-bookrooms-search { width: auto; margin: 0; padding: 6px 2px 6px 6px; flex: none; display: inline-flex; align-items: center; gap: 5px;
+            background: transparent; border: none; border-radius: 0; box-shadow: none; color: rgba(228,216,199,.7);
+            font-size: 12px; font-weight: 600; letter-spacing: .01em; line-height: 1.2; white-space: nowrap; cursor: pointer;
+            -webkit-tap-highlight-color: transparent; transition: color .15s; margin-right: -2px; }
+        .disco-bookrooms-search:hover, .disco-bookrooms-search:active { color: #E4D8C7; }
+        .disco-bookrooms-search:focus-visible { outline: 1px solid rgba(var(--accent-rgb),.55); outline-offset: 2px; border-radius: 4px; }
+        .disco-bookrooms-search-ico { display: block; flex: none; width: 15px; height: 15px; }
+        html[data-cute-mode="cute"] .disco-bookrooms-search { color: rgba(43,36,32,.6); }
+        html[data-cute-mode="cute"] .disco-bookrooms-search:hover,
+        html[data-cute-mode="cute"] .disco-bookrooms-search:active { color: #2B2420; }
         .disco-bookrooms-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
         .disco-bookroom-card { position: relative; background: var(--dsurf); border: 1px solid var(--dbord); border-radius: 8px;
             padding: 14px 14px 12px; display: flex; flex-direction: column; gap: 8px; cursor: pointer; text-align: left; min-width: 0;
@@ -2232,7 +2241,6 @@ color: #E4D8C7;
         html[data-cute-mode="cute"] .disco-bookroom-reading.is-empty span { color: rgba(43,36,32,.4); }
         html[data-cute-mode="cute"] .disco-bookroom-count { color: rgba(43,36,32,.5); }
         html[data-cute-mode="cute"] .disco-bookroom-card,
-        html[data-cute-mode="cute"] .disco-bookrooms-mine,
         html[data-cute-mode="cute"] .disco-bookroom-reg { border-radius: 2px; }
         /* PR #44: 전용 책방 탭의 0곳 안내(빈 상태) — 빈 화면 대신 최소한의 문구 + CTA */
         .disco-bookrooms-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
@@ -2676,24 +2684,24 @@ html[data-cute-mode="cute"] .bt-room-card { background: #FFFFFF; border-color: r
 .bt-room-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
 .bt-room-card-head > div { flex: 1 1 auto; min-width: 0; }
 .bt-room-card-head > .bt-room-card-actions { flex: 0 0 auto; display: flex; align-items: center; gap: 2px; }
-/* 책방 정보 왼쪽의 돋보기 — 원형 테두리·배경 없이 아이콘만, 탭 영역은 32px 유지 */
-#bookhome-screen .bt-search-plain-btn {
-    flex: 0 0 auto; width: 32px; height: 32px; padding: 0; margin: 0;
-    display: inline-flex; align-items: center; justify-content: center;
-    background: transparent; border: none; box-shadow: none; border-radius: 0;
-    color: inherit; font-size: 14px; line-height: 1; cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-}
-#bookhome-screen .bt-search-plain-btn:active { transform: scale(0.92); }
 .bt-room-name { font-size: 16.5px; font-weight: 800; letter-spacing: -0.01em; word-break: keep-all; overflow-wrap: anywhere; }
 .bt-nickname { font-size: 12px; color: rgba(255,255,255,0.45); margin-top: 2px; overflow-wrap: anywhere; }
 html[data-cute-mode="cute"] .bt-nickname { color: rgba(43,36,32,0.45); }
+/* PR #88: '책방 정보' 텍스트 버튼 → 얇은 선 톱니바퀴 아이콘(19×19 · stroke 1.5 · currentColor).
+   테두리·배경 없는 투명 버튼, 터치 영역 36×36, 카드 오른쪽 글자선에 아이콘을 맞춘다 */
 .bt-edit-btn {
-    flex: 0 0 auto; width: auto; white-space: nowrap; margin-bottom: 0; font-size: 11px; font-weight: 600; padding: 5px 9px;
-    border-radius: 9px; border: 1px solid rgba(255,255,255,0.12);
-    background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.7); cursor: pointer;
+    flex: 0 0 auto; width: auto; min-width: 36px; min-height: 36px; padding: 6px; margin: 0 -6px 0 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    border: none; border-radius: 0; background: transparent; box-shadow: none;
+    color: rgba(255,255,255,0.6); cursor: pointer; -webkit-tap-highlight-color: transparent;
+    transition: color .15s;
 }
-html[data-cute-mode="cute"] .bt-edit-btn { border-color: rgba(0,0,0,0.12); background: rgba(0,0,0,0.03); color: rgba(43,36,32,0.6); }
+.bt-edit-btn:hover, .bt-edit-btn:active { color: #E4D8C7; }
+.bt-edit-btn:focus-visible { outline: 1px solid rgba(var(--accent-rgb),.55); outline-offset: 2px; border-radius: 4px; }
+.bt-edit-btn .bt-gear-ico { display: block; width: 19px; height: 19px; }
+html[data-cute-mode="cute"] .bt-edit-btn { color: rgba(43,36,32,0.55); }
+html[data-cute-mode="cute"] .bt-edit-btn:hover,
+html[data-cute-mode="cute"] .bt-edit-btn:active { color: #2B2420; }
 .bt-reading { margin-top: 11px; padding-top: 10px; border-top: 1px dashed rgba(255,255,255,0.09); }
 html[data-cute-mode="cute"] .bt-reading { border-top-color: rgba(0,0,0,0.09); }
 .bt-reading-label { font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; color: var(--accent-text); text-transform: uppercase; }
@@ -4876,8 +4884,7 @@ body.room-open #main-battery { display: none !important; }
                     <div class="bt-head-persona-row"><span class="bt-persona-badge bt-persona-btn" id="bt-own-head-persona" data-persona="prologue" role="button" tabindex="0" onclick="btOpenTasteReport('own')">프롤로그</span></div>
                 </div>
                 <div class="bt-room-card-actions">
-                    <button class="bt-search-plain-btn" id="bt-search-btn" onclick="btOpenSearchForRoom()" title="책으로 방 찾기" data-title-ko="책으로 방 찾기" data-title-en="Find a table by book">🔍</button>
-                    <button class="bt-edit-btn" id="bt-edit-profile-btn" onclick="btOpenProfileEdit()" data-ko="책방 정보" data-en="Bookroom info">책방 정보</button>
+                    <button class="bt-edit-btn" id="bt-edit-profile-btn" onclick="btOpenProfileEdit()" aria-label="책방 정보 수정" data-aria-ko="책방 정보 수정" data-aria-en="Edit bookroom"><svg class="bt-gear-ico" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
                 </div>
             </div>
             <div class="bt-reading">
@@ -5272,7 +5279,10 @@ body.room-open #main-battery { display: none !important; }
                             <div class="disco-eyebrow" id="disco-bookrooms-eyebrow">BOOKROOMS</div>
                             <h2 class="disco-bookrooms-title" id="disco-bookrooms-title">둘러볼 만한 책방</h2>
                         </div>
-                        <button type="button" class="disco-bookrooms-mine" id="disco-bookrooms-mine" onclick="btDiscoverBookroomMine()">내 책방 만들기</button>
+                        <button type="button" class="disco-bookrooms-search" id="disco-bookrooms-search" onclick="btOpenSearchForRoom()">
+                            <svg class="disco-bookrooms-search-ico" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4 20 20"/></svg>
+                            <span class="disco-bookrooms-search-label" id="disco-bookrooms-search-label">책방 찾기</span>
+                        </button>
                     </div>
                     <div class="disco-bookrooms-grid" id="disco-bookrooms-grid"></div>
                     <div class="disco-bookrooms-empty" id="disco-bookrooms-empty" style="display:none;">
@@ -19196,8 +19206,9 @@ function btRenderDiscoverBookrooms() {
     const titleEl = btEl('disco-bookrooms-title');
     if (titleEl) titleEl.textContent = isKo ? '둘러볼 만한 책방' : 'Bookrooms to wander';
     const mineLabel = isMember ? (isKo ? '내 책방' : 'My bookroom') : (isKo ? '내 책방 만들기' : 'Create my bookroom');
-    const mineBtn = btEl('disco-bookrooms-mine');
-    if (mineBtn) { mineBtn.textContent = mineLabel; mineBtn.style.display = ''; }
+    // PR #88: 헤더의 '내 책방' 버튼 자리는 '책방 찾기'(검색 모달)로 바뀌었다 — 라벨만 언어에 맞춘다
+    const searchLabelEl = btEl('disco-bookrooms-search-label');
+    if (searchLabelEl) searchLabelEl.textContent = isKo ? '책방 찾기' : 'Find';
     const emptyBox = btEl('disco-bookrooms-empty');
     const emptyText = btEl('disco-bookrooms-empty-text');
     const emptyBtn = btEl('disco-bookrooms-empty-btn');
@@ -19209,14 +19220,12 @@ function btRenderDiscoverBookrooms() {
         sec.style.display = 'flex';
         grid.style.display = 'none';
         grid.innerHTML = '';
-        if (mineBtn) mineBtn.style.display = 'none';
         if (emptyBox) emptyBox.style.display = 'flex';
         return;
     }
     sec.style.display = 'flex';
     grid.style.display = '';
     if (emptyBox) emptyBox.style.display = 'none';
-    if (mineBtn) mineBtn.style.display = '';
     grid.innerHTML = '';
     list.forEach(p => {
         const nick = String(p.nickname || '').trim();
