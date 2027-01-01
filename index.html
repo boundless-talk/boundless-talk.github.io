@@ -2988,17 +2988,19 @@ html[data-cute-mode="cute"] .bt-book-row { background: #FFFFFF; border-color: rg
 .bt-book-author { margin-top: 2px; font-size: 11px; color: rgba(255,255,255,0.42); }
 html[data-cute-mode="cute"] .bt-book-author { color: rgba(43,36,32,0.45); }
 /* 서점 보기(제휴 슬롯) — PR #63: 상세 모달 안쪽에만, 작고 조용한 아웃라인 필 + 흐린 고지 */
+/* PR #78: 제휴 필 한 단계 더 작게 — font-size 10px · padding 3px 9px · 옅은 1px 헤어라인 */
 .bt-book-store-link {
     display: inline-flex; align-items: center; width: auto;
-    margin-top: 10px; padding: 5px 10px; border-radius: 999px;
-    border: 1px solid rgba(228,216,199,0.30); background: transparent;
-    color: #E4D8C7; font-size: 11px; font-weight: 700; line-height: 1.2;
+    margin-top: 10px; padding: 3px 9px; border-radius: 999px;
+    border: 1px solid rgba(228,216,199,0.22); background: transparent;
+    color: #E4D8C7; font-size: 10px; font-weight: 700; line-height: 1.2;
     text-decoration: none; cursor: pointer;
 }
 .bt-book-store-link:active { opacity: 0.65; }
-html[data-cute-mode="cute"] .bt-book-store-link { border-color: rgba(35,54,71,0.22); color: #233647; }
+html[data-cute-mode="cute"] .bt-book-store-link { border-color: rgba(35,54,71,0.18); color: #233647; }
+/* PR #78: 공식 고지 문구는 그대로, 글자만 더 작고 흐리게 — 9px · line-height 1.35 · opacity 0.6 */
 .bt-affiliate-notice {
-    margin-top: 5px; font-size: 10px; line-height: 1.4; opacity: 0.72;
+    margin-top: 5px; font-size: 9px; line-height: 1.35; opacity: 0.6;
     color: rgba(255,255,255,0.56);
 }
 html[data-cute-mode="cute"] .bt-affiliate-notice { color: rgba(43,36,32,0.7); }
@@ -4393,6 +4395,19 @@ body.room-open #main-battery { display: none !important; }
         .mycircles-row-icon svg { display: block; width: 20px; height: 20px; }
         .mycircles-rejoin-btn { white-space: nowrap; }
 
+
+        /* ══════════════════════════════════════════════════════════════════
+           PR #78 — 책방 상단 헤더 카드 바깥 테두리·박스 배경 제거 (내 책방 · 방문 책방 공통 · 다크/라이트)
+           · .bt-room-card 의 1px 테두리 · #141414/#FFFFFF 박스 배경 · 그림자 제거 → 페이지 배경 위에 글자만 얹힌다
+           · 왼쪽 글자 시작선(margin 16 + padding 4 = 20px)을 위 ← 돌아가기 / + 단골 책방 추가(padding 4px)와 맞춤
+           · 안쪽 칭호 배지 · 단골손님/단골 책방 필 · 점선 구분선과 아래 책장/책갈피 탭은 그대로
+           ══════════════════════════════════════════════════════════════════ */
+        .bt-room-card,
+        html[data-cute-mode="dark"] .bt-room-card,
+        html[data-cute-mode="cute"] .bt-room-card {
+            background: transparent; border: none; box-shadow: none;
+            padding: 8px 4px 18px;
+        }
 
     </style>
 </head>
@@ -16064,8 +16079,8 @@ function btToast(msg) {
 const BT_AFFILIATE_CONFIG = {
     enabled: true, // 쿠팡 파트너스 간편링크 활성화 → 수수료 고지 문구 자동 노출
     provider: 'coupang',
-    labelKo: '쿠팡에서 보기',
-    labelEn: 'Shop on Coupang',
+    labelKo: '쿠팡으로 바로 읽어보기',
+    labelEn: 'Read on Coupang',
     noticeKo: '이 링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.',
     noticeEn: 'As a Coupang Partners affiliate, we earn a commission from qualifying purchases.',
     buildUrl: () => 'https://link.coupang.com/a/jTGBorHVUy'
