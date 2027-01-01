@@ -5012,7 +5012,7 @@ body.room-open #main-battery { display: none !important; }
                 </div>
                 <!-- PR #73: 첫 화면 AI 취향 리포트 미니 티저 — 누르면 예시 리포트 모달(서버·API 호출 0 · DB 쓰기 0) -->
                 <button type="button" class="disco-taste-teaser" id="disco-taste-teaser" onclick="btOpenTasteSample()" aria-haspopup="dialog" aria-controls="bt-taste-modal">
-                    <span class="disco-taste-teaser-eyebrow" id="disco-taste-teaser-eyebrow">AI 취향 리포트</span>
+                    <span class="disco-taste-teaser-eyebrow" id="disco-taste-teaser-eyebrow">독서 취향 리포트</span>
                     <span class="disco-taste-teaser-copy" id="disco-taste-teaser-copy">읽은 책 3권만 넣으면 내 독서 취향을 한 장으로 정리해 드려요</span>
                     <span class="disco-taste-teaser-cta" id="disco-taste-teaser-cta">예시 보기 →</span>
                 </button>
@@ -19542,7 +19542,7 @@ function btRenderTasteModal() {
         setText('bt-taste-loading-text', isKo ? '책장의 결을 읽고 있어요...' : 'Reading the grain of your shelf...');
     } else if (st.status === 'empty') {
         const left = Math.max(0, BT_TASTE_MIN_BOOKS - st.bookCount);
-        setText('bt-taste-empty-headline', isKo ? '책 3권이 모이면 AI 취향 리포트가 열려요.' : 'The AI taste report opens once three books gather.');
+        setText('bt-taste-empty-headline', isKo ? '책 3권이 모이면 독서 취향 리포트가 열려요.' : 'The reading taste report opens once three books gather.');
         setText('bt-taste-empty-sub', isKo
             ? '지금 책장에는 ' + st.bookCount + '권 · ' + left + '권만 더 담으면 열려요.'
             : st.bookCount + ' of 3 books on the shelf. Add ' + left + ' more to open it.');
@@ -19628,7 +19628,7 @@ function btTasteSampleCta() {
 function btApplyTasteTeaserLang() {
     const isKo = btIsKo();
     const set = (id, text) => { const el = btEl(id); if (el) el.textContent = text; };
-    set('disco-taste-teaser-eyebrow', isKo ? 'AI 취향 리포트' : 'AI TASTE REPORT');
+    set('disco-taste-teaser-eyebrow', isKo ? '독서 취향 리포트' : 'READING TASTE');
     set('disco-taste-teaser-copy', isKo ? '읽은 책 3권만 넣으면 내 독서 취향을 한 장으로 정리해 드려요' : 'Add 3 books to get a one-page portrait of your reading taste');
     set('disco-taste-teaser-cta', isKo ? '예시 보기 →' : 'See example →');
 }
