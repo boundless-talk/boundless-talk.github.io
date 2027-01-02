@@ -181,6 +181,10 @@
             from { opacity: 1; transform: translateY(0); }
             to { opacity: 0; transform: translateY(-20px); }
         }
+        /* PR #96: 모션 줄이기 설정에서는 인트로 페이드/이동 애니메이션을 끈다 */
+        @media (prefers-reduced-motion: reduce) {
+            #intro-screen.hide { animation: none; opacity: 0; }
+        }
         .intro-title {
         font-size: 38px;
         font-weight: 700;
@@ -3288,30 +3292,70 @@ html[data-cute-mode="cute"] .bt-star-picker button { color: rgba(0,0,0,0.15); }
 html[data-cute-mode="cute"] #bt-visitor-screen { color: #2B2420; }
 /* PR #87: 왼쪽 가장자리 뒤로가기 스와이프 중에만 translateX 넛지 — 놓으면 제자리로 돌아온다 */
 #bt-visitor-screen { transition: transform 0.2s cubic-bezier(.22,1,.36,1); }
-/* PR #93: 인터랙티브 스와이프 뒤로가기 — 드래그 중엔 transition 을 끄고 JS 가 translateX(dx) 를 1:1 로 맞춘다.
+/* PR #93: 인터랙티브 스와이프 뒤로가기 — 드래그 중엔 transition 을 끄고 JS 가 translate3d(dx,0,0) 를 1:1 로 맞춘다.
    놓으면 JS 가 인라인 transition(슬라이드 아웃 0.24s / 스프링백 0.26s)을 걸고, 끝나면 이 클래스와 인라인을 모두 지운다.
-   드래그·전환 중에만 왼쪽 가장자리에 옅은 그림자를 드리워 레이어가 떠 보이게 한다. */
+   드래그·전환 중에만 왼쪽 가장자리에 옅은 그림자를 드리워 레이어가 떠 보이게 한다.
+   PR #96: 상단 바(z 30)·푸터(z 40)·하단 탭(z 500)보다 위에 뜨는 전체 화면 고정 레이어(z 1002)로 만든다 —
+   화면을 translate3d 로 통째로 움직여 네이티브 iOS 뒤로가기처럼 한 겹으로 미끄러진다.
+   좌우 패딩을 body 패딩과 같게 둬(20px · 400px 이하 12px) 안쪽 내용 위치가 스와이프 전과 달라지지 않고,
+   .bt-topbar 의 음수 마진 블리드가 그대로 레이어 가장자리까지 닿는다. 내부 스크롤(scrollTop)로 보던 위치를 유지한다. */
 #bt-visitor-screen.bt-visitor-swiping {
     transition: none;
-    position: relative; z-index: 3;
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    width: 100%; max-width: 460px;
+    margin: 0 auto;
+    height: 100vh;
+    height: 100dvh;
+    padding: 0 20px 92px 20px;
+    overflow-x: hidden; overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    z-index: 1002;
     background: #0B0B0B;
     box-shadow: -10px 0 26px rgba(0,0,0,0.38);
     will-change: transform;
+    transform: translate3d(0,0,0);
+    backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    contain: layout paint style;
+    touch-action: pan-x;
 }
+#bt-visitor-screen.bt-visitor-swiping::-webkit-scrollbar { display: none; }
 html[data-cute-mode="cute"] #bt-visitor-screen.bt-visitor-swiping {
     background: #FAF8F4;
     box-shadow: -10px 0 26px rgba(43,36,32,0.16);
 }
+@media (max-width: 400px) {
+    #bt-visitor-screen.bt-visitor-swiping { padding-left: 12px; padding-right: 12px; }
+}
+/* PR #96: 스와이프 레이어가 떠 있는 동안 전역 크롬(설정·배터리 · 하단 탭 · 푸터 · 새로고침 인디케이터)을
+   잠시 감춰 두 화면 사이로 비집고 나오지 않게 한다 · 세로 스크롤/바운스/새로고침도 막는다 */
+body.bt-swiping {
+    overscroll-behavior-y: none;
+    touch-action: pan-x;
+}
+body.bt-swiping #post-login-footer,
+body.bt-swiping .bt-bottom-bar,
+body.bt-swiping .disco-navbar-cta,
+body.bt-swiping .lang-container,
+body.bt-swiping #bt-ptr {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
 /* PR #93: 뒤에 드러나는 복귀 화면(#discover-screen · #bookhome-screen) 미리보기 — 드래그 중에만 fixed 로 뒤에 깐다.
-   복귀 화면 스스로의 레이아웃(상단 바 음수 마진 블리드)을 자르지 않도록 overflow 는 열어 둔다(아래쪽은 뷰포트 밖). */
+   복귀 화면 스스로의 레이아웃(상단 바 음수 마진 블리드)을 자르지 않도록 overflow 는 열어 둔다(아래쪽은 뷰포트 밖).
+   PR #96: peek(z 1000) < scrim(z 1001) < visitor(z 1002) — 모두 전역 크롬(z 500 이하)보다 위에 깐다. */
 .bt-swipe-peek {
     position: fixed !important;
-    top: 0; height: 100vh;
-    pointer-events: none; z-index: 1; will-change: transform;
+    top: 0; height: 100vh; height: 100dvh;
+    pointer-events: none; z-index: 1000; will-change: transform;
+    backface-visibility: hidden; -webkit-backface-visibility: hidden;
 }
 #bt-visitor-swipe-scrim {
     position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-    background: #000; pointer-events: none; z-index: 2; will-change: opacity;
+    background: #000; pointer-events: none; z-index: 1001; will-change: opacity;
 }
 @media (prefers-reduced-motion: reduce) { #bt-visitor-screen { transition: none; } }
 .bt-room-tools { display: flex; justify-content: flex-end; margin-bottom: 6px; }
@@ -6437,6 +6481,12 @@ body.room-open #main-battery { display: none !important; }
         }
         return false;
     }
+    // PR #96: 스와이프 내비게이션(뒤로가기·탭 가로 스와이프)이 진행 중이면 당겨서 새로고침을 끈다
+    function btPtrSwipeActive() {
+        if (window.__btSwipeActive) return true;
+        if (document.body && document.body.classList && document.body.classList.contains('bt-swiping')) return true;
+        return false;
+    }
     function setupPullToRefresh() {
         const THRESHOLD = 72; // px — 이만큼 끌어내리면 놓을 때 새로고침
         const ptrEl = document.getElementById('bt-ptr');
@@ -6458,17 +6508,21 @@ body.room-open #main-battery { display: none !important; }
         }
         document.addEventListener('touchstart', (e) => {
             if (!e.touches || e.touches.length !== 1) { cancel(); return; }
-            if (window.scrollY > 0 || btPtrBlocked() || btPtrInHorizontalScroller(e.target)) { startY = null; return; }
+            if (window.scrollY > 0 || btPtrBlocked() || btPtrSwipeActive() || btPtrInHorizontalScroller(e.target)) { startY = null; return; }
+            // PR #96: 왼쪽 가장자리(스와이프 뒤로가기 시작 영역)에서 시작한 제스처는 당겨서 새로고침을 시작하지 않는다
+            if (e.touches[0].clientX <= 36) { startY = null; return; }
             startY = e.touches[0].clientY;
             startX = e.touches[0].clientX;
             armed = false;
         }, { passive: true });
         document.addEventListener('touchmove', (e) => {
             if (startY === null || !e.touches || !e.touches.length) return;
-            if (btPtrBlocked()) { cancel(); return; }
+            if (btPtrBlocked() || btPtrSwipeActive()) { cancel(); return; }
             const dy = e.touches[0].clientY - startY;
             const dx = e.touches[0].clientX - startX;
-            if (dy <= 0 || window.scrollY > 0 || Math.abs(dx) > dy) {
+            // PR #96: 가로 이동이 세로 이동보다 커지면(스와이프 뒤로가기·탭 가로 스와이프) 이 제스처는 완전히 중단한다
+            if (dy <= 0 || window.scrollY > 0 || Math.abs(dx) > Math.abs(dy)) {
+                startY = null;
                 armed = false;
                 setIndicator('off', 0);
                 return;
@@ -6482,14 +6536,18 @@ body.room-open #main-battery { display: none !important; }
             if (startY === null) return;
             const fire = armed;
             cancel();
-            if (fire) location.reload();
+            // PR #96: 스와이프가 진행 중이거나 막혀 있으면 새로고침하지 않는다
+            if (fire && !btPtrSwipeActive() && !btPtrBlocked()) location.reload();
         }, { passive: true });
         document.addEventListener('touchcancel', cancel, { passive: true });
     }
     setupPullToRefresh();
 
     // ══════════════════════════════════════════════════════════════════
-    // PR #87: 모바일 스와이프 내비게이션 (passive 터치 리스너만 사용 — 세로 스크롤 유지)
+    // PR #87: 모바일 스와이프 내비게이션 (세로 스크롤 유지 — PR #96 부터 touchmove 만 non-passive,
+    //         가로 드래그가 확정(locked)된 동안에만 preventDefault 로 아래 화면 스크롤/바운스/새로고침 차단)
+    //         · 드래그·전환 중 body.bt-swiping + window.__btSwipeActive 로 당겨서 새로고침(#bt-ptr)을 끈다
+    //         · 뒤로가기 중 #bt-visitor-screen 은 전역 상단/하단 크롬보다 위(z 1002)의 전체 화면 fixed 레이어
     //  ① #bt-visitor-screen 왼쪽 가장자리(x ≤ 32px)에서 오른쪽으로 → 인터랙티브 스와이프 뒤로가기 (PR #93)
     //     · 손가락 1:1 추적 translateX(dx) · 뒤에 복귀 화면(#discover-screen · #bookhome-screen)이
     //       패럴랙스(-28% → 0%)와 어두운 스크림으로 드러나고 왼쪽 가장자리에 옅은 그림자
@@ -6567,6 +6625,7 @@ body.room-open #main-battery { display: none !important; }
         let scrimEl = null;
         let endTimer = null, onTransEnd = null;
         let samples = [];                // 최근 { x, t } — 플릭 속도 계산
+        let savedScrollY = 0;            // PR #96: 스와이프 시작 전 페이지 스크롤 — 취소/복귀 때 제자리로 되돌린다
 
         function nowMs() { return (typeof Date !== 'undefined' && Date.now) ? Date.now() : 0; }
         function swipeVw() {
@@ -6574,6 +6633,13 @@ body.room-open #main-battery { display: none !important; }
         }
         function reduceMotion() {
             return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        }
+        // PR #96: 스와이프 내비게이션이 가로 제스처를 추적/전환하는 동안 공유 플래그 — 당겨서 새로고침이 끼어들지 않는다
+        function setSwipeFlag(on) {
+            window.__btSwipeActive = !!on;
+            const b = document.body;
+            if (!b || !b.classList) return;
+            if (on) b.classList.add('bt-swiping'); else b.classList.remove('bt-swiping');
         }
         function clearAnim() {
             const vs = document.getElementById('bt-visitor-screen');
@@ -6605,7 +6671,7 @@ body.room-open #main-battery { display: none !important; }
                 peek.style.width = width + 'px';
                 peek.style.maxWidth = 'none';
                 peek.style.margin = '0';
-                peek.style.height = '100vh';
+                peek.style.height = '100dvh';
                 peek.style.background = (document.documentElement && document.documentElement.getAttribute && document.documentElement.getAttribute('data-cute-mode') === 'cute') ? '#FAF8F4' : '#0B0B0B';
                 peek.style.transform = 'translate3d(' + (-BACK_PARALLAX * vw) + 'px,' + (-peekShiftY) + 'px,0)';
             }
@@ -6620,7 +6686,7 @@ body.room-open #main-battery { display: none !important; }
                     s.style.bottom = '0';
                     s.style.background = '#000';
                     s.style.pointerEvents = 'none';
-                    s.style.zIndex = '2';
+                    s.style.zIndex = '1001';
                     s.style.opacity = String(BACK_SCRIM);
                     if (document.body && document.body.appendChild) document.body.appendChild(s);
                     scrimEl = s;
@@ -6630,7 +6696,7 @@ body.room-open #main-battery { display: none !important; }
         function renderDrag(vs, dx) {
             const clamped = Math.max(0, Math.min(dx, vw));
             const p = vw ? (clamped / vw) : 0;
-            if (vs && vs.style) vs.style.transform = 'translateX(' + clamped + 'px)';
+            if (vs && vs.style) vs.style.transform = 'translate3d(' + clamped + 'px,0,0)';
             if (peekEl && peekEl.style) {
                 peekEl.style.transform = 'translate3d(' + (-BACK_PARALLAX * (1 - p) * vw) + 'px,' + (-peekShiftY) + 'px,0)';
             }
@@ -6639,6 +6705,7 @@ body.room-open #main-battery { display: none !important; }
         }
         function cleanup(vs) {
             clearAnim();
+            const restoreY = savedScrollY;
             if (vs) {
                 if (vs.classList) vs.classList.remove('bt-visitor-swiping');
                 if (vs.style) {
@@ -6647,6 +6714,7 @@ body.room-open #main-battery { display: none !important; }
                     vs.style.boxShadow = '';
                     vs.style.willChange = '';
                 }
+                if (vs.scrollTop !== undefined) { try { vs.scrollTop = 0; } catch (e) {} }
             }
             if (peekEl) {
                 if (peekEl.classList) peekEl.classList.remove('bt-swipe-peek');
@@ -6669,9 +6737,13 @@ body.room-open #main-battery { display: none !important; }
                 else if (scrimEl.remove) scrimEl.remove();
             }
             scrimEl = null; peekEl = null; peekPrevDisplay = ''; peekShiftY = 0;
+            setSwipeFlag(false);
             locked = false;
             animating = false;
             samples = [];
+            savedScrollY = 0;
+            // PR #96: 레이어를 걷어낸 같은 프레임에서 보던 스크롤 위치로 되돌린다(눈에 띄는 점프 없음)
+            if (restoreY && window && window.scrollTo) { try { window.scrollTo(0, restoreY); } catch (e) {} }
         }
         function waitEnd(vs, ms, done) {
             let fired = false;
@@ -6706,7 +6778,7 @@ body.room-open #main-battery { display: none !important; }
             }
             if (vs && vs.style) {
                 vs.style.transition = 'transform ' + BACK_OUT_MS + 'ms ' + BACK_EASE;
-                vs.style.transform = 'translateX(' + vw + 'px)';
+                vs.style.transform = 'translate3d(' + vw + 'px,0,0)';
             }
             waitEnd(vs, BACK_OUT_MS, () => {
                 cleanup(vs);
@@ -6726,7 +6798,7 @@ body.room-open #main-battery { display: none !important; }
             }
             if (vs && vs.style) {
                 vs.style.transition = 'transform ' + BACK_BACK_MS + 'ms ' + BACK_EASE;
-                vs.style.transform = 'translateX(0px)';
+                vs.style.transform = 'translate3d(0px,0,0)';
             }
             waitEnd(vs, BACK_BACK_MS, () => { cleanup(vs); });
         }
@@ -6745,6 +6817,7 @@ body.room-open #main-battery { display: none !important; }
             locked = false;
             samples = [];
             if (animating) return;
+            setSwipeFlag(false);   // 새 제스처 시작 — 이전 제스처의 가로 스와이프 플래그 정리
             if (!e || !e.touches || e.touches.length !== 1) return;
             if (btSwipeBlocked()) return;
             const x = e.touches[0].clientX, y = e.touches[0].clientY;
@@ -6761,21 +6834,32 @@ body.room-open #main-battery { display: none !important; }
             if (typeof btPtrInHorizontalScroller === 'function' && btPtrInHorizontalScroller(e.target)) return;
             mode = 'tabs'; startX = x; startY = y;
         }, { passive: true });
+        // PR #96: locked 일 때만 e.preventDefault() 로 아래 화면의 세로 스크롤/바운스/새로고침을 막는다.
+        //  · 리스너를 non-passive 로 등록하되 locked 가 아닌 동안에는 절대 preventDefault 하지 않으므로
+        //    평소 세로 스크롤은 그대로 부드럽게 동작한다.
+        //  · touch-action 은 제스처 시작 시점에 정해지므로(중간에 body.bt-swiping 을 붙여도 이 제스처엔 소용없음)
+        //    확정되는 순간과 그 이후의 touchmove 에서 직접 preventDefault 해야 iOS Safari 가 움직이지 않는다.
         document.addEventListener('touchmove', (e) => {
             if (!mode) return;
             if (!e || !e.touches || e.touches.length !== 1) {
                 if (mode === 'back' && locked) {
                     const vs = document.getElementById('bt-visitor-screen');
                     if (vs) springBack(vs); else cleanup(null);
-                } else { locked = false; samples = []; }
+                } else { locked = false; samples = []; setSwipeFlag(false); }
                 mode = null;
                 return;
             }
             const x = e.touches[0].clientX, y = e.touches[0].clientY;
             lastX = x; lastY = y;
-            if (mode === 'tabs') return;
+            if (mode === 'tabs') {
+                // PR #96: 탭 가로 스와이프 의도가 보이면 당겨서 새로고침이 끼어들지 않게 가로 스와이프 플래그만 세운다
+                const tdx = x - startX, tdy = y - startY;
+                if (Math.abs(tdx) > 8 && Math.abs(tdx) > Math.abs(tdy)) window.__btSwipeActive = true;
+                return;
+            }
             // mode === 'back'
             if (locked) {
+                if (e.cancelable && e.preventDefault) e.preventDefault();
                 samples.push({ x: x, t: nowMs() });
                 if (samples.length > 12) samples.shift();
                 renderDrag(document.getElementById('bt-visitor-screen'), x - startX);
@@ -6789,15 +6873,21 @@ body.room-open #main-battery { display: none !important; }
                 locked = true;
                 const vs = document.getElementById('bt-visitor-screen');
                 if (vs) {
-                    if (vs.classList) vs.classList.add('bt-visitor-swiping');
+                    // PR #96: 먼저 제스처를 가로로 확정하고(preventDefault) — 재배치 전에 크기를 재고 —
+                    // 전체 화면 fixed 레이어 + 내부 스크롤(scrollTop)로 보던 위치를 그대로 맞춘다
+                    savedScrollY = (window && window.scrollY) || 0;
                     prepPeek(vs);
+                    if (vs.classList) vs.classList.add('bt-visitor-swiping');
+                    if (vs.scrollTop !== undefined) { try { vs.scrollTop = savedScrollY; } catch (e) {} }
+                    setSwipeFlag(true);
+                    if (e.cancelable && e.preventDefault) e.preventDefault();
                     renderDrag(vs, dx);
                 }
             } else if ((Math.abs(dy) > 10 && Math.abs(dy) >= dx) || dx < -10) {
                 // 세로 스크롤이거나 왼쪽으로 움직임 — 뒤로가기 제스처 포기
                 mode = null; locked = false; samples = [];
             }
-        }, { passive: true });
+        }, { passive: false });
         document.addEventListener('touchend', (e) => {
             if (!mode) return;
             const m = mode;
@@ -6806,7 +6896,7 @@ body.room-open #main-battery { display: none !important; }
             const x = ct ? ct.clientX : lastX;
             const y = ct ? ct.clientY : lastY;
             if (m === 'back') {
-                if (!locked) { samples = []; return; }
+                if (!locked) { samples = []; window.__btSwipeActive = false; return; }
                 const vs = document.getElementById('bt-visitor-screen');
                 if (!vs) { cleanup(null); return; }
                 renderDrag(vs, x - startX);
@@ -6826,6 +6916,7 @@ body.room-open #main-battery { display: none !important; }
                 return;
             }
             const dx = x - startX, dy = y - startY;
+            window.__btSwipeActive = false;
             if (btSwipeBlocked()) return;
             if (Math.abs(dx) >= TAB_MIN_DX && Math.abs(dx) > Math.abs(dy) * TAB_SLOPE) {
                 const order = btDiscoSwipeOrder();
@@ -6847,6 +6938,7 @@ body.room-open #main-battery { display: none !important; }
             } else {
                 locked = false;
                 samples = [];
+                setSwipeFlag(false);
             }
         }, { passive: true });
     }
@@ -10076,7 +10168,7 @@ body.room-open #main-battery { display: none !important; }
     // 초기 상태 확정이 멈춰서 onAuthStateChanged가 아예 안 불릴 수 있음 — 그러면 로고/부제만
     // 보이고 로그인 버튼이 영영 안 뜨는 화면에 갇히게 되므로, 일정 시간 안에 응답이 없으면
     // 로그인 화면을 강제로 보여줌 (실제로 로그인돼 있었다면 뒤늦게 onAuthStateChanged가 불려 정상 전환됨)
-    // 1번 화면의 splash 영상(5초) + 자체 안전장치(7초)보다 넉넉히 뒤에 확인해야 영상 재생 중에 끊기지 않음
+    // 1번 화면의 splash 영상(PR #96 부터 최대 3초) + 자체 안전장치(3.6초)보다 넉넉히 뒤에 확인해야 재생 중에 끊기지 않음
     let _authStateResolved = false;
     setTimeout(() => {
         if (_authStateResolved) return;
@@ -13980,9 +14072,33 @@ database.ref('activeTopics/' + safeAgoraChannelId).on('value', snap => {
         document.getElementById('refund-modal').classList.add('active');
     }
 
+    // PR #96: 인트로(1번 화면)는 같은 탭(세션)에서 처음 한 번만 — 당겨서 새로고침 등으로 다시 열리면
+    // 스플래시를 한 프레임도 띄우지 않고 바로 앱/로그인 화면으로 간다(sessionStorage bt_intro_shown).
+    // 한 번 뜨면 최대 3초(BT_INTRO_MAX_MS)만 — 5초짜리 영상이 남아 있어도 3초 시점에 부드럽게 페이드 아웃한다.
+    const BT_INTRO_SESSION_KEY = 'bt_intro_shown';
+    const BT_INTRO_MAX_MS = 3000;
+    const BT_INTRO_FADE_MS = 500;
+    function btIntroAlreadyShown() {
+        try { return sessionStorage.getItem(BT_INTRO_SESSION_KEY) === '1'; } catch (e) { return false; }
+    }
+    function btIntroMarkShown() {
+        try { sessionStorage.setItem(BT_INTRO_SESSION_KEY, '1'); } catch (e) {}
+    }
+    function btIntroReduceMotion() {
+        try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; }
+    }
     // 인트로 화면 즉시 표시 — 스플래시 영상은 다크/큐트 테마에 맞는 버전으로 재생
     (function() {
         const intro = document.getElementById('intro-screen');
+        if (!intro) return;
+        if (btIntroAlreadyShown()) {
+            // 같은 탭에서 이미 인트로를 본 뒤의 새로고침 — 다시 띄우지 않고 바로 앱/로그인 화면으로
+            intro.style.display = 'none';
+            if (intro.classList) intro.classList.remove('hide');
+            document.body.classList.remove('intro-open');
+            return;
+        }
+        btIntroMarkShown();
         intro.style.display = 'flex';
         document.body.classList.add('intro-open');
         const splashVideo = document.getElementById('intro-splash-video');
@@ -13996,6 +14112,10 @@ database.ref('activeTopics/' + safeAgoraChannelId).on('value', snap => {
             tryPlaySplash();
             splashVideo.addEventListener('loadedmetadata', tryPlaySplash, { once: true });
         }
+        // 3초 상한 — 영상 길이(5초)와 무관하게 3초에 startFromIntro() 로 넘어가 페이드 아웃(0.5s)한다
+        setTimeout(() => {
+            if (intro.style.display !== 'none' && !intro.classList.contains('hide')) startFromIntro();
+        }, BT_INTRO_MAX_MS);
     })();
 
     // Render 서버 콜드스타트 방지 핑 (10분마다)
@@ -16207,11 +16327,17 @@ Request a refund within 14 days of subscribing for a full refund and immediate c
     function startFromIntro() {
         document.getElementById('intro-screen-2').classList.remove('active');
         const intro = document.getElementById('intro-screen');
+        // PR #96: 영상 onended · 3초 상한 타이머 · 안전장치 타이머가 겹쳐 불려도 전환은 한 번만
+        if (!intro || intro.style.display === 'none' || intro.classList.contains('hide')) return;
         intro.classList.add('hide');
         document.body.classList.remove('intro-open');
+        const fadeMs = btIntroReduceMotion() ? 0 : BT_INTRO_FADE_MS;
         // 인트로(1번 화면)가 완전히 사라진 뒤에 팝업을 띄워서, 1번 화면 위에 겹쳐 보이지 않게 함
         setTimeout(() => {
             intro.style.display = 'none';
+            // 페이드 아웃이 끝나면 영상을 멈춰 뒤에서 계속 재생되지 않게 한다
+            const splashVideo = document.getElementById('intro-splash-video');
+            if (splashVideo && typeof splashVideo.pause === 'function') { try { splashVideo.pause(); } catch (e) {} }
             // 둘러보기 세션은 인트로가 끝나는 이 순간, 로그인 화면 대신 방 목록(Discover)을 연다
             if (_pendingPreviewReveal) {
                 const revealPending = _pendingPreviewReveal;
@@ -16220,18 +16346,18 @@ Request a refund within 14 days of subscribing for a full refund and immediate c
                 return;
             }
             showEarly50PromoIfEligible();
-        }, 500);
+        }, fadeMs);
     }
 
     // 1번 화면(인트로) → 2번 화면(로그인) 자동 전환은 splash.mp4의 onended에서 처리됨(startFromIntro() 호출).
-    // 혹시 영상 자동재생이 막히거나(브라우저 정책) 로드가 안 되는 경우를 대비한 안전장치 — 영상 길이(5초)보다
-    // 넉넉히 뒤에 아직 1번 화면이면 강제로 다음 화면으로 넘김
+    // PR #96: 3초 상한 타이머가 어떤 이유로 못 돌았더라도 3.6초 뒤에는 넘어가게 하는 안전장치
+    // (이미 인트로를 건너뛴 새로고침에서는 display none 이라 아무 일도 하지 않는다)
     setTimeout(() => {
         const intro = document.getElementById('intro-screen');
         if (intro && intro.style.display !== 'none' && !intro.classList.contains('hide')) {
             startFromIntro();
         }
-    }, 7000);
+    }, 3600);
 
     // 로그인 화면(2번) 도달 시, 첫 50명 프로모션이 아직 남아있으면 안내 팝업 표시
     let early50PromoShown = false;
