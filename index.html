@@ -3288,7 +3288,31 @@ html[data-cute-mode="cute"] .bt-star-picker button { color: rgba(0,0,0,0.15); }
 html[data-cute-mode="cute"] #bt-visitor-screen { color: #2B2420; }
 /* PR #87: 왼쪽 가장자리 뒤로가기 스와이프 중에만 translateX 넛지 — 놓으면 제자리로 돌아온다 */
 #bt-visitor-screen { transition: transform 0.2s cubic-bezier(.22,1,.36,1); }
-#bt-visitor-screen.bt-visitor-swiping { transition: none; }
+/* PR #93: 인터랙티브 스와이프 뒤로가기 — 드래그 중엔 transition 을 끄고 JS 가 translateX(dx) 를 1:1 로 맞춘다.
+   놓으면 JS 가 인라인 transition(슬라이드 아웃 0.24s / 스프링백 0.26s)을 걸고, 끝나면 이 클래스와 인라인을 모두 지운다.
+   드래그·전환 중에만 왼쪽 가장자리에 옅은 그림자를 드리워 레이어가 떠 보이게 한다. */
+#bt-visitor-screen.bt-visitor-swiping {
+    transition: none;
+    position: relative; z-index: 3;
+    background: #0B0B0B;
+    box-shadow: -10px 0 26px rgba(0,0,0,0.38);
+    will-change: transform;
+}
+html[data-cute-mode="cute"] #bt-visitor-screen.bt-visitor-swiping {
+    background: #FAF8F4;
+    box-shadow: -10px 0 26px rgba(43,36,32,0.16);
+}
+/* PR #93: 뒤에 드러나는 복귀 화면(#discover-screen · #bookhome-screen) 미리보기 — 드래그 중에만 fixed 로 뒤에 깐다.
+   복귀 화면 스스로의 레이아웃(상단 바 음수 마진 블리드)을 자르지 않도록 overflow 는 열어 둔다(아래쪽은 뷰포트 밖). */
+.bt-swipe-peek {
+    position: fixed !important;
+    top: 0; height: 100vh;
+    pointer-events: none; z-index: 1; will-change: transform;
+}
+#bt-visitor-swipe-scrim {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    background: #000; pointer-events: none; z-index: 2; will-change: opacity;
+}
 @media (prefers-reduced-motion: reduce) { #bt-visitor-screen { transition: none; } }
 .bt-room-tools { display: flex; justify-content: flex-end; margin-bottom: 6px; }
 /* PR #89: '책방 꾸미기' 필 버튼 → 테두리·배경 없는 모노라인 슬라이더(──○──) + '꾸미기' (EN Customize).
@@ -3872,7 +3896,8 @@ html[data-cute-mode="cute"] .bt-taste-retry:focus-visible { outline-color: rgba(
 /* PR #92: 수정 배경을 왼쪽으로 16px 넓혀(padding-left) 앞 카드의 둥근 오른쪽 모서리(12px) 뒤
    빈틈까지 같은 배경이 이어지게 한다. 배경은 수정 버튼이 아니라 이 감싸는 상자에 한 겹만 칠한다
    — 다크 모드 반투명 rgba 를 두 겹 쌓으면 세로 이음선이 보인다. 버튼 너비(56+64=120)와 스와이프 거리는 그대로.
-   주인 전용 삭제 한 개(.single)일 때는 넓히지 않는다. */
+   PR #93: 주인 전용 삭제 한 개(.single)도 같은 방식으로 넓힌다 — 레드 배경(#C0392B)을 상자에 한 겹 칠하고
+   삭제 버튼은 투명하게 둬 모서리 뒤 빈틈까지 이어진다. 스와이프 폭(64px)은 그대로. */
 .bt-bookmark-actions {
     position: absolute; top: 1px; right: 1px; bottom: 1px; z-index: 1;
     display: flex; align-items: stretch; justify-content: flex-end;
@@ -3880,7 +3905,8 @@ html[data-cute-mode="cute"] .bt-taste-retry:focus-visible { outline-color: rgba(
     padding-left: 16px;
     background: rgba(228,216,199,0.16);
 }
-.bt-bookmark-actions.single { padding-left: 0; background: transparent; }
+.bt-bookmark-actions.single { padding-left: 16px; background: #C0392B; }
+.bt-bookmark-actions.single .bt-bookmark-del { background: transparent; }
 .bt-bookmark-act-btn {
     flex: 0 0 auto; width: 64px; min-width: 64px; height: 100%; min-height: 100%;
     padding: 0 4px; margin: 0; border: none; border-radius: 0;
@@ -3897,7 +3923,7 @@ html[data-cute-mode="cute"] .bt-taste-retry:focus-visible { outline-color: rgba(
 }
 html[data-cute-mode="cute"] .bt-bookmark-edit-btn { color: #233647; box-shadow: inset -1px 0 0 rgba(35,54,71,0.14); }
 html[data-cute-mode="cute"] .bt-bookmark-actions { background: #DCEAF5; }
-html[data-cute-mode="cute"] .bt-bookmark-actions.single { background: transparent; }
+html[data-cute-mode="cute"] .bt-bookmark-actions.single { background: #B3261E; }
 /* 삭제 = 레드/코랄 */
 .bt-bookmark-del { background: #C0392B; color: #FFFFFF; }
 html[data-cute-mode="cute"] .bt-bookmark-del { background: #B3261E; color: #FFFFFF; }
@@ -6417,8 +6443,11 @@ body.room-open #main-battery { display: none !important; }
 
     // ══════════════════════════════════════════════════════════════════
     // PR #87: 모바일 스와이프 내비게이션 (passive 터치 리스너만 사용 — 세로 스크롤 유지)
-    //  ① #bt-visitor-screen 왼쪽 가장자리(x ≤ 32px)에서 오른쪽으로 → btCloseVisitor()
-    //     (dx ≥ 70px · dx > |dy| × 1.4 · 드래그 중엔 화면을 살짝 translateX 넛지)
+    //  ① #bt-visitor-screen 왼쪽 가장자리(x ≤ 32px)에서 오른쪽으로 → 인터랙티브 스와이프 뒤로가기 (PR #93)
+    //     · 손가락 1:1 추적 translateX(dx) · 뒤에 복귀 화면(#discover-screen · #bookhome-screen)이
+    //       패럴랙스(-28% → 0%)와 어두운 스크림으로 드러나고 왼쪽 가장자리에 옅은 그림자
+    //     · dx > |dy| × 1.2 일 때 가로 드래그 확정(확정 후 세로 흔들림 무시) · 놓으면 뷰포트 35% 이상 또는
+    //       빠른 플릭(vx ≥ 0.45px/ms · dx ≥ 60px) → 0.24s 슬라이드 아웃 후 btCloseVisitor(), 아니면 0.26s 스프링백
     //  ② #discover-screen 가로 스와이프 → 책산책 ↔ 책방 ↔ 인기 ↔ 내 기록(끝에서 멈춤, 순환 없음)
     //     (|dx| ≥ 65px · |dx| > |dy| × 1.6 · 왼쪽 가장자리 24px · 가로 스크롤 요소 안은 무시)
     //  · 통화 중(room-open) · 모달/시트 · 꾸미기(btDecorEditing) · 입력 중 · 인트로/로그인 화면에선 비활성
@@ -6460,29 +6489,224 @@ body.room-open #main-battery { display: none !important; }
         }
         return null;
     }
+    // PR #93: 방문 화면 스와이프 뒤로가기에서 뒤에 드러날 복귀 화면 id — btCloseVisitor() 의 복귀 규칙과 같다.
+    // btVisitorReturnTo({ screen:'discover', tab } · { screen:'home' })는 읽기만 하고 건드리지 않는다.
+    function btSwipeReturnScreenId() {
+        const back = (typeof btVisitorReturnTo !== 'undefined') ? btVisitorReturnTo : null;
+        if (back && back.screen === 'discover') return 'discover-screen';
+        if (back && back.screen === 'home' && typeof btCanUseShelf === 'function' && btCanUseShelf()) return 'bookhome-screen';
+        return (typeof btCanUseShelf === 'function' && btCanUseShelf()) ? 'bookhome-screen' : 'discover-screen';
+    }
     function setupBtSwipeNav() {
-        const BACK_EDGE = 32;   // 방문 화면 뒤로가기 — 왼쪽 가장자리 시작 영역(px)
-        const BACK_MIN_DX = 70; // 뒤로가기 최소 이동 거리(px)
-        const BACK_SLOPE = 1.4; // dx > |dy| × 1.4
-        const TAB_EDGE = 24;    // Discover — iOS 시스템 뒤로가기 제스처 영역(px)
-        const TAB_MIN_DX = 65;  // 탭 이동 최소 이동 거리(px)
-        const TAB_SLOPE = 1.6;  // |dx| > |dy| × 1.6
-        let mode = null;        // 'back' | 'tabs' | null
+        const BACK_EDGE = 32;            // 방문 화면 뒤로가기 — 왼쪽 가장자리 시작 영역(px)
+        const BACK_SLOPE = 1.2;          // dx > |dy| × 1.2 일 때만 가로 드래그로 확정(PR #93)
+        const BACK_COMMIT_RATIO = 0.35;  // 뷰포트 폭의 35% 이상 끌고 놓으면 닫힘
+        const BACK_FLICK_VX = 0.45;      // px/ms — 오른쪽으로 빠른 플릭
+        const BACK_FLICK_MIN_DX = 60;    // 플릭으로 인정할 최소 이동(px)
+        const BACK_PARALLAX = 0.28;      // 뒤 복귀 화면 시작 오프셋 (-28% → 0%)
+        const BACK_SCRIM = 0.26;         // 드래그 시작 시 뒤 화면을 덮는 어둠
+        const BACK_OUT_MS = 240;         // 슬라이드 아웃 0.24s
+        const BACK_BACK_MS = 260;        // 스프링백 0.26s
+        const BACK_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
+        const TAB_EDGE = 24;             // Discover — iOS 시스템 뒤로가기 제스처 영역(px)
+        const TAB_MIN_DX = 65;           // 탭 이동 최소 이동 거리(px)
+        const TAB_SLOPE = 1.6;           // |dx| > |dy| × 1.6
+        let mode = null;                 // 'back' | 'tabs' | null
         let startX = 0, startY = 0, lastX = 0, lastY = 0;
-        function resetNudge() {
+        let locked = false;              // 가로 드래그 확정 — touchend 까지 세로 흔들림 무시
+        let animating = false;           // 슬라이드 아웃·스프링백 중 재터치 가드
+        let vw = 390;
+        let peekEl = null, peekPrevDisplay = '', peekShiftY = 0;
+        let scrimEl = null;
+        let endTimer = null, onTransEnd = null;
+        let samples = [];                // 최근 { x, t } — 플릭 속도 계산
+
+        function nowMs() { return (typeof Date !== 'undefined' && Date.now) ? Date.now() : 0; }
+        function swipeVw() {
+            return (window && window.innerWidth) || (document.documentElement && document.documentElement.clientWidth) || 390;
+        }
+        function reduceMotion() {
+            return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        }
+        function clearAnim() {
             const vs = document.getElementById('bt-visitor-screen');
-            if (!vs) return;
-            if (vs.classList) vs.classList.remove('bt-visitor-swiping');
-            if (vs.style) vs.style.transform = '';
+            if (onTransEnd && vs && vs.removeEventListener) { try { vs.removeEventListener('transitionend', onTransEnd); } catch (e) {} }
+            onTransEnd = null;
+            if (endTimer) { try { clearTimeout(endTimer); } catch (e) {} endTimer = null; }
+        }
+        // 드래그가 확정되면(locked) 뒤에 복귀 화면을 fixed 로 깔고 스크림을 만든다
+        function prepPeek(vs) {
+            vw = swipeVw();
+            const peek = document.getElementById(btSwipeReturnScreenId());
+            peekEl = null; peekPrevDisplay = ''; peekShiftY = 0;
+            if (peek && peek.style) {
+                peekEl = peek;
+                peekPrevDisplay = (typeof peek.style.display === 'string') ? peek.style.display : '';
+                // 내 책방 복귀(btShowHome)는 스크롤을 되돌리지 않으니 지금 스크롤만큼 미리 올려 맞춘다
+                if (peek.id === 'bookhome-screen' && window && window.scrollY) peekShiftY = window.scrollY;
+                let left = 0, width = vw;
+                try {
+                    if (vs && vs.getBoundingClientRect) {
+                        const r = vs.getBoundingClientRect();
+                        if (r && r.width) { left = r.left || 0; width = r.width; }
+                    }
+                } catch (e) {}
+                if (peek.classList) peek.classList.add('bt-swipe-peek');
+                peek.style.display = 'block';
+                peek.style.position = 'fixed';
+                peek.style.left = left + 'px';
+                peek.style.width = width + 'px';
+                peek.style.maxWidth = 'none';
+                peek.style.margin = '0';
+                peek.style.height = '100vh';
+                peek.style.background = (document.documentElement && document.documentElement.getAttribute && document.documentElement.getAttribute('data-cute-mode') === 'cute') ? '#FAF8F4' : '#0B0B0B';
+                peek.style.transform = 'translate3d(' + (-BACK_PARALLAX * vw) + 'px,' + (-peekShiftY) + 'px,0)';
+            }
+            if (!scrimEl && document.createElement) {
+                const s = document.createElement('div');
+                if (s && s.style) {
+                    s.id = 'bt-visitor-swipe-scrim';
+                    s.style.position = 'fixed';
+                    s.style.top = '0';
+                    s.style.left = '0';
+                    s.style.right = '0';
+                    s.style.bottom = '0';
+                    s.style.background = '#000';
+                    s.style.pointerEvents = 'none';
+                    s.style.zIndex = '2';
+                    s.style.opacity = String(BACK_SCRIM);
+                    if (document.body && document.body.appendChild) document.body.appendChild(s);
+                    scrimEl = s;
+                }
+            }
+        }
+        function renderDrag(vs, dx) {
+            const clamped = Math.max(0, Math.min(dx, vw));
+            const p = vw ? (clamped / vw) : 0;
+            if (vs && vs.style) vs.style.transform = 'translateX(' + clamped + 'px)';
+            if (peekEl && peekEl.style) {
+                peekEl.style.transform = 'translate3d(' + (-BACK_PARALLAX * (1 - p) * vw) + 'px,' + (-peekShiftY) + 'px,0)';
+            }
+            if (scrimEl && scrimEl.style) scrimEl.style.opacity = String(BACK_SCRIM * (1 - p));
+            return clamped;
+        }
+        function cleanup(vs) {
+            clearAnim();
+            if (vs) {
+                if (vs.classList) vs.classList.remove('bt-visitor-swiping');
+                if (vs.style) {
+                    vs.style.transition = '';
+                    vs.style.transform = '';
+                    vs.style.boxShadow = '';
+                    vs.style.willChange = '';
+                }
+            }
+            if (peekEl) {
+                if (peekEl.classList) peekEl.classList.remove('bt-swipe-peek');
+                if (peekEl.style) {
+                    peekEl.style.display = peekPrevDisplay || 'none';
+                    peekEl.style.position = '';
+                    peekEl.style.left = '';
+                    peekEl.style.width = '';
+                    peekEl.style.maxWidth = '';
+                    peekEl.style.margin = '';
+                    peekEl.style.height = '';
+                    peekEl.style.background = '';
+                    peekEl.style.transition = '';
+                    peekEl.style.transform = '';
+                }
+            }
+            if (scrimEl) {
+                if (scrimEl.style) scrimEl.style.transition = '';
+                if (scrimEl.parentNode && scrimEl.parentNode.removeChild) scrimEl.parentNode.removeChild(scrimEl);
+                else if (scrimEl.remove) scrimEl.remove();
+            }
+            scrimEl = null; peekEl = null; peekPrevDisplay = ''; peekShiftY = 0;
+            locked = false;
+            animating = false;
+            samples = [];
+        }
+        function waitEnd(vs, ms, done) {
+            let fired = false;
+            const run = () => {
+                if (fired) return;
+                fired = true;
+                clearAnim();
+                done();
+            };
+            onTransEnd = (ev) => {
+                if (ev && ev.target && ev.target !== vs) return;
+                if (ev && ev.propertyName && ev.propertyName !== 'transform') return;
+                run();
+            };
+            if (vs && vs.addEventListener) { try { vs.addEventListener('transitionend', onTransEnd); } catch (e) {} }
+            try { endTimer = setTimeout(run, ms + 80); } catch (e) { endTimer = null; }
+        }
+        function animateOut(vs) {
+            animating = true;
+            if (reduceMotion()) {
+                cleanup(vs);
+                if (typeof btCloseVisitor === 'function') btCloseVisitor();
+                return;
+            }
+            if (peekEl && peekEl.style) {
+                peekEl.style.transition = 'transform ' + BACK_OUT_MS + 'ms ' + BACK_EASE;
+                peekEl.style.transform = 'translate3d(0px,' + (-peekShiftY) + 'px,0)';
+            }
+            if (scrimEl && scrimEl.style) {
+                scrimEl.style.transition = 'opacity ' + BACK_OUT_MS + 'ms ' + BACK_EASE;
+                scrimEl.style.opacity = '0';
+            }
+            if (vs && vs.style) {
+                vs.style.transition = 'transform ' + BACK_OUT_MS + 'ms ' + BACK_EASE;
+                vs.style.transform = 'translateX(' + vw + 'px)';
+            }
+            waitEnd(vs, BACK_OUT_MS, () => {
+                cleanup(vs);
+                if (typeof btCloseVisitor === 'function') btCloseVisitor();
+            });
+        }
+        function springBack(vs) {
+            animating = true;
+            if (reduceMotion()) { cleanup(vs); return; }
+            if (peekEl && peekEl.style) {
+                peekEl.style.transition = 'transform ' + BACK_BACK_MS + 'ms ' + BACK_EASE;
+                peekEl.style.transform = 'translate3d(' + (-BACK_PARALLAX * vw) + 'px,' + (-peekShiftY) + 'px,0)';
+            }
+            if (scrimEl && scrimEl.style) {
+                scrimEl.style.transition = 'opacity ' + BACK_BACK_MS + 'ms ' + BACK_EASE;
+                scrimEl.style.opacity = String(BACK_SCRIM);
+            }
+            if (vs && vs.style) {
+                vs.style.transition = 'transform ' + BACK_BACK_MS + 'ms ' + BACK_EASE;
+                vs.style.transform = 'translateX(0px)';
+            }
+            waitEnd(vs, BACK_BACK_MS, () => { cleanup(vs); });
+        }
+        function velocityX(x, t) {
+            let ref = samples[0];
+            if (!ref) return 0;
+            for (let i = samples.length - 1; i >= 0; i--) {
+                if (t - samples[i].t >= 90) { ref = samples[i]; break; }
+            }
+            const dt = t - ref.t;
+            if (dt <= 0) return 0;
+            return (x - ref.x) / dt;
         }
         document.addEventListener('touchstart', (e) => {
             mode = null;
+            locked = false;
+            samples = [];
+            if (animating) return;
             if (!e || !e.touches || e.touches.length !== 1) return;
             if (btSwipeBlocked()) return;
             const x = e.touches[0].clientX, y = e.touches[0].clientY;
             lastX = x; lastY = y;
             if (btSwipeVisitorVisible()) {
-                if (x <= BACK_EDGE) { mode = 'back'; startX = x; startY = y; }
+                if (x <= BACK_EDGE) {
+                    mode = 'back'; startX = x; startY = y;
+                    samples.push({ x: x, t: nowMs() });
+                }
                 return;
             }
             if (!btSwipeDiscoverVisible()) return;
@@ -6492,19 +6716,39 @@ body.room-open #main-battery { display: none !important; }
         }, { passive: true });
         document.addEventListener('touchmove', (e) => {
             if (!mode) return;
-            if (!e || !e.touches || e.touches.length !== 1) { mode = null; resetNudge(); return; }
-            if (btSwipeBlocked()) { mode = null; resetNudge(); return; }
+            if (!e || !e.touches || e.touches.length !== 1) {
+                if (mode === 'back' && locked) {
+                    const vs = document.getElementById('bt-visitor-screen');
+                    if (vs) springBack(vs); else cleanup(null);
+                } else { locked = false; samples = []; }
+                mode = null;
+                return;
+            }
             const x = e.touches[0].clientX, y = e.touches[0].clientY;
             lastX = x; lastY = y;
-            if (mode === 'back') {
-                const dx = x - startX, dy = y - startY;
+            if (mode === 'tabs') return;
+            // mode === 'back'
+            if (locked) {
+                samples.push({ x: x, t: nowMs() });
+                if (samples.length > 12) samples.shift();
+                renderDrag(document.getElementById('bt-visitor-screen'), x - startX);
+                return;
+            }
+            if (btSwipeBlocked()) { mode = null; locked = false; samples = []; return; }
+            const dx = x - startX, dy = y - startY;
+            samples.push({ x: x, t: nowMs() });
+            if (samples.length > 12) samples.shift();
+            if (dx > 0 && dx > Math.abs(dy) * BACK_SLOPE) {
+                locked = true;
                 const vs = document.getElementById('bt-visitor-screen');
-                if (vs && vs.style && dx > 0 && dx > Math.abs(dy)) {
+                if (vs) {
                     if (vs.classList) vs.classList.add('bt-visitor-swiping');
-                    vs.style.transform = 'translateX(' + Math.min(dx * 0.4, 72) + 'px)';
-                } else {
-                    resetNudge();
+                    prepPeek(vs);
+                    renderDrag(vs, dx);
                 }
+            } else if ((Math.abs(dy) > 10 && Math.abs(dy) >= dx) || dx < -10) {
+                // 세로 스크롤이거나 왼쪽으로 움직임 — 뒤로가기 제스처 포기
+                mode = null; locked = false; samples = [];
             }
         }, { passive: true });
         document.addEventListener('touchend', (e) => {
@@ -6514,31 +6758,49 @@ body.room-open #main-battery { display: none !important; }
             const ct = (e && e.changedTouches && e.changedTouches.length) ? e.changedTouches[0] : null;
             const x = ct ? ct.clientX : lastX;
             const y = ct ? ct.clientY : lastY;
-            const dx = x - startX, dy = y - startY;
             if (m === 'back') {
-                resetNudge();
-                if (dx >= BACK_MIN_DX && dx > Math.abs(dy) * BACK_SLOPE) {
-                    if (typeof btCloseVisitor === 'function') btCloseVisitor();
+                if (!locked) { samples = []; return; }
+                const vs = document.getElementById('bt-visitor-screen');
+                if (!vs) { cleanup(null); return; }
+                renderDrag(vs, x - startX);
+                const clamped = Math.max(0, Math.min(x - startX, vw));
+                const vx = velocityX(x, nowMs());
+                const flick = vx >= BACK_FLICK_VX && clamped >= BACK_FLICK_MIN_DX;
+                const commit = (clamped / vw) >= BACK_COMMIT_RATIO || flick;
+                if (commit) {
+                    // 이미 뷰포트 끝까지 끌었으면 전환 없이 바로 닫는다 (같은 값이라 transitionend 가 안 옴)
+                    if (clamped >= vw) { cleanup(vs); if (typeof btCloseVisitor === 'function') btCloseVisitor(); }
+                    else animateOut(vs);
+                } else if (clamped <= 0) {
+                    cleanup(vs);
+                } else {
+                    springBack(vs);
                 }
                 return;
             }
-            if (m === 'tabs') {
-                if (btSwipeBlocked()) return;
-                if (Math.abs(dx) >= TAB_MIN_DX && Math.abs(dx) > Math.abs(dy) * TAB_SLOPE) {
-                    const order = btDiscoSwipeOrder();
-                    const cur = btDiscoCurrentTab();
-                    const i = order.indexOf(cur);
-                    if (i < 0) return;
-                    const next = dx < 0 ? i + 1 : i - 1; // 왼쪽 스와이프 = 다음 탭 · 오른쪽 = 이전 탭
-                    if (next >= 0 && next < order.length && typeof switchDiscoTab === 'function') {
-                        switchDiscoTab(order[next]);
-                    }
+            const dx = x - startX, dy = y - startY;
+            if (btSwipeBlocked()) return;
+            if (Math.abs(dx) >= TAB_MIN_DX && Math.abs(dx) > Math.abs(dy) * TAB_SLOPE) {
+                const order = btDiscoSwipeOrder();
+                const cur = btDiscoCurrentTab();
+                const i = order.indexOf(cur);
+                if (i < 0) return;
+                const next = dx < 0 ? i + 1 : i - 1; // 왼쪽 스와이프 = 다음 탭 · 오른쪽 = 이전 탭
+                if (next >= 0 && next < order.length && typeof switchDiscoTab === 'function') {
+                    switchDiscoTab(order[next]);
                 }
             }
         }, { passive: true });
         document.addEventListener('touchcancel', () => {
-            if (mode === 'back') resetNudge();
+            const wasBack = (mode === 'back');
             mode = null;
+            if (wasBack && locked) {
+                const vs = document.getElementById('bt-visitor-screen');
+                if (vs) springBack(vs); else cleanup(null);
+            } else {
+                locked = false;
+                samples = [];
+            }
         }, { passive: true });
     }
     setupBtSwipeNav();
