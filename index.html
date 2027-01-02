@@ -3345,14 +3345,25 @@ body.bt-swiping #bt-ptr {
     pointer-events: none !important;
 }
 /* PR #93: 뒤에 드러나는 복귀 화면(#discover-screen · #bookhome-screen) 미리보기 — 드래그 중에만 fixed 로 뒤에 깐다.
-   복귀 화면 스스로의 레이아웃(상단 바 음수 마진 블리드)을 자르지 않도록 overflow 는 열어 둔다(아래쪽은 뷰포트 밖).
-   PR #96: peek(z 1000) < scrim(z 1001) < visitor(z 1002) — 모두 전역 크롬(z 500 이하)보다 위에 깐다. */
+   PR #96: peek(z 1000) < scrim(z 1001) < visitor(z 1002) — 모두 전역 크롬(z 500 이하)보다 위에 깐다.
+   PR #97: peek 은 뷰포트 전체(0,0 · 100% × 100dvh)를 덮는 '내부 스크롤 레이어'다(!important 로 라이트 모드 #discover-screen 의 margin -12px · width calc(100%+24px) 를 덮는다). 복귀 화면이 제자리로 돌아왔을 때의
+   위치(#main-container 위 32px · body 좌우/위 여백 · 화면 자기 padding)를 prepPeek 이 인라인 padding 으로 옮겨 넣어
+   헤더·탭·카드가 정착 화면과 같은 y 에 놓인다(예전엔 top:0 으로 띄워 ~91px 위로 튀고 sticky 탭이 브랜드와 겹쳤다).
+   overflow-y:auto 라서 안쪽 sticky 헤더(.bt-topbar · .disco-navbar)와 홈 복귀의 스크롤 위치(scrollTop)도 그대로 재현된다. */
 .bt-swipe-peek {
     position: fixed !important;
-    top: 0; height: 100vh; height: 100dvh;
+    top: 0 !important; left: 0 !important; right: 0 !important;
+    width: 100% !important; max-width: none !important; margin: 0 !important;
+    height: 100vh; height: 100dvh;
+    box-sizing: border-box;
+    overflow-x: hidden; overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
     pointer-events: none; z-index: 1000; will-change: transform;
     backface-visibility: hidden; -webkit-backface-visibility: hidden;
 }
+.bt-swipe-peek::-webkit-scrollbar { display: none; }
 #bt-visitor-swipe-scrim {
     position: fixed; top: 0; left: 0; right: 0; bottom: 0;
     background: #000; pointer-events: none; z-index: 1001; will-change: opacity;
@@ -6555,6 +6566,9 @@ body.room-open #main-battery { display: none !important; }
     //       빠른 플릭(vx ≥ 0.45px/ms · dx ≥ 60px) → 0.24s 슬라이드 아웃 후 btCloseVisitor(), 아니면 0.26s 스프링백
     //  ② #discover-screen 가로 스와이프 → 책산책 ↔ 책방 ↔ 인기 ↔ 내 기록(끝에서 멈춤, 순환 없음)
     //     (|dx| ≥ 65px · |dx| > |dy| × 1.6 · 왼쪽 가장자리 24px · 가로 스크롤 요소 안은 무시)
+    //  · PR #97: 뒤에 드러나는 peek 은 정착 화면의 box 좌표(body·#main-container 여백)를 padding 으로 옮겨 깔아
+    //    미드 스와이프에서도 헤더·탭·내용이 정착 화면과 같은 y 에 놓인다 · 놓으면 btCloseVisitor 로 복귀 화면을 먼저 켜고
+    //    같은 동기 흐름에서 peek 레이어를 걷는다(위로 튀거나 놓을 때 스냅하던 끊김 제거)
     //  · 통화 중(room-open) · 모달/시트 · 꾸미기(btDecorEditing) · 입력 중 · 인트로/로그인 화면에선 비활성
     // ══════════════════════════════════════════════════════════════════
     function btSwipeBlocked() {
@@ -6621,7 +6635,7 @@ body.room-open #main-battery { display: none !important; }
         let locked = false;              // 가로 드래그 확정 — touchend 까지 세로 흔들림 무시
         let animating = false;           // 슬라이드 아웃·스프링백 중 재터치 가드
         let vw = 390;
-        let peekEl = null, peekPrevDisplay = '', peekShiftY = 0;
+        let peekEl = null, peekPrevDisplay = '';
         let scrimEl = null;
         let endTimer = null, onTransEnd = null;
         let samples = [];                // 최근 { x, t } — 플릭 속도 계산
@@ -6647,33 +6661,82 @@ body.room-open #main-battery { display: none !important; }
             onTransEnd = null;
             if (endTimer) { try { clearTimeout(endTimer); } catch (e) {} endTimer = null; }
         }
+        // PR #97: 복귀 화면(peek)이 제자리로 돌아왔을 때 놓일 '문서 좌표'를 잰다.
+        //  · discover 복귀는 btCloseVisitor 가 body.bt-home-open 을 떼므로(body 좌우/위 여백 · #main-container padding-top 32px 회복)
+        //    그 정착 상태로 잠깐 돌려 재고 곧바로 되돌린다 — 화면을 그리기 전 같은 동기 흐름이라 깜빡임 없음.
+        //  · bookhome 복귀는 body.bt-home-open 이 그대로라 지금이 곧 정착 상태다(상단 여백 0).
+        function measurePeekSettled(peek, returnId, vs) {
+            const isDiscover = returnId === 'discover-screen';
+            const body = document.body;
+            const prevDisplay = (peek.style && typeof peek.style.display === 'string') ? peek.style.display : '';
+            // PR #97b: 아직 fixed 로 바꾸기 전인 방문 화면(vs)이 흐름에 남아 peek 를 밀어내지 않게 잠깐 감춘다
+            const prevVsDisplay = (vs && vs.style && typeof vs.style.display === 'string') ? vs.style.display : '';
+            const hadHomeOpen = !!(body && body.classList && body.classList.contains('bt-home-open'));
+            const sy = (window && window.scrollY) || 0;
+            const sx = (window && window.scrollX) || 0;
+            if (vs && vs.style) vs.style.display = 'none';
+            if (isDiscover && hadHomeOpen && body.classList) body.classList.remove('bt-home-open');
+            let out = { top: 0, left: 0, right: vw, width: vw, padTop: isDiscover ? 12 : 0, padLeft: 0, padRight: 0 };
+            try {
+                peek.style.display = 'block';
+                // 화면 자기 padding — 라이트(cute) #discover-screen 은 좌우 12px · margin -12px · width calc(100%+24px) 로 몸통 밖으로 12px 삐져나와 있어
+                // 그 padding 까지 더해야 안쪽 내용 좌표가 정착 화면과 같아진다(다크는 좌우 0)
+                try {
+                    if (window && typeof window.getComputedStyle === 'function') {
+                        const cs = window.getComputedStyle(peek);
+                        if (cs) {
+                            const pt = parseFloat(cs.paddingTop), pl = parseFloat(cs.paddingLeft), pr = parseFloat(cs.paddingRight);
+                            if (isFinite(pt)) out.padTop = pt;
+                            if (isFinite(pl)) out.padLeft = pl;
+                            if (isFinite(pr)) out.padRight = pr;
+                        }
+                    }
+                } catch (e) {}
+                if (peek.getBoundingClientRect) {
+                    const b = peek.getBoundingClientRect();
+                    if (b && b.width) {
+                        out.top = (b.top || 0) + sy;
+                        out.left = (b.left || 0) + sx;
+                        out.right = (b.left || 0) + (b.width || 0) + sx;
+                        out.width = b.width || 0;
+                    }
+                }
+            } catch (e) {}
+            peek.style.display = prevDisplay;
+            if (vs && vs.style) vs.style.display = prevVsDisplay;
+            if (isDiscover && hadHomeOpen && body.classList) body.classList.add('bt-home-open');
+            return out;
+        }
         // 드래그가 확정되면(locked) 뒤에 복귀 화면을 fixed 로 깔고 스크림을 만든다
         function prepPeek(vs) {
             vw = swipeVw();
-            const peek = document.getElementById(btSwipeReturnScreenId());
-            peekEl = null; peekPrevDisplay = ''; peekShiftY = 0;
+            const returnId = btSwipeReturnScreenId();
+            const peek = document.getElementById(returnId);
+            peekEl = null; peekPrevDisplay = '';
             if (peek && peek.style) {
                 peekEl = peek;
                 peekPrevDisplay = (typeof peek.style.display === 'string') ? peek.style.display : '';
-                // 내 책방 복귀(btShowHome)는 스크롤을 되돌리지 않으니 지금 스크롤만큼 미리 올려 맞춘다
-                if (peek.id === 'bookhome-screen' && window && window.scrollY) peekShiftY = window.scrollY;
-                let left = 0, width = vw;
-                try {
-                    if (vs && vs.getBoundingClientRect) {
-                        const r = vs.getBoundingClientRect();
-                        if (r && r.width) { left = r.left || 0; width = r.width; }
-                    }
-                } catch (e) {}
+                const isDiscover = returnId === 'discover-screen';
+                let rect = { top: 0, left: 0, right: vw, width: vw, padTop: isDiscover ? 12 : 0, padLeft: 0, padRight: 0 };
+                try { rect = measurePeekSettled(peek, returnId, vs); } catch (e) {}
+                // 정착 화면의 내용 좌표를 peek(padding-box 0,0 · 100% × 100dvh) 안 여백으로 옮긴다:
+                //  · 좌/우 = body 좌우 여백(+ 가운데 정렬 오프셋) + 화면 자기 좌우 padding(cute discover 12px · 다크 0)
+                //  · 위 = body 위 여백 + #main-container padding-top + 화면 자기 padding-top(discover 12 · bookhome 0)
+                //  · 아래는 discover 150px / bookhome 92px(보이는 위치와 무관한 끝 여백)
+                const padL = Math.max(0, rect.left) + (rect.padLeft || 0);
+                const padR = Math.max(0, vw - rect.right) + (rect.padRight || 0);
+                const padT = Math.max(0, rect.top) + (rect.padTop || 0);
                 if (peek.classList) peek.classList.add('bt-swipe-peek');
                 peek.style.display = 'block';
-                peek.style.position = 'fixed';
-                peek.style.left = left + 'px';
-                peek.style.width = width + 'px';
-                peek.style.maxWidth = 'none';
-                peek.style.margin = '0';
-                peek.style.height = '100dvh';
+                peek.style.paddingTop = Math.round(padT * 100) / 100 + 'px';
+                peek.style.paddingLeft = Math.round(padL * 100) / 100 + 'px';
+                peek.style.paddingRight = Math.round(padR * 100) / 100 + 'px';
+                peek.style.paddingBottom = (isDiscover ? 150 : 92) + 'px';
                 peek.style.background = (document.documentElement && document.documentElement.getAttribute && document.documentElement.getAttribute('data-cute-mode') === 'cute') ? '#FAF8F4' : '#0B0B0B';
-                peek.style.transform = 'translate3d(' + (-BACK_PARALLAX * vw) + 'px,' + (-peekShiftY) + 'px,0)';
+                // 내 책방 복귀(btShowHome)는 창 스크롤을 되돌리지 않으니, 보던 스크롤을 레이어 내부 스크롤로 옮긴다(discover 는 항상 0)
+                const keepY = isDiscover ? 0 : ((window && window.scrollY) || 0);
+                if (peek.scrollTop !== undefined) { try { peek.scrollTop = keepY; } catch (e) {} }
+                peek.style.transform = 'translate3d(' + (-BACK_PARALLAX * vw) + 'px,0,0)';
             }
             if (!scrimEl && document.createElement) {
                 const s = document.createElement('div');
@@ -6698,14 +6761,16 @@ body.room-open #main-battery { display: none !important; }
             const p = vw ? (clamped / vw) : 0;
             if (vs && vs.style) vs.style.transform = 'translate3d(' + clamped + 'px,0,0)';
             if (peekEl && peekEl.style) {
-                peekEl.style.transform = 'translate3d(' + (-BACK_PARALLAX * (1 - p) * vw) + 'px,' + (-peekShiftY) + 'px,0)';
+                peekEl.style.transform = 'translate3d(' + (-BACK_PARALLAX * (1 - p) * vw) + 'px,0,0)';
             }
             if (scrimEl && scrimEl.style) scrimEl.style.opacity = String(BACK_SCRIM * (1 - p));
             return clamped;
         }
-        function cleanup(vs) {
+        // restoreOverride: 커밋으로 닫을 때 btCloseVisitor 가 이미 scrollTo(0,0) 를 끝낸 discover 복귀는 0 을 넘겨
+        //   다시 창 스크롤을 되돌리지 않게 한다(undefined 면 savedScrollY 복원 — 스프링백·홈 복귀)
+        function cleanup(vs, restoreOverride) {
             clearAnim();
-            const restoreY = savedScrollY;
+            const restoreY = (restoreOverride !== undefined) ? restoreOverride : savedScrollY;
             if (vs) {
                 if (vs.classList) vs.classList.remove('bt-visitor-swiping');
                 if (vs.style) {
@@ -6720,15 +6785,14 @@ body.room-open #main-battery { display: none !important; }
                 if (peekEl.classList) peekEl.classList.remove('bt-swipe-peek');
                 if (peekEl.style) {
                     peekEl.style.display = peekPrevDisplay || 'none';
-                    peekEl.style.position = '';
-                    peekEl.style.left = '';
-                    peekEl.style.width = '';
-                    peekEl.style.maxWidth = '';
-                    peekEl.style.margin = '';
-                    peekEl.style.height = '';
+                    peekEl.style.paddingTop = '';
+                    peekEl.style.paddingLeft = '';
+                    peekEl.style.paddingRight = '';
+                    peekEl.style.paddingBottom = '';
                     peekEl.style.background = '';
                     peekEl.style.transition = '';
                     peekEl.style.transform = '';
+                    if (peekEl.scrollTop !== undefined) { try { peekEl.scrollTop = 0; } catch (e) {} }
                 }
             }
             if (scrimEl) {
@@ -6736,7 +6800,7 @@ body.room-open #main-battery { display: none !important; }
                 if (scrimEl.parentNode && scrimEl.parentNode.removeChild) scrimEl.parentNode.removeChild(scrimEl);
                 else if (scrimEl.remove) scrimEl.remove();
             }
-            scrimEl = null; peekEl = null; peekPrevDisplay = ''; peekShiftY = 0;
+            scrimEl = null; peekEl = null; peekPrevDisplay = '';
             setSwipeFlag(false);
             locked = false;
             animating = false;
@@ -6761,16 +6825,22 @@ body.room-open #main-battery { display: none !important; }
             if (vs && vs.addEventListener) { try { vs.addEventListener('transitionend', onTransEnd); } catch (e) {} }
             try { endTimer = setTimeout(run, ms + 80); } catch (e) { endTimer = null; }
         }
+        // PR #97: 커밋으로 닫을 때 — 복귀 화면을 '먼저' 제자리(정착 상태)에 켜고, 같은 동기 흐름 안에서 peek 레이어를 걷는다.
+        //  · peek 은 정착 좌표와 1px 도 다르지 않으므로 켜지는 순간에도 점프·빈 프레임이 없다
+        //  · btCloseVisitor 가 btVisitorReturnTo 를 비우므로 discover 복귀 여부는 그 전에 읽는다
+        function finishClose(vs) {
+            const toDiscover = (btSwipeReturnScreenId() === 'discover-screen');
+            if (typeof btCloseVisitor === 'function') btCloseVisitor();
+            // btCloseVisitor 가 방금 복귀 화면을 켰다(display block) — cleanup 이 도로 숨기지 않게 그대로 둔다
+            if (peekEl) peekPrevDisplay = 'block';
+            cleanup(vs, toDiscover ? 0 : undefined);
+        }
         function animateOut(vs) {
             animating = true;
-            if (reduceMotion()) {
-                cleanup(vs);
-                if (typeof btCloseVisitor === 'function') btCloseVisitor();
-                return;
-            }
+            if (reduceMotion()) { finishClose(vs); return; }
             if (peekEl && peekEl.style) {
                 peekEl.style.transition = 'transform ' + BACK_OUT_MS + 'ms ' + BACK_EASE;
-                peekEl.style.transform = 'translate3d(0px,' + (-peekShiftY) + 'px,0)';
+                peekEl.style.transform = 'translate3d(0px,0,0)';
             }
             if (scrimEl && scrimEl.style) {
                 scrimEl.style.transition = 'opacity ' + BACK_OUT_MS + 'ms ' + BACK_EASE;
@@ -6780,17 +6850,14 @@ body.room-open #main-battery { display: none !important; }
                 vs.style.transition = 'transform ' + BACK_OUT_MS + 'ms ' + BACK_EASE;
                 vs.style.transform = 'translate3d(' + vw + 'px,0,0)';
             }
-            waitEnd(vs, BACK_OUT_MS, () => {
-                cleanup(vs);
-                if (typeof btCloseVisitor === 'function') btCloseVisitor();
-            });
+            waitEnd(vs, BACK_OUT_MS, () => { finishClose(vs); });
         }
         function springBack(vs) {
             animating = true;
             if (reduceMotion()) { cleanup(vs); return; }
             if (peekEl && peekEl.style) {
                 peekEl.style.transition = 'transform ' + BACK_BACK_MS + 'ms ' + BACK_EASE;
-                peekEl.style.transform = 'translate3d(' + (-BACK_PARALLAX * vw) + 'px,' + (-peekShiftY) + 'px,0)';
+                peekEl.style.transform = 'translate3d(' + (-BACK_PARALLAX * vw) + 'px,0,0)';
             }
             if (scrimEl && scrimEl.style) {
                 scrimEl.style.transition = 'opacity ' + BACK_BACK_MS + 'ms ' + BACK_EASE;
@@ -6906,7 +6973,7 @@ body.room-open #main-battery { display: none !important; }
                 const commit = (clamped / vw) >= BACK_COMMIT_RATIO || flick;
                 if (commit) {
                     // 이미 뷰포트 끝까지 끌었으면 전환 없이 바로 닫는다 (같은 값이라 transitionend 가 안 옴)
-                    if (clamped >= vw) { cleanup(vs); if (typeof btCloseVisitor === 'function') btCloseVisitor(); }
+                    if (clamped >= vw) finishClose(vs);
                     else animateOut(vs);
                 } else if (clamped <= 0) {
                     cleanup(vs);
@@ -21721,7 +21788,8 @@ function btRefreshTexts() {
 // PR #94 — 시간대별 2초 인사 오버레이
 // · 사이트를 열면(자동 로그인 포함) 지금 시간대에 맞는 인사가 2초쯤 떴다가 사라진다
 // · 로그인한 실제 계정만(게스트·둘러보기·로그아웃 제외) · 탭(세션)당 1회 sessionStorage
-// · 문구는 현재 언어(ko/en) · 이름은 내 책방 닉네임 → displayName → 이름 없이
+// · 문구는 현재 언어(ko/en) · 이름은 내 책방 닉네임(btProfile.nickname) 또는 같은 uid 의 책방 닉네임 캐시 → 이름 없이
+//   PR #97: Google 계정 이름(auth.currentUser.displayName)은 절대 쓰지 않는다 — 실명이 인사에 새던 버그
 // · 모든 문구는 textContent 로만 넣는다(innerHTML 금지) · 아무 곳이나 누르면 바로 닫힘
 // PR #95 — 메인 화면 번쩍임 제거
 // · 인사를 띄우기로 한 그 순간 불투명 막(#0B0B0B / #FAF8F4)을 먼저 덮는다 · 메인 화면 위로 페이드 인하지 않음
@@ -21761,25 +21829,32 @@ function btGreetingCleanName(raw) {
     return s.slice(0, 20);
 }
 
-// PR #95 — 마지막으로 확인한 내 책방 닉네임 · 같은 계정(uid)일 때만 돌려준다
+// PR #95 · #97 — 마지막으로 확인한 '내 책방 닉네임' · 같은 계정(uid)이고 내 책방에서 온 캐시(src:'profile')일 때만 돌려준다.
+//  · PR #97: 예전 캐시에는 displayName(Google 실명)이 섞여 있을 수 있어 src 가 없으면 믿지 않고 바로 지운다
 function btGreetingReadCachedName() {
     try {
-        const saved = JSON.parse(localStorage.getItem(BT_GREETING_NAME_KEY) || 'null');
-        if (!saved || typeof saved !== 'object') return '';
+        const raw = localStorage.getItem(BT_GREETING_NAME_KEY);
+        if (!raw) return '';
+        let saved = null;
+        try { saved = JSON.parse(raw); } catch (e) { saved = null; }
+        if (!saved || typeof saved !== 'object' || saved.src !== 'profile') {
+            try { localStorage.removeItem(BT_GREETING_NAME_KEY); } catch (e) {}
+            return '';
+        }
         const u = (typeof auth !== 'undefined' && auth) ? auth.currentUser : null;
-        if (!u || !u.uid || saved.uid !== u.uid) return '';
+        if (!u || !u.uid || u.isAnonymous || saved.uid !== u.uid) return '';
         return btGreetingCleanName(saved.name);
     } catch (e) { return ''; }
 }
 
-// 프로필 닉네임이 들어오면 로그아웃 전까지 기억해 둔다 (다른 계정은 uid 가 달라 쓰지 않는다)
+// 내 책방 닉네임(btProfile.nickname)이 들어오면 로그아웃 전까지 기억해 둔다 (다른 계정은 uid 가 달라 쓰지 않는다)
 function btGreetingCacheName(raw) {
     const name = btGreetingCleanName(raw);
     if (!name) return;
     try {
         const u = (typeof auth !== 'undefined' && auth) ? auth.currentUser : null;
         if (!u || !u.uid || u.isAnonymous) return;
-        localStorage.setItem(BT_GREETING_NAME_KEY, JSON.stringify({ uid: u.uid, name: name }));
+        localStorage.setItem(BT_GREETING_NAME_KEY, JSON.stringify({ uid: u.uid, name: name, src: 'profile' }));
     } catch (e) {}
 }
 
@@ -21788,19 +21863,15 @@ function btGreetingForgetName() {
     try { localStorage.removeItem(BT_GREETING_NAME_KEY); } catch (e) {}
 }
 
-// 내 책방 닉네임 → displayName → 기억해 둔 닉네임(같은 uid) 순서로 이름을 찾는다 (아직이면 빈 문자열)
+// 내 책방 닉네임(btProfile.nickname) → 기억해 둔 내 책방 닉네임(같은 uid · src:'profile') 순서로만 이름을 찾는다 (아직이면 빈 문자열)
+// PR #97: auth.currentUser.displayName(Google 계정 실명)은 절대 쓰지 않는다.
+//  · 첫 프레임에 내 책방 닉네임이 아직 없으면 빈 문자열을 돌려주고, 인사는 이름 없이('좋은 오후예요.') 뜬다
 function btGreetingResolveName() {
     let raw = '';
     let fromProfile = false;
     try {
         if (typeof btProfile !== 'undefined' && btProfile && btProfile.nickname) { raw = btProfile.nickname; fromProfile = true; }
     } catch (e) {}
-    if (!raw) {
-        try {
-            const u = (typeof auth !== 'undefined' && auth) ? auth.currentUser : null;
-            if (u && u.displayName) raw = u.displayName;
-        } catch (e) {}
-    }
     const name = btGreetingCleanName(raw);
     if (name) {
         if (fromProfile) btGreetingCacheName(name);
