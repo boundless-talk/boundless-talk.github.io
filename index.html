@@ -3869,11 +3869,18 @@ html[data-cute-mode="cute"] .bt-taste-retry:focus-visible { outline-color: rgba(
     position: relative; margin: 0 16px 8px; border-radius: 12px; overflow: hidden;
     touch-action: pan-y; -webkit-user-select: none; user-select: none;
 }
+/* PR #92: 수정 배경을 왼쪽으로 16px 넓혀(padding-left) 앞 카드의 둥근 오른쪽 모서리(12px) 뒤
+   빈틈까지 같은 배경이 이어지게 한다. 배경은 수정 버튼이 아니라 이 감싸는 상자에 한 겹만 칠한다
+   — 다크 모드 반투명 rgba 를 두 겹 쌓으면 세로 이음선이 보인다. 버튼 너비(56+64=120)와 스와이프 거리는 그대로.
+   주인 전용 삭제 한 개(.single)일 때는 넓히지 않는다. */
 .bt-bookmark-actions {
     position: absolute; top: 1px; right: 1px; bottom: 1px; z-index: 1;
     display: flex; align-items: stretch; justify-content: flex-end;
     border-radius: 0 11px 11px 0; overflow: hidden;
+    padding-left: 16px;
+    background: rgba(228,216,199,0.16);
 }
+.bt-bookmark-actions.single { padding-left: 0; background: transparent; }
 .bt-bookmark-act-btn {
     flex: 0 0 auto; width: 64px; min-width: 64px; height: 100%; min-height: 100%;
     padding: 0 4px; margin: 0; border: none; border-radius: 0;
@@ -3882,13 +3889,15 @@ html[data-cute-mode="cute"] .bt-taste-retry:focus-visible { outline-color: rgba(
     cursor: pointer; transition: filter 0.15s ease;
 }
 .bt-bookmark-act-btn:active { filter: brightness(0.94); }
-/* 수정 = 차분한 강조색(다크 샌드 / 라이트 파우더 블루) */
+/* 수정 = 차분한 강조색(다크 샌드 / 라이트 파우더 블루) — 배경은 .bt-bookmark-actions 가 한 겹으로 칠한다(PR #92) */
 .bt-bookmark-edit-btn {
     width: 56px; min-width: 56px;
-    background: rgba(228,216,199,0.16); color: #E4D8C7;
+    background: transparent; color: #E4D8C7;
     box-shadow: inset -1px 0 0 rgba(0,0,0,0.22);
 }
-html[data-cute-mode="cute"] .bt-bookmark-edit-btn { background: #DCEAF5; color: #233647; box-shadow: inset -1px 0 0 rgba(35,54,71,0.14); }
+html[data-cute-mode="cute"] .bt-bookmark-edit-btn { color: #233647; box-shadow: inset -1px 0 0 rgba(35,54,71,0.14); }
+html[data-cute-mode="cute"] .bt-bookmark-actions { background: #DCEAF5; }
+html[data-cute-mode="cute"] .bt-bookmark-actions.single { background: transparent; }
 /* 삭제 = 레드/코랄 */
 .bt-bookmark-del { background: #C0392B; color: #FFFFFF; }
 html[data-cute-mode="cute"] .bt-bookmark-del { background: #B3261E; color: #FFFFFF; }
