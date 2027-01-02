@@ -3369,6 +3369,34 @@ body.bt-swiping #bt-ptr {
     background: #000; pointer-events: none; z-index: 1001; will-change: opacity;
 }
 @media (prefers-reduced-motion: reduce) { #bt-visitor-screen { transition: none; } }
+/* PR #98 — 다른 책방으로 넘어가는 동안의 조용한 로딩 상태.
+   btResetVisitorDom() 이 이전 책방 DOM 을 비우고, btRenderVisitor() 가 책방 정보(profile)를 받기 전까지
+   #bt-visitor-screen 에 .bt-vis-loading 을 붙인다 — 가짜 '@독자'·'독자의 책방' 대신 이름·닉네임 자리에
+   옅은 펄스 막대만 두고, 칭호·요즘 읽는 책·칩·탭·책장·공개 책·책갈피는 데이터가 올 때까지 감춘다. */
+#bt-visitor-screen.bt-vis-loading .bt-room-card-actions,
+#bt-visitor-screen.bt-vis-loading .bt-head-persona-row,
+#bt-visitor-screen.bt-vis-loading .bt-reading,
+#bt-visitor-screen.bt-vis-loading .bt-chip-row,
+#bt-visitor-screen.bt-vis-loading .bt-tabs { display: none; }
+/* 로딩 중에는 내용이 짧아 #main-container 의 justify-content:center 가 화면을 세로 가운데로 내린다 —
+   flex 아이템(#talk-controls)에 margin-bottom:auto 를 줘 남는 공간을 아래로 보내 상단 바를 맨 위에 붙인다 */
+#main-container:has(#bt-visitor-screen.bt-vis-loading) #talk-controls { margin-bottom: auto; }
+/* 탭 패널은 btVisitorTab() 이 인라인 display 를 직접 쓰므로 !important 로 덮는다 */
+#bt-visitor-screen.bt-vis-loading #bt-visitor-panel-shelf,
+#bt-visitor-screen.bt-vis-loading #bt-visitor-panel-bookmarks { display: none !important; }
+#bt-visitor-screen.bt-vis-loading .bt-room-name::before,
+#bt-visitor-screen.bt-vis-loading .bt-nickname::before {
+    content: ''; display: block; border-radius: 6px; background: rgba(255,255,255,0.09);
+    animation: btBdPulse 1.3s ease-in-out infinite;
+}
+#bt-visitor-screen.bt-vis-loading .bt-room-name::before { width: 124px; height: 19px; }
+#bt-visitor-screen.bt-vis-loading .bt-nickname::before { width: 72px; height: 11px; border-radius: 5px; }
+html[data-cute-mode="cute"] #bt-visitor-screen.bt-vis-loading .bt-room-name::before,
+html[data-cute-mode="cute"] #bt-visitor-screen.bt-vis-loading .bt-nickname::before { background: rgba(43,36,32,0.1); }
+@media (prefers-reduced-motion: reduce) {
+    #bt-visitor-screen.bt-vis-loading .bt-room-name::before,
+    #bt-visitor-screen.bt-vis-loading .bt-nickname::before { animation: none; opacity: 0.6; }
+}
 .bt-room-tools { display: flex; justify-content: flex-end; margin-bottom: 6px; }
 /* PR #89: '책방 꾸미기' 필 버튼 → 테두리·배경 없는 모노라인 슬라이더(──○──) + '꾸미기' (EN Customize).
    PR #88 의 '⌕ 책방 찾기' 와 같은 인라인 미니멀 톤 — 15×15 아이콘 · 12px/600 · 다크/라이트 색 */
@@ -19919,6 +19947,8 @@ function btVisit(uid) {
     btVisitor = v;
     const home = btEl('bookhome-screen'); if (home) { home.classList.remove('bt-decor-open'); home.style.display = 'none'; }
     const discover = btEl('discover-screen'); if (discover) discover.style.display = 'none';
+    // PR #98: 새 책방을 보이기 전에 이전 책방 DOM(이름·닉네임·칭호·인테리어·책장·공개 책·책갈피)을 먼저 비운다
+    btResetVisitorDom();
     const vs = btEl('bt-visitor-screen'); if (vs) vs.style.display = 'block';
     const bar = btEl('bt-bottom-bar'); if (bar) bar.style.display = 'flex';
     document.body.classList.add('bt-bar-open', 'bt-home-open');
@@ -19972,6 +20002,42 @@ function btVisit(uid) {
     window.scrollTo(0, 0);
 }
 
+// PR #98 — 방문 화면(#bt-visitor-screen) DOM 을 빈 로딩 상태로 되돌린다.
+// btCloseVisitor()(화면을 닫을 때)와 btVisit()(새 책방을 보이기 직전) 모두에서 불러,
+// 이전 책방의 이름·닉네임·칭호·요즘 읽는 책·인테리어(분위기·창밖·나무색·소품)·꽂힌 책등·공개 책 카드·책갈피가
+// 닫힌 화면 안에 남거나 새 책방이 뜨는 순간 잠깐이라도 보이지 않게 한다.
+function btResetVisitorDom() {
+    ['bt-visitor-room-name', 'bt-visitor-nickname', 'bt-visitor-reading-title', 'bt-visitor-note',
+     'bt-visitor-head-persona', 'bt-visitor-persona', 'bt-visitor-shelf-count',
+     'bt-visitor-chip-regulars-n', 'bt-visitor-chip-myregulars-n', 'bt-visitor-tab-bookmarks-n'].forEach(id => {
+        const el = btEl(id); if (el) el.textContent = '';
+    });
+    ['bt-visitor-head-persona', 'bt-visitor-persona'].forEach(id => {
+        const el = btEl(id); if (el) el.setAttribute('data-persona', '');
+    });
+    // 방 일러스트 — 이전 책방의 꾸미기(분위기·러그·창밖·나무색·책장 형태·소품)와 꽂힌 책등을 모두 비운다
+    const roomEl = btEl('bt-visitor-room');
+    if (roomEl) {
+        btApplyDecor(roomEl, { props: '' });
+        const shelfEl = typeof roomEl.querySelector === 'function' ? roomEl.querySelector('.bt-shelf') : null;
+        if (shelfEl) shelfEl.innerHTML = '';
+    }
+    const bookList = btEl('bt-visitor-book-list'); if (bookList) bookList.innerHTML = '';
+    const bmList = btEl('bt-bookmark-list'); if (bmList) bmList.innerHTML = '';
+    btBookmarkOpenSwipe = null;
+    const bmInput = btEl('bt-bookmark-input'); if (bmInput) bmInput.value = '';
+    if (btEl('bt-bookmark-count')) btEl('bt-bookmark-count').textContent = '0';
+    const regBtn = btEl('bt-visitor-regular-btn');
+    if (regBtn) {
+        if (regBtn.classList) regBtn.classList.remove('on');
+        regBtn.textContent = '';
+        regBtn.setAttribute('aria-pressed', 'false');
+    }
+    // 데이터가 오기 전까지는 조용한 로딩 상태(.bt-vis-loading)로 둔다 — btRenderVisitor() 가 정보를 받으면 뗀다
+    const vs = btEl('bt-visitor-screen');
+    if (vs && vs.classList) vs.classList.add('bt-vis-loading');
+}
+
 function btCloseVisitor(silent) {
     if (btVisitor && btVisitor.refs) {
         btVisitor.refs.forEach(r => { try { r.off(); } catch (e) {} });
@@ -19980,6 +20046,8 @@ function btCloseVisitor(silent) {
     btCloseBookDetail();
     btCloseTasteReport();
     const vs = btEl('bt-visitor-screen'); if (vs) vs.style.display = 'none';
+    // PR #98: 닫힌 화면 안에 이전 책방 내용을 남기지 않는다 — 다음에 다른 책방을 열 때 잔상이 보이지 않게
+    btResetVisitorDom();
     if (btListModalType === 'visitor-regulars' || btListModalType === 'visitor-myregulars') btCloseListModal();
     if (silent) return;
     // PR #89: 방문 화면은 연 곳으로 돌아간다 — 책방 탭에서 열었으면 회원도 내 책방이 아니라 그 탭으로, 내 책방에서 열었으면 내 책방으로
@@ -20026,6 +20094,15 @@ function btVisitorTab(tab) {
 
 function btRenderVisitor() {
     if (!btVisitor) return;
+    const vs = btEl('bt-visitor-screen');
+    // PR #98: 책방 정보(publicBookrooms)가 오기 전에는 '@독자'·'독자의 책방' 같은 가짜 기본값을 그리지 않는다 —
+    // 이전 책방 DOM 도 이미 비어 있으니, 정보가 도착할 때까지 빈 로딩 상태(.bt-vis-loading)만 둔다.
+    if (!btVisitor.profile) {
+        if (vs && vs.classList) vs.classList.add('bt-vis-loading');
+        btResetVisitorDom();
+        return;
+    }
+    if (vs && vs.classList) vs.classList.remove('bt-vis-loading');
     const p = btVisitor.profile || {};
     const nick = String(p.nickname || (btIsKo() ? '독자' : 'Reader'));
     const roomName = String(p.roomName || (nick + (btIsKo() ? '의 책방' : "'s bookroom")));
