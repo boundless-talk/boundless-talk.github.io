@@ -4639,6 +4639,58 @@ body.room-open #main-battery { display: none !important; }
         .disco-taste-teaser:hover { border-bottom-color: rgba(228,216,199,0.32); }
         html[data-cute-mode="cute"] .disco-taste-teaser:hover { border-bottom-color: rgba(43,36,32,0.28); }
 
+        /* ══════════════════════════════════════════════════════════════════
+           PR #94 — 시간대별 2초 인사 오버레이
+           · 사이트를 열면(자동 로그인 포함) 시간대에 맞는 인사가 전체 화면에 잠깐 떴다가 사라진다
+           · 테두리·카드 상자 없이 배경만 부드럽게 덮는 막 — 다크 rgba(11,11,11,0.92) · 라이트 rgba(250,248,244,0.94)
+           · 페이드 인 0.35s · 유지 1.8s · 페이드 아웃 0.45s · 누르면 즉시 닫힘 · 모션 줄이기 설정 존중
+           ══════════════════════════════════════════════════════════════════ */
+        #bt-greeting-overlay {
+            position: fixed; inset: 0; z-index: 10600;
+            display: none;
+            align-items: center; justify-content: center;
+            padding: 0 28px;
+            background: rgba(11,11,11,0.92);
+            -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+            opacity: 0; pointer-events: none;
+            transition: opacity 0.45s ease;
+            cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+        }
+        #bt-greeting-overlay.show {
+            opacity: 1; pointer-events: auto;
+            transition: opacity 0.35s ease;
+        }
+        #bt-greeting-overlay.closing { opacity: 0; pointer-events: none; transition: opacity 0.45s ease; }
+        html[data-cute-mode="cute"] #bt-greeting-overlay { background: rgba(250,248,244,0.94); }
+        .bt-greeting-inner {
+            display: flex; flex-direction: column; align-items: center; text-align: center;
+            transform: translateY(6px);
+            transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        #bt-greeting-overlay.show .bt-greeting-inner { transform: translateY(0); }
+        .bt-greeting-mark {
+            font-family: 'Inter', 'Pretendard Variable', sans-serif;
+            font-size: 22px; line-height: 1; letter-spacing: 0;
+            color: rgba(228,216,199,0.55); margin-bottom: 18px;
+        }
+        #bt-greeting-title {
+            margin: 0; font-size: clamp(19px, 5.4vw, 21px); font-weight: 500;
+            letter-spacing: 0.02em; line-height: 1.5; color: #E4D8C7;
+            word-break: keep-all; overflow-wrap: anywhere;
+        }
+        #bt-greeting-sub {
+            margin: 10px 0 0; font-size: 13px; font-weight: 400;
+            letter-spacing: 0.01em; line-height: 1.6; color: rgba(228,216,199,0.52);
+            word-break: keep-all; overflow-wrap: anywhere;
+        }
+        html[data-cute-mode="cute"] .bt-greeting-mark { color: rgba(43,36,32,0.4); }
+        html[data-cute-mode="cute"] #bt-greeting-title { color: #2B2420; }
+        html[data-cute-mode="cute"] #bt-greeting-sub { color: rgba(43,36,32,0.55); }
+        @media (prefers-reduced-motion: reduce) {
+            #bt-greeting-overlay, #bt-greeting-overlay.show, #bt-greeting-overlay.closing { transition: opacity 0.15s ease; }
+            .bt-greeting-inner, #bt-greeting-overlay.show .bt-greeting-inner { transform: none; transition: none; }
+        }
+
     </style>
 </head>
 <body class="intro-open">
@@ -10188,6 +10240,8 @@ body.room-open #main-battery { display: none !important; }
                 // 책방(Book Talk 홈) 화면 — 로그인한 실제 계정이면 첫 화면으로, 둘러보기 게스트는
                 // 기존처럼 방 목록(책산책)부터 보여준다.
                 if (typeof btOnMainRevealed === 'function') btOnMainRevealed();
+                // PR #94: 로그인한 사용자(자동 로그인 포함)가 사이트를 열면 시간대별 인사 오버레이를 잠깐 띄운다
+                if (typeof btMaybeShowGreeting === 'function') { try { btMaybeShowGreeting(); } catch (e) {} }
             }
 
             // ── Google 로그인: DOB 미등록 시 확인 모달 ──
@@ -16423,6 +16477,16 @@ function showSuspendOverlay(until, reason, uid) {
   <span class="bt-ptr-spin"></span>
 </div>
 
+<!-- PR #94: 시간대별 2초 인사 오버레이 — 로그인한 사용자가 사이트를 열면(자동 로그인 포함)
+     지금 시간대에 맞는 인사가 2초쯤 떴다가 사라진다. 아무 곳이나 누르면 바로 닫힌다. -->
+<div id="bt-greeting-overlay" role="status" aria-live="polite" aria-hidden="true">
+  <div class="bt-greeting-inner">
+    <span class="bt-greeting-mark" aria-hidden="true">∞</span>
+    <p id="bt-greeting-title"></p>
+    <p id="bt-greeting-sub"></p>
+  </div>
+</div>
+
 <!-- PWA 설치 배너 (안드로이드/크롬) -->
 <div id="chrome-banner" style="display:none; position:fixed; top:0; left:0; width:100%; background:#141414; border-bottom:1px solid rgba(var(--accent-rgb),0.2); padding:10px 16px; z-index:9998; display:none; align-items:center; gap:10px;">
   <span style="font-size:18px;">🔵</span>
@@ -21525,6 +21589,206 @@ function btRefreshTexts() {
     }
     btApplyStaticLang();
     btApplyTasteTeaserLang();
+})();
+
+// ══════════════════════════════════════════════════════════════════════
+// PR #94 — 시간대별 2초 인사 오버레이
+// · 사이트를 열면(자동 로그인 포함) 지금 시간대에 맞는 인사가 2초쯤 떴다가 사라진다
+// · 로그인한 실제 계정만(게스트·둘러보기·로그아웃 제외) · 탭(세션)당 1회 sessionStorage
+// · 문구는 현재 언어(ko/en) · 이름은 내 책방 닉네임 → displayName → 이름 없이
+// · 모든 문구는 textContent 로만 넣는다(innerHTML 금지) · 아무 곳이나 누르면 바로 닫힘
+// ══════════════════════════════════════════════════════════════════════
+const BT_GREETING_SESSION_KEY = 'bt_greeting_shown';
+const BT_GREETING_FADE_IN_MS = 350;
+const BT_GREETING_HOLD_MS = 1800;
+const BT_GREETING_FADE_OUT_MS = 450;
+const BT_GREETING_REDUCED_OUT_MS = 150;
+const BT_GREETING_NAME_WAIT_MS = 80;
+const BT_GREETING_NAME_WAIT_TRIES = 8;
+let btGreetingShownThisPage = false;
+let btGreetingClosing = false;
+let btGreetingTimers = [];
+
+// 시(hour 0..23) → 시간대: morning(05–11) · afternoon(12–17) · evening(18–21) · night(22–04)
+function btGreetingBand(hour) {
+    const h = Number(hour);
+    if (!isFinite(h)) return 'morning';
+    const hr = ((Math.floor(h) % 24) + 24) % 24;
+    if (hr >= 5 && hr < 12) return 'morning';
+    if (hr >= 12 && hr < 18) return 'afternoon';
+    if (hr >= 18 && hr < 22) return 'evening';
+    return 'night';
+}
+
+// 이름 정리 — 앞의 @ 제거 · 빈 값/일반 플레이스홀더는 이름 없음으로 본다
+function btGreetingCleanName(raw) {
+    const s = String(raw == null ? '' : raw).trim().replace(/^@+/, '').replace(/\s+/g, ' ').trim();
+    if (!s) return '';
+    if (/^(undefined|null|none|anonymous|guest|게스트|익명|독서가|독자|reader)$/i.test(s)) return '';
+    return s.slice(0, 20);
+}
+
+// 내 책방 닉네임 → displayName 순서로 이름을 찾는다 (아직이면 빈 문자열)
+function btGreetingResolveName() {
+    let raw = '';
+    try { if (typeof btProfile !== 'undefined' && btProfile && btProfile.nickname) raw = btProfile.nickname; } catch (e) {}
+    if (!raw) {
+        try {
+            const u = (typeof auth !== 'undefined' && auth) ? auth.currentUser : null;
+            if (u && u.displayName) raw = u.displayName;
+        } catch (e) {}
+    }
+    return btGreetingCleanName(raw);
+}
+
+// 시간대 · 언어 · 이름 → { band, title, sub }
+function btGreetingCopy(hour, lang, rawName) {
+    const band = btGreetingBand(hour);
+    const name = btGreetingCleanName(rawName);
+    const ko = lang !== 'en';
+    if (band === 'morning') {
+        return {
+            band: band,
+            title: ko ? (name ? '좋은 아침이에요, ' + name + '님.' : '좋은 아침이에요.')
+                      : (name ? 'Good morning, ' + name + '.' : 'Good morning.'),
+            sub: ko ? '새 책의 첫 장을 열기 좋은 시간이에요.' : 'A quiet hour for a new chapter.'
+        };
+    }
+    if (band === 'afternoon') {
+        return {
+            band: band,
+            title: ko ? (name ? '좋은 오후예요, ' + name + '님.' : '좋은 오후예요.')
+                      : (name ? 'Good afternoon, ' + name + '.' : 'Good afternoon.'),
+            sub: ko ? '잠깐 숨 고르고, 책 한 권 펼쳐 볼까요.' : 'Take a breath and open a book.'
+        };
+    }
+    if (band === 'evening') {
+        return {
+            band: band,
+            title: ko ? (name ? '편안한 저녁이에요, ' + name + '님.' : '편안한 저녁이에요.')
+                      : (name ? 'Good evening, ' + name + '.' : 'Good evening.'),
+            sub: ko ? '오늘 하루도 수고 많았어요.' : 'You made it through today.'
+        };
+    }
+    return {
+        band: band,
+        title: ko ? (name ? '조용한 밤이에요, ' + name + '님.' : '조용한 밤이에요.')
+                  : (name ? 'Quiet night, ' + name + '.' : 'Quiet night.'),
+        sub: ko ? '밤에 읽는 한 문장은 오래 남아요.' : 'A sentence read at night stays long.'
+    };
+}
+
+function btGreetingReducedMotion() {
+    try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; }
+}
+
+function btGreetingClearTimers() {
+    for (let i = 0; i < btGreetingTimers.length; i++) { try { clearTimeout(btGreetingTimers[i]); } catch (e) {} }
+    btGreetingTimers = [];
+}
+
+// 닫힘 애니메이션이 끝난 뒤 — 오버레이를 완전히 치워 아래 화면을 하나도 가리지 않는다
+function btGreetingHideNow() {
+    const el = btEl('bt-greeting-overlay');
+    if (!el) return;
+    el.classList.remove('show');
+    el.classList.remove('closing');
+    el.style.display = 'none';
+    el.style.pointerEvents = 'none';
+    el.setAttribute('aria-hidden', 'true');
+    btGreetingClosing = false;
+    btGreetingTimers = [];
+}
+
+function btShowGreeting(copy) {
+    const el = btEl('bt-greeting-overlay');
+    if (!el || !copy) return false;
+    const titleEl = btEl('bt-greeting-title');
+    const subEl = btEl('bt-greeting-sub');
+    // 이름은 사용자 입력이라 textContent 로만 넣는다(HTML 해석 없음)
+    if (titleEl) titleEl.textContent = String(copy.title || '');
+    if (subEl) subEl.textContent = String(copy.sub || '');
+    btGreetingClearTimers();
+    btGreetingClosing = false;
+    el.classList.remove('closing');
+    el.classList.remove('show');
+    el.style.display = 'flex';
+    el.style.pointerEvents = 'auto';
+    el.setAttribute('aria-hidden', 'false');
+    // display:none → flex 가 반영된 다음 프레임에 .show 를 붙여야 페이드 인 전환이 걸린다
+    try { void el.offsetWidth; } catch (e) {}
+    el.classList.add('show');
+    btGreetingTimers.push(setTimeout(btDismissGreeting, BT_GREETING_FADE_IN_MS + BT_GREETING_HOLD_MS));
+    return true;
+}
+
+// 아무 곳이나 누르면(탭) 바로 닫힘 — 페이드 아웃 뒤 display:none 으로 완전히 치운다
+function btDismissGreeting() {
+    const el = btEl('bt-greeting-overlay');
+    if (!el) return;
+    if (btGreetingClosing) return;
+    if (!el.classList.contains('show')) return;
+    btGreetingClosing = true;
+    btGreetingClearTimers();
+    el.style.pointerEvents = 'none';
+    el.classList.remove('show');
+    el.classList.add('closing');
+    el.setAttribute('aria-hidden', 'true');
+    const wait = btGreetingReducedMotion() ? BT_GREETING_REDUCED_OUT_MS : BT_GREETING_FADE_OUT_MS;
+    btGreetingTimers.push(setTimeout(btGreetingHideNow, wait + 60));
+}
+
+function btGreetingAlreadyShown() {
+    if (btGreetingShownThisPage) return true;
+    try { if (sessionStorage.getItem(BT_GREETING_SESSION_KEY) === '1') return true; } catch (e) {}
+    return false;
+}
+
+// 내 책방 프로필(닉네임) 첫 스냅샷이 아직 안 왔는지
+function btGreetingProfilePending() {
+    try {
+        if (typeof btProfileLoaded !== 'undefined' && btProfileLoaded) return false;
+    } catch (e) {}
+    return true;
+}
+
+// 메인 화면이 열린 뒤 부른다 — 로그인한 실제 계정이면 탭당 한 번만 시간대 인사를 띄운다
+function btMaybeShowGreeting() {
+    if (btGreetingAlreadyShown()) return false;
+    try {
+        const user = (typeof auth !== 'undefined' && auth) ? auth.currentUser : null;
+        if (!user || user.isAnonymous) return false;   // 게스트·둘러보기·로그아웃은 안 띄운다
+        if (typeof isPreviewSession !== 'undefined' && isPreviewSession) return false;
+        // 탭(세션)당 1회 — 타이머를 기다리는 동안 다시 불려도 중복으로 띄우지 않는다
+        btGreetingShownThisPage = true;
+        try { sessionStorage.setItem(BT_GREETING_SESSION_KEY, '1'); } catch (e) {}
+        let tries = 0;
+        const waitAndShow = function () {
+            const name = btGreetingResolveName();
+            // 프로필(닉네임)이 아직이면 잠깐(최대 8×80ms) 기다렸다가 이름 없이라도 띄운다
+            if (!name && btGreetingProfilePending() && tries < BT_GREETING_NAME_WAIT_TRIES) {
+                tries++;
+                btGreetingTimers.push(setTimeout(waitAndShow, BT_GREETING_NAME_WAIT_MS));
+                return;
+            }
+            btShowGreeting(btGreetingCopy(new Date().getHours(), currentLang, name));
+        };
+        waitAndShow();
+        return true;
+    } catch (e) {
+        return false;
+    }
+}
+
+// 인사 오버레이 — 아무 곳이나 누르면 바로 닫힌다 · Esc 로도 닫힘
+(function btWireGreeting() {
+    const overlay = btEl('bt-greeting-overlay');
+    if (overlay && overlay.addEventListener) overlay.addEventListener('click', btDismissGreeting);
+    if (document.addEventListener) {
+        document.addEventListener('keydown', (ev) => {
+            if (ev && ev.key === 'Escape') btDismissGreeting();
+        });
+    }
 })();
 
 </script>
